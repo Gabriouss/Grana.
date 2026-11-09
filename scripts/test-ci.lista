@@ -104,6 +104,7 @@ node __tests__/entradas-por-carteira.cjs
 node __tests__/seletor-carteira-entradas.cjs
 node __tests__/texto-pagamento-fatura.cjs
 node __tests__/inicio-lancamentos-alterados.cjs
+node __tests__/voz-so-groq.cjs
 node __tests__/voice-fallback.cjs
 node __tests__/voz-offline.cjs
 node __tests__/voz-transcricao-sem-relacao.cjs
