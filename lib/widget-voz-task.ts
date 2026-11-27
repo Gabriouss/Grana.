@@ -790,7 +790,9 @@ async function processar(
   const textoFinanceiro = carteiraMencionada ? heuristics.limparReferenciaCarteira(texto, carteiraMencionada.name) : texto;
   texto = textoFinanceiro;
   const credito = !boleto && heuristics.ehIntencaoCredito(texto);
-  const entradaNoCredito = credito && heuristics.entradaComIntencaoDeCredito(texto, cartoesDisponiveis);
+  /* Independe de `credito`: "reembolso de 40 no crédito" não é intenção de compra,
+     mas é entrada no cartão e vai à revisão (autor, 15/10/2026), como antes de 50bf909e. */
+  const entradaNoCredito = !boleto && heuristics.entradaComIntencaoDeCredito(texto, cartoesDisponiveis);
   const valor = confiabilidade.valorDaFalaVoz(texto);
   const valorSeguro = !confiabilidade.precisaRevisarValorVoz(texto);
   const formaPagamento = heuristics.parseFormaPagamento(texto);
