@@ -935,6 +935,16 @@ async function processar(
   return true;
 }
 
+/** Emissores e bandeiras de cartão no Brasil. Um destes dito depois de "crédito" ou "cartão" é nome de cartão,
+    nunca descrição nem muleta (achado B do Lynx, 27/11). */
+const EMISSORES_DE_CARTAO = [
+  'itau', 'caixa', 'bradesco', 'santander', 'banco do brasil', 'bb', 'nubank', 'nu', 'inter', 'c6', 'mercado pago',
+  'picpay', 'neon', 'next', 'original', 'pan', 'will', 'will bank', 'xp', 'btg', 'sicredi', 'sicoob', 'carrefour',
+  'renner', 'riachuelo', 'porto', 'porto seguro', 'credicard', 'ourocard', 'digio', 'agibank', 'bmg', 'banrisul',
+  'safra', 'pagbank', 'pagseguro', 'havan', 'trigg', 'bv', 'brb', 'unicred', 'cresol', 'c&a', 'cea',
+  'elo', 'visa', 'master', 'mastercard', 'amex', 'american express', 'hipercard',
+];
+
 async function lancarNoCredito(args: {
   requestId: string;
   source: 'app' | 'widget';
@@ -978,13 +988,21 @@ async function lancarNoCredito(args: {
     'ne', 'tipo', 'entao', 'beleza', 'ai', 'la', 'assim', 'mesmo', 'po', 'cara', 'mano', 'uai', 'oxe',
     'credito', 'cartao', 'debito', 'pix', 'dinheiro',
   ]);
+  /* Achado B do Lynx e decisão 2 do autor (27/11): o único cartão só vale quando NENHUM nome de cartão foi
+     dito. Nome de emissor conta com ou sem preposição ("no crédito no Itaú", "no cartão do Carrefour"); palavra
+     solta logo depois do marcador ("Crédito Almoço") também, salvo a que descreve a compra numa fala que já tem
+     verbo de lançamento ou diz a categoria ("comprei no crédito mercado 50 reais alimentação"). */
+  const sem = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const falaDescreveACompra = /\b(?:comprei|compra|paguei|gastei|pago|paga|gasto)\b/u.test(sem(texto)) ||
+    heuristics.mencionaCategoria(texto, categoria.name);
   let cartaoExplicito = false;
-  for (const m of textoDoCartao.matchAll(/\b(?:cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\s+(?:(?:do|da)\s+)?([^\s,;:!?]+)/giu)) {
-    const candidato = m[1].replace(/[.,;:!?]+$/g, '');
-    if (!candidato || !/^\p{L}/u.test(candidato) || /^r\$/iu.test(candidato)) continue;
-    const chave = candidato.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    if (palavrasForaDoCartao.has(chave)) continue;
-    if (heuristics.guessCategoryFromText(candidato).name !== 'Outros') continue;
+  for (const m of textoDoCartao.matchAll(/\b(?:cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\s+(?:(no|na|do|da|de|pelo|pela)\s+)?([^,;:!?]+)/giu)) {
+    const resto = ` ${sem(m[2]).replace(/[^\p{L}\d&]+/gu, ' ').trim()} `;
+    if (EMISSORES_DE_CARTAO.some((emissor) => resto.startsWith(` ${emissor} `))) { cartaoExplicito = true; break; }
+    if (m[1] && !/^(?:do|da)$/iu.test(m[1])) continue;
+    const candidato = resto.trim().split(' ')[0] ?? '';
+    if (!candidato || !/^\p{L}/u.test(candidato) || palavrasForaDoCartao.has(candidato)) continue;
+    if (heuristics.guessCategoryFromText(candidato).name !== 'Outros' && falaDescreveACompra) continue;
     cartaoExplicito = true;
     break;
   }

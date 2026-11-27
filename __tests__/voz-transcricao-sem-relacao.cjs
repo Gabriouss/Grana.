@@ -342,6 +342,18 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6' && m.e.salvos[0].payment_method === 'credit',
         origem + ': cartão único escolhido para crédito genérico (' + frase + ')');
     }
+
+    /* Achado B do Lynx (decisão 2 do autor, 27/11): o único cartão só vale quando NENHUM nome de cartão foi dito;
+       nome de cartão que não bate, com ou sem preposição, pergunta "Qual cartão?". */
+    for (const [n, frase] of [
+      'mercado 18,99 no crédito no Itaú', 'mercado 18,99 no crédito Itaú', 'mercado 18,99 no crédito na Caixa',
+      'mercado 18,99 no crédito do Bradesco', 'mercado 18,99 no crédito Bradesco', 'mercado 18,99 no crédito do Mercado Pago',
+      'mercado 18,99 no cartão do Carrefour', 'mercado 18,99 no cartão Carrefour', 'mercado 18,99 no crédito pelo Santander',
+    ].entries()) {
+      m = await falarComUmCartao(frase, 'nome-dito-' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
+        origem + ': cartão dito que não existe pergunta qual (' + frase + ')');
+    }
     m = await falar('mercado 18,99 no crédito alimentação', 'cartoes-multiplos');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
       origem + ': dois cartões exigem escolha');
