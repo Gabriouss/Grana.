@@ -333,6 +333,10 @@ const resumo = (m) => JSON.stringify({
       'mercado 18,99 no crédito alimentação',
       'comprei no crédito R$ 478,00 na loja do Zé alimentação',
       'mercado 18,99 no crédito categoria alimentação',
+      'comprei no crédito mercado 50 reais alimentação',
+      'paguei no crédito na loja do Zé 478 reais alimentação',
+      'mercado 90 reais no crédito parcelado em 3 vezes alimentação',
+      'paguei 84,76 no crédito pets né',
     ].entries()) {
       m = await falarComUmCartao(frase, n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6' && m.e.salvos[0].payment_method === 'credit',
