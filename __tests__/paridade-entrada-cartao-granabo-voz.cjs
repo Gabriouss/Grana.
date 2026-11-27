@@ -81,8 +81,12 @@ function carregarVm(arquivo, dubles = {}, cache = new Map()) {
     setTimeout, clearTimeout, AbortController,
     require: (id) => {
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) {
-        const alvo = path.join(path.dirname(arquivo), id.slice(2) + '.ts');
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        const alvo = relativo + '.ts';
         if (fs.existsSync(path.join(root, alvo))) return carregarVm(alvo, dubles, cache);
       }
       throw new Error('import nao simulado em ' + arquivo + ': ' + id);
@@ -119,7 +123,14 @@ carregarVm('lib/widget-voz-task.ts', {
   './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => 'u-1', lerSessaoDoDisco: async () => null },
   './widget-voz-pendentes': { adicionarVozPendente: async () => {}, listarVozesPendentes: async () => [], removerVozPendente: async () => {}, reservarFalaEmAndamento: async () => true, liberarFalaEmAndamento: async () => {} },
   './widgets-home-sync': { sincronizarResumoDosWidgets: async () => {} },
-  '@react-native-async-storage/async-storage': {},
+  '@react-native-async-storage/async-storage': (() => {
+    const armazenamento = new Map();
+    return { __esModule: true, default: {
+      getItem: async (chave) => armazenamento.get(chave) ?? null,
+      setItem: async (chave, valor) => { armazenamento.set(chave, valor); },
+      removeItem: async (chave) => { armazenamento.delete(chave); },
+    } };
+  })(),
   'expo-file-system/legacy': { deleteAsync: async () => {} },
 });
 
