@@ -1355,7 +1355,7 @@ async function responderConsulta(userId: string, phone: string, resultado: Resul
 }
 
 /** "vence dia 25", "vencimento 25/08", "vence 25/08/2026" — sem nada disso, vence em 5 dias por padrão (editável no app). */
-function parseDiaVencimento(text: string): string {
+function parseDiaVencimento(text: string, sugerirSeAusente = true): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const valida = (y: number, m: number, d: number) => {
@@ -1401,7 +1401,7 @@ function parseDiaVencimento(text: string): string {
     return valida(primeiro.getFullYear(), primeiro.getMonth() + 1, dia);
   }
   // Uma data explicitamente mencionada, mas ilegível, exige revisão.
-  if (/\b(?:vence|vencimento|dia)\b/.test(t)) return '';
+  if (!sugerirSeAusente || /\b(?:vence|vencimento|dia)\b/.test(t)) return '';
   hoje.setDate(hoje.getDate() + 5);
   return iso(hoje);
 }

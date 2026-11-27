@@ -213,6 +213,12 @@ const resumo = (m) => JSON.stringify({
     m = await falar('paguei o boleto da internet 120 no pix', 'internet');
     ok(m.e.salvos.length === 1 && m.e.revisoes.length === 0, `${origem}: "paguei o boleto da internet 120 no pix" continua gravando`);
 
+    /* (2) Conta a pagar sem vencimento dito: "Confirme o vencimento"; com vencimento dito, grava. */
+    m = await falar('boleto de papelaria R$ 540 outros', 'venc');
+    ok(m.e.salvos.length === 0 && m.e.revisoes.length === 1 && m.e.revisoes[0].titulo === 'Confirme o vencimento', `${origem}: boleto sem vencimento pede o vencimento (${JSON.stringify(m.e.revisoes.map((r) => r.titulo))}, salvos ${m.e.salvos.length})`);
+    m = await falar('boleto de luz 180,00 vence dia 25', 'vence');
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].kind === 'bill' && /-25$/.test(m.e.salvos[0].due_date), `${origem}: boleto com vencimento dito grava a conta a pagar`);
+
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */

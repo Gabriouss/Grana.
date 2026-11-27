@@ -632,7 +632,7 @@ export function ehIntencaoBoleto(text: string): boolean {
   );
 }
 
-export function parseDiaVencimento(text: string): string {
+export function parseDiaVencimento(text: string, sugerirSeAusente = true): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const valida = (y: number, m: number, d: number) => {
@@ -678,7 +678,7 @@ export function parseDiaVencimento(text: string): string {
     return valida(primeiro.getFullYear(), primeiro.getMonth() + 1, dia);
   }
   // Uma data explicitamente mencionada, mas ilegível, exige revisão.
-  if (/\b(?:vence|vencimento|dia)\b/.test(t)) return '';
+  if (!sugerirSeAusente || /\b(?:vence|vencimento|dia)\b/.test(t)) return '';
   hoje.setDate(hoje.getDate() + 5);
   return iso(hoje);
 }

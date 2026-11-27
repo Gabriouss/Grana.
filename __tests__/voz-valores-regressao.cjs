@@ -175,7 +175,7 @@ carregar('lib/widget-voz-task.ts', {
   'expo-file-system/legacy': { deleteAsync: async () => {} },
 });
 (async () => {
-  for (const frase of ['Mercado 18 e 99 no pix', 'Mercado 34,57 no crédito C6 carteira pessoal', 'Internet 89,90 boleto recorrente']) {
+  for (const frase of ['Mercado 18 e 99 no pix', 'Mercado 34,57 no crédito C6 carteira pessoal', 'Internet 89,90 boleto recorrente vence dia 25']) {
     texto = frase;
     await task({ caminho: '/teste.m4a', requestId: frase });
   }
