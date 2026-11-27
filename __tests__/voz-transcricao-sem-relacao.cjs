@@ -303,14 +303,21 @@ const resumo = (m) => JSON.stringify({
       ['coisa 214 no pix moradia', 'Moradia'],
       ['paguei 89,90 no pix categoria academia', 'Academia'],
       ['comprei 119 no crédito C6 categoria transporte', 'Transporte', 'c6'],
+      ['boleto de R$ 739,61 pets vence dia 25', 'Pets'],
     ].entries()) {
       m = await falar(frase, 'categoria-descricao' + n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].category === categoria && m.e.salvos[0].description === categoria && m.e.salvos[0].card_id === cartao,
         origem + ': categoria preenche a descrição ausente (' + frase + '): ' + JSON.stringify({ salvos: m.e.salvos, revisoes: m.e.revisoes.map((r) => r.titulo) }));
     }
-    m = await falar('paguei R$ 89,90 no pix categoria Outros', 'categoria-descricao-outros');
-    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual a descrição?',
-      origem + ': Outros sem descrição continua no sino');
+    for (const [n, frase] of [
+      'paguei R$ 89,90 no pix categoria Outros',
+      'boleto de coisa 572 reais outros vence dia 25',
+      'boleto de 3337 outros carteira Boleto vence dia 5',
+    ].entries()) {
+      m = await falar(frase, 'categoria-descricao-outros' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual a descrição?',
+        origem + ': Outros sem descrição continua no sino (' + frase + ')');
+    }
 
     m = await rodar(origem, (x) => ({ local: 'comprei 119 no pix categoria transporte', servidor: x.servidorFalha('nao_entendi', 422) }),
       { requestId: 'categoria-descricao-local-' + origem });

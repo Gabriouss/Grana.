@@ -57,7 +57,7 @@ const PALAVRAS_SEM_DESCRICAO = [
   'paguei', 'pagar', 'pago', 'paga', 'gastei', 'gasto', 'gastos', 'comprei', 'compra', 'compras',
   'recebi', 'recebido', 'recebida', 'ganhei', 'entrada', 'saida', 'transferi', 'mandei', 'fiz',
   'outros', 'outro', 'outras', 'outra', 'coisa', 'coisas', 'boleto', 'conta', 'carteira',
-  'hoje', 'ontem', 'anteontem', 'amanha', 'dia',
+  'hoje', 'ontem', 'anteontem', 'amanha', 'dia', 'vence', 'vencendo', 'vencimento',
   /* Numeral por extenso é valor, não descrição. */
   'zero', 'um', 'dois', 'duas', 'tres', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze',
   'treze', 'catorze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte', 'trinta',
@@ -71,7 +71,7 @@ export function transcricaoTemNomeInformativo(
   categoria?: string,
 ): boolean {
   // Antes de consultar as referências, uma categoria padrão dita já pode nomear a fala.
-  const acaoDita = /\b(?:comprei|paguei|gastei|recebi|ganhei|vendi|entrou|lan[cç]a|anota|registra)\b/iu.test(texto);
+  const acaoDita = /\b(?:comprei|paguei|gastei|recebi|ganhei|vendi|entrou|lan[cç]a|anota|registra|boleto)\b/iu.test(texto);
   if (descricao === undefined && categoria === undefined && acaoDita) {
     const { categoria: dita } = decidirCategoria(texto, null);
     if (dita && dita.name !== 'Outros') return true;

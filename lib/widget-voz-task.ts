@@ -799,11 +799,11 @@ async function processar(
      mas é entrada no cartão e vai à revisão (autor, 15/10/2026), como antes de 50bf909e. */
   const entradaNoCredito = !boleto && (heuristics.entradaComIntencaoDeCredito(texto, cartoesDisponiveis) ||
     (estornoComForma && !formaPagamento && heuristics.citaCartaoComoForma(texto, cartoesDisponiveis)));
-  let textoDoValor = texto;
+  let textoSemVencimento = texto;
   const vencimento = boleto ? heuristics.parseDiaVencimento(texto, false, (semVencimento) => {
-    textoDoValor = semVencimento;
+    textoSemVencimento = semVencimento;
   }) : null;
-  textoDoValor = textoSemDiaDaSerie(textoDoValor);
+  const textoDoValor = textoSemDiaDaSerie(textoSemVencimento);
   const valor = confiabilidade.valorDaFalaVoz(textoDoValor);
   const valorSeguro = !confiabilidade.precisaRevisarValorVoz(textoDoValor);
   const parcelas = heuristics.parseParcelas(texto);
@@ -829,7 +829,7 @@ async function processar(
   const textoDoNome = boleto && categoriaDita ? heuristics.semNomeDaCategoria(textoParaDescricao, categoriaDita.name) : textoParaDescricao;
   const nomeDaFala = heuristics.descricaoDoLancamento(textoDoNome, tipo, cartaoMencionado ?? undefined);
   const descricaoLida = (nomeDaFala && categoriaReconhecida ? heuristics.semNomeDaCategoria(nomeDaFala, categoria.name) : nomeDaFala) || 'Lançamento por voz';
-  const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(texto, descricaoLida, categoriaReconhecida ? categoria.name : 'Outros');
+  const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(boleto ? textoSemVencimento : texto, descricaoLida, categoriaReconhecida ? categoria.name : 'Outros');
   // Repetir o meio de pagamento sem nome é sinal de transcrição parcial.
   const creditoRepetido = credito && (texto.match(/\b(?:cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\b/giu)?.length ?? 0) > 1;
   const descricaoDaCategoria = creditoRepetido || categoriaDita?.name === 'Outros' ? undefined : categoriaDita?.name;
