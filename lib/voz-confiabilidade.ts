@@ -16,7 +16,7 @@ import {
  * ruído; sem esta barreira, um ano ou outro número incidental virava valor.
  */
 export function transcricaoPareceLancamentoVoz(texto: string): boolean {
-  return transcricaoServeParaRevisaoVoz(texto) && guessAmountFromText(normalizarTexto(texto)) > 0;
+  return transcricaoServeParaRevisaoVoz(texto) && valorDaFalaVoz(texto) > 0;
 }
 
 export function transcricaoServeParaRevisaoVoz(texto: string): boolean {
@@ -152,7 +152,7 @@ export function transcricaoForaDeContexto(texto: string): boolean {
   const original = texto.trim();
   if (!original) return true;
   const t = normalizarTexto(original);
-  const valor = guessAmountFromText(t);
+  const valor = valorDaFalaVoz(original);
   if (Number.isFinite(valor) && valor > 0) return false;
   if (guessCategoryFromText(t).name !== 'Outros') return false;
   /* "roupa", "tênis": palavra-chave da própria categoria Outros também é fala com sentido financeiro. */
@@ -179,6 +179,8 @@ export function transcricaoForaDeContexto(texto: string): boolean {
  * a revisão de "1899 reais" (14/09 e 26/09/2026).
  */
 export function lerCentavosColadosVoz(texto: string): string {
+  // O ponto no fim de frase fica fora do número. Um ponto entre dígitos permanece.
+  texto = texto.replace(/(?<=\d)\.+(?=\s|$)/g, ' ');
   if (/\b(?:mil|milh(?:ão|ao|ões|oes))\b/i.test(texto)) return texto;
   // Normalizado antes: "100 e 0" já é 100,0, e não um número nu.
   const saida = normalizarTexto(texto.replace(/(?<![\p{L}\d.,])(\d{1,3})\s+com\s+(\d{2})(?![\p{L}\d]|[.,]\d)/giu, '$1,$2'));

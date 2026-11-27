@@ -361,6 +361,22 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
         origem + ': formato inválido ou duas quantias mantém revisão (' + frase + ')');
     }
+
+    /* Lote 7.10: o ponto final da fala não vira separador monetário. */
+    for (const [n, [frase, valor, tipo]] of [
+      ['recebi 6181 do freela salário', 61.81, 'in'],
+      ['Recebi. 6181. do freela salário', 61.81, 'in'],
+      ['Ganhei. 521.65. da venda da bicicleta outros', 521.65, 'in'],
+      ['Paguei. 6.006. no mercado alimentação', 6006, 'out'],
+    ].entries()) {
+      m = await falar(frase, 'valor-pontuacao' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.salvos[0].type === tipo,
+        origem + ': pontuação conserva valor e direção (' + frase + ')');
+    }
+    m = await falar('Recebi. 6181.', 'valor-pontuacao-parcial');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual categoria?' &&
+      m.e.revisoes[0].rascunho?.valor === 61.81 && m.e.revisoes[0].rascunho?.tipo === 'in',
+      origem + ': fala curta pontuada leva valor e direção corretos ao sino');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
