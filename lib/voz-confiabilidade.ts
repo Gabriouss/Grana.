@@ -21,6 +21,10 @@ export function transcricaoPareceLancamentoVoz(texto: string): boolean {
 export function transcricaoServeParaRevisaoVoz(texto: string): boolean {
   const original = texto.trim();
   if (!original) return false;
+  // O reconhecedor do aparelho também pode devolver o prompt do servidor.
+  const chave = semAcento(original).replace(/[^a-z0-9]+/g, ' ').trim();
+  const prompt = 'comando de voz em portugues do brasil sobre um lancamento financeiro pessoal gasto receita boleto ou compra';
+  if (chave.length >= 25 && prompt.includes(chave)) return false;
   const t = normalizarTexto(original);
   if (/\b(?:https?:\/\/|www\.|\w+\.(?:com|com\.br|net|org|io))\b/i.test(original)) return false;
   if (/\b(?:obrigad[oa]\s+por\s+assistir|inscreva-se|legendas?\s+(?:pela|por)|acesse\s+o\s+site|todos\s+os\s+direitos\s+reservados)\b/i.test(t)) return false;
