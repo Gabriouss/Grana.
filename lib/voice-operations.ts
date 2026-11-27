@@ -516,7 +516,9 @@ async function encaminharRecusaParaOSino(
 ): Promise<void> {
   const { payload } = item;
   const credito = payload.kind === 'installment' || (payload.kind === 'transaction' && payload.payment_method === 'credit');
-  const transcricao = item.transcricao ?? '';
+  /* Fila antiga sem transcrição: a revisão mostra a fala montada do payload, como antes de 50bf909e. */
+  const transcricao = item.transcricao
+    || `${payload.description} ${String(payload.amount).replace('.', ',')}${titulo === 'Qual cartão?' ? ' reais no crédito' : ''}`;
   let nova: boolean;
   try {
     nova = await caixa.publicarRevisaoDeOperacao({
