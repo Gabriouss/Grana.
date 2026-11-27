@@ -190,9 +190,8 @@ function appFunction(file, name, text) {
   cards = [{ id: 'c6', name: 'C6', bank: 'C6', wallet_id: 'p' }];
   await widget('mercado 18,99 no crédito Itaú', null);
   categories = [{ name: 'Petiscos da Lua', color: '#123456', is_default: false }];
-  // Precedência nativa é contrato atual do corpus-categorias-custom, não
-  // regressão: documentar a limitação sem inventar uma exigência nova aqui.
-  await widget('Petiscos da Lua 18,99 no débito', { amount: 18.99, category: 'Alimentação', payment_method: 'debit' });
+  // Na voz, a categoria personalizada dita pelo nome prevalece.
+  await widget('Petiscos da Lua 18,99 no débito', { amount: 18.99, category: 'Petiscos da Lua', payment_method: 'debit' });
   categories = [{ name: 'Projeto Aurora', color: '#123456', is_default: false }];
   await widget('Projeto Aurora 18,99 no débito', { amount: 18.99, category: 'Projeto Aurora', payment_method: 'debit' });
   await widget('mercado 18,99 carteira inexistente', null);

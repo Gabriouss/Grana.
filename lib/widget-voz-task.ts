@@ -809,7 +809,11 @@ async function processar(
     ? heuristics.matchCardByText(texto, cartoesDaCarteira) ?? heuristics.matchCardByText(texto, cartoesDisponiveis)
     : null;
   const textoDaCategoria = heuristics.textoDaCategoria(texto, cartoesDisponiveis, carteira?.id);
-  const { categoria, doApelido } = heuristics.decidirCategoria(textoDaCategoria, apelidos, extras);
+  // Com o nome da categoria dito, a escolha da pessoa vem antes dos palpites.
+  const { categoria: categoriaDita } = heuristics.decidirCategoria(textoDaCategoria, null, extras);
+  const { categoria, doApelido } = categoriaDita
+    ? { categoria: categoriaDita, doApelido: false }
+    : heuristics.decidirCategoria(textoDaCategoria, apelidos, extras);
   const categoriaReconhecida = categoria &&
     (categoria.name !== 'Outros' || doApelido || heuristics.mencionaCategoriaOutros(textoDaCategoria));
   // "No débito" diz como o dinheiro foi movimentado, mesmo quando é entrada.
