@@ -250,6 +250,16 @@ const resumo = (m) => JSON.stringify({
       m = await falar(frase, 'estorno' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes.length === 1 && m.e.revisoes[0].titulo === 'Não consegui salvar', origem + ': estorno no cartão vai ao sino sem RPC (' + frase + ')');
     }
+    /* Achado A do Lynx (27/11): o cartão como sujeito e qualquer flexão do verbo, por regra (radical). */
+    for (const [n, frase] of [
+      'Nubank me estornou 73 reais da loja do Zé alimentação', 'o Nubank estornou 73 reais da loja do Zé alimentação',
+      'o Nubank estornaram 73 reais da loja do Zé alimentação', 'C6 me reembolsou 40 reais da farmácia saúde',
+      'o C6 reembolsaram 40 reais da farmácia saúde', 'Nubank devolveu 73 reais da loja do Zé alimentação',
+      'o C6 me devolveram 40 reais da farmácia saúde', 'Nubank estornando 73 reais da loja do Zé alimentação',
+    ].entries()) {
+      m = await falar(frase, 'estorno-sujeito-' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes.length === 1, origem + ': estorno com o cartão como sujeito vai ao sino e não grava (' + frase + ')');
+    }
     m = await falar('reembolso de 40 reais da farmácia no pix', 'estorno-pix');
     ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'in' && m.e.salvos[0].payment_method === 'pix', origem + ': reembolso em pix continua entrada no caixa');
 
