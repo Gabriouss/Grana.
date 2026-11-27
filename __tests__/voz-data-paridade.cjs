@@ -257,9 +257,13 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
   revisou(await falar('ontem, dia 12, mercado 20 reais'), 'Qual foi a data?', '19');
   ok('14 a 19: futura, impossível, fora da janela, vaga e em conflito revisam, sem gravar');
 
-  const r20 = await falar('netflix 40 reais todo mês dia 10');
-  gravou(r20, { data: '2026-09-30', valor: 40 }, '20');
-  checar.equal(r20.gravacoes[0]?.recurring, true, '20: recorrente, e "dia 10" não é a data do gasto');
+  /* Decisão do autor (27/11/2026): "todo mês dia N" faz a série nascer no dia N e repetir nele. Hoje é 30/09:
+     o dia 10 já passou, então a pessoa confirma de qual mês a série começa. */
+  revisou(await falar('netflix 40 reais todo mês dia 10'), 'Confirme a data', '20: dia da série já passou neste mês');
+  const r20 = await falar('netflix 40 reais todo mês dia 30');
+  gravou(r20, { data: '2026-09-30', valor: 40 }, '20d');
+  checar.equal(r20.gravacoes[0]?.recurring, true, '20d: recorrente, nasce no dia dito (hoje)');
+  revisou(await falar('netflix 40 reais todo mês dia 31'), 'Confirme a data', '20e: dia que não existe neste mês');
   /* "todo dia 10" sozinho: a data também não é lida. Que isso não vire
      recorrência é o `parseRecorrencia` de sempre (função espelhada no
      servidor, fora desta feature). */

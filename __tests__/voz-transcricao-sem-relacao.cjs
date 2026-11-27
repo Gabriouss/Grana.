@@ -448,14 +448,26 @@ const resumo = (m) => JSON.stringify({
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
       origem + ': com R$ explícito o inteiro sem separador continua pedindo revisão');
 
-    /* Lote 6.9, recorrência: o dia reservado à série fica fora da quantia. */
+    /* Lote 6.9, recorrência: o dia reservado à série fica fora da quantia. Decisão do autor (27/11/2026): a
+       série nasce no dia dito. O dia de hoje nunca já passou; o harness só desloca Date.now, então o teste
+       usa o relógio real. */
+    const agora = new Date();
+    const hojeISOteste = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+    const extenso = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze',
+      'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte', 'vinte e um', 'vinte e dois', 'vinte e três', 'vinte e quatro', 'vinte e cinco',
+      'vinte e seis', 'vinte e sete', 'vinte e oito', 'vinte e nove', 'trinta', 'trinta e um'][agora.getDate()];
     for (const [n, [frase, valor]] of [
-      ['aluguel 1500 todo mês dia 5', 1500],
-      ['aluguel 925 todo mês no dia cinco', 9.25],
+      [`aluguel 1500 todo mês dia ${agora.getDate()}`, 1500],
+      [`aluguel 925 todo mês no dia ${extenso}`, 9.25],
     ].entries()) {
       m = await falar(frase, 'dia-da-serie-' + n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.salvos[0].recurring === true,
         origem + ': dia da série não vira segundo valor (' + frase + ')');
+      ok(m.e.salvos[0].occurred_on === hojeISOteste, origem + ': a série nasce no dia dito (' + frase + ' -> ' + m.e.salvos[0].occurred_on + ')');
+    }
+    if (agora.getDate() > 1) {
+      m = await falar('aluguel 1500 todo mês dia 1', 'dia-da-serie-passou');
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme a data', origem + ': dia da série que já passou pede a data');
     }
   }
 
