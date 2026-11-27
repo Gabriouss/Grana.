@@ -40,7 +40,18 @@ const cat = (r, nome) => r.porCategoria.find((c) => c.category === nome);
   const nota = score.calculateScoreBreakdown(linhas, [], tetos, 0, hoje);
   assert.deepEqual(JSON.parse(JSON.stringify(nota)), JSON.parse(JSON.stringify(score.calculateScoreBreakdown(referencia, [], tetos, 0, hoje))),
     'T7: Score, indicadores de resultado e orçamento não mudam por categoria de entrada');
-  const pdf = carregar('lib/pdf-report-html.ts');
+  const DataReal = globalThis.Date;
+  class RelogioFixo extends DataReal {
+    constructor(...a) { super(...(a.length ? a : [hoje.getTime()])); }
+    static now() { return hoje.getTime(); }
+  }
+  let pdf;
+  globalThis.Date = RelogioFixo;
+  try {
+    pdf = carregar('lib/pdf-report-html.ts');
+  } finally {
+    globalThis.Date = DataReal;
+  }
   const html = pdf.montarHtml({ ano: 2026, mes: 10, transactions: linhas, bills: [] });
   const htmlRef = pdf.montarHtml({ ano: 2026, mes: 10, transactions: referencia, bills: [] });
   assert.equal(html.replaceAll('Assinaturas', 'Salário'), htmlRef.replaceAll('Assinaturas', 'Salário'),
