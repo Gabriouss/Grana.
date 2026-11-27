@@ -156,7 +156,7 @@ function appFunction(file, name, text) {
     ['mercado 18,99 não 28,99', null],
     ['mercado 18,99 reais e 5 centavos', null],
     ['mercado 18,99 no crédito C6 em 3 vezes', { amount: 18.99, kind: 'installment', installments: 3, card_id: 'c6' }],
-    ['internet 89,90 boleto recorrente', { amount: 89.9, kind: 'bill', recurring: true }],
+    ['internet 89,90 boleto recorrente vence dia 25', { amount: 89.9, kind: 'bill', recurring: true }],
   ]) await widget(text, expected);
   /* Mesma fala, mesma decisão nas duas entradas (regra 13 do AGENTS.md).
      Este caso exigia que a origem 'app' NUNCA gravasse, mandando toda fala

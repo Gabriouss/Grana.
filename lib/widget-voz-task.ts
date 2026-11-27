@@ -802,7 +802,7 @@ async function processar(
   const formaPagamento = heuristics.parseFormaPagamento(texto);
   const parcelas = heuristics.parseParcelas(texto);
   const parcelaInvalida = /\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/i.test(texto) && parcelas === null;
-  const vencimento = boleto ? heuristics.parseDiaVencimento(texto) : null;
+  const vencimento = boleto ? heuristics.parseDiaVencimento(texto, false) : null;
   const cartoesDaCarteira = cartoesDisponiveis.filter((cartao) => !carteira || !cartao.wallet_id || cartao.wallet_id === carteira.id);
   const cartaoMencionado = credito
     ? heuristics.matchCardByText(texto, cartoesDaCarteira) ?? heuristics.matchCardByText(texto, cartoesDisponiveis)
