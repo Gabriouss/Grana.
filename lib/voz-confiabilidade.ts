@@ -177,7 +177,7 @@ export function lerCentavosColadosVoz(texto: string): string {
   // Outro número solto na fala ("Cinema 1254 00") deixa a leitura ambígua.
   if ((saida.match(/(?<![\p{L}\d.,])\d+(?:[.,]\d+)*(?![\p{L}\d])/gu) ?? []).length !== 1) return saida;
   const valor = guessAmountFromText(saida);
-  const nus = [...saida.matchAll(/(?<![\p{L}\d.,$]|final\s{1,3}|R\$\s{0,3})([1-9]\d{2,3})(?![\p{L}\d]|[.,]\d|\s*(?:reais|real|mil)\b)/giu)]
+  const nus = [...saida.matchAll(/(?<![\p{L}\d.,$]|final\s{1,3}|R\$\s{0,3})([1-9]\d{2,3})(?![\p{L}\d]|[.,]\d|\s*(?:reais|real|mil|contos?|pila)\b)/giu)]
     .filter((m) => Number(m[1]) === valor);
   if (nus.length !== 1) return saida;
   const n = nus[0][1];
@@ -239,11 +239,13 @@ export function precisaRevisarValorVoz(texto: string): boolean {
      vezes. A palavra "reais" ao lado não prova nada sobre a expansão, então
      essa família continua em revisão. */
   const temMultiplicador = /\b(?:mil|milh(?:ão|ao|ões|oes))\b/i.test(texto);
-  const inteiroEmReaisCheios = (n: string) =>
-    !temMultiplicador &&
-    /^\d{1,3}$/.test(n) &&
-    (new RegExp(`(?<![\\p{L}\\d])${n}\\s*(?:reais|real)\\b`, 'iu').test(t) ||
-      new RegExp(`R\\$\\s*${n}(?![\\p{L}\\d]|[.,]\\d)`, 'u').test(t));
+  const inteiroEmReaisCheios = (n: string) => {
+    if (temMultiplicador || !/^\d+$/.test(n)) return false;
+    if (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:contos?|pila)\\b`, 'iu').test(t)) return true;
+    return n.length <= 3 &&
+      (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:reais|real)\\b`, 'iu').test(t) ||
+        new RegExp(`R\\$\\s*${n}(?![\\p{L}\\d]|[.,]\\d)`, 'u').test(t));
+  };
   if (!valores.some(n => /[.,]\d{1,2}$/.test(n) || inteiroEmReaisCheios(n))) return true;
   /* Duas quantias na mesma fala continuam ambíguas depois da saída acima:
      "carteira Reserva 2,50 mercado 18 reais" tem um decimal E um inteiro cheio,
