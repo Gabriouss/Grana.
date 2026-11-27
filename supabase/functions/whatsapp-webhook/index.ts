@@ -1378,7 +1378,7 @@ function parseDiaVencimento(
   const t = text.toLowerCase();
   const lido = (trecho: RegExpMatchArray, data: string) => {
     const inicio = trecho.index!;
-    semVencimento?.(t.slice(0, inicio) + ' ' + t.slice(inicio + trecho[0].length));
+    semVencimento?.(text.slice(0, inicio) + ' ' + text.slice(inicio + trecho[0].length));
     return data;
   };
   const dataCompleta = t.match(/(?<!\d)(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?(?!\d)/);

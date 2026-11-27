@@ -275,7 +275,7 @@ export function precisaRevisarValorVoz(texto: string): boolean {
     if (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:contos?|pila)\\b`, 'iu').test(t)) return true;
     return n.length <= 3 &&
       (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:reais|real)\\b`, 'iu').test(t) ||
-        new RegExp(`R\\$\\s*${n}(?![\\p{L}\\d]|[.,]\\d)`, 'u').test(t));
+        new RegExp(`R\\$\\s*${n}(?![\\p{L}\\d]|[.,]\\d)`, 'iu').test(t));
   };
   if (!valores.some(n => comSeparador(n) || inteiroEmReaisCheios(n))) return true;
   /* Duas quantias na mesma fala continuam ambíguas depois da saída acima:

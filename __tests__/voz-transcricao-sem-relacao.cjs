@@ -282,6 +282,8 @@ const resumo = (m) => JSON.stringify({
       ['boleto de padaria do João 3337 alimentação carteira Boleto vence dia 25', 33.37, '-25'],
       ['boleto de internet 2948 vence em 25/12', 29.48, '-12-25'],
       ['boleto de luz 180 reais vence dia 25', 180, '-25'],
+      ['boleto de luz R$ 180 vence dia 25', 180, '-25'],
+      ['boleto de mercado r$ 180 alimentação vence dia 25', 180, '-25'],
     ].entries()) {
       m = await falar(frase, 'vencimento-valor' + n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].kind === 'bill' && m.e.salvos[0].amount === valor && m.e.salvos[0].due_date.endsWith(dia),
