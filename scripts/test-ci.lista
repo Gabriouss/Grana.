@@ -69,6 +69,7 @@ node __tests__/catalogo-notificacoes-copy.cjs
 node __tests__/t13-telas-salvar-ou-guardar.cjs
 node __tests__/voz-pendente-na-lista.cjs
 node __tests__/voz-recibos-bandeja.cjs
+node __tests__/voz-recibos-copy.cjs
 node __tests__/voz-revisao-sem-duplicata.cjs
 node __tests__/voz-fala-legada-sem-ruido.cjs
 node __tests__/projecao-ignora-credito-sem-cartao.cjs
