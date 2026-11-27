@@ -356,7 +356,7 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.revisoes.length === 0,
         origem + ': agrupamento mantém o valor (' + frase + ')');
     }
-    for (const [n, frase] of ['mercado 6,006 refeições', 'mercado 1234.567 no pix alimentação', 'mercado 6.006 e farmácia 521.65'].entries()) {
+    for (const [n, frase] of ['mercado 6,006 refeições', 'mercado 1234.567 no pix alimentação', 'mercado 6.006 e farmácia 521.65', 'mercado 6.006 e farmácia 20 no pix alimentação'].entries()) {
       m = await falar(frase, 'mil-ponto-ambiguo' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
         origem + ': formato inválido ou duas quantias mantém revisão (' + frase + ')');

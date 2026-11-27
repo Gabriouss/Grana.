@@ -231,10 +231,10 @@ export function precisaRevisarValorVoz(texto: string): boolean {
   // Um decimal explícito mantém a informação dos centavos na transcrição.
   const numeros = t.match(/(?<![\p{L}\d])\d+(?:[.,]\d+)*/gu) ?? [];
   // Segunda compra com valor inteiro também é outro lançamento, não metadado.
-  if (/\d+[.,]\d{1,2}\s+e\s+[\p{L}][\p{L}\s]*?\s+\d+(?:[.,]\d+)?(?:\s|$)/iu.test(t)) return true;
-  // Dois separadores decimais nunca provam um preço: 18,99,05 não é 1899,05.
   const comMilhar = /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/;
   const comSeparador = (n: string) => /^\d+[.,]\d{1,2}$/.test(n) || comMilhar.test(n);
+  if (/(?:\d+[.,]\d{1,2}|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)\s+e\s+[\p{L}][\p{L}\s]*?\s+\d+(?:[.,]\d+)?(?:\s|$)/iu.test(t)) return true;
+  // Dois separadores decimais nunca provam um preço: 18,99,05 não é 1899,05.
   if (numeros.some((n) => !/^\d+$/.test(n) && !comSeparador(n))) return true;
   const valores = numeros.filter(n => guessAmountFromText(`R$ ${n}`) === valor);
   /* Inteiro seguido da palavra "reais"/"real" é valor cheio, e a palavra é a
