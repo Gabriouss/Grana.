@@ -246,7 +246,7 @@ async function nasTres(frase) {
     igual(widget, granabo, `voz widget = Granabô, "${frase}"`);
   }
 
-  /* A palavra inteira valida o palpite "Outros" nas duas entradas da voz. */
+  /* A categoria dita por inteiro prevalece nas duas entradas da voz. */
   APELIDOS = [...APELIDOS_DA_PESSOA, { chave: 'categoria:gravura', valor: 'Outros' }];
   const CASOS_OUTROS = [
     ['moldura 145 reais, categoria Outros', ['Moldura', 145, 'Outros'], null],
@@ -255,8 +255,8 @@ async function nasTres(frase) {
     ['moldura 145 reais, categoria outrosx', null, 'Qual categoria?'],
     ['roupa 145 reais', null, 'Qual categoria?'],
     ['145 reais categoria Outros', null, 'Qual a descrição?'],
-    ['mercado 145 reais, categoria Outros', ['Mercado', 145, 'Alimentação'], null],
-    ['uber 145 reais, categoria Outros', ['Uber', 145, 'Lazer'], null],
+    ['mercado 145 reais, categoria Outros', ['Mercado', 145, 'Outros'], null],
+    ['uber 145 reais, categoria Outros', ['Uber', 145, 'Outros'], null],
     ['gravura 145 reais', ['Gravura', 145, 'Outros'], null],
   ];
   const fontes = ['app', 'widget'];

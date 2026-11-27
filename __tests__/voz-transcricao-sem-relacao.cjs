@@ -70,7 +70,7 @@ function montar(origem) {
     },
     './voz-recibos-da-fila': { guardarReciboDaFila: async (r) => { e.recibos.push(r); } },
     './voice-operations': { desfechoDaOperacaoVoz: require('./desfecho-voz-real.cjs'), registrarOperacaoVoz: async (_, __, input) => { e.salvos.push(input); return { ids: ['tx'], operationId: 'op' }; }, desfechoDoErroVoz: () => null, ehRecusaCartaoObrigatorio: () => false },
-    './data': { fetchCreditCards: async () => cartoes, fetchApelidosCategoria: async () => [], fetchCategories: async () => [] },
+    './data': { fetchCreditCards: async () => cartoes, fetchApelidosCategoria: async () => [], fetchCategories: async () => [{ id: 'acad', name: 'Academia', color: '#222222', is_default: false }, { id: 'pets', name: 'Pets', color: '#111111', is_default: false }] },
     './wallets': { fetchWallets: async () => [{ id: 'w', name: 'Pessoal', is_default: true }, { id: 'boleto', name: 'Boleto', is_default: false }] },
     './creditLimitAlert': { checarLimiteCartao: async () => {} },
     './supabase': { supabase: { auth: { getUser: async () => ({ data: { user: null } }), getSession: async () => ({ data: { session: null } }) } } },
@@ -253,6 +253,21 @@ const resumo = (m) => JSON.stringify({
     m = await falar('boleto de internet 59,90 carteira Boleto vence dia 25', 'boleto-na-carteira');
     ok(m.e.salvos.length === 1 && m.e.salvos[0].kind === 'bill' && m.e.salvos[0].wallet_id === 'boleto' && /-25$/.test(m.e.salvos[0].due_date),
       origem + ': boleto fora do nome da carteira conserva o vencimento');
+
+    /* Lote 6.4 e 6.6: categoria dita tem prioridade sobre apelido ou palavra da descrição. */
+    for (const [n, [frase, categoria, descricao]] of [
+      ['paguei R$ 467 na padaria do João no débito outros', 'Outros', 'Padaria do João'],
+      ['papelaria 50 reais no débito lazer', 'Lazer', 'Papelaria'],
+      ['gastei R$ 540,98 na loja do Zé no débito academia', 'Academia', 'Loja do Zé'],
+      ['Uber 30 reais pets', 'Pets', 'Uber'],
+    ].entries()) {
+      m = await falar(frase, 'categoria-dita' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].category === categoria && m.e.salvos[0].description === descricao,
+        origem + ': categoria dita decide o campo e sai da descrição (' + frase + ')');
+    }
+    m = await falar('papelaria 50 reais no crédito C6 lazer parcelado', 'categoria-parcelamento');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o parcelamento',
+      origem + ': categoria dita deixa aparecer a revisão de parcelamento');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
