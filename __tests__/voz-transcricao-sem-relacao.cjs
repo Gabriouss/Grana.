@@ -219,6 +219,10 @@ const resumo = (m) => JSON.stringify({
     m = await falar('boleto de luz 180,00 vence dia 25', 'vence');
     ok(m.e.salvos.length === 1 && m.e.salvos[0].kind === 'bill' && /-25$/.test(m.e.salvos[0].due_date), `${origem}: boleto com vencimento dito grava a conta a pagar`);
 
+    /* (3) Eco do prompt de transcrição: "não entendi", sem item no sino. */
+    m = await falar('Comando de voz em português do Brasil sobre um lançamento financeiro pessoal: gasto, receita, boleto ou compra.', 'eco');
+    ok(m.e.salvos.length === 0 && m.e.revisoes.length === 0 && m.e.falhas.join() === 'nao_entendi', `${origem}: eco do prompt vira "não entendi" (${JSON.stringify(m.e.revisoes.map((r) => r.titulo))} ${m.e.falhas.join()})`);
+
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
