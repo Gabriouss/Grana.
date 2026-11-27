@@ -1,10 +1,11 @@
 import {
+  CATEGORIES,
   CATEGORY_KEYWORDS,
   descricaoDoLancamento,
-  decidirCategoria,
   guessAmountFromText,
   guessCategoryFromText,
   guessTypeFromText,
+  mencionaCategoria,
   normalizarTexto,
   semNomeDaCategoria,
 } from './heuristics';
@@ -73,8 +74,7 @@ export function transcricaoTemNomeInformativo(
   // Antes de consultar as referências, uma categoria padrão dita já pode nomear a fala.
   const acaoDita = /\b(?:comprei|paguei|gastei|recebi|ganhei|vendi|entrou|lan[cç]a|anota|registra|boleto)\b/iu.test(texto);
   if (descricao === undefined && categoria === undefined && acaoDita) {
-    const { categoria: dita } = decidirCategoria(texto, null);
-    if (dita && dita.name !== 'Outros') return true;
+    if (CATEGORIES.some((c) => c.name !== 'Outros' && mencionaCategoria(texto, c.name))) return true;
   }
   const categoriaDaFala = categoria ?? guessCategoryFromText(texto).name;
   const textoSemDica = textoVozSemDicaDeCategoria(texto);

@@ -70,6 +70,8 @@ function carregarHeuristicaReal() {
   };
   return carregarLib('lib/heuristics.ts', real);
 }
+/* Funções puras que a tarefa chama desde o lote 8: reais, não dublês de valor fixo. */
+{ const real = carregarHeuristicaReal(); Object.assign(deps['./heuristics'], { mencionaCategoria: real.mencionaCategoria, normalizarTexto: real.normalizarTexto }); }
 const confiabilidadeReal = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/voz-confiabilidade.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },

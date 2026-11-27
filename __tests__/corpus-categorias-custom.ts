@@ -15,7 +15,7 @@
  * Roda: npx tsx __tests__/corpus-categorias-custom.ts
  */
 import * as path from 'path';
-import { guessCategoryFromText } from '../lib/heuristics';
+import { decidirCategoria, guessCategoryFromText } from '../lib/heuristics';
 import { corpoDaFuncao } from './extrair';
 
 /* CATEGORY_KEYWORDS/normalizarParaBusca/contemPalavra foram extraídas do
@@ -168,6 +168,41 @@ checar('"Mercado Livre" cai em Outros, não em Alimentação (chave mais especí
 checar('"mercado" sozinho continua Alimentação', guessCategoryFromText('mercado 80 reais').name, 'Alimentação');
 checar('"supermercado" continua Alimentação (não é ambíguo com nada em Outros)',
   guessCategoryFromText('supermercado 80 reais').name, 'Alimentação');
+
+/* ── Lote 8 (27/11/2026): categoria dita por inteiro vence na função comum ──
+   Ordem única em `decidirCategoria` e `guessCategoryFromText` (e espelho em
+   `_shared/interpretar-lancamento.ts`):
+   1. Categoria dita por inteiro (padrão ou personalizada, maior nome vence)
+   2. Apelido aprendido (`assistant_memory`)
+   3. Palavra-chave nativa (`CATEGORY_KEYWORDS`, maior comprimento)
+   4. Personalizada por palavra
+   5. Outros
+   `apelidos === null` permanece reservado para falha de leitura do banco. */
+{
+  const PETISCOS_LUA = { name: 'Petiscos da Lua', color: '#123456' };
+  const SAUDE_PET = { name: 'Saúde Pet', color: '#224466' };
+  const EXTRAS_LOTE8 = [PET, IGREJA, PETISCOS_LUA, SAUDE_PET];
+  const APELIDOS_LOTE8 = [{ chave: 'categoria:uber', valor: 'Lazer' }];
+
+  checar('lote 8: "uber 35 reais pet" vai para Pet (categoria dita vence keyword uber)',
+    guessCategoryFromText('uber 35 reais pet', EXTRAS_LOTE8).name, 'Pet');
+  checar('lote 8: "uber 35 reais pet" vence inclusive apelido ensinado de uber',
+    decidirCategoria('uber 35 reais pet', APELIDOS_LOTE8, EXTRAS_LOTE8).categoria?.name ?? null, 'Pet');
+  checar('lote 8: categoria dita não marca doApelido',
+    String(decidirCategoria('uber 35 reais pet', APELIDOS_LOTE8, EXTRAS_LOTE8).doApelido), 'false');
+  checar('lote 8: "Petiscos da Lua 18,99" vence keyword nativa "petiscos"',
+    guessCategoryFromText('Petiscos da Lua 18,99 no débito', EXTRAS_LOTE8).name, 'Petiscos da Lua');
+  checar('lote 8: categoria padrão dita ("lazer") vence keyword longa ("mercado livre")',
+    guessCategoryFromText('compra Mercado Livre 120 reais lazer', EXTRAS_LOTE8).name, 'Lazer');
+  checar('lote 8: maior nome de categoria dita vence ("Saúde Pet" sobre "Saúde" e "Pet")',
+    guessCategoryFromText('consulta 120 reais saude pet', EXTRAS_LOTE8).name, 'Saúde Pet');
+  checar('lote 8: sem categoria dita, apelido continua vencendo keyword nativa',
+    decidirCategoria('uber 35 reais', APELIDOS_LOTE8, EXTRAS_LOTE8).categoria?.name ?? null, 'Lazer');
+  checar('lote 8: apelidos === null continua significando falha de leitura quando nada foi dito',
+    decidirCategoria('uber 35 reais', null, EXTRAS_LOTE8).categoria?.name ?? null, null);
+  checar('lote 8: apelidos === null ainda aceita categoria dita por inteiro',
+    decidirCategoria('uber 35 reais pet', null, EXTRAS_LOTE8).categoria?.name ?? null, 'Pet');
+}
 
 console.log(`\n${total - falhas}/${total} checagens de categoria custom passaram — ${falhas} falhas`);
 if (falhas > 0) process.exit(1);
