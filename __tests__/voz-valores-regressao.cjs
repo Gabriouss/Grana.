@@ -103,6 +103,7 @@ for (const [frase, esperado] of [
   ['Pão um real', 1],
   ['Almoço vinte reais', 20],
   ['Mercado cento e vinte reais', 120],
+  ['Aluguel mil e quinhentos reais', 1500],
 ]) {
   assert.equal(precisaRevisarValorVoz(frase), false, 'valor cheio lança sozinho: ' + frase);
   // A tela de revisão do app lê por aqui: sem isto o campo voltaria a R$ 0,00.
@@ -114,7 +115,7 @@ for (const frase of [
   'Almoço 20',
   // Multiplicador falado: quem expande é a normalização, e "45 mil" já virou
   // R$ 1.000 neste repositório. A palavra "reais" não redime a família.
-  'Carro 45 mil reais', 'Aluguel mil e quinhentos reais',
+  'Carro 45 mil reais',
   // Duas quantias na mesma fala: escolher uma pelo "primeiro número" é palpite.
   'carteira Reserva 2,50 mercado 18 reais', 'Mercado 12,50 e farmácia 20 reais',
 ]) {
