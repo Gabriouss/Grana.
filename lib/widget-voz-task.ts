@@ -770,8 +770,8 @@ async function processar(
   contexto.transcricao = original;
   // A forma curta "cartão C6" preserva a intenção da heurística existente.
   let texto = original.replace(/\bcart[aã]o\b/giu, 'no cartão');
-  const boleto = heuristics.ehIntencaoBoleto(texto);
-  const lida = boleto ? null : dataDaFala(texto, referencia);
+  /* Conta a pagar pula a data da fala (lá ela é o vencimento), como antes de 50bf909e. */
+  const lida = heuristics.ehIntencaoBoleto(texto) ? null : dataDaFala(texto, referencia);
   const dataDoGasto = lida?.data ?? referencia.referencia;
   if (lida) texto = lida.textoSemData;
   const { fetchWallets } = await import('./wallets');
@@ -789,6 +789,8 @@ async function processar(
   const mencionaCarteira = heuristics.citaCarteira(texto);
   const textoFinanceiro = carteiraMencionada ? heuristics.limparReferenciaCarteira(texto, carteiraMencionada.name) : texto;
   texto = textoFinanceiro;
+  /* Decide sem o nome da carteira: "carteira Boleto" não é conta a pagar (cb6dcf38 fazia assim). */
+  const boleto = heuristics.ehIntencaoBoleto(texto);
   const credito = !boleto && heuristics.ehIntencaoCredito(texto);
   /* Independe de `credito`: "reembolso de 40 no crédito" não é intenção de compra,
      mas é entrada no cartão e vai à revisão (autor, 15/10/2026), como antes de 50bf909e. */
