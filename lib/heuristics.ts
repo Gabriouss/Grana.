@@ -547,8 +547,16 @@ export function entradaComIntencaoDeCredito(text: string, cards: CartaoBusca[]):
 
 export function citaCartaoComoForma(texto: string, cartoes: CartaoBusca[]): boolean {
   const alvo = normalizarParaBusca(texto);
-  return cartoes.some(({ name, bank }) => [name, bank].some((nome) => nome.trim() &&
-    ['no', 'na', 'pelo', 'pela'].some((preposicao) => contemPalavra(alvo, preposicao + ' ' + nome))));
+  if (cartoes.some(({ name, bank }) => [name, bank].some((nome) => nome.trim() &&
+    ['no', 'na', 'pelo', 'pela', 'via', 'em'].some((preposicao) => contemPalavra(alvo, preposicao + ' ' + nome))))) {
+    return true;
+  }
+  const cartao = matchCardByText(texto, cartoes);
+  if (!cartao) return false;
+  return [cartao.name, cartao.bank].some((nome) => {
+    const limpo = nome.trim();
+    return !!limpo && contemPalavra(alvo, limpo) && guessCategoryFromText(limpo).name === 'Outros';
+  });
 }
 
 function normalizarNomeCarteira(texto: string): string {
