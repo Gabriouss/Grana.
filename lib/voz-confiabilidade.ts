@@ -58,7 +58,11 @@ export function transcricaoTemNomeInformativo(
     .replace(/\b,?\s*categoria\b.*$/iu, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
-  if (!nome || /^(?:pagamento|pix recebido|lan[çc]amento por voz)$/iu.test(nome)) return false;
+  if (!nome) return false;
+  /* Nome gerado genérico ("Pagamento"...) só vale se a própria fala disser algo além de valor, forma de
+     pagamento, cartão e a dica de categoria: "paguei o boleto da internet 18,99 no pix" grava como em
+     9efd55f1; "145 reais categoria Outros" vai à revisão (cb6dcf38). */
+  const nomeGenerico = /^(?:pagamento|pix recebido|lan[çc]amento por voz)$/iu.test(nome);
 
   const genericos = new Set(['pix', 'credito', 'debito', 'cartao', 'categoria', 'dinheiro', 'compra']);
   if (genericos.has(nome)) return false;
@@ -85,6 +89,11 @@ export function transcricaoTemNomeInformativo(
     'no', 'na', 'em', 'via', 'do', 'da', 'de', 'dos', 'das', 'com',
     ...referencias,
   ]);
+  if (nomeGenerico) {
+    const vazias = new Set([...metadados, 'reais', 'real', 'r', 'centavos', 'o', 'a', 'e', 'os', 'as', 'um', 'uma'].map((p) => p.toLowerCase()));
+    return normalizarTexto(textoSemDica).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/)
+      .some((palavra) => palavra && !/^\d/u.test(palavra) && !vazias.has(palavra.toLowerCase()));
+  }
   return tokens.some((token) => !metadados.has(token));
 }
 
