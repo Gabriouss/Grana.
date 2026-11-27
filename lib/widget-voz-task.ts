@@ -773,7 +773,9 @@ async function processar(
   // A forma curta "cartão C6" preserva a intenção da heurística existente.
   let texto = original.replace(/\bcart[aã]o\b/giu, 'no cartão');
   // Em "estorno no Nubank", "no Nubank estorno" ou "estorno do Nubank", o cartão identifica crédito.
-  const estornoComForma = /\b(?:estorno|estornaram|reembolso|reembolsaram|devolu[cç][aã]o|devolveram)\b/iu.test(texto);
+  /* Pelo radical, toda a família: estorno, estornou, estornaram, estornando, reembolsou, devolveu... (achado A
+     do Lynx, 27/11). Com o cartão como sujeito ("Nubank me estornou 73"), também é dinheiro voltando ao cartão. */
+  const estornoComForma = /(?<![\p{L}\d])(?:estorn|reembols|devolv|devolu[cç])\p{L}*/iu.test(texto);
   const { fetchWallets } = await import('./wallets');
   let prazoReferencias: ReturnType<typeof setTimeout> | undefined;
   const [extras, carteiras, cartoesDisponiveis, apelidos] = await Promise.race([
