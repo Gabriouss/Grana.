@@ -203,6 +203,18 @@ if (require.main === module) (async () => {
     igual(m.e.avisos.filter((a) => a[0] === 'revisao').length, 1, source + ': revisão do Worker no sino tem aviso visível, sem repetir');
   }
 
+  /* Fala ao vivo do botão do app (com recibo): o app abre a janela pelo desfecho; nenhum aviso Android a mais. */
+  {
+    const mv = ambiente(); mv.arquivos.set('file:///captura.m4a', 'audio'); mv.e.transcript = 'mercado';
+    const naTela = [];
+    const aoVivo = { podeNotificar: async () => true, notificarRevisao: async (t) => { naTela.push(t); },
+      notificarSucesso: async () => {}, notificarFalha: async () => {}, notificarSalvoLocal: async () => {}, notificarPendenteOffline: async () => {} };
+    const desfecho = await mv.real('widget-voz-task').executarTarefa({ caminho: 'file:///captura.m4a', requestId: 'ao-vivo', userId: 'a', source: 'app' }, aoVivo);
+    ok(!!desfecho.revisaoNoSino, 'app ao vivo: o desfecho leva a revisão do sino para a janela');
+    igual((await mv.real('avisos-banco/caixa-voz').listarRevisoesVoz('a')).length, 1, 'app ao vivo: um item no sino');
+    igual(mv.e.avisos.filter((x) => x[0] === 'revisao').length, 0, 'app ao vivo: sem aviso Android duplicado');
+  }
+
   /* Recusa definitiva do servidor na fila financeira, Worker sem UI: aviso nas duas origens (Lynx P3 nº3). */
   for (const source of ['app', 'widget']) {
     let mr = ambiente(); mr.e.rede = false;
