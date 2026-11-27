@@ -236,6 +236,14 @@ const resumo = (m) => JSON.stringify({
     ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'in' && m.e.salvos[0].payment_method === 'debit', origem + ': entrada no débito grava com direção de entrada');
     m = await falar('paguei 50 reais da padaria no débito', 'saida-debito');
     ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'out' && m.e.salvos[0].payment_method === 'debit', origem + ': pagamento no débito continua saída');
+
+    /* Lote 6.2: entrada no cartão vai para revisão mesmo que só o nome do cartão tenha sido dito. */
+    for (const [n, frase] of ['estorno de 73 reais da loja do Zé no Nubank alimentação', 'reembolso de 40 reais da farmácia no C6', 'reembolso de 40 reais da farmácia no cartão C6'].entries()) {
+      m = await falar(frase, 'estorno' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes.length === 1 && m.e.revisoes[0].titulo === 'Não consegui salvar', origem + ': estorno no cartão vai ao sino sem RPC (' + frase + ')');
+    }
+    m = await falar('reembolso de 40 reais da farmácia no pix', 'estorno-pix');
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'in' && m.e.salvos[0].payment_method === 'pix', origem + ': reembolso em pix continua entrada no caixa');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */

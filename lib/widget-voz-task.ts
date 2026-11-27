@@ -776,10 +776,12 @@ async function processar(
   const lida = heuristics.ehIntencaoBoleto(texto) ? null : dataDaFala(texto, referencia);
   const dataDoGasto = lida?.data ?? referencia.referencia;
   if (lida) texto = lida.textoSemData;
+  // Em "estorno no Nubank", a forma é o próprio nome do cartão.
+  const estornoComForma = /\b(?:estorno|estornaram|reembolso|reembolsaram|devolu[cç][aã]o|devolveram)\b.*\b(?:no|na|pelo|pela)\s+(?!(?:pix|d[ée]bito|dinheiro|esp[ée]cie|carteira|conta)\b)/iu.test(texto);
   const { fetchWallets } = await import('./wallets');
   let prazoReferencias: ReturnType<typeof setTimeout> | undefined;
   const [extras, carteiras, cartoesDisponiveis, apelidos] = await Promise.race([
-    Promise.all([categoriasDaPessoa(data), fetchWallets(), heuristics.ehIntencaoCredito(texto) ? data.fetchCreditCards() : Promise.resolve([]), apelidosDaPessoa(data)]),
+    Promise.all([categoriasDaPessoa(data), fetchWallets(), (heuristics.ehIntencaoCredito(texto) || estornoComForma) ? data.fetchCreditCards() : Promise.resolve([]), apelidosDaPessoa(data)]),
     new Promise<never>((_, reject) => {
       prazoReferencias = setTimeout(() => reject(new VozPendenteOffline('timeout ao carregar referências', 'demorou')), 8_000);
     }),
@@ -796,7 +798,8 @@ async function processar(
   const credito = !boleto && heuristics.ehIntencaoCredito(texto);
   /* Independe de `credito`: "reembolso de 40 no crédito" não é intenção de compra,
      mas é entrada no cartão e vai à revisão (autor, 15/10/2026), como antes de 50bf909e. */
-  const entradaNoCredito = !boleto && heuristics.entradaComIntencaoDeCredito(texto, cartoesDisponiveis);
+  const entradaNoCredito = !boleto && (heuristics.entradaComIntencaoDeCredito(texto, cartoesDisponiveis) ||
+    (estornoComForma && heuristics.citaCartaoComoForma(texto, cartoesDisponiveis)));
   const valor = confiabilidade.valorDaFalaVoz(texto);
   const valorSeguro = !confiabilidade.precisaRevisarValorVoz(texto);
   const formaPagamento = heuristics.parseFormaPagamento(texto);

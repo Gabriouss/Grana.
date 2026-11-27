@@ -545,6 +545,12 @@ export function entradaComIntencaoDeCredito(text: string, cards: CartaoBusca[]):
   return guessTypeFromText(cartao ? limparReferenciaCartao(text, cartao) : text) === 'in';
 }
 
+export function citaCartaoComoForma(texto: string, cartoes: CartaoBusca[]): boolean {
+  const alvo = normalizarParaBusca(texto);
+  return cartoes.some(({ name, bank }) => [name, bank].some((nome) => nome.trim() &&
+    ['no', 'na', 'pelo', 'pela'].some((preposicao) => contemPalavra(alvo, preposicao + ' ' + nome))));
+}
+
 function normalizarNomeCarteira(texto: string): string {
   return normalizarParaBusca(texto)
     .normalize('NFD')
