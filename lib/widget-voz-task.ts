@@ -813,11 +813,8 @@ async function processar(
     ? heuristics.matchCardByText(texto, cartoesDaCarteira) ?? heuristics.matchCardByText(texto, cartoesDisponiveis)
     : null;
   const textoDaCategoria = heuristics.textoDaCategoria(texto, cartoesDisponiveis, carteira?.id);
-  // Com o nome da categoria dito, a escolha da pessoa vem antes dos palpites.
-  const { categoria: categoriaDita } = heuristics.decidirCategoria(textoDaCategoria, null, extras);
-  const { categoria, doApelido } = categoriaDita
-    ? { categoria: categoriaDita, doApelido: false }
-    : heuristics.decidirCategoria(textoDaCategoria, apelidos, extras);
+  const { categoria, doApelido } = heuristics.decidirCategoria(textoDaCategoria, apelidos, extras);
+  const categoriaFoiDita = !!categoria && heuristics.mencionaCategoria(textoDaCategoria, categoria.name);
   const categoriaReconhecida = categoria &&
     (categoria.name !== 'Outros' || doApelido || heuristics.mencionaCategoriaOutros(textoDaCategoria));
   // "No débito" diz como o dinheiro foi movimentado, mesmo quando é entrada.
@@ -826,13 +823,13 @@ async function processar(
   const tipo = tipoMencionado ?? 'out';
   const textoParaDescricao = confiabilidade.textoVozSemDicaDeCategoria(texto);
   // No boleto, tirar a categoria primeiro deixa o valor no fim do trecho do nome.
-  const textoDoNome = boleto && categoriaDita ? heuristics.semNomeDaCategoria(textoParaDescricao, categoriaDita.name) : textoParaDescricao;
+  const textoDoNome = boleto && categoriaFoiDita && categoria ? heuristics.semNomeDaCategoria(textoParaDescricao, categoria.name) : textoParaDescricao;
   const nomeDaFala = heuristics.descricaoDoLancamento(textoDoNome, tipo, cartaoMencionado ?? undefined);
   const descricaoLida = (nomeDaFala && categoriaReconhecida ? heuristics.semNomeDaCategoria(nomeDaFala, categoria.name) : nomeDaFala) || 'Lançamento por voz';
   const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(boleto ? textoSemVencimento : texto, descricaoLida, categoriaReconhecida ? categoria.name : 'Outros');
   // Repetir o meio de pagamento sem nome é sinal de transcrição parcial.
   const creditoRepetido = credito && (texto.match(/\b(?:cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\b/giu)?.length ?? 0) > 1;
-  const descricaoDaCategoria = creditoRepetido || categoriaDita?.name === 'Outros' ? undefined : categoriaDita?.name;
+  const descricaoDaCategoria = !categoriaFoiDita || creditoRepetido || categoria?.name === 'Outros' ? undefined : categoria?.name;
   const descricao = nomeInformativo ? descricaoLida : descricaoDaCategoria;
 
   contexto.rascunho = {

@@ -458,7 +458,20 @@ export function guessCategoryFromText(
   text: string,
   extras: { name: string; color: string }[] = []
 ): { name: string; color: string } {
-  const alvo = normalizarParaBusca(semValorMonetario(text));
+  const semValor = semValorMonetario(text);
+  const chave = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\d]+/gu, ' ').trim();
+  const alvoNome = ` ${chave(semValor)} `;
+  let dita: { name: string; color: string } | null = null;
+  for (const c of [...extras, ...CATEGORIES]) {
+    const nome = chave(c.name);
+    if (nome && alvoNome.includes(` ${nome} `) && (!dita || nome.length > chave(dita.name).length)) {
+      dita = { name: c.name, color: c.color };
+    }
+  }
+  if (dita) return dita;
+
+  const alvo = normalizarParaBusca(semValor);
   let bestName: string | null = null;
   /* Não para na primeira categoria com QUALQUER palavra batendo: uma
      palavra-chave curta e genérica ("mercado", em Alimentação) vencia uma
@@ -1002,17 +1015,17 @@ export function decidirCategoria(
   apelidos: { chave: string; valor: string }[] | null,
   extras: { name: string; color: string }[] = []
 ): { categoria: { name: string; color: string } | null; doApelido: boolean } {
-  if (apelidos === null) {
-    const chave = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-      .replace(/[^\p{L}\d]+/gu, ' ').trim();
-    const alvo = ` ${chave(text)} `;
-    let dita: { name: string; color: string } | null = null;
-    for (const c of [...extras, ...CATEGORIES]) {
-      const nome = chave(c.name);
-      if (nome && alvo.includes(` ${nome} `) && (!dita || nome.length > chave(dita.name).length)) {
-        dita = { name: c.name, color: c.color };
-      }
+  const chave = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\d]+/gu, ' ').trim();
+  const alvo = ` ${chave(semValorMonetario(text))} `;
+  let dita: { name: string; color: string } | null = null;
+  for (const c of [...extras, ...CATEGORIES]) {
+    const nome = chave(c.name);
+    if (nome && alvo.includes(` ${nome} `) && (!dita || nome.length > chave(dita.name).length)) {
+      dita = { name: c.name, color: c.color };
     }
+  }
+  if (dita || apelidos === null) {
     return { categoria: dita, doApelido: false };
   }
   const doApelido = categoriaPorApelido(text, apelidos, extras);

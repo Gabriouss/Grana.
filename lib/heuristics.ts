@@ -1,4 +1,6 @@
 import { CATEGORIES, type TxType } from './types';
+// A voz confere a categoria dita contra a mesma lista (lib/voz-confiabilidade.ts).
+export { CATEGORIES };
 import { parseAmount, todayISO } from './format';
 import { LIMITS } from './limits';
 
@@ -771,16 +773,28 @@ export function parseRecorrencia(text: string): boolean {
 }
 
 /* `extras` são as categorias que o usuário criou no gerenciador do app
-   (fetchCategories(), filtradas por `!is_default`) — sem isso, colar
-   comprovante/escanear nota nunca reconhecia uma categoria custom, só as 9
-   fixas. Cópia da mesma extensão em supabase/functions/whatsapp-webhook —
-   ver o comentário completo lá sobre por que as 9 fixas continuam checadas
-   primeiro. */
+   (fetchCategories(), filtradas por `!is_default`). Ordem única de precedência
+   (lote 8, 27/11/2026): nome completo da categoria dito (padrão ou criada pela
+   pessoa, maior nome vence) -> palavra-chave nativa (maior comprimento) ->
+   categoria criada por palavra -> Outros. */
 export function guessCategoryFromText(
   text: string,
   extras: { name: string; color: string }[] = []
 ): { name: string; color: string } {
-  const alvo = normalizarParaBusca(semValorMonetario(text));
+  const semValor = semValorMonetario(text);
+  const chave = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\d]+/gu, ' ').trim();
+  const alvoNome = ` ${chave(semValor)} `;
+  let dita: { name: string; color: string } | null = null;
+  for (const c of [...extras, ...CATEGORIES]) {
+    const nome = chave(c.name);
+    if (nome && alvoNome.includes(` ${nome} `) && (!dita || nome.length > chave(dita.name).length)) {
+      dita = { name: c.name, color: c.color };
+    }
+  }
+  if (dita) return dita;
+
+  const alvo = normalizarParaBusca(semValor);
   let bestName: string | null = null;
   /* Não para na primeira categoria com QUALQUER palavra batendo: uma
      palavra-chave curta e genérica ("mercado", em Alimentação) vencia uma
@@ -833,6 +847,14 @@ export function categoriaReconhecida(
 /** Na voz, a palavra inteira confirma o palpite em "Outros". */
 export function mencionaCategoriaOutros(text: string): boolean {
   return contemPalavra(normalizarParaBusca(text), 'Outros');
+}
+
+/** Confirma se o nome completo da categoria aparece na fala (sem valor monetário). */
+export function mencionaCategoria(text: string, nomeCategoria: string): boolean {
+  const chave = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\d]+/gu, ' ').trim();
+  const nome = chave(nomeCategoria);
+  return !!nome && ` ${chave(semValorMonetario(text))} `.includes(` ${nome} `);
 }
 
 /** A categoria que a pessoa deixou marcada na tela, pelo nome exato, ou
@@ -1369,17 +1391,17 @@ export function decidirCategoria(
   apelidos: { chave: string; valor: string }[] | null,
   extras: { name: string; color: string }[] = []
 ): { categoria: { name: string; color: string } | null; doApelido: boolean } {
-  if (apelidos === null) {
-    const chave = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-      .replace(/[^\p{L}\d]+/gu, ' ').trim();
-    const alvo = ` ${chave(text)} `;
-    let dita: { name: string; color: string } | null = null;
-    for (const c of [...extras, ...CATEGORIES]) {
-      const nome = chave(c.name);
-      if (nome && alvo.includes(` ${nome} `) && (!dita || nome.length > chave(dita.name).length)) {
-        dita = { name: c.name, color: c.color };
-      }
+  const chave = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\d]+/gu, ' ').trim();
+  const alvo = ` ${chave(semValorMonetario(text))} `;
+  let dita: { name: string; color: string } | null = null;
+  for (const c of [...extras, ...CATEGORIES]) {
+    const nome = chave(c.name);
+    if (nome && alvo.includes(` ${nome} `) && (!dita || nome.length > chave(dita.name).length)) {
+      dita = { name: c.name, color: c.color };
     }
+  }
+  if (dita || apelidos === null) {
     return { categoria: dita, doApelido: false };
   }
   const doApelido = categoriaPorApelido(text, apelidos, extras);
