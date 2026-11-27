@@ -8,7 +8,14 @@ const fixture = path.join(__dirname, 'native/receiver-falhas');
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'grana-receiver-falhas-'));
 const java = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', process.platform === 'win32' ? 'java.exe' : 'java') : 'java';
 const cache = path.join(process.env.GRADLE_USER_HOME || path.join(os.homedir(), '.gradle'), 'caches/modules-2/files-2.1');
+// O próprio Gradle distribui o compilador Kotlin quando o cache Maven está vazio.
+const kotlinDoGradle = process.env.GRANA_FOCAL_KOTLIN_LIB;
 function jar(group, artifact) {
+  if (kotlinDoGradle) {
+    const nome = fs.readdirSync(kotlinDoGradle).find(file => file.startsWith(artifact + '-') && /-\d.*\.jar$/.test(file));
+    if (!nome) throw Error('JAR ausente no Gradle local: ' + artifact);
+    return path.join(kotlinDoGradle, nome);
+  }
   function scan(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }))) {
       const file = path.join(dir, e.name);
@@ -32,6 +39,7 @@ try {
   assert.equal(resources.grana_voice_canal, 'Lançamento por voz');
   assert.equal(resources.grana_voice_interrompida_titulo, 'O microfone foi interrompido');
   assert.equal(resources.grana_voice_interrompida_texto, 'Nada foi lançado. Toque no microfone e repita a fala.');
+  assert.equal(resources.grana_voice_abrir_app_falha, 'Abra o Grana. para conferir o lançamento por voz.');
   const files = fs.readdirSync(fixture).filter(name => name.endsWith('.kt')).map(name => {
     let text = fs.readFileSync(path.join(fixture, name), 'utf8');
     if (name === 'Boundaries.kt') {
@@ -44,7 +52,7 @@ try {
   const compiler = [jar('org.jetbrains.kotlin', 'kotlin-compiler-embeddable'), std,
     jar('org.jetbrains.kotlin', 'kotlin-script-runtime'), jar('org.jetbrains.kotlin', 'kotlin-reflect'),
     jar('org.jetbrains.kotlin', 'kotlin-daemon-embeddable'), jar('org.jetbrains.kotlinx', 'kotlinx-coroutines-core-jvm'),
-    jar('org.jetbrains.intellij.deps', 'trove4j'), jar('org.jetbrains', 'annotations')];
+    ...(kotlinDoGradle ? [] : [jar('org.jetbrains.intellij.deps', 'trove4j')]), jar('org.jetbrains', 'annotations')];
   const output = path.join(base, 'classes');
   const sources = ['GranaVoiceWidgetProvider.kt', 'EstadoWidget.kt', 'VoiceCaptureReceipt.kt'].map(name => path.join(source, name));
   let r = cp.spawnSync(java, ['-Xmx192m', '-cp', compiler.join(path.delimiter), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',

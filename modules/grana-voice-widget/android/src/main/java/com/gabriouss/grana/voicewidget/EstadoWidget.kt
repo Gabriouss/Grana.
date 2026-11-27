@@ -42,6 +42,8 @@ object EstadoWidget {
   private val processoAtual = UUID.randomUUID().toString()
   internal const val PREPARACAO_MAX_MS = 60_000L
   internal const val CAPTURA_MAX_MS = 25_000L
+  // Mesmo teto da ponte GranaVoiceHeadlessService.
+  internal const val PROCESSAMENTO_MAX_MS = 120_000L
 
   @Synchronized
   fun preparar(context: Context, requestId: String, agora: Long = System.currentTimeMillis()) {
@@ -90,6 +92,24 @@ object EstadoWidget {
     definir(context, REPETIR)
     VoiceCaptureReceipt.publicar(context, R.string.grana_voice_interrompida_titulo, R.string.grana_voice_interrompida_texto)
     return true
+  }
+
+  internal data class EstadoParaToque(val estado: String, val abreApp: Boolean)
+
+  @Synchronized
+  internal fun estadoParaToque(context: Context): EstadoParaToque {
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val estado = prefs.getString(CHAVE_ESTADO, OCIOSO) ?: OCIOSO
+    val abreApp = when (estado) {
+      PENDENTE, ATENCAO -> true
+      PROCESSANDO -> {
+        val desde = prefs.getLong(CHAVE_DESDE, 0)
+        val idade = System.currentTimeMillis() - desde
+        desde <= 0 || idade !in 0 until PROCESSAMENTO_MAX_MS
+      }
+      else -> false
+    }
+    return EstadoParaToque(estado, abreApp)
   }
 
   fun atual(context: Context): String =

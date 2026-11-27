@@ -429,9 +429,13 @@ function falaNova(id, source, extras = {}) {
   if (rodar(6)) {
     limparAparelho();
     const p = novoProcesso();
-    const kotlin = fs.readFileSync(path.join(root, 'modules/grana-voice-widget/android/src/main/java/com/gabriouss/grana/voicewidget/GranaVoiceHeadlessService.kt'), 'utf8');
+    const fontesDoWidget = path.join(root, 'modules/grana-voice-widget/android/src/main/java/com/gabriouss/grana/voicewidget');
+    const kotlin = fs.readFileSync(path.join(fontesDoWidget, 'GranaVoiceHeadlessService.kt'), 'utf8');
     const tetoAndroid = Number(/"GranaVoiceTask",[\s\S]*?(\d[\d_]*),/.exec(kotlin)[1].replace(/_/g, ''));
     assert.equal(tetoAndroid, 120_000, 'o teto da tarefa headless continua 120 s');
+    const estadoKotlin = fs.readFileSync(path.join(fontesDoWidget, 'EstadoWidget.kt'), 'utf8');
+    const prazoDoToque = Number(/PROCESSAMENTO_MAX_MS = (\d[\d_]*)L/.exec(estadoKotlin)[1].replace(/_/g, ''));
+    assert.equal(prazoDoToque, tetoAndroid, 'o toque em Processando abre o app a partir do teto headless');
     assert.ok(Number.isFinite(p.tarefa.PRAZO_TOTAL_TAREFA_MS), 'existe um prazo total da tarefa');
     assert.ok(tetoAndroid - p.tarefa.PRAZO_TOTAL_TAREFA_MS >= 15_000, 'sobram pelo menos 15 s para guardar, notificar e limpar');
 

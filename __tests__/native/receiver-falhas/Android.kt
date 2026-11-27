@@ -5,6 +5,9 @@ open class Context {
   val packageManager=PackageManager()
   val prefs=SharedPreferences()
   val starts=mutableListOf<Intent>()
+  val launches=mutableListOf<Intent>()
+  val toasts=mutableListOf<Int>()
+  var failLaunch=false
   val notifications=NotificationManager()
   var startAttempts=0
   var failStart=false
@@ -17,10 +20,14 @@ open class Context {
   fun getSystemService(name:String):Any=notifications
   fun startForegroundService(i:Intent):Any? { startAttempts++; if(failStart) error("FGS unavailable"); starts.add(i); return null }
   fun startService(i:Intent):Any?=startForegroundService(i)
+  fun startActivity(i:Intent) { if(failLaunch) error("activity unavailable"); launches.add(i) }
   init { prefs.owner=this }
   companion object { const val MODE_PRIVATE=0; const val NOTIFICATION_SERVICE="notification" }
 }
-class PackageManager { fun getLaunchIntentForPackage(name:String):Intent?=Intent() }
+class PackageManager {
+  var hasLauncher=true
+  fun getLaunchIntentForPackage(name:String):Intent?=if(hasLauncher) Intent().setAction("launch-app") else null
+}
 class ComponentName(packageName:String,name:String)
 class Intent() {
   constructor(context:Context,target:Class<*>):this()
@@ -29,7 +36,8 @@ class Intent() {
   fun setAction(value:String)=apply { action=value }
   fun putExtra(key:String,value:String)=apply { extras[key]=value }
   fun putExtra(key:String,value:Int)=apply { extras[key]=value }
-  fun addFlags(flags:Int)=this
+  var flags=0
+  fun addFlags(flags:Int)=apply { this.flags=this.flags or flags }
   companion object { const val FLAG_ACTIVITY_NEW_TASK=1; const val FLAG_ACTIVITY_CLEAR_TOP=2 }
 }
 class SharedPreferences {

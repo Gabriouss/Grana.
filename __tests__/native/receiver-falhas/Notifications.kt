@@ -1,11 +1,11 @@
 ﻿package android.app
 import android.content.*
 import android.os.Build
-class PendingIntent {
+class PendingIntent(val kind:String,val intent:Intent) {
   companion object {
     const val FLAG_UPDATE_CURRENT=1; const val FLAG_IMMUTABLE=2
-    fun getBroadcast(c:Context,id:Int,i:Intent,flags:Int)=PendingIntent()
-    fun getActivity(c:Context,id:Int,i:Intent,flags:Int)=PendingIntent()
+    fun getBroadcast(c:Context,id:Int,i:Intent,flags:Int)=PendingIntent("broadcast",i)
+    fun getActivity(c:Context,id:Int,i:Intent,flags:Int)=PendingIntent("activity",i)
   }
 }
 class NotificationChannel(val id:String,name:String,importance:Int) { fun setShowBadge(value:Boolean) {} }

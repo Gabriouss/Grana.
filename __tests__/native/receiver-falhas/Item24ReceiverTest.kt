@@ -9,9 +9,11 @@ fun main() {
   val failures=mutableListOf<String>()
   fun expect(label:String,value:Boolean) { checks++; if(!value) failures.add(label) }
   fun fresh():Context { AppWidgetManager.current=AppWidgetManager(); Log.errors.clear(); return Context() }
-  fun touch(c:Context):Throwable?=try {
-    GranaVoiceWidgetProvider().onReceive(c,Intent().setAction(GranaVoiceWidgetProvider.ACAO_TOQUE)); null
+  fun touch(c:Context,intent:Intent=Intent().setAction(GranaVoiceWidgetProvider.ACAO_TOQUE)):Throwable?=try {
+    GranaVoiceWidgetProvider().onReceive(c,intent); null
   } catch(e:Throwable) { e }
+  fun click()=AppWidgetManager.current.updates.last().click
+  fun stamp(c:Context,desde:Long) { c.prefs.edit().putLong("estadoDesde",desde).apply() }
   for(sdk in listOf(25,33)) {
     Build.VERSION.SDK_INT=sdk
     val c=fresh()
@@ -52,9 +54,62 @@ fun main() {
     expect("ouvindo envia encerrar",c.starts.singleOrNull()?.action==GranaVoiceCaptureService.ACAO_ENCERRAR)
     expect("ouvindo sem recibo erro",c.notifications.attempts==0)
   }
-  for(state in listOf(EstadoWidget.PREPARANDO,EstadoWidget.PROCESSANDO,EstadoWidget.PENDENTE)) {
+  for(state in listOf(EstadoWidget.PREPARANDO,EstadoWidget.PROCESSANDO)) {
     val c=fresh(); EstadoWidget.preparar(c,"busy"); EstadoWidget.definir(c,state); c.commits=0
-    expect("$state ignora toque",touch(c)==null && c.starts.isEmpty() && c.commits==0 && c.notifications.attempts==0)
+    expect("$state atual fica ocupado",touch(c)==null && c.starts.isEmpty() && c.launches.isEmpty() && c.commits==0)
+  }
+  for(state in listOf(EstadoWidget.PENDENTE,EstadoWidget.ATENCAO)) {
+    val c=fresh(); EstadoWidget.preparar(c,"guardada"); EstadoWidget.definir(c,state); c.commits=0
+    val pending=click()
+    expect("$state vincula Activity do app",pending?.kind=="activity" && pending.intent.action=="launch-app")
+    expect("$state toque de desenho antigo abre app",touch(c)==null && c.launches.singleOrNull()?.action=="launch-app")
+    expect("$state preserva request e estado",c.starts.isEmpty() && c.commits==0 &&
+      EstadoWidget.atual(c)==state && EstadoWidget.pertenceACaptura(c,"guardada"))
+  }
+  run {
+    val c=fresh(); EstadoWidget.preparar(c,"guardada"); EstadoWidget.definir(c,EstadoWidget.PROCESSANDO); c.commits=0
+    val antigo=click()!!.intent
+    stamp(c,System.currentTimeMillis()-119_000L)
+    expect("processando antes do limite espera",touch(c,antigo)==null && c.launches.isEmpty())
+    stamp(c,System.currentTimeMillis()-120_000L)
+    expect("processando no limite abre no primeiro toque sem redesenho",touch(c,antigo)==null &&
+      c.launches.singleOrNull()?.action=="launch-app")
+    EstadoWidget.redesenhar(c)
+    expect("processando vencido vincula Activity em novo desenho",click()?.kind=="activity")
+    expect("processando vencido preserva estado, pedido e captura",c.starts.isEmpty() && c.commits==0 &&
+      EstadoWidget.atual(c)==EstadoWidget.PROCESSANDO && EstadoWidget.pertenceACaptura(c,"guardada"))
+    EstadoWidget.definir(c,EstadoWidget.OCIOSO)
+    expect("toque de processamento antigo apos conclusao so abre",touch(c,antigo)==null &&
+      c.launches.size==2 && c.starts.isEmpty() && c.commits==0)
+    EstadoWidget.preparar(c,"nova-fala"); EstadoWidget.definir(c,EstadoWidget.OUVINDO)
+    expect("toque de processamento antigo nao encerra captura nova",touch(c,antigo)==null &&
+      c.starts.isEmpty() && EstadoWidget.pertenceACaptura(c,"nova-fala"))
+  }
+  run {
+    val c=fresh(); EstadoWidget.preparar(c,"guardada"); EstadoWidget.definir(c,EstadoWidget.PROCESSANDO); c.commits=0
+    val pendente=click()!!.intent
+    c.failPrefs=true
+    expect("toque de conferencia ainda abre com falha na leitura",touch(c,pendente)==null &&
+      c.launches.singleOrNull()?.action=="launch-app")
+    c.failPrefs=false
+    expect("falha na leitura preserva processamento e pedido",c.starts.isEmpty() && c.commits==0 &&
+      c.notifications.attempts==0 && EstadoWidget.atual(c)==EstadoWidget.PROCESSANDO &&
+      EstadoWidget.pertenceACaptura(c,"guardada"))
+  }
+  for (caso in listOf("sem-carimbo","relogio-recuou")) {
+    val c=fresh(); EstadoWidget.preparar(c,"guardada"); EstadoWidget.definir(c,EstadoWidget.PROCESSANDO); c.commits=0
+    stamp(c,if(caso=="sem-carimbo") 0L else System.currentTimeMillis()+60_000L)
+    expect("$caso nunca vira espera indefinida",touch(c)==null && c.launches.size==1 && c.starts.isEmpty() && c.commits==0)
+  }
+  for (semLauncher in listOf(true,false)) {
+    val c=fresh(); EstadoWidget.preparar(c,"guardada"); EstadoWidget.definir(c,EstadoWidget.PENDENTE); c.commits=0
+    c.packageManager.hasLauncher=!semLauncher
+    c.failLaunch=!semLauncher
+    expect("falha de abertura tem aviso visivel $semLauncher",touch(c)==null &&
+      c.toasts==listOf(R.string.grana_voice_abrir_app_falha))
+    expect("falha de abertura preserva fala $semLauncher",c.starts.isEmpty() && c.commits==0 &&
+      c.notifications.attempts==0 && EstadoWidget.atual(c)==EstadoWidget.PENDENTE &&
+      EstadoWidget.pertenceACaptura(c,"guardada"))
   }
   run {
     val c=fresh(); c.failPrefs=true

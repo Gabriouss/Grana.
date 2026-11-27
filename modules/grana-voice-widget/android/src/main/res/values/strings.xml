@@ -11,6 +11,7 @@
   <string name="grana_voice_processando">Lançando…</string>
   <string name="grana_voice_atencao">Toque para revisar</string>
   <string name="grana_voice_atencao_desc">O lançamento por voz precisa da sua atenção. Toque para abrir o Grana.</string>
+  <string name="grana_voice_abrir_app_falha">Abra o Grana. para conferir o lançamento por voz.</string>
   <string name="grana_voice_canal">Lançamento por voz</string>
   <string name="grana_voice_gravando_titulo">Grana. está ouvindo</string>
   <string name="grana_voice_gravando_texto">Fale o lançamento. Toque no widget para encerrar.</string>

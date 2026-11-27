@@ -78,8 +78,12 @@ const sync = m => m.real('voice-operations').sincronizarOperacoesVoz();
   eq(m.e.estado,'pendente','envio app falho preserva estado');eq(m.e.avisos.length,0,'não há falso sucesso');
   await m.worker('sync-app');eq(m.e.acks.at(-1)[1],'tentar_novamente','Worker falho pede retry');
   eq(m.banco.size,0,'tentativas offline não gravam');
-  m.e.rede=true;eq((await sync(m)).sincronizadas,1,'reconexão conclui');
-  await m.worker('sync-app');eq(m.banco.size,1,'reconexão e Worker tardio não duplicam');
+  const antesDaReconexao=m.e.chamadas.length;
+  m.e.rede=true;
+  await Promise.all([sync(m),m.worker('sync-app')]);
+  await m.worker('sync-app');
+  eq(m.banco.size,1,'app aberto e Worker na reconexão gravam a mesma intenção uma vez');
+  eq(m.e.chamadas.slice(antesDaReconexao).map(({args})=>args.p_request_id),['sync-app'],'uma RPC com o mesmo pedido após rede voltar');
   eq(m.e.estado,'ocioso','reconexão reconcilia a intenção');eq(m.e.avisos.length,1,'um recibo após reconexão');
 
   // Conta B nunca consome operação de A, nem o Worker de A altera captura B.

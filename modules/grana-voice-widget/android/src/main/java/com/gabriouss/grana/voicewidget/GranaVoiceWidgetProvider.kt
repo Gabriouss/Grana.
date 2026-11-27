@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.widget.RemoteViews
+import android.widget.Toast
 import java.util.UUID
 
 /**
@@ -21,9 +22,10 @@ class GranaVoiceWidgetProvider : AppWidgetProvider() {
 
   companion object {
     const val ACAO_TOQUE = "com.gabriouss.grana.voicewidget.TOQUE"
+    private const val ACAO_CONFERIR = "com.gabriouss.grana.voicewidget.CONFERIR"
 
     fun desenhar(context: Context, manager: AppWidgetManager, ids: IntArray) {
-      val estado = EstadoWidget.atual(context)
+      val (estado, abreApp) = EstadoWidget.estadoParaToque(context)
       for (id in ids) {
         val views = RemoteViews(context.packageName, R.layout.grana_voice_widget)
 
@@ -71,26 +73,21 @@ class GranaVoiceWidgetProvider : AppWidgetProvider() {
           }
         }
 
-        when (estado) {
-          /* Em atenção o toque ABRE O APP, não o microfone: falta uma
-             permissão, e permissão só se resolve numa tela. Abrir o microfone
-             aqui daria a terceira gravação perdida seguida. */
-          EstadoWidget.ATENCAO -> {
-            val abrir = pendingDeAbrirApp(context, id)
-            if (abrir != null) views.setOnClickPendingIntent(R.id.grana_voice_raiz, abrir)
-          }
-          else -> views.setOnClickPendingIntent(R.id.grana_voice_raiz, pendingDeToque(context, id))
-        }
+        // O toque emitido enquanto processa só pode conferir, mesmo que chegue depois do ACK.
+        val abrir = if (abreApp) pendingDeAbrirApp(context, id) else null
+        val toque = abrir ?: pendingDeToque(context, id, abreApp || estado == EstadoWidget.PROCESSANDO)
+        views.setOnClickPendingIntent(R.id.grana_voice_raiz, toque)
 
         manager.updateAppWidget(id, views)
       }
     }
 
-    /** Abre a tela inicial do próprio app. `null` se o launcher não expuser
-     *  intent de abertura — nesse caso o widget fica só informativo. */
+    private fun intentDeAbrirApp(context: Context): Intent? =
+      context.packageManager.getLaunchIntentForPackage(context.packageName)
+        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
     private fun pendingDeAbrirApp(context: Context, widgetId: Int): PendingIntent? {
-      val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
-      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      val intent = intentDeAbrirApp(context) ?: return null
       var flags = PendingIntent.FLAG_UPDATE_CURRENT
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags = flags or PendingIntent.FLAG_IMMUTABLE
       /* requestCode deslocado pra não colidir com o PendingIntent de toque
@@ -98,9 +95,9 @@ class GranaVoiceWidgetProvider : AppWidgetProvider() {
       return PendingIntent.getActivity(context, 100_000 + widgetId, intent, flags)
     }
 
-    private fun pendingDeToque(context: Context, widgetId: Int): PendingIntent {
+    private fun pendingDeToque(context: Context, widgetId: Int, conferir: Boolean): PendingIntent {
       val intent = Intent(context, GranaVoiceWidgetProvider::class.java).apply {
-        action = ACAO_TOQUE
+        action = if (conferir) ACAO_CONFERIR else ACAO_TOQUE
         /* Um requestCode por widget: sem isto, duas instâncias do widget na
            tela compartilhariam o mesmo PendingIntent e a segunda sobrescreveria
            os extras da primeira. */
@@ -118,17 +115,20 @@ class GranaVoiceWidgetProvider : AppWidgetProvider() {
 
   override fun onReceive(context: Context, intent: Intent) {
     super.onReceive(context, intent)
-    if (intent.action != ACAO_TOQUE) return
+    val acao = intent.action
+    if (acao != ACAO_TOQUE && acao != ACAO_CONFERIR) return
 
     try {
-      EstadoWidget.recuperarCapturaInterrompida(context)
-
-      // O trabalho já está duravelmente agendado. Um toque não abre Activity
-      // nem grava de novo o gasto cujo desfecho ainda não se conhece.
-      if (EstadoWidget.atual(context) in setOf(EstadoWidget.PREPARANDO, EstadoWidget.PROCESSANDO, EstadoWidget.PENDENTE)) return
+      if (acao == ACAO_TOQUE) EstadoWidget.recuperarCapturaInterrompida(context)
+      val (estado, abreApp) = EstadoWidget.estadoParaToque(context)
+      if (abreApp || (acao == ACAO_CONFERIR && estado != EstadoWidget.PROCESSANDO)) {
+        abrirAppPeloToque(context)
+        return
+      }
+      if (estado == EstadoWidget.PREPARANDO || estado == EstadoWidget.PROCESSANDO) return
 
       val servico = Intent(context, GranaVoiceCaptureService::class.java)
-      if (EstadoWidget.atual(context) == EstadoWidget.OUVINDO) {
+      if (estado == EstadoWidget.OUVINDO) {
         servico.action = GranaVoiceCaptureService.ACAO_ENCERRAR
       } else {
         servico.action = GranaVoiceCaptureService.ACAO_INICIAR
@@ -145,6 +145,11 @@ class GranaVoiceWidgetProvider : AppWidgetProvider() {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(servico)
       else context.startService(servico)
     } catch (erro: Exception) {
+      if (acao == ACAO_CONFERIR) {
+        android.util.Log.e("GranaVoz", "não consegui ler o estado da fala no widget", erro)
+        abrirAppPeloToque(context)
+        return
+      }
       android.util.Log.e("GranaVoz", "não consegui iniciar a captura do widget", erro)
       // O recibo não pode depender do mesmo storage/desenho que acabou de falhar.
       try {
@@ -153,6 +158,17 @@ class GranaVoiceWidgetProvider : AppWidgetProvider() {
         android.util.Log.e("GranaVoz", "não consegui mostrar a falha no widget", falhaDeEstado)
       }
       VoiceCaptureReceipt.publicar(context, R.string.grana_voice_interrompida_titulo, R.string.grana_voice_interrompida_texto)
+    }
+  }
+
+  private fun abrirAppPeloToque(context: Context) {
+    try {
+      context.startActivity(checkNotNull(intentDeAbrirApp(context)))
+    } catch (erro: Exception) {
+      android.util.Log.e("GranaVoz", "não consegui abrir o app pelo widget de voz", erro)
+      runCatching {
+        Toast.makeText(context, R.string.grana_voice_abrir_app_falha, Toast.LENGTH_SHORT).show()
+      }.onFailure { android.util.Log.e("GranaVoz", "não consegui mostrar o aviso de abertura", it) }
     }
   }
 

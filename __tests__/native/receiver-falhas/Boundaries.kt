@@ -15,6 +15,7 @@ object R {
     const val grana_voice_ouvindo=1; const val grana_voice_preparando=2; const val grana_voice_pendente=3
     const val grana_voice_processando=4; const val grana_voice_repetir=5; const val grana_voice_atencao=6
     const val grana_voice_atencao_desc=7; const val grana_voice_ocioso=8
+    const val grana_voice_abrir_app_falha=12
     const val grana_voice_canal=11; const val grana_voice_interrompida_titulo=9; const val grana_voice_interrompida_texto=10
   }
 }
