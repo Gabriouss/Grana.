@@ -811,8 +811,10 @@ async function processar(
   const { categoria, doApelido } = heuristics.decidirCategoria(textoDaCategoria, apelidos, extras);
   const categoriaReconhecida = categoria &&
     (categoria.name !== 'Outros' || doApelido || heuristics.mencionaCategoriaOutros(textoDaCategoria));
-  const tipo = heuristics.guessTypeFromText(textoFinanceiro);
-  const tipoMencionado = heuristics.tipoMencionadoNaFala(textoFinanceiro);
+  // "No débito" diz como o dinheiro foi movimentado, mesmo quando é entrada.
+  const textoDoTipo = textoFinanceiro.replace(/\b(?:no|na|em|via|pelo|pela)\s+(?:cart[aã]o\s+de\s+)?d[ée]bito\b/giu, ' ');
+  const tipoMencionado = heuristics.tipoMencionadoNaFala(textoDoTipo) ?? heuristics.tipoMencionadoNaFala(textoFinanceiro);
+  const tipo = tipoMencionado ?? 'out';
   const textoParaDescricao = confiabilidade.textoVozSemDicaDeCategoria(textoFinanceiro);
   const nomeDaFala = heuristics.descricaoDoLancamento(textoParaDescricao, tipo, cartaoMencionado ?? undefined);
   const descricao = (nomeDaFala && categoriaReconhecida ? heuristics.semNomeDaCategoria(nomeDaFala, categoria.name) : nomeDaFala) || 'Lançamento por voz';

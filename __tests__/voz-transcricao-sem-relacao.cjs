@@ -230,6 +230,12 @@ const resumo = (m) => JSON.stringify({
       ok(visto === valor && m.e.salvos.length === 1 && m.e.revisoes.length === 0, `${origem}: "${frase}" é R$ ${valor} (obtido ${visto})`);
     }
 
+
+    /* Lote 6.1: o débito é a forma de pagamento em uma entrada. */
+    m = await falar('recebi 431 reais do presente da tia no débito investimentos', 'entrada-debito');
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'in' && m.e.salvos[0].payment_method === 'debit', origem + ': entrada no débito grava com direção de entrada');
+    m = await falar('paguei 50 reais da padaria no débito', 'saida-debito');
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'out' && m.e.salvos[0].payment_method === 'debit', origem + ': pagamento no débito continua saída');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
