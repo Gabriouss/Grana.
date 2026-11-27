@@ -36,7 +36,7 @@ const EMAIL_CONTATO = '[contato@granaponto.com.br](mailto:contato@granaponto.com
 
 export const POLITICA_PRIVACIDADE: DocumentoLegal = {
   titulo: 'Política de Privacidade',
-  atualizadoEm: ehCanalPlay() ? '8 de novembro de 2026' : '26 de outubro de 2026',
+  atualizadoEm: ehCanalPlay() ? '27 de novembro de 2026' : '26 de outubro de 2026',
   blocos: [
     {
       tipo: 'paragrafo',
@@ -186,7 +186,7 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
 
 export const TERMOS_DE_SERVICO: DocumentoLegal = {
   titulo: 'Termos de Uso',
-  atualizadoEm: ehCanalPlay() ? '8 de novembro de 2026' : '4 de outubro de 2026',
+  atualizadoEm: ehCanalPlay() ? '27 de novembro de 2026' : '4 de outubro de 2026',
   blocos: [
     {
       tipo: 'paragrafo',
