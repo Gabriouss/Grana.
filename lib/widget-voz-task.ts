@@ -2,7 +2,7 @@ import { AppRegistry, Platform } from 'react-native';
 import { isLikelyNetworkError } from './offline-cache';
 import type { CreditCard } from './types';
 import type { DesfechoOperacaoVoz } from './voice-operations';
-import { dataDaFala, referenciaDaFala, resumoDaDataDoLancamento, type ReferenciaDaFala } from './data-da-fala';
+import { dataDaFala, referenciaDaFala, resumoDaDataDoLancamento, textoSemDiaDaSerie, type ReferenciaDaFala } from './data-da-fala';
 import type { ControleRetomadaVoz } from './voz-retomada';
 import type { DestinoRevisaoVoz, RascunhoRevisaoVoz } from './avisos-banco/caixa-voz';
 
@@ -802,6 +802,7 @@ async function processar(
   const vencimento = boleto ? heuristics.parseDiaVencimento(texto, false, (semVencimento) => {
     textoDoValor = semVencimento;
   }) : null;
+  textoDoValor = textoSemDiaDaSerie(textoDoValor);
   const valor = confiabilidade.valorDaFalaVoz(textoDoValor);
   const valorSeguro = !confiabilidade.precisaRevisarValorVoz(textoDoValor);
   const formaPagamento = heuristics.parseFormaPagamento(texto);

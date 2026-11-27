@@ -392,6 +392,16 @@ const resumo = (m) => JSON.stringify({
     m = await falar('mercado R$ 2500 no pix', 'inteiro-com-simbolo');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
       origem + ': com R$ explícito o inteiro sem separador continua pedindo revisão');
+
+    /* Lote 6.9, recorrência: o dia reservado à série fica fora da quantia. */
+    for (const [n, [frase, valor]] of [
+      ['aluguel 1500 todo mês dia 5', 1500],
+      ['aluguel 925 todo mês no dia cinco', 9.25],
+    ].entries()) {
+      m = await falar(frase, 'dia-da-serie-' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.salvos[0].recurring === true,
+        origem + ': dia da série não vira segundo valor (' + frase + ')');
+    }
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */

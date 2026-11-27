@@ -138,6 +138,19 @@ function numero(s: string): number {
   return s.split(/\s+e\s+/).reduce((n, p) => n + (palavras[p] ?? NaN), 0);
 }
 
+const DIA_DA_SERIE_MENSAL = new RegExp(
+  `\\btod[oa]s?\\s+(?:o\\s+)?m[êe]s\\s+(?:no\\s+)?dia\\s+(${NUMERO})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM})`,
+  'giu',
+);
+
+/** A data da série continua na fala, mas fica fora da leitura da quantia. */
+export function textoSemDiaDaSerie(texto: string): string {
+  return texto.replace(DIA_DA_SERIE_MENSAL, (trecho, dia: string) => {
+    const diaDoMes = numero(dia.toLowerCase());
+    return diaDoMes >= 1 && diaDoMes <= 31 ? ' ' : trecho;
+  });
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 function partes(dataISO: string): [number, number, number] {
