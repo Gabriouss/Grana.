@@ -798,12 +798,15 @@ async function processar(
      mas é entrada no cartão e vai à revisão (autor, 15/10/2026), como antes de 50bf909e. */
   const entradaNoCredito = !boleto && (heuristics.entradaComIntencaoDeCredito(texto, cartoesDisponiveis) ||
     (estornoComForma && heuristics.citaCartaoComoForma(texto, cartoesDisponiveis)));
-  const valor = confiabilidade.valorDaFalaVoz(texto);
-  const valorSeguro = !confiabilidade.precisaRevisarValorVoz(texto);
+  let textoDoValor = texto;
+  const vencimento = boleto ? heuristics.parseDiaVencimento(texto, false, (semVencimento) => {
+    textoDoValor = semVencimento;
+  }) : null;
+  const valor = confiabilidade.valorDaFalaVoz(textoDoValor);
+  const valorSeguro = !confiabilidade.precisaRevisarValorVoz(textoDoValor);
   const formaPagamento = heuristics.parseFormaPagamento(texto);
   const parcelas = heuristics.parseParcelas(texto);
   const parcelaInvalida = /\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/i.test(texto) && parcelas === null;
-  const vencimento = boleto ? heuristics.parseDiaVencimento(texto, false) : null;
   const cartoesDaCarteira = cartoesDisponiveis.filter((cartao) => !carteira || !cartao.wallet_id || cartao.wallet_id === carteira.id);
   const cartaoMencionado = credito
     ? heuristics.matchCardByText(texto, cartoesDaCarteira) ?? heuristics.matchCardByText(texto, cartoesDisponiveis)
@@ -821,7 +824,9 @@ async function processar(
   const tipoMencionado = heuristics.tipoMencionadoNaFala(textoDoTipo) ?? heuristics.tipoMencionadoNaFala(texto);
   const tipo = tipoMencionado ?? 'out';
   const textoParaDescricao = confiabilidade.textoVozSemDicaDeCategoria(texto);
-  const nomeDaFala = heuristics.descricaoDoLancamento(textoParaDescricao, tipo, cartaoMencionado ?? undefined);
+  // No boleto, tirar a categoria primeiro deixa o valor no fim do trecho do nome.
+  const textoDoNome = boleto && categoriaDita ? heuristics.semNomeDaCategoria(textoParaDescricao, categoriaDita.name) : textoParaDescricao;
+  const nomeDaFala = heuristics.descricaoDoLancamento(textoDoNome, tipo, cartaoMencionado ?? undefined);
   const descricao = (nomeDaFala && categoriaReconhecida ? heuristics.semNomeDaCategoria(nomeDaFala, categoria.name) : nomeDaFala) || 'Lançamento por voz';
   const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(texto, descricao, categoriaReconhecida ? categoria.name : 'Outros');
 
