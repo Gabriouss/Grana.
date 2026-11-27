@@ -124,7 +124,8 @@ function montar(disco = new Map()) {
         const resp = e.rpcErro
           ? { data: null, error: e.rpcErro }
           : { data: e.rpcResposta || { status: 'committed', operation_id: 'op-1', ids: ['tx-1'], replayed: false }, error: null };
-        const p = Promise.resolve(resp);
+        /* `segurarRpc`: promessa que segura a resposta (envio em curso de outra execução). */
+        const p = e.segurarRpc ? e.segurarRpc.then(() => resp) : Promise.resolve(resp);
         p.abortSignal = () => p;
         p.setHeader = () => p;
         return p;

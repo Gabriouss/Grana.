@@ -97,6 +97,27 @@ for (const etapa of ['antesDeLer', 'antesDeEscrever']) {
   });
 }
 
+test('P3.2 erro antes da RPC que não é de armazenamento devolve a fala a pendente', async () => {
+  /* Lynx P3 nº2 (27/11): outra execução segura a mesma chave (envio em curso) quando a pessoa salva. */
+  for (const descartar of [false, true]) {
+    const m = montar();
+    const requestId = 'chave-ocupada';
+    const caixa = caixaDo(m);
+    await publicar(m, requestId);
+    let soltar;
+    m.e.segurarRpc = new Promise((resolve) => { soltar = resolve; });
+    const ocupada = m.real('lib/voice-operations.ts').registrarOperacaoVoz(requestId, 'widget', operacao, 'Papelaria 19 reais');
+    await new Promise((resolve) => setImmediate(resolve));
+    await assert.rejects(caixa.confirmarRevisaoVoz(alvo(requestId), { ...valores, amount: 50 }), /já está sendo enviado/);
+    const escopo = caixa.escopoDaRevisaoVoz(dono, caixa.geracaoDaCaixa(dono));
+    assert.equal(await caixa.estadoDaRevisaoVoz(alvo(requestId), escopo), 'pendente', 'nada saiu por esta confirmação: volta a pendente');
+    if (descartar) assert.ok(await caixa.descartarRevisaoVoz(alvo(requestId)), 'descarte liberado');
+    m.e.segurarRpc = null; soltar();
+    await ocupada;
+    assert.equal(m.e.rpc.filter((c) => c.args.p_payload.amount === 50).length, 0, 'o valor corrigido não saiu na tentativa recusada');
+  }
+});
+
 test('P1.2 envio ambíguo conserva o payload original após outra confirmação e retomada', async () => {
   const m = montar();
   const requestId = 'envio-ambiguo';

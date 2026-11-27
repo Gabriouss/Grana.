@@ -275,8 +275,10 @@ async function confirmar(alvo: DestinoRevisaoVoz, valores: ValoresConfirmadosVoz
     conferir: escopo.conferir, signal: new AbortController().signal, fim: Infinity, userId: alvo.dono,
   };
   let gravada: ResultadoOperacaoVoz;
+  let chamouRegistro = false;
   try {
     await escopo.conferirDono();
+    chamouRegistro = true;
     gravada = await operacoes.registrarOperacaoVoz(
       alvo.requestId, registro.item.fonte, registro.payload, registro.item.transcricao, undefined, alvo.dono, controle,
     );
@@ -285,7 +287,9 @@ async function confirmar(alvo: DestinoRevisaoVoz, valores: ValoresConfirmadosVoz
     if (!desfecho) {
       // Sem intenção durável, é seguro aceitar outra edição do formulário.
       const recusaConfirmada = /^(22|23|42501)/.test(String((erro as { code?: unknown })?.code ?? ''));
-      if (erro instanceof operacoes.IntencaoVozNaoGuardada || recusaConfirmada) {
+      /* Falha antes da RPC (sem disco, chave ocupada, conta ou geração trocada) não enviou nada: volta a pendente.
+         Só o envio ambíguo segura o payload original em `confirmando`. */
+      if (!chamouRegistro || operacoes.falhouAntesDoEnvioVoz(erro) || recusaConfirmada) {
         await naVez(async () => {
           const registros = await ler(alvo.dono);
           if (lerRegistro(registros, alvo.requestId)?.estado === 'confirmando') {
