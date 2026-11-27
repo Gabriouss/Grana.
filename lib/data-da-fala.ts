@@ -144,6 +144,16 @@ const DIA_DA_SERIE_MENSAL = new RegExp(
 );
 
 /** A data da série continua na fala, mas fica fora da leitura da quantia. */
+/** O dia N de "todo mês dia N" (1 a 31), ou nulo: é o dia em que a série nasce e se repete
+    (decisão do autor, 27/11/2026). */
+export function diaDaSerieMensal(texto: string): number | null {
+  for (const m of texto.matchAll(DIA_DA_SERIE_MENSAL)) {
+    const dia = numero(m[1].toLowerCase());
+    if (dia >= 1 && dia <= 31) return dia;
+  }
+  return null;
+}
+
 export function textoSemDiaDaSerie(texto: string): string {
   return texto.replace(DIA_DA_SERIE_MENSAL, (trecho, dia: string) => {
     const diaDoMes = numero(dia.toLowerCase());

@@ -2,7 +2,7 @@ import { AppRegistry, Platform } from 'react-native';
 import { isLikelyNetworkError } from './offline-cache';
 import type { CreditCard } from './types';
 import type { DesfechoOperacaoVoz } from './voice-operations';
-import { dataDaFala, referenciaDaFala, resumoDaDataDoLancamento, textoSemDiaDaSerie, type ReferenciaDaFala } from './data-da-fala';
+import { dataDaFala, diaDaSerieMensal, referenciaDaFala, resumoDaDataDoLancamento, textoSemDiaDaSerie, type ReferenciaDaFala } from './data-da-fala';
 import type { ControleRetomadaVoz } from './voz-retomada';
 import type { DestinoRevisaoVoz, RascunhoRevisaoVoz } from './avisos-banco/caixa-voz';
 
@@ -793,7 +793,7 @@ async function processar(
   // A data pertence ao vencimento só quando há intenção de boleto fora do nome da carteira.
   const boleto = heuristics.ehIntencaoBoleto(texto);
   const lida = boleto ? null : dataDaFala(texto, referencia);
-  const dataDoGasto = lida?.data ?? referencia.referencia;
+  let dataDoGasto = lida?.data ?? referencia.referencia;
   if (lida) texto = lida.textoSemData;
   const credito = !boleto && heuristics.ehIntencaoCredito(texto);
   const formaPagamento = heuristics.parseFormaPagamento(texto);
@@ -896,6 +896,19 @@ async function processar(
   if (serie && dataDoGasto !== referencia.referencia) {
     delete contexto.rascunho.data;
     return revisar('Confirme a data');
+  }
+  /* "todo mês dia N": a série nasce no dia N deste mês e se repete nele. Se o dia N já passou (ou não
+     existe neste mês), a pessoa confirma de qual mês começa (decisão do autor, 27/11/2026). */
+  const diaDaSerie = serie ? diaDaSerieMensal(texto) : null;
+  if (diaDaSerie !== null) {
+    const [ano, mes, hoje] = referencia.referencia.split('-').map(Number);
+    const ultimoDia = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+    if (diaDaSerie < hoje || diaDaSerie > ultimoDia) {
+      delete contexto.rascunho.data;
+      return revisar('Confirme a data');
+    }
+    dataDoGasto = `${ano}-${String(mes).padStart(2, '0')}-${String(diaDaSerie).padStart(2, '0')}`;
+    contexto.rascunho.data = dataDoGasto;
   }
 
   if (credito) {
