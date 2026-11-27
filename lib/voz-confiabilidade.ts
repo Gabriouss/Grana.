@@ -213,10 +213,14 @@ function temMilharPorExtenso(texto: string): boolean {
   if (partes.length !== 2) return false;
   const antes = partes[0].trimEnd();
   const depois = partes[1].trimStart().replace(/^e\s+/u, '');
-  if (/\d$/.test(antes) || /^\d/.test(depois)) return false;
+  if (/\d$/.test(antes) || /^\d/.test(depois) || /^folhas\b/u.test(depois)) return false;
   if (/^(?:reais?|pila|contos?)\b/u.test(depois)) return true;
-  const vizinhos = [antes.match(/\p{L}+$/u)?.[0], depois.match(/^\p{L}+/u)?.[0]];
-  return vizinhos.some((palavra) => palavra && /^\d+\s+reais$/u.test(normalizarTexto(palavra + ' reais')));
+  const ehNumeral = (palavra: string | undefined, minimo = 1) => {
+    if (!palavra) return false;
+    const m = normalizarTexto(palavra + ' reais').match(/^(\d+)\s+reais$/u);
+    return !!m && Number(m[1]) >= minimo;
+  };
+  return ehNumeral(antes.match(/\p{L}+$/u)?.[0], 2) || ehNumeral(depois.match(/^\p{L}+/u)?.[0], 1);
 }
 
 /** Não repara dígitos por palpite: separador perdido exige confirmação. */
