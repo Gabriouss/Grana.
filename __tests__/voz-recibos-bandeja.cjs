@@ -114,10 +114,16 @@ function carregar(arquivo) {
   vm.runInNewContext(js, {
     exports,
     console: { ...console, log() {}, warn: (...a) => process.env.DEBUG && console.warn(...a), error: (...a) => process.env.DEBUG && console.error(...a) },
-    Promise, JSON, Object, Array, String, Number, Error, RegExp, Set, Map, Math, Date, setTimeout, clearTimeout,
+    Promise, JSON, Object, Array, String, Number, Error, RegExp, Set, Map, Math, Date, setTimeout, clearTimeout, AbortController,
     require(id) {
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) return carregar(path.join(path.dirname(arquivo), id.slice(2) + '.ts'));
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        return carregar(relativo + '.ts');
+      }
       throw new Error(`import não simulado em ${arquivo}: ${id}`);
     },
   }, { filename: arquivo });
