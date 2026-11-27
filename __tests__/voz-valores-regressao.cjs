@@ -82,7 +82,7 @@ for (const [frase, valor, revisa, sugerido] of [
   assert.equal(valorSeguroParaRevisaoVoz(frase), sugerido, 'sugerido: ' + frase);
   checks += 3;
 }
-for (const frase of ['Mercado 50', 'Mercado 1.899', 'Mercado 99999999', 'Mercado 57quenta e sete reais', 'Mercado 18,999', 'Mercado 12,50 e farmácia 24,90']) {
+for (const frase of ['Mercado 50', 'Mercado 99999999', 'Mercado 57quenta e sete reais', 'Mercado 18,999', 'Mercado 12,50 e farmácia 24,90']) {
   assert.equal(precisaRevisarValorVoz(frase), true, 'não salva automaticamente: ' + frase);
 }
 
@@ -139,6 +139,7 @@ for (const [frase, esperado] of [
   ['Mercado R$ 18,99', 18.99],
   ['Mercado 18,99 reais.', 18.99],
   ['Mercado R$ 1.899,00', 1899],
+  ['Mercado 1.899', 1899],
 ]) {
   assert.equal(precisaRevisarValorVoz(frase), false, 'B1, valor lança sozinho: ' + frase);
   assert.equal(valorSeguroParaRevisaoVoz(frase), esperado, 'B1, valor sugerido: ' + frase);

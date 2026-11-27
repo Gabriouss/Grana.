@@ -61,11 +61,11 @@ async function valoresEParidade() {
   }
   // 17/10/2026: 'Cinema 1254' e 'Cinema 590' (dígitos nus) passaram a gravar; ver abaixo.
   for (const t of ['Cinema 12 54', 'Cinema 12.54.00', 'Cinema 12,54,00',
-    'Cinema 1.254', 'Cinema 125400', 'Cinema 45 mil', 'Cinema 12,54 e pipoca 20', 'não lançar cinema 12,54']) await caso(t, null);
+    'Cinema 125400', 'Cinema 45 mil', 'Cinema 12,54 e pipoca 20', 'não lançar cinema 12,54']) await caso(t, null);
   for (const [t, valor] of [
     ['Cinema 12,54', 12.54], ['Cinema 12.54', 12.54], ['Cinema 12 e 54', 12.54],
     ['Cinema dezoito e noventa e nove', 18.99], ['Cinema 99 centavos', .99],
-    ['Cinema dois e meio', 2.5], ['Cinema 12:54', 12.54], ['Cinema 5h57', 5.57], ['Cinema 1.254,00', 1254],
+    ['Cinema dois e meio', 2.5], ['Cinema 12:54', 12.54], ['Cinema 5h57', 5.57], ['Cinema 1.254,00', 1254], ['Cinema 1.254', 1254],
     ['mercado 34,57 cartão C6 carteira pessoal', 34.57], ['festa 143,98 carteira empresa', 143.98],
     ['Cinema 12,54 cartão Itaú carteira empresa', 12.54],
     ['Cinema 12,54 no pix carteira pessoal', 12.54],
