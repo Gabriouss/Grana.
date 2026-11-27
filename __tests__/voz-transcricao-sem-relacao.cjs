@@ -285,6 +285,27 @@ const resumo = (m) => JSON.stringify({
     m = await falar('boleto de internet 18,99 e farmácia 20 reais vence dia 25', 'vencimento-dois-valores');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
       origem + ': duas quantias continuam pedindo revisão');
+
+    /* Lote 6, decisão 1: se só a categoria descreve a fala, ela vira a descrição. */
+    for (const [n, [frase, categoria, cartao]] of [
+      ['comprei 119 no pix transporte', 'Transporte'],
+      ['comprei 119 no pix categoria transporte', 'Transporte'],
+      ['coisa 214 no pix moradia', 'Moradia'],
+      ['paguei 89,90 no pix categoria academia', 'Academia'],
+      ['comprei 119 no crédito C6 categoria transporte', 'Transporte', 'c6'],
+    ].entries()) {
+      m = await falar(frase, 'categoria-descricao' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].category === categoria && m.e.salvos[0].description === categoria && m.e.salvos[0].card_id === cartao,
+        origem + ': categoria preenche a descrição ausente (' + frase + '): ' + JSON.stringify({ salvos: m.e.salvos, revisoes: m.e.revisoes.map((r) => r.titulo) }));
+    }
+    m = await falar('paguei R$ 89,90 no pix categoria Outros', 'categoria-descricao-outros');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual a descrição?',
+      origem + ': Outros sem descrição continua no sino');
+
+    m = await rodar(origem, (x) => ({ local: 'comprei 119 no pix categoria transporte', servidor: x.servidorFalha('nao_entendi', 422) }),
+      { requestId: 'categoria-descricao-local-' + origem });
+    ok(m.e.envios === 0 && m.e.salvos.length === 1 && m.e.salvos[0].description === 'Transporte',
+      origem + ': categoria padrão dita com clareza aproveita a transcrição do aparelho');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
