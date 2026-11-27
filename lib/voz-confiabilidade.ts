@@ -228,7 +228,9 @@ export function precisaRevisarValorVoz(texto: string): boolean {
   // Segunda compra com valor inteiro também é outro lançamento, não metadado.
   if (/\d+[.,]\d{1,2}\s+e\s+[\p{L}][\p{L}\s]*?\s+\d+(?:[.,]\d+)?(?:\s|$)/iu.test(t)) return true;
   // Dois separadores decimais nunca provam um preço: 18,99,05 não é 1899,05.
-  if (numeros.some(n => !/^(?:\d+(?:[.,]\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)$/.test(n))) return true;
+  const comMilhar = /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/;
+  const comSeparador = (n: string) => /^\d+[.,]\d{1,2}$/.test(n) || comMilhar.test(n);
+  if (numeros.some((n) => !/^\d+$/.test(n) && !comSeparador(n))) return true;
   const valores = numeros.filter(n => guessAmountFromText(`R$ ${n}`) === valor);
   /* Inteiro seguido da palavra "reais"/"real" é valor cheio, e a palavra é a
      prova que faltava: ela só sobra quando NÃO há centavos ditos. Quem diz
@@ -266,16 +268,15 @@ export function precisaRevisarValorVoz(texto: string): boolean {
       (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:reais|real)\\b`, 'iu').test(t) ||
         new RegExp(`R\\$\\s*${n}(?![\\p{L}\\d]|[.,]\\d)`, 'u').test(t));
   };
-  if (!valores.some(n => /[.,]\d{1,2}$/.test(n) || inteiroEmReaisCheios(n))) return true;
+  if (!valores.some(n => comSeparador(n) || inteiroEmReaisCheios(n))) return true;
   /* Duas quantias na mesma fala continuam ambíguas depois da saída acima:
      "carteira Reserva 2,50 mercado 18 reais" tem um decimal E um inteiro cheio,
      e escolher entre eles pelo "primeiro número" é palpite. Antes desta linha a
      contagem final só olhava decimais, então o par decimal+inteiro passava. */
-  const quantias = numeros.filter(n => /[.,]\d{1,2}$/.test(n) || inteiroEmReaisCheios(n));
+  const quantias = numeros.filter(n => comSeparador(n) || inteiroEmReaisCheios(n));
   if (quantias.length > 1) return true;
   // Separador inválido, numeral partido ou dois valores na mesma fala não
   // podem cair no "primeiro número" e se tornar um lançamento confirmado.
-  if (/\d+[.,]\d{3,}(?!\d)/.test(t.replace(/\d{1,3}(?:\.\d{3})+,\d{2}/g, ''))) return true;
-  if (/\d+\p{L}{3,}|\p{L}{3,}\d+/u.test(t)) return true;
-  return numeros.filter(n => /[.,]\d{1,2}$/.test(n)).length > 1;
+  if (/\d+[.,]\d{3,}(?!\d)/.test(t.replace(/(?<![\p{L}\d.,])\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?(?![\d]|[.,]\d)/gu, ''))) return true;
+  return /\d+\p{L}{3,}|\p{L}{3,}\d+/u.test(t);
 }

@@ -344,6 +344,23 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
         origem + ': mil sem numeral claro mantém a revisão (' + frase + ')');
     }
+
+    /* Lote 7.8: três casas por grupo indicam milhar, duas casas indicam centavos. */
+    for (const [n, [frase, valor]] of [
+      ['mercado 6.006 no pix alimentação', 6006],
+      ['mercado 521.65 no pix alimentação', 521.65],
+      ['mercado 1.234.567 no pix alimentação', 1234567],
+      ['mercado 1.234,50 no pix alimentação', 1234.50],
+    ].entries()) {
+      m = await falar(frase, 'mil-ponto' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.revisoes.length === 0,
+        origem + ': agrupamento mantém o valor (' + frase + ')');
+    }
+    for (const [n, frase] of ['mercado 6,006 refeições', 'mercado 1234.567 no pix alimentação', 'mercado 6.006 e farmácia 521.65'].entries()) {
+      m = await falar(frase, 'mil-ponto-ambiguo' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
+        origem + ': formato inválido ou duas quantias mantém revisão (' + frase + ')');
+    }
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
