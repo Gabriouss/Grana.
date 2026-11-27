@@ -19,6 +19,16 @@ type IntencaoVoz = {
   criadoEm?: string;
 };
 
+/** Erros lançados antes de a chamada financeira começar: nada pode ter chegado ao servidor. */
+const errosAntesDoEnvio = new WeakSet<object>();
+function antesDoEnvio(erro: unknown): unknown {
+  if (erro && typeof erro === 'object') errosAntesDoEnvio.add(erro);
+  return erro;
+}
+export function falhouAntesDoEnvioVoz(erro: unknown): boolean {
+  return erro instanceof IntencaoVozNaoGuardada || (!!erro && typeof erro === 'object' && errosAntesDoEnvio.has(erro));
+}
+
 /** Não existe intenção durável e nenhuma chamada financeira foi iniciada. */
 export class IntencaoVozNaoGuardada extends Error {
   constructor() { super('Não consegui guardar a intenção de lançamento neste aparelho.'); }
@@ -238,12 +248,18 @@ async function gravarOperacaoVoz(
   /* Com prazo (07/10/2026): o dono vem do aparelho se o cliente estiver
      ocupado renovando o token. Sem isso a gravação esperava a renovação
      inteira antes mesmo de começar a contar os 15 s do envio. */
-  const userId = await idDoUsuarioLocal(PRAZO_DONO_MS);
-  controle?.conferir();
-  if (!userId) throw new Error('Entre na conta para salvar o lançamento.');
-  if (donoEsperado && userId !== donoEsperado) throw new Error('A conta da fala mudou antes de guardar o lançamento.');
-  const chave = chaveDaIntencaoVoz(userId, requestId);
-  if (enviosEmCurso.has(chave)) throw new Error('O lançamento por voz já está sendo enviado.');
+  let userId: string | null;
+  let chave: string;
+  try {
+    userId = await idDoUsuarioLocal(PRAZO_DONO_MS);
+    controle?.conferir();
+    if (!userId) throw new Error('Entre na conta para salvar o lançamento.');
+    if (donoEsperado && userId !== donoEsperado) throw new Error('A conta da fala mudou antes de guardar o lançamento.');
+    chave = chaveDaIntencaoVoz(userId, requestId);
+    if (enviosEmCurso.has(chave)) throw new Error('O lançamento por voz já está sendo enviado.');
+  } catch (erro) {
+    throw antesDoEnvio(erro);
+  }
   enviosEmCurso.add(chave);
   try {
     return await guardarEEnviar(chave, userId, requestId, source, payload, transcricao, controle);
@@ -258,6 +274,7 @@ async function guardarEEnviar(
 ): Promise<ResultadoOperacaoVoz> {
   let existente: string | null | undefined;
   let operacao: IntencaoVoz;
+  /* Até `enviarOperacaoVoz`, nenhuma falha pode ter chegado ao servidor (Lynx P3 nº2). */
   try {
     existente = await AsyncStorage.getItem(chave);
     controle?.conferir();
@@ -270,9 +287,13 @@ async function guardarEEnviar(
   } catch (erro) {
     console.warn('[voz] falha ao preparar a intenção de lançamento');
     if (!existente && (await AsyncStorage.getItem(chave)) === null) throw new IntencaoVozNaoGuardada();
-    throw erro;
+    throw antesDoEnvio(erro);
   }
-  controle?.conferir();
+  try {
+    controle?.conferir();
+  } catch (erro) {
+    throw antesDoEnvio(erro);
+  }
   notificarDadosDosWidgetsAlterados();
   // O watchdog existe antes da rede: morte do processo não perde a retomada.
   await programarOperacao(requestId, userId, 150_000);
