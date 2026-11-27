@@ -21,9 +21,15 @@ function puro(nome) {
 
 const dataDaFala = require('./data-da-fala-real.cjs');
 const faturaCiclo = puro('faturaCiclo');
+const vozRecibos = puro('voz-recibos');
 module.exports = {
   './data-da-fala': dataDaFala,
   '@/lib/data-da-fala': dataDaFala,
+  /* lib/avisos-banco (o sino, desde 50bf909e) importa da pasta de cima. */
+  '../data-da-fala': dataDaFala,
   './faturaCiclo': faturaCiclo,
   '@/lib/faturaCiclo': faturaCiclo,
+  /* Catálogo de recibos de voz, sem import; lib/voz.ts lê dele desde 50bf909e. */
+  './voz-recibos': vozRecibos,
+  '@/lib/voz-recibos': vozRecibos,
 };

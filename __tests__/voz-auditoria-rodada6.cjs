@@ -19,8 +19,14 @@ const root = path.join(__dirname, '..');
 /* Módulos puros reais (data da fala, fatura): nunca dublê (data na voz). */
 const PUROS = require('./modulos-puros-reais.cjs');
 
+/* Módulos reais do sino (lib/avisos-banco, desde 50bf909e), um por conjunto de dublês. */
+const sinosPorDublês = new WeakMap();
 function carregar(arquivo, dependencias = {}, globais = {}) {
+  const sinos = sinosPorDublês.get(dependencias) ?? new Map();
+  sinosPorDublês.set(dependencias, sinos);
+  if (arquivo.startsWith('lib/avisos-banco/') && sinos.has(arquivo)) return sinos.get(arquivo);
   const exports = {};
+  if (arquivo.startsWith('lib/avisos-banco/')) sinos.set(arquivo, exports);
   const fonte = fs.readFileSync(path.join(root, arquivo), 'utf8');
   const js = ts.transpileModule(fonte, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -34,6 +40,14 @@ function carregar(arquivo, dependencias = {}, globais = {}) {
       if (id === './voz-retomada') return { agendarVoz: async () => true };
       if (id in dependencias) return dependencias[id];
       if (id in PUROS) return PUROS[id];
+      if (id.startsWith('.')) {
+        /* O sino real recebe os mesmos dublês; '../x' usa o dublê './x'. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo), id);
+        const doLib = './' + path.posix.relative('lib', relativo);
+        if (doLib in dependencias) return dependencias[doLib];
+        if (doLib in PUROS) return PUROS[doLib];
+        if (relativo.startsWith('lib/avisos-banco/') || doLib === './limits') return carregar(relativo + '.ts', dependencias, globais);
+      }
       throw new Error('Import nao simulado em ' + arquivo + ': ' + id);
     },
     ...globais,
@@ -78,7 +92,8 @@ const heuristics = (() => {
   }
   return load('lib/heuristics.ts');
 })();
-const { precisaRevisarValorVoz, transcricaoPareceLancamentoVoz, transcricaoTemNomeInformativo, textoVozSemDicaDeCategoria, valorDaFalaVoz } = carregar('lib/voz-confiabilidade.ts', { './heuristics': heuristics });
+const confiabilidadeReal = carregar('lib/voz-confiabilidade.ts', { './heuristics': heuristics });
+const { precisaRevisarValorVoz, transcricaoPareceLancamentoVoz, transcricaoTemNomeInformativo, textoVozSemDicaDeCategoria, valorDaFalaVoz } = confiabilidadeReal;
 
 /* =====================================================================
  * PARTE A - lib/voice-operations.ts: o que acontece quando o SERVIDOR
@@ -188,13 +203,13 @@ function montarWidget(opts) {
     '@/modules/grana-voice-widget': { definirEstado: (e) => reg.estados.push(e) },
     './voz': { transcreverAudio: o.transcrever || (async () => ({ ok: true, transcript: 'mercado 32,50 no pix' })) },
     './heuristics': heuristics,
-    './voz-confiabilidade': { precisaRevisarValorVoz, transcricaoPareceLancamentoVoz, transcricaoTemNomeInformativo, textoVozSemDicaDeCategoria, valorDaFalaVoz },
+    './voz-confiabilidade': confiabilidadeReal, /* módulo real inteiro: a tarefa usa funções novas (50bf909e) */
     './data': { fetchApelidosCategoria: async () => [], fetchCategories: async () => [], fetchCreditCards: async () => (o.cartoes || []) },
     './wallets': { fetchWallets: async () => (o.carteiras || [{ id: 'w1', name: 'Pessoal', is_default: true }]) },
     './voice-operations': { desfechoDaOperacaoVoz: require('./desfecho-voz-real.cjs'), registrarOperacaoVoz: o.registrar || (async () => ({ status: 'committed', ids: ['t1'], operationId: 'op1' })) },
     './widget-voz-notificacoes': {
       podeNotificar: async () => o.podeNotificar !== false,
-      notificarRevisao: async (t) => reg.notificacoes.push(['revisao', t]),
+      notificarConferenciaVoz: async () => {},
       notificarSucesso: async () => reg.notificacoes.push(['sucesso']),
       notificarFalha: async (c) => reg.notificacoes.push(['falha', c]),
       notificarSalvoLocal: async () => reg.notificacoes.push(['salvo-local']),
@@ -217,7 +232,8 @@ function montarWidget(opts) {
         o.semSessao ? null : { access_token: 'jwt', refresh_token: 'r', user: { id: o.userId || 'u1' } },
     },
     './widgets-home-sync': { sincronizarWidgetsHome: async () => {} },
-    '@react-native-async-storage/async-storage': { __esModule: true, default: memoriaLocal() },
+    /* A revisão mora no sino desde 50bf909e: conta-se 'revisao' pelo que o sino guarda. */
+    '@react-native-async-storage/async-storage': require('./helpers/sino-em-memoria.cjs').sinoEmMemoria((t) => reg.notificacoes.push(['revisao', t])),
     './widget-voz-pendentes': {
       adicionarVozPendente: async (item) => reg.fila.push(item),
       removerVozPendente: async (id) => reg.removidos.push(id),

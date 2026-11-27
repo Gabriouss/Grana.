@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
+let falasDoTeste = 0;
 const { execFileSync } = require('node:child_process');
 // Comparação opcional, somente leitura, com os mesmos dublês e expectativas.
 const baseline = process.argv.find(arg => arg.startsWith('--baseline='))?.slice('--baseline='.length);
@@ -21,8 +22,13 @@ function load(file, deps = {}) {
     : fs.readFileSync(absolute, 'utf8');
   vm.runInNewContext(ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText, { exports, console, Date, setTimeout: absolute.endsWith('voz-local.ts') ? (fn) => setTimeout(fn, 0) : setTimeout, clearTimeout, require(id) {
+  }).outputText, { exports, console, Date, setTimeout: absolute.endsWith('voz-local.ts') ? (fn) => setTimeout(fn, 0) : setTimeout, clearTimeout, AbortController, require(id) {
     if (id in deps) return deps[id];
+    /* Desde 50bf909e a tarefa importa lib/avisos-banco: o sino real recebe os mesmos dublês, e '../x' usa o dublê './x'. */
+    const alvoRel = path.resolve(path.dirname(absolute), id);
+    const doLib = './' + path.relative(path.resolve('lib'), alvoRel).split(path.sep).join('/');
+    if (id.startsWith('.') && doLib in deps) return deps[doLib];
+    if (alvoRel.split(path.sep).includes('avisos-banco')) return load(alvoRel + '.ts', deps);
     return load(path.resolve(path.dirname(absolute), id.endsWith('.ts') ? id : id + '.ts'));
   } }, { filename: absolute });
   return exports;
@@ -54,17 +60,17 @@ load('lib/widget-voz-task.ts', {
   './offline-cache': { isLikelyNetworkError: () => false },
   '@/modules/grana-voice-widget': { definirEstado() {} },
   './voz': { transcreverAudio: async () => { throw Error('Sem rede neste teste'); } },
-  './heuristics': h, './voz-confiabilidade': { precisaRevisarValorVoz, transcricaoPareceLancamentoVoz, transcricaoTemNomeInformativo, textoVozSemDicaDeCategoria, valorDaFalaVoz },
+  './heuristics': h, './voz-confiabilidade': load('lib/voz-confiabilidade.ts'), /* módulo real inteiro: a tarefa usa funções novas (50bf909e) */
   './data': { fetchApelidosCategoria: async () => [], fetchCategories: async () => [], fetchCreditCards: async () => cards },
   './wallets': { fetchWallets: async () => wallets },
   './voice-operations': { desfechoDaOperacaoVoz: require('./desfecho-voz-real.cjs'), registrarOperacaoVoz: async (_id, _source, payload) => {
     writes.push(payload); return { status: 'committed', ids: ['fake'], operationId: 'fake' };
   } },
   './widget-voz-notificacoes': { podeNotificar: async () => true,
-    notificarRevisao: async title => reviews.push(title), notificarSucesso: async () => {},
+    notificarConferenciaVoz: async () => {}, notificarSucesso: async () => {},
     notificarFalha: async code => { throw Error(code); } },
   './supabase': { supabase: { auth: { getUser: async () => ({ data: { user: null } }) } } },
-  './widgets-home-sync': {}, '@react-native-async-storage/async-storage': {},
+  './widgets-home-sync': {}, /* Revisão de voz mora no sino desde 50bf909e: conta-se pelo sino. */ '@react-native-async-storage/async-storage': require('./helpers/sino-em-memoria.cjs').sinoEmMemoria((titulo) => reviews.push(titulo)),
   './widget-voz-pendentes': { reservarFalaEmAndamento: async () => false, removerVozPendente: async () => {} },
   './creditLimitAlert': { checarLimiteCartao: async () => {} },
   'expo-file-system/legacy': { deleteAsync: async () => {} },
@@ -73,7 +79,8 @@ async function widget(text, expected) {
   let primeiro;
   for (const source of ['widget', 'app']) {
   writes = []; reviews = [];
-  await task({ caminho: '/fake.m4a', requestId: text, transcricao: text, source });
+  /* Uma fala, um requestId: o sino deduplica pelo id desde 50bf909e. */
+  await task({ caminho: '/fake.m4a', requestId: text + '#' + (++falasDoTeste), transcricao: text, source });
   if (expected === null) check('widget precisa revisar', text, writes.length, 0);
   else {
     check('widget precisa gravar', text, writes.length, 1);

@@ -35,12 +35,17 @@ async function conferirLogDaTarefa() {
         },
         './voz': { transcreverAudio: async () => { chamadas.push(['transcreve']); throw erro; } },
         './heuristics': {}, './data': {},
+        /* Sino real (50bf909e): a tarefa lê a geração da caixa antes de transcrever. */
+        './avisos-banco/caixa-voz': require('./helpers/sino-real.cjs').sinoReal({
+          asyncStorage: require('./helpers/sino-em-memoria.cjs').sinoEmMemoria(),
+          sessaoOffline: { idDoUsuarioLocal: async () => 'u-teste' },
+        }),
         'expo-file-system/legacy': { deleteAsync: async () => chamadas.push(['apaga']) },
       };
       vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/widget-voz-task.ts', 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
       }).outputText, {
-        exports: api, Error, Date, setTimeout, clearTimeout,
+        exports: api, Error, Date, setTimeout, clearTimeout, AbortController,
         console: Object.fromEntries(['log', 'warn', 'error'].map(k => [k, (...args) => logs.push(args)])),
         require(id) {
           if (id in dubles) return dubles[id];

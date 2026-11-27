@@ -106,7 +106,13 @@ function carregar(arquivo) {
     setTimeout, clearTimeout, AbortController,
     require(id) {
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) return carregar(path.join(path.dirname(arquivo), id.slice(2) + '.ts'));
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        return carregar(relativo + '.ts');
+      }
       throw new Error(`import não simulado em ${arquivo}: ${id}`);
     },
   }, { filename: arquivo });
@@ -127,7 +133,7 @@ function novoRecibo() {
     publicados,
     recibo: {
       podeNotificar: async () => true,
-      notificarRevisao: async (titulo, _t, ref) => { publicados.push({ revisao: titulo, ref }); },
+      notificarConferenciaVoz: async () => {},
       notificarSucesso: async (dados) => { publicados.push({ sucesso: dados.texto, titulo: dados.titulo }); },
       notificarFalha: async (codigo) => { publicados.push({ falha: codigo }); },
       notificarSalvoLocal: async () => { publicados.push({ salvoLocal: true }); },
@@ -148,6 +154,10 @@ async function falar(fala, { captura = AGORA, extra = {} } = {}) {
       caminho: `file:///cache/${requestId}.m4a`, requestId, source, transcricao: fala,
       capturadoEm: captura, dataCaptura: dataLocal(captura), ...extra,
     }, recibo);
+    /* Desde 50bf909e a revisão mora no sino (app e widget): título e referência saem de lá. */
+    for (const item of await carregar('lib/avisos-banco/caixa-voz.ts').listarRevisoesVoz('u-1')) {
+      if (item.requestId === requestId) publicados.push({ revisao: item.titulo, ref: item.referencia });
+    }
     r[source] = { gravacoes: gravacoes.slice(antes).map((g) => g.payload), publicados };
   }
   assert.deepEqual(JSON.parse(JSON.stringify(r.app.gravacoes)), JSON.parse(JSON.stringify(r.widget.gravacoes)), `"${fala}": app e widget gravam o mesmo`);

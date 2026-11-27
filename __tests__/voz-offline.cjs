@@ -38,6 +38,15 @@ function carregar(file, deps) {
        voz-sync-app-estado-widget.cjs. */
     './widget-voz-task': { confirmarOperacaoVozSincronizada: async (requestId, _dono, _dados, _resultado, _controle, peloApp) => { confirmadas.push([requestId, peloApp]); } },
     './voz-retomada': { agendarVoz: async () => true, reconciliarVozConcluida: async (requestId) => { reconciliadas.push(requestId); } },
+    /* Sino real (50bf909e): a fila consulta a revisão antes de reenviar. Mesmo armazenamento e dono. */
+    './avisos-banco/caixa-voz': require('./helpers/sino-real.cjs').sinoReal({
+      asyncStorage: { __esModule: true, default: {
+        getItem: async k => storage.get(k) ?? null, setItem: async (k, v) => storage.set(k, v), removeItem: async k => storage.delete(k),
+      } },
+      sessaoOffline: { idDoUsuarioLocal: async () => usuario ?? null },
+      /* O sino lê o desfecho do próprio módulo em teste (import circular real). */
+      voiceOperations: new Proxy({}, { get: (_alvo, nome) => operacoes[nome] }),
+    }),
     './supabase': { supabase: { auth: { getSession: async () => ({ data: { session: { user: { id: usuario }, access_token: 'token-' + usuario } } }) },
       rpc: (_, args) => ({ setHeader() { return this; }, abortSignal: async () => {
         envios.push(args);

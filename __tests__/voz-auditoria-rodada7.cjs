@@ -13,6 +13,7 @@ function check(nome, atual, esperado) {
   catch { if (falhas.length < 30) falhas.push({ nome, atual, esperado }); else falhas.push(null); }
 }
 
+let falasDoTeste = 0;
 async function valoresEParidade() {
   let texto = '';
   const gravacoes = [];
@@ -30,7 +31,8 @@ async function valoresEParidade() {
     const resultados = [];
     for (const source of ['app', 'widget']) {
       gravacoes.length = 0; reg.notificacoes.length = 0;
-      await task({ caminho: '/cache/teste.m4a', requestId: 'teste', source });
+      /* Uma fala, um requestId: o sino deduplica pelo id desde 50bf909e. */
+      await task({ caminho: '/cache/teste.m4a', requestId: 'teste#' + (++falasDoTeste), source });
       check(source + ': quantidade ' + fala, gravacoes.length, esperado === null ? 0 : 1);
       if (esperado !== null && gravacoes.length) {
         check(source + ': valor ' + fala, gravacoes[0].payload.amount, esperado);
