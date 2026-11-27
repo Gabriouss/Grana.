@@ -772,10 +772,6 @@ async function processar(
   contexto.transcricao = original;
   // A forma curta "cartão C6" preserva a intenção da heurística existente.
   let texto = original.replace(/\bcart[aã]o\b/giu, 'no cartão');
-  /* Conta a pagar pula a data da fala (lá ela é o vencimento), como antes de 50bf909e. */
-  const lida = heuristics.ehIntencaoBoleto(texto) ? null : dataDaFala(texto, referencia);
-  const dataDoGasto = lida?.data ?? referencia.referencia;
-  if (lida) texto = lida.textoSemData;
   // Em "estorno no Nubank", a forma é o próprio nome do cartão.
   const estornoComForma = /\b(?:estorno|estornaram|reembolso|reembolsaram|devolu[cç][aã]o|devolveram)\b.*\b(?:no|na|pelo|pela)\s+(?!(?:pix|d[ée]bito|dinheiro|esp[ée]cie|carteira|conta)\b)/iu.test(texto);
   const { fetchWallets } = await import('./wallets');
@@ -791,10 +787,12 @@ async function processar(
   const carteiraMencionada = heuristics.matchWalletByText(texto, carteiras);
   const carteira = carteiraMencionada ?? carteiras.find((w) => w.is_default) ?? carteiras[0];
   const mencionaCarteira = heuristics.citaCarteira(texto);
-  const textoFinanceiro = carteiraMencionada ? heuristics.limparReferenciaCarteira(texto, carteiraMencionada.name) : texto;
-  texto = textoFinanceiro;
-  /* Decide sem o nome da carteira: "carteira Boleto" não é conta a pagar (cb6dcf38 fazia assim). */
+  if (carteiraMencionada) texto = heuristics.limparReferenciaCarteira(texto, carteiraMencionada.name);
+  // A data pertence ao vencimento só quando há intenção de boleto fora do nome da carteira.
   const boleto = heuristics.ehIntencaoBoleto(texto);
+  const lida = boleto ? null : dataDaFala(texto, referencia);
+  const dataDoGasto = lida?.data ?? referencia.referencia;
+  if (lida) texto = lida.textoSemData;
   const credito = !boleto && heuristics.ehIntencaoCredito(texto);
   /* Independe de `credito`: "reembolso de 40 no crédito" não é intenção de compra,
      mas é entrada no cartão e vai à revisão (autor, 15/10/2026), como antes de 50bf909e. */
@@ -815,13 +813,13 @@ async function processar(
   const categoriaReconhecida = categoria &&
     (categoria.name !== 'Outros' || doApelido || heuristics.mencionaCategoriaOutros(textoDaCategoria));
   // "No débito" diz como o dinheiro foi movimentado, mesmo quando é entrada.
-  const textoDoTipo = textoFinanceiro.replace(/\b(?:no|na|em|via|pelo|pela)\s+(?:cart[aã]o\s+de\s+)?d[ée]bito\b/giu, ' ');
-  const tipoMencionado = heuristics.tipoMencionadoNaFala(textoDoTipo) ?? heuristics.tipoMencionadoNaFala(textoFinanceiro);
+  const textoDoTipo = texto.replace(/\b(?:no|na|em|via|pelo|pela)\s+(?:cart[aã]o\s+de\s+)?d[ée]bito\b/giu, ' ');
+  const tipoMencionado = heuristics.tipoMencionadoNaFala(textoDoTipo) ?? heuristics.tipoMencionadoNaFala(texto);
   const tipo = tipoMencionado ?? 'out';
-  const textoParaDescricao = confiabilidade.textoVozSemDicaDeCategoria(textoFinanceiro);
+  const textoParaDescricao = confiabilidade.textoVozSemDicaDeCategoria(texto);
   const nomeDaFala = heuristics.descricaoDoLancamento(textoParaDescricao, tipo, cartaoMencionado ?? undefined);
   const descricao = (nomeDaFala && categoriaReconhecida ? heuristics.semNomeDaCategoria(nomeDaFala, categoria.name) : nomeDaFala) || 'Lançamento por voz';
-  const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(textoFinanceiro, descricao, categoriaReconhecida ? categoria.name : 'Outros');
+  const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(texto, descricao, categoriaReconhecida ? categoria.name : 'Outros');
 
   contexto.rascunho = {
     modo: boleto ? 'boleto' : entradaNoCredito ? undefined : credito ? 'credito'

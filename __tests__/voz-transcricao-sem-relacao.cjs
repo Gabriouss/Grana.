@@ -71,7 +71,7 @@ function montar(origem) {
     './voz-recibos-da-fila': { guardarReciboDaFila: async (r) => { e.recibos.push(r); } },
     './voice-operations': { desfechoDaOperacaoVoz: require('./desfecho-voz-real.cjs'), registrarOperacaoVoz: async (_, __, input) => { e.salvos.push(input); return { ids: ['tx'], operationId: 'op' }; }, desfechoDoErroVoz: () => null, ehRecusaCartaoObrigatorio: () => false },
     './data': { fetchCreditCards: async () => cartoes, fetchApelidosCategoria: async () => [], fetchCategories: async () => [] },
-    './wallets': { fetchWallets: async () => [{ id: 'w', name: 'Pessoal', is_default: true }] },
+    './wallets': { fetchWallets: async () => [{ id: 'w', name: 'Pessoal', is_default: true }, { id: 'boleto', name: 'Boleto', is_default: false }] },
     './creditLimitAlert': { checarLimiteCartao: async () => {} },
     './supabase': { supabase: { auth: { getUser: async () => ({ data: { user: null } }), getSession: async () => ({ data: { session: null } }) } } },
     './widgets-home-sync': {}, '@react-native-async-storage/async-storage': {
@@ -116,10 +116,10 @@ function montar(origem) {
 /* Uma execução, na entrada pedida. Botão do app e widget chamam o MESMO
    `executarTarefa`; a diferença é só `source`. `daFila` simula a retomada
    ("Tentar de novo" e retomada automática usam o arquivo da pasta da fila). */
-async function rodar(origem, cenario, { daFila = false, requestId = 'r-' + origem } = {}) {
+async function rodar(origem, cenario, { daFila = false, requestId = 'r-' + origem, dataCaptura } = {}) {
   const m = montar(origem);
   Object.assign(m.e, cenario(m));
-  m.desfecho = await m.tarefa.executarTarefa({ caminho: daFila ? '/voz-pendente/a.m4a' : '/a.m4a', requestId, source: origem });
+  m.desfecho = await m.tarefa.executarTarefa({ caminho: daFila ? '/voz-pendente/a.m4a' : '/a.m4a', requestId, source: origem, dataCaptura });
   m.e.revisoes = await m.caixa.listarRevisoesVoz('u1');
   return m;
 }
@@ -244,6 +244,15 @@ const resumo = (m) => JSON.stringify({
     }
     m = await falar('reembolso de 40 reais da farmácia no pix', 'estorno-pix');
     ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'in' && m.e.salvos[0].payment_method === 'pix', origem + ': reembolso em pix continua entrada no caixa');
+
+    /* Lote 6.3: o nome da carteira não consome a data da transação. */
+    m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz('mercado 49,99 no pix carteira Boleto dia 5') }),
+      { requestId: 'data-carteira-' + origem, dataCaptura: '2026-11-18' });
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].kind === 'transaction' && m.e.salvos[0].occurred_on === '2026-11-05' && m.e.salvos[0].wallet_id === 'boleto',
+      origem + ': transação na carteira Boleto mantém a data dita');
+    m = await falar('boleto de internet 59,90 carteira Boleto vence dia 25', 'boleto-na-carteira');
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].kind === 'bill' && m.e.salvos[0].wallet_id === 'boleto' && /-25$/.test(m.e.salvos[0].due_date),
+      origem + ': boleto fora do nome da carteira conserva o vencimento');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
