@@ -70,7 +70,7 @@ function montar(origem) {
     },
     './voz-recibos-da-fila': { guardarReciboDaFila: async (r) => { e.recibos.push(r); } },
     './voice-operations': { desfechoDaOperacaoVoz: require('./desfecho-voz-real.cjs'), registrarOperacaoVoz: async (_, __, input) => { e.salvos.push(input); return { ids: ['tx'], operationId: 'op' }; }, desfechoDoErroVoz: () => null, ehRecusaCartaoObrigatorio: () => false },
-    './data': { fetchCreditCards: async () => cartoes, fetchApelidosCategoria: async () => [], fetchCategories: async () => [{ id: 'acad', name: 'Academia', color: '#222222', is_default: false }, { id: 'pets', name: 'Pets', color: '#111111', is_default: false }] },
+    './data': { fetchCreditCards: async () => e.cartoes ?? cartoes, fetchApelidosCategoria: async () => [], fetchCategories: async () => [{ id: 'acad', name: 'Academia', color: '#222222', is_default: false }, { id: 'pets', name: 'Pets', color: '#111111', is_default: false }] },
     './wallets': { fetchWallets: async () => [{ id: 'w', name: 'Pessoal', is_default: true }, { id: 'boleto', name: 'Boleto', is_default: false }] },
     './creditLimitAlert': { checarLimiteCartao: async () => {} },
     './supabase': { supabase: { auth: { getUser: async () => ({ data: { user: null } }), getSession: async () => ({ data: { session: null } }) } } },
@@ -306,6 +306,27 @@ const resumo = (m) => JSON.stringify({
       { requestId: 'categoria-descricao-local-' + origem });
     ok(m.e.envios === 0 && m.e.salvos.length === 1 && m.e.salvos[0].description === 'Transporte',
       origem + ': categoria padrão dita com clareza aproveita a transcrição do aparelho');
+
+    /* Lote 6, decisão 2: crédito genérico usa o único cartão da carteira. */
+    const unicoCartao = [{ id: 'c6', name: 'C6 Bank', bank: 'C6', wallet_id: 'w' }];
+    const falarComUmCartao = (frase, n) => rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase), cartoes: unicoCartao }),
+      { requestId: 'cartao-unico-' + origem + '-' + n });
+    for (const [n, frase] of [
+      'comprei no crédito 478 reais na loja do Zé alimentação',
+      'mercado 18,99 no crédito alimentação',
+      'comprei no crédito R$ 478,00 na loja do Zé alimentação',
+      'mercado 18,99 no crédito categoria alimentação',
+    ].entries()) {
+      m = await falarComUmCartao(frase, n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6' && m.e.salvos[0].payment_method === 'credit',
+        origem + ': cartão único escolhido para crédito genérico (' + frase + ')');
+    }
+    m = await falar('mercado 18,99 no crédito alimentação', 'cartoes-multiplos');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
+      origem + ': dois cartões exigem escolha');
+    m = await falarComUmCartao('mercado 18,99 no crédito Itaú', 'desconhecido');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
+      origem + ': cartão nomeado e desconhecido continua pedindo escolha');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */

@@ -968,7 +968,9 @@ async function lancarNoCredito(args: {
   if (cartoes.length === 0) return revisar('Nenhum cartão cadastrado');
 
   const cartaoIdentificado = heuristics.matchCardByText(texto, cartoes);
-  const cartaoExplicito = /\b(?:cr[eé]dito|cart[aã]o)\s+(?:(?:no|na|do|da|de)\s+)?(?!(?:em|no|na|de|todo|recorrente)\b)[\p{L}\d]/iu.test(texto);
+  // O valor e a categoria depois de "no crédito" são outros campos da fala.
+  const textoDoCartao = heuristics.normalizarTexto(heuristics.semNomeDaCategoria(texto, categoria.name));
+  const cartaoExplicito = /\b(?:cr[eé]dito|cart[aã]o)\s+(?:(?:no|na|do|da|de)\s+)?(?!(?:em|no|na|do|da|de|todo|recorrente|categoria)\b|r\$)\p{L}/iu.test(textoDoCartao);
   if (!cartaoIdentificado && (cartoes.length > 1 || cartaoExplicito)) {
     return revisar('Qual cartão?');
   }
