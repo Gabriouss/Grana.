@@ -268,6 +268,23 @@ const resumo = (m) => JSON.stringify({
     m = await falar('papelaria 50 reais no crédito C6 lazer parcelado', 'categoria-parcelamento');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o parcelamento',
       origem + ': categoria dita deixa aparecer a revisão de parcelamento');
+
+    /* Lote 6.9: o vencimento pertence ao calendário e não participa da leitura do valor. */
+    for (const [n, [frase, valor, dia]] of [
+      ['boleto de padaria do João 3337 alimentação carteira Boleto vence dia 25', 33.37, '-25'],
+      ['boleto de internet 2948 vence em 25/12', 29.48, '-12-25'],
+      ['boleto de luz 180 reais vence dia 25', 180, '-25'],
+    ].entries()) {
+      m = await falar(frase, 'vencimento-valor' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].kind === 'bill' && m.e.salvos[0].amount === valor && m.e.salvos[0].due_date.endsWith(dia),
+        origem + ': grava o valor e o vencimento em campos distintos (' + frase + ')');
+    }
+    m = await falar('boleto de internet vence dia 25', 'vencimento-sem-valor');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Não encontrei o valor',
+      origem + ': boleto sem preço não usa o dia de vencimento como valor');
+    m = await falar('boleto de internet 18,99 e farmácia 20 reais vence dia 25', 'vencimento-dois-valores');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
+      origem + ': duas quantias continuam pedindo revisão');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */

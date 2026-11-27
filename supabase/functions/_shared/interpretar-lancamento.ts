@@ -324,7 +324,11 @@ export function ehIntencaoBoleto(text: string): boolean {
   );
 }
 
-export function parseDiaVencimento(text: string, sugerirSeAusente = true): string {
+export function parseDiaVencimento(
+  text: string,
+  sugerirSeAusente = true,
+  semVencimento?: (texto: string) => void,
+): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const valida = (y: number, m: number, d: number) => {
@@ -341,33 +345,40 @@ export function parseDiaVencimento(text: string, sugerirSeAusente = true): strin
   const numero = (s: string) => /^\d+$/.test(s) ? Number(s) :
     s.split(/\s+e\s+/).reduce((n, p) => n + (palavras[p] ?? NaN), 0);
   const t = text.toLowerCase();
+  const lido = (trecho: RegExpMatchArray, data: string) => {
+    const inicio = trecho.index!;
+    semVencimento?.(t.slice(0, inicio) + ' ' + t.slice(inicio + trecho[0].length));
+    return data;
+  };
   const dataCompleta = t.match(/(?<!\d)(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?(?!\d)/);
   if (dataCompleta) {
     let y = dataCompleta[3] ? Number(dataCompleta[3]) : hoje.getFullYear();
     if (y < 100) y += 2000;
-    return valida(y, Number(dataCompleta[2]), Number(dataCompleta[1]));
+    return lido(dataCompleta, valida(y, Number(dataCompleta[2]), Number(dataCompleta[1])));
   }
   const relativa = t.match(/\bvence\s+(hoje|amanh[ãa]|em\s+(.+?)\s+dias?)(?![\p{L}\d])/iu);
   if (relativa) {
     const dias = relativa[1] === 'hoje' ? 0 : /^amanh/.test(relativa[1]) ? 1 : numero(relativa[2]);
-    if (!Number.isFinite(dias) || dias < 0 || dias > 365) return '';
+    if (!Number.isFinite(dias) || dias < 0 || dias > 365) return lido(relativa, '');
     hoje.setDate(hoje.getDate() + dias);
-    return iso(hoje);
+    return lido(relativa, iso(hoje));
   }
   const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const nomeMes = t.match(/\b(\d{1,2})\s+de\s+([a-zç]+)(?:\s+de\s+(\d{4}))?/);
   if (nomeMes) {
     const m = meses.indexOf(nomeMes[2]) + 1;
-    return valida(nomeMes[3] ? Number(nomeMes[3]) : hoje.getFullYear(), m, Number(nomeMes[1]));
+    if (!m) return '';
+    return lido(nomeMes, valida(nomeMes[3] ? Number(nomeMes[3]) : hoje.getFullYear(), m, Number(nomeMes[1])));
   }
   const numerais = Object.keys(palavras).join('|');
   const diaSolto = t.match(new RegExp(`\\bdia\\s+(\\d{1,2}|(?:${numerais})(?:\\s+e\\s+(?:${numerais}))?)(?![\\p{L}\\d])`, 'u'));
   if (diaSolto) {
     const dia = numero(diaSolto[1]);
-    if (dia < 1 || dia > 31 || !Number.isFinite(dia)) return '';
+    if (semVencimento && /^[.,]\d/.test(t.slice(diaSolto.index! + diaSolto[0].length))) return '';
+    if (dia < 1 || dia > 31 || !Number.isFinite(dia)) return lido(diaSolto, '');
     const mesAlvo = dia < hoje.getDate() ? hoje.getMonth() + 1 : hoje.getMonth();
     const primeiro = new Date(hoje.getFullYear(), mesAlvo, 1);
-    return valida(primeiro.getFullYear(), primeiro.getMonth() + 1, dia);
+    return lido(diaSolto, valida(primeiro.getFullYear(), primeiro.getMonth() + 1, dia));
   }
   // Uma data explicitamente mencionada, mas ilegível, exige revisão.
   if (!sugerirSeAusente || /\b(?:vence|vencimento|dia)\b/.test(t)) return '';
