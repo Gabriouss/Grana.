@@ -203,6 +203,17 @@ export function valorSeguroParaRevisaoVoz(texto: string): number | null {
   return precisaRevisarValorVoz(texto) ? null : valorDaFalaVoz(texto);
 }
 
+function temMilharPorExtenso(texto: string): boolean {
+  const partes = texto.toLowerCase().split(/\bmil\b/u);
+  if (partes.length !== 2) return false;
+  const antes = partes[0].trimEnd();
+  const depois = partes[1].trimStart().replace(/^e\s+/u, '');
+  if (/\d$/.test(antes) || /^\d/.test(depois)) return false;
+  if (/^(?:reais?|pila|contos?)\b/u.test(depois)) return true;
+  const vizinhos = [antes.match(/\p{L}+$/u)?.[0], depois.match(/^\p{L}+/u)?.[0]];
+  return vizinhos.some((palavra) => palavra && /^\d+\s+reais$/u.test(normalizarTexto(palavra + ' reais')));
+}
+
 /** Não repara dígitos por palpite: separador perdido exige confirmação. */
 export function precisaRevisarValorVoz(texto: string): boolean {
   if (/\bn[ãa]o\s+(?:(?:quero|deve|[ée]|para|pra|que|seja)\s+)*(?:lan[cç](?:ar|a|e)|registr(?:ar|a|e)|salv(?:ar|a|e))\b/i.test(texto)) return true;
@@ -242,13 +253,14 @@ export function precisaRevisarValorVoz(texto: string): boolean {
      ("R$ 1.899,00"). Por isso quatro dígitos ou mais sem ponto ("1899") não
      contam como valor cheio em NENHUMA das duas formas: é a forma que a
      colagem de reais e centavos teria, e fecha o risco de 14/09 junto. */
-  /* Multiplicador falado ("45 mil") não é dígito lido: quem expande é a
-     normalização, e neste repositório "45 mil" já virou R$ 1.000 — erro de mil
-     vezes. A palavra "reais" ao lado não prova nada sobre a expansão, então
-     essa família continua em revisão. */
+  /* Um milhar inteiramente por extenso tem escala explícita. Na forma mista
+     "45 mil", a revisão já existia e é mantida. A palavra mil solta em um
+     nome ("mil folhas") não comprova valor. */
   const temMultiplicador = /\b(?:mil|milh(?:ão|ao|ões|oes))\b/i.test(texto);
+  const milharPorExtenso = temMultiplicador && numeros.length === 1 && temMilharPorExtenso(texto);
   const inteiroEmReaisCheios = (n: string) => {
-    if (temMultiplicador || !/^\d+$/.test(n)) return false;
+    if (!/^\d+$/.test(n)) return false;
+    if (temMultiplicador) return milharPorExtenso && n.length >= 4;
     if (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:contos?|pila)\\b`, 'iu').test(t)) return true;
     return n.length <= 3 &&
       (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:reais|real)\\b`, 'iu').test(t) ||

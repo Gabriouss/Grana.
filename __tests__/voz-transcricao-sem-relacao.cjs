@@ -327,6 +327,23 @@ const resumo = (m) => JSON.stringify({
     m = await falarComUmCartao('mercado 18,99 no crédito Itaú', 'desconhecido');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
       origem + ': cartão nomeado e desconhecido continua pedindo escolha');
+
+    /* Lote 7.7: um milhar pronunciado por extenso tem valor inteiro. */
+    for (const [n, [frase, valor]] of [
+      ['mercado seis mil novecentos e quinze no pix alimentação', 6915],
+      ['mercado mil duzentos e noventa e dois no pix alimentação', 1292],
+      ['aluguel mil e quinhentos reais', 1500],
+      ['mercado mil reais no pix alimentação', 1000],
+    ].entries()) {
+      m = await falar(frase, 'mil-extenso' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.revisoes.length === 0,
+        origem + ': milhar dito por extenso mantém a quantia (' + frase + ')');
+    }
+    for (const [n, frase] of ['bolo de mil folhas no pix alimentação', 'mercado 45 mil reais'].entries()) {
+      m = await falar(frase, 'mil-ambiguo' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
+        origem + ': mil sem numeral claro mantém a revisão (' + frase + ')');
+    }
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
