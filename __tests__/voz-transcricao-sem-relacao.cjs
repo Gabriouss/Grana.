@@ -202,6 +202,17 @@ const resumo = (m) => JSON.stringify({
     ok(m.e.envios === 1, `${origem}: reconhecedor do aparelho que esgota o próprio prazo não impede o servidor (1 envio)`);
     ok(m.e.falhas.join() === 'audio_ausente' && !m.e.recibos.includes('offline') && m.e.fila.length === 0, `${origem}: silêncio com rede vira "não entendi", não "Áudio guardado"`);
     ok(m.e.prazosLocais[0] <= 15_000 - 8_000, `${origem}: o aparelho recebe no máximo o prazo menos a reserva do servidor (${m.e.prazosLocais[0]} ms)`);
+
+    /* Lote 5 (rodada 50k do Keel, 27/11). */
+    const falar = (frase, n) => rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase) }), { requestId: `r-${origem}-l5-${n}` });
+    /* (1) "Outros" dito ou nome genérico sem palavra informativa: ordem A de 24/11, "Qual a descrição?". */
+    for (const [n, frase] of ['paguei R$ 959,01 no pix outros', 'Pagamento 585 no pix outros', 'boleto de coisa 572 outros'].entries()) {
+      m = await falar(frase, 'desc' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes.length === 1 && m.e.revisoes[0].titulo === 'Qual a descrição?', `${origem}: "${frase}" vai ao sino pedindo a descrição (${JSON.stringify(m.e.revisoes.map((r) => r.titulo))}, salvos ${m.e.salvos.length})`);
+    }
+    m = await falar('paguei o boleto da internet 120 no pix', 'internet');
+    ok(m.e.salvos.length === 1 && m.e.revisoes.length === 0, `${origem}: "paguei o boleto da internet 120 no pix" continua gravando`);
+
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
