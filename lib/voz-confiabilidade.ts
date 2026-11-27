@@ -45,6 +45,21 @@ export function textoVozSemDicaDeCategoria(texto: string): string {
   return texto.replace(/(?:,\s*|\s+)\bcategoria\b.*$/iu, '').trim();
 }
 
+/** Palavras da fala que não descrevem o lançamento: com nome gerado genérico, só sobra valor e metadado. */
+const PALAVRAS_SEM_DESCRICAO = [
+  'reais', 'real', 'r', 'rs', 'centavos', 'centavo', 'pila', 'pilas', 'conto', 'contos',
+  'o', 'a', 'e', 'os', 'as', 'um', 'uma', 'pelo', 'pela', 'pra', 'para', 'por', 'ao', 'aos',
+  'paguei', 'pagar', 'pago', 'paga', 'gastei', 'gasto', 'gastos', 'comprei', 'compra', 'compras',
+  'recebi', 'recebido', 'recebida', 'ganhei', 'entrada', 'saida', 'transferi', 'mandei', 'fiz',
+  'outros', 'outro', 'outras', 'outra', 'coisa', 'coisas', 'boleto', 'conta', 'carteira',
+  'hoje', 'ontem', 'anteontem', 'amanha', 'dia',
+  /* Numeral por extenso é valor, não descrição. */
+  'zero', 'um', 'dois', 'duas', 'tres', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze',
+  'treze', 'catorze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte', 'trinta',
+  'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa', 'cem', 'cento', 'duzentos', 'trezentos',
+  'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos', 'mil', 'meio', 'meia',
+];
+
 export function transcricaoTemNomeInformativo(
   texto: string,
   descricao?: string,
@@ -91,10 +106,15 @@ export function transcricaoTemNomeInformativo(
     'no', 'na', 'em', 'via', 'do', 'da', 'de', 'dos', 'das', 'com',
     ...referencias,
   ]);
-  if (nomeGenerico) {
-    const vazias = new Set([...metadados, 'reais', 'real', 'r', 'centavos', 'o', 'a', 'e', 'os', 'as', 'um', 'uma'].map((p) => p.toLowerCase()));
-    return normalizarTexto(textoSemDica).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/)
-      .some((palavra) => palavra && !/^\d/u.test(palavra) && !vazias.has(palavra.toLowerCase()));
+  /* Verbo de lançamento, "outros", "coisa", "boleto", data, carteira e gíria de valor não dizem o que foi:
+     "paguei R$ 959,01 no pix outros" (nome "Outros") e "boleto de coisa 572 outros" pedem a descrição
+     (ordem A de 24/11). */
+  const vazias = new Set([...metadados, ...PALAVRAS_SEM_DESCRICAO].map((p) => p.toLowerCase()));
+  const soMetadado = nome.replace(/\bcarteira\s+[\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/).every((token) => /^\d/u.test(token) || vazias.has(semAcento(token)));
+  if (nomeGenerico || soMetadado) {
+    return normalizarTexto(textoSemDica).replace(/\bcarteira\s+[\p{L}\p{N}]+/gu, ' ')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/)
+      .some((palavra) => palavra && !/^\d/u.test(palavra) && !vazias.has(semAcento(palavra)));
   }
   return tokens.some((token) => !metadados.has(token));
 }
