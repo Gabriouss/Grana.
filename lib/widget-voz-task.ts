@@ -408,7 +408,9 @@ async function executarAteODesfecho(
     } catch {
       throw new CaixaVozIndisponivel('Não consegui guardar a fala no sino.');
     }
-    if (nova && payload.source !== 'app' && !recibo && podeEntregarRecibo) {
+    /* Sem recibo ao vivo (Worker, retomada, fila), nenhuma janela do app está aberta: avisa qualquer origem.
+       A fala ao vivo do botão do app traz `recibo` e abre a janela pelo desfecho, sem aviso duplicado. */
+    if (nova && !recibo && podeEntregarRecibo) {
       try {
         const { notificarConferenciaVoz } = await import('./widget-voz-notificacoes');
         await notificarConferenciaVoz(titulo, contexto.transcricao, alvo, escopoDaPublicacao.conferirDono);

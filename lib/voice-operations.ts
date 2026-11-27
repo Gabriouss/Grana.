@@ -540,7 +540,8 @@ async function encaminharRecusaParaOSino(
     console.error('[voz:sino] não consegui guardar a revisão da operação; a intenção continua na fila');
     return;
   }
-  if (nova && item.source === 'widget') {
+  /* A fila sincroniza fora da fala ao vivo: nenhuma janela do app está aberta, então avisa as duas origens. */
+  if (nova) {
     try {
       const avisos = await import('./widget-voz-notificacoes');
       if (await avisos.podeNotificar()) {

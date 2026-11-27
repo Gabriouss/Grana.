@@ -198,6 +198,20 @@ if (require.main === module) (async () => {
     igual(m.e.acks.at(-1), ['exec-incompleta', 'aguardar_usuario'], source + ' revisão sai da retomada automática');
     await m.worker('incompleta');
     igual(m.banco.size, 0, 'Worker repetido não tenta salvar fala ambígua');
+    /* Lynx P3 nº3 (27/11): resolvida em segundo plano, nenhuma janela do app está aberta; o sino também avisa
+       a fala do app, uma vez só. */
+    igual(m.e.avisos.filter((a) => a[0] === 'revisao').length, 1, source + ': revisão do Worker no sino tem aviso visível, sem repetir');
+  }
+
+  /* Recusa definitiva do servidor na fila financeira, Worker sem UI: aviso nas duas origens (Lynx P3 nº3). */
+  for (const source of ['app', 'widget']) {
+    let mr = ambiente(); mr.e.rede = false;
+    await mr.real('voice-operations').registrarOperacaoVoz('recusa-' + source, source, payload, 'mercado 43,48 no pix');
+    mr = mr.reiniciar(); mr.e.rpcErro = { code: '23503', message: 'Carteira nao pertence ao usuario' };
+    await mr.worker('recusa-' + source);
+    const [item] = await mr.real('avisos-banco/caixa-voz').listarRevisoesVoz('a');
+    igual(item && item.titulo, 'Não consegui salvar', source + ': recusa vai ao sino');
+    igual(mr.e.avisos.filter((a) => a[0] === 'revisao').length, 1, source + ': recusa resolvida pelo Worker tem aviso visível');
   }
 
   m = ambiente(); m.e.rede = false;
