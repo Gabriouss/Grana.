@@ -43,8 +43,12 @@ function carregar(arquivo, dubles = {}, cache = new Map()) {
     setTimeout, clearTimeout, AbortController,
     require: (id) => {
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) {
-        const alvo = path.join(path.dirname(arquivo), id.slice(2) + '.ts');
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        const alvo = relativo + '.ts';
         if (fs.existsSync(path.join(root, alvo))) return carregar(alvo, dubles, cache);
       }
       throw new Error('import nao simulado em ' + arquivo + ': ' + id);
@@ -122,21 +126,24 @@ async function recusaNaVoz() {
   console.log('\nRecusa cartao_obrigatorio do servidor');
   const storage = new Map();
   let modo = 'recusa';
+  /* Só a fila de voz; o sino (grana_avisos_voz:*) divide o mesmo armazenamento desde 50bf909e. */
+  const tamanhoDaFila = () => [...storage.keys()].filter((k) => !k.startsWith('grana_avisos_voz:')).length;
   const revisoes = [];
   let revisaoFalha = false;
   const recusa = { code: '23514', message: 'Lancamento no credito exige cartao', hint: 'cartao_obrigatorio' };
   const operacoes = carregar('lib/voice-operations.ts', {
     '@react-native-async-storage/async-storage': { __esModule: true, default: {
       getItem: async (k) => storage.get(k) ?? null,
-      setItem: async (k, v) => storage.set(k, v),
+      /* Desde 50bf909e a revisão mora no sino (grana_avisos_voz:*): 'revisão falha' é o sino não gravar. */
+      setItem: async (k, v) => { if (revisaoFalha && k.startsWith('grana_avisos_voz:')) throw new Error('canal indisponivel'); storage.set(k, v); },
       removeItem: async (k) => storage.delete(k),
       getAllKeys: async () => [...storage.keys()],
       multiGet: async (keys) => keys.map((k) => [k, storage.get(k)]),
     } },
     './widgets-home-events': { notificarDadosDosWidgetsAlterados() {} },
     './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => 'u-1' },
-    './widget-voz-notificacoes': { notificarRevisao: async (titulo, texto) => {
-      if (revisaoFalha) throw new Error('canal indisponivel');
+    /* O aviso do widget só sai depois de o sino guardar a revisão. */
+    './widget-voz-notificacoes': { podeNotificar: async () => true, notificarConferenciaVoz: async (titulo, texto) => {
       revisoes.push([titulo, texto]);
     } },
     './voz-retomada': { agendarVoz: async () => true },
@@ -152,22 +159,24 @@ async function recusaNaVoz() {
   ok('reconhece só 23514 com a hint cartao_obrigatorio');
 
   await assert.rejects(operacoes.registrarOperacaoVoz('r1', 'widget', payload, 'mercado 32 no crédito'), (e) => e.hint === 'cartao_obrigatorio');
-  assert.equal(storage.size, 0, 'o payload recusado não fica em laço na fila');
+  assert.equal(tamanhoDaFila(), 0, 'o payload recusado não fica em laço na fila');
   ok('envio direto: a recusa sobe para quem chama (que manda para revisão)');
 
   modo = 'rede';
   await operacoes.registrarOperacaoVoz('r2', 'widget', payload, 'mercado 32 no crédito');
-  assert.equal(storage.size, 1);
+  assert.equal(tamanhoDaFila(), 1);
   modo = 'recusa';
   revisaoFalha = true;
   const falhou = await operacoes.sincronizarOperacoesVoz();
-  assert.equal(storage.size, 1, 'sem publicar a revisão, a fala fica na fila');
+  assert.equal(tamanhoDaFila(), 1, 'sem publicar a revisão, a fala fica na fila');
   assert.equal(falhou.falhas, 1);
   revisaoFalha = false;
   const resumo = await operacoes.sincronizarOperacoesVoz();
   assert.deepEqual(revisoes, [['Qual cartão?', 'mercado 32 no crédito']], 'a revisão leva a fala original');
-  assert.equal(storage.size, 0, 'depois da revisão publicada, sai da fila');
-  assert.match(resumo.mensagem, /sem cartão e não foi salvo/);
+  assert.equal(tamanhoDaFila(), 0, 'depois da revisão publicada, sai da fila');
+  /* A mensagem sai da sincronização que recebeu a recusa; a seguinte só publica no sino, sem reenviar (50bf909e). */
+  assert.match(falhou.mensagem, /sem cartão e não foi salvo/);
+  assert.equal(resumo.falhas, 0, 'publicar no sino não reenvia nem conta falha nova');
   ok('fila offline: recusa vira revisão com a fala original, e só então sai da fila');
 
   modo = 'rede';
@@ -200,7 +209,7 @@ async function nucleoDaVoz() {
     './voz': { transcreverAudio: async () => ({ ok: true, transcript: transcricao }) },
     './widget-voz-notificacoes': {
       podeNotificar: async () => true,
-      notificarRevisao: async (titulo, texto) => { revisoes.push([titulo, texto]); },
+      notificarConferenciaVoz: async () => {},
       notificarFalha: async () => {}, notificarPendenteOffline: async () => {}, notificarSucesso: async () => {}, notificarSalvoLocal: async () => {},
     },
     './data': { fetchCreditCards: async () => cartoes, fetchApelidosCategoria: async () => [], fetchCategories: async () => [] },
@@ -222,46 +231,60 @@ async function nucleoDaVoz() {
     './widget-voz-pendentes': { adicionarVozPendente: async () => {}, listarVozesPendentes: async () => [], removerVozPendente: async () => {}, reservarFalaEmAndamento: async () => true, liberarFalaEmAndamento: async () => {} },
     './widgets-home-sync': { sincronizarResumoDosWidgets: async () => {} },
     './limits': { LIMITS: { maxAmount: 1e9, maxInstallments: 36, minInstallments: 2, descricao: 120 } },
-    '@react-native-async-storage/async-storage': {},
+    '@react-native-async-storage/async-storage': (() => {
+      const armazenamento = new Map();
+      return { __esModule: true, default: {
+        getItem: async (k) => armazenamento.get(k) ?? null,
+        setItem: async (k, v) => { armazenamento.set(k, v); },
+        removeItem: async (k) => { armazenamento.delete(k); },
+      } };
+    })(),
     'expo-file-system/legacy': { deleteAsync: async () => {} },
   };
   const limitesReais = path.join(root, 'lib/limits.ts');
   if (fs.existsSync(limitesReais)) delete dubles['./limits'];
-  carregar('lib/widget-voz-task.ts', dubles);
+  const cacheVoz = new Map();
+  carregar('lib/widget-voz-task.ts', dubles, cacheVoz);
+  /* Desde 50bf909e a revisão de voz mora no sino (app e widget); é lá que se lê título e fala. */
+  const falar = async (requestId, source) => {
+    await tarefa({ caminho: '/v.m4a', requestId, source });
+    const caixa = carregar('lib/avisos-banco/caixa-voz.ts', dubles, cacheVoz);
+    for (const r of await caixa.listarRevisoesVoz('u-1')) if (r.requestId === requestId) revisoes.push([r.titulo, r.transcricao]);
+  };
 
   for (const fonte of ['app', 'widget']) {
     gravados.length = 0; revisoes.length = 0;
 
     for (const frase of ['estorno de 50 no crédito do C6', 'estorno de 50 do mercado no crédito do C6', 'devolução de 80 no cartão C6', 'devolução de 80 no cartão de crédito']) {
       transcricao = frase;
-      await tarefa({ caminho: '/v.m4a', requestId: fonte + '-1-' + frase, source: fonte });
+      await falar(fonte + '-1-' + frase, fonte);
       assert.deepEqual(gravados, [], fonte + ': entrada citando cartão não grava: ' + frase);
       assert.equal(revisoes.at(-1)?.[0], 'Não consegui salvar', frase);
     }
     ok(fonte + ': entrada citando cartão vai para a revisão padrão (antes virava COMPRA no cartão)');
 
     transcricao = 'recebi um crédito de 500 do salário';
-    await tarefa({ caminho: '/v.m4a', requestId: fonte + '-2', source: fonte });
+    await falar(fonte + '-2', fonte);
     assert.equal(gravados.length, 1);
     assert.equal(gravados[0].type, 'in');
     assert.equal(gravados[0].card_id, undefined, fonte + ': sem cartão citado continua entrada na conta');
     ok(fonte + ': "recebi um crédito de 500 do salário" continua entrada na conta');
 
     transcricao = 'mercado 32 no crédito do C6';
-    await tarefa({ caminho: '/v.m4a', requestId: fonte + '-3', source: fonte });
+    await falar(fonte + '-3', fonte);
     assert.equal(gravados.at(-1).card_id, 'c6');
     assert.equal(gravados.at(-1).payment_method, 'credit');
     ok(fonte + ': compra no crédito com cartão citado grava no cartão');
 
     transcricao = 'mercado 32 no crédito';
-    await tarefa({ caminho: '/v.m4a', requestId: fonte + '-4', source: fonte });
+    await falar(fonte + '-4', fonte);
     assert.equal(gravados.length, 2, fonte + ': dois cartões e nenhum citado não grava');
     assert.equal(revisoes.at(-1)?.[0], 'Qual cartão?');
     ok(fonte + ': crédito sem cartão identificado vai para "Qual cartão?"');
 
     recusarNoServidor = true;
     transcricao = 'mercado 32 no crédito do C6';
-    await tarefa({ caminho: '/v.m4a', requestId: fonte + '-5', source: fonte });
+    await falar(fonte + '-5', fonte);
     recusarNoServidor = false;
     assert.equal(gravados.length, 2);
     assert.deepEqual(revisoes.at(-1), ['Qual cartão?', 'mercado 32 no crédito do C6']);

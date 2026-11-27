@@ -93,8 +93,12 @@ function carregar(arquivo) {
     clearTimeout: (t) => (t && t.unref ? undefined : clearTimeout(t)), __DEV__: false,
     require: (id) => {
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) {
-        const alvo = path.join(path.dirname(arquivo), id.slice(2) + '.ts');
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        const alvo = relativo + '.ts';
         if (fs.existsSync(path.join(root, alvo))) return carregar(alvo);
       }
       throw new Error(`import não simulado em ${arquivo}: ${id}`);

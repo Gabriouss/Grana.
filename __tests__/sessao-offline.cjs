@@ -130,6 +130,11 @@ vm.runInNewContext(compilar('lib/fila-pendente.ts'), {
 
 const recibosDaFila = [];
 const voiceOps = {};
+const sinoDaVoz = require('./helpers/sino-real.cjs').sinoReal({
+  asyncStorage: { ...AsyncStorageDuble, default: AsyncStorageDuble, __esModule: true },
+  sessaoOffline: { ...sessaoOffline, __esModule: true },
+  voiceOperations: voiceOps,
+});
 vm.runInNewContext(compilar('lib/voice-operations.ts'), {
   exports: voiceOps,
   console: consoleDuble,
@@ -152,6 +157,8 @@ vm.runInNewContext(compilar('lib/voice-operations.ts'), {
     if (nome === '@react-native-async-storage/async-storage') {
       return { ...AsyncStorageDuble, default: AsyncStorageDuble, __esModule: true };
     }
+    /* Sino real (50bf909e), sobre o mesmo armazenamento e a mesma sessão real. */
+    if (nome === './avisos-banco/caixa-voz') return sinoDaVoz;
     throw new Error(`import inesperado em voice-operations: ${nome}`);
   },
 });

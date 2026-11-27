@@ -19,6 +19,8 @@ function carregar(arquivo, dependencias, globais = {}) {
     AbortController, setTimeout, clearTimeout, console, __DEV__: false,
     require(id) {
       if (id in dependencias) return dependencias[id];
+      /* Módulos puros reais (lib/voz.ts lê o catálogo de recibos desde 50bf909e). */
+      if (id in require('./modulos-puros-reais.cjs')) return require('./modulos-puros-reais.cjs')[id];
       throw new Error(`Import não simulado: ${id}`);
     },
     ...globais,

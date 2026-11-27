@@ -12,8 +12,13 @@ function carregar(file, deps = {}) {
   cache.set(absolute, exports);
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(absolute, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText, { exports, console, Date, setTimeout, clearTimeout, require(id) {
+  }).outputText, { exports, console, Date, setTimeout, clearTimeout, AbortController, require(id) {
     if (id in deps) return deps[id];
+    /* Desde 50bf909e a tarefa importa lib/avisos-banco: o sino real recebe os mesmos dublês, e '../x' usa o dublê './x'. */
+    const alvoRel = path.resolve(path.dirname(absolute), id);
+    const doLib = './' + path.relative(path.resolve('lib'), alvoRel).split(path.sep).join('/');
+    if (id.startsWith('.') && doLib in deps) return deps[doLib];
+    if (alvoRel.split(path.sep).includes('avisos-banco')) return carregar(alvoRel + '.ts', deps);
     return carregar(path.resolve(path.dirname(absolute), id + (id.endsWith('.ts') ? '' : '.ts')));
   } }, { filename: file });
   return exports;
@@ -158,13 +163,13 @@ carregar('lib/widget-voz-task.ts', {
   '@/modules/grana-voice-widget': { definirEstado() {} },
   './voz': { transcreverAudio: async () => ({ ok: true, transcript: texto }) },
   './heuristics': h,
-  './voz-confiabilidade': { precisaRevisarValorVoz, transcricaoPareceLancamentoVoz, transcricaoTemNomeInformativo, textoVozSemDicaDeCategoria, valorDaFalaVoz },
+  './voz-confiabilidade': carregar('lib/voz-confiabilidade.ts'), /* módulo real inteiro: a tarefa usa funções novas (50bf909e) */
   './data': { fetchApelidosCategoria: async () => [], fetchCategories: async () => [], fetchCreditCards: async () => [{ id: 'c6', name: 'C6', bank: 'C6', wallet_id: 'pessoal' }] },
   './wallets': { fetchWallets: async () => [{ id: 'pessoal', name: 'Pessoal', is_default: true }] },
   './voice-operations': { desfechoDaOperacaoVoz: require('./desfecho-voz-real.cjs'), registrarOperacaoVoz: async (_id, _source, payload) => { writes.push(payload); return { status: 'committed', ids: ['tx'], operationId: 'op' }; } },
-  './widget-voz-notificacoes': { podeNotificar: async () => true, notificarRevisao: async titulo => revisoes.push(titulo), notificarSucesso: async () => {}, notificarFalha: async () => assert.fail('falha inesperada') },
+  './widget-voz-notificacoes': { podeNotificar: async () => true, notificarConferenciaVoz: async () => {}, notificarSucesso: async () => {}, notificarFalha: async () => assert.fail('falha inesperada') },
   './supabase': { supabase: { auth: { getUser: async () => ({ data: { user: null } }) } } },
-  './widgets-home-sync': {}, '@react-native-async-storage/async-storage': {},
+  './widgets-home-sync': {}, /* Revisão de voz mora no sino desde 50bf909e: conta-se pelo sino. */ '@react-native-async-storage/async-storage': require('./helpers/sino-em-memoria.cjs').sinoEmMemoria((titulo) => revisoes.push(titulo)),
   './widget-voz-pendentes': { reservarFalaEmAndamento: async () => false, removerVozPendente: async () => {} },
   './creditLimitAlert': { checarLimiteCartao: async () => {} },
   'expo-file-system/legacy': { deleteAsync: async () => {} },

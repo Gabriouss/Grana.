@@ -187,7 +187,12 @@ function montar(props) {
   ok(/!isDemoMode && sobraDoMes\?\.estado === 'pendente' && \(/.test(inicio) && /pode=\{carteiraIncluiSobra && sobraAdiada === false && !carregandoFontesLivre && inicioEmFoco\}/.test(inicio), 'Início pergunta no Total ou Principal canonica, pendente, fora do exemplo, em foco e depois de ler o adiamento');
   const blocoSaldo = inicio.slice(inicio.indexOf('saldo: () => ('), inicio.indexOf('cofrinhos: () => ('));
   const avisos = fs.readFileSync(path.join(root, 'components/AvisosAConferir.tsx'), 'utf8');
-  ok(/publicarAvisosNaFrente\(avisosDisponivel && itens\.length > 0 && \(aberta \|\| pediu \|\| jaFechada !== true\)\)/.test(avisos) && /espera=\{avisosNaFrente\}/.test(inicio), 'a Início passa a vez dos avisos do banco para a sobra');
+  /* 09b3e0b5 reescreveu a expressão (o sino de voz entrou junto); a regra é a mesma: os avisos do banco
+     ficam na frente enquanto abertos, pedidos ou ainda não fechados (jaFechada false ou null). */
+  ok(/publicarAvisosNaFrente\(\(total > 0 && \(aberta \|\| pediu\)\) \|\| !!destino \|\| abrirBanco \|\| adiantandoBanco\)/.test(avisos)
+    && /const abrirBanco = bancoPronto && itens\.length > 0 && jaFechada === false;/.test(avisos)
+    && /const adiantandoBanco = bancoPronto && itens\.length > 0 && jaFechada === null;/.test(avisos)
+    && /espera=\{avisosNaFrente\}/.test(inicio), 'a Início passa a vez dos avisos do banco para a sobra');
   ok(!/PerguntaSobraDoMes/.test(blocoSaldo), 'a Início não tem mais card da sobra no bloco do saldo (regra do autor: nada de bloco novo)');
   ok(/onAgoraNao=\{adiarSobra\}/.test(inicio), '"Agora não" usa o ciclo de vida compartilhado');
 

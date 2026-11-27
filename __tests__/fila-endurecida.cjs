@@ -107,8 +107,13 @@ function carregar(arquivo, extras = {}) {
     require: (id) => {
       if (id in extras) return extras[id];
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) {
-        const alvo = path.join(path.dirname(arquivo), id.slice(2) + '.ts');
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in extras) return extras[diretoDeLib];
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        const alvo = relativo + '.ts';
         if (fs.existsSync(path.join(root, alvo))) return carregar(alvo, extras);
       }
       throw new Error(`import não simulado em ${arquivo}: ${id}`);
@@ -354,6 +359,8 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
 
   /* ── 6. Voz: para no primeiro erro de rede, limita a rodada, revisa o recusado ─ */
   const vozDisco = new Map();
+  /* Só a fila de voz; o sino divide o mesmo armazenamento desde 50bf909e. */
+  const tamanhoDaFilaVoz = () => [...vozDisco.keys()].filter((k) => !k.startsWith('grana_avisos_voz:')).length;
   const rpcs = [];
   const revisoes = [];
   const confirmadas = [];
@@ -361,7 +368,8 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
   const vozEstado = { rede: false, recusa: null, falharRecibo: false };
   const vozAsync = {
     getItem: async (k) => (vozDisco.has(k) ? vozDisco.get(k) : null),
-    setItem: async (k, v) => { vozDisco.set(k, v); },
+    /* Desde 50bf909e a revisão mora no sino (grana_avisos_voz:*): recibo que falha é o sino não gravar. */
+    setItem: async (k, v) => { if (vozEstado.falharRecibo && k.startsWith('grana_avisos_voz:')) throw new Error('sino indisponível'); vozDisco.set(k, v); },
     removeItem: async (k) => { vozDisco.delete(k); },
     getAllKeys: async () => [...vozDisco.keys()],
   };
@@ -382,8 +390,8 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
       if (vozEstado.recusa && args.p_payload.description === vozEstado.recusa.alvo) return { error: vozEstado.recusa.erro };
       return { data: { status: 'committed', operation_id: args.p_request_id, ids: ['tx'], replayed: false } };
     } }) } },
-    './widget-voz-notificacoes': { notificarRevisao: async (titulo, texto) => {
-      if (vozEstado.falharRecibo) throw new Error('sem permissão de notificação');
+    /* O aviso do widget só sai depois de o sino guardar a revisão. */
+    './widget-voz-notificacoes': { podeNotificar: async () => true, notificarConferenciaVoz: async (titulo, texto) => {
       revisoes.push([titulo, texto]);
     } },
   });
@@ -396,7 +404,7 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
   rpcs.length = 0;
   const s1 = await voz.sincronizarOperacoesVoz();
   igual(rpcs.length, 1, 'voz sem rede: um pedido só, para no primeiro erro (antes: um por item)');
-  igual([s1.sincronizadas, vozDisco.size], [0, 3], 'e nada sai da fila');
+  igual([s1.sincronizadas, tamanhoDaFilaVoz()], [0, 3], 'e nada sai da fila');
 
   vozEstado.rede = true;
   vozEstado.recusa = { alvo: 'V 0', erro: { code: '22023', message: 'Operacao de voz invalida' } };
@@ -408,7 +416,7 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
     'só os gravados recebem recibo, pelo caminho do app');
   igual(reconciliadas, ['req-V-1', 'req-V-2'], 'e o widget é reconciliado só para os gravados');
   igual(revisoes, [['Não consegui salvar', 'V 0 5']], 'o recusado vira revisão com recibo');
-  igual(vozDisco.size, 0, 'e só sai da fila depois do recibo publicado');
+  igual(tamanhoDaFilaVoz(), 0, 'e só sai da fila depois do recibo publicado');
 
   vozEstado.falharRecibo = true;
   vozEstado.rede = false; // registrada sem rede: vai para a fila
@@ -416,7 +424,7 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
   vozEstado.rede = true;
   vozEstado.recusa = { alvo: 'W 0', erro: { code: '23503', message: 'Carteira nao pertence ao usuario' } };
   await voz.sincronizarOperacoesVoz();
-  igual(vozDisco.size, 1, 'sem recibo publicado, a fala fica na fila');
+  igual(tamanhoDaFilaVoz(), 1, 'sem recibo publicado, a fala fica na fila');
   vozEstado.falharRecibo = false;
   vozEstado.recusa = null;
   vozDisco.clear();
@@ -429,7 +437,7 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
   revisoes.length = 0;
   rpcs.length = 0;
   await voz.sincronizarOperacoesVoz();
-  igual([rpcs.length, vozDisco.size, revisoes.length], [1, 2, 0], 'voz com 42501: para no primeiro, mantém as duas falas, sem revisão');
+  igual([rpcs.length, tamanhoDaFilaVoz(), revisoes.length], [1, 2, 0], 'voz com 42501: para no primeiro, mantém as duas falas, sem revisão');
   vozEstado.recusa = null;
   vozDisco.clear();
 
@@ -438,7 +446,7 @@ const limpar8 = async () => { while (agendados.length) { agendados.shift().fn();
   vozEstado.rede = true;
   rpcs.length = 0;
   const s3 = await voz.sincronizarOperacoesVoz();
-  igual([rpcs.length, s3.sincronizadas, vozDisco.size], [50, 50, 10], 'voz: no máximo 50 por sincronização');
+  igual([rpcs.length, s3.sincronizadas, tamanhoDaFilaVoz()], [50, 50, 10], 'voz: no máximo 50 por sincronização');
 
   /* ── 7. A fila é a única cópia: gravação que falha sobe, leitura ilegível é preservada ─ */
   await limpar();

@@ -64,8 +64,12 @@ function carregarVm(arquivo, dubles = {}, cache = new Map()) {
     setTimeout, clearTimeout, AbortController,
     require: (id) => {
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) {
-        const alvo = path.join(path.dirname(arquivo), id.slice(2) + '.ts');
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        const alvo = relativo + '.ts';
         if (fs.existsSync(path.join(root, alvo))) return carregarVm(alvo, dubles, cache);
       }
       throw new Error('import nao simulado em ' + arquivo + ': ' + id);
@@ -78,13 +82,13 @@ let transcricao = '';
 let tarefa;
 const gravadosVoz = [];
 const revisoesVoz = [];
-carregarVm('lib/widget-voz-task.ts', {
+const dublesVoz = {
   'react-native': { Platform: { OS: 'android' }, AppRegistry: { registerHeadlessTask: (nome, factory) => { if (nome === 'GranaVoiceTask') tarefa = factory(); } } },
   './offline-cache': { isLikelyNetworkError: () => false },
   '@/modules/grana-voice-widget': { definirEstado: () => {} },
   './voz': { transcreverAudio: async () => ({ ok: true, transcript: transcricao }) },
   './widget-voz-notificacoes': {
-    podeNotificar: async () => true, notificarRevisao: async (titulo) => { revisoesVoz.push(titulo); }, notificarFalha: async () => {},
+    podeNotificar: async () => true, notificarConferenciaVoz: async () => {}, notificarFalha: async () => {},
     notificarPendenteOffline: async () => {}, notificarSucesso: async () => {}, notificarSalvoLocal: async () => {},
   },
   './data': { fetchCreditCards: async () => CARTOES, fetchApelidosCategoria: async () => [], fetchCategories: async () => [] },
@@ -98,14 +102,27 @@ carregarVm('lib/widget-voz-task.ts', {
   './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => 'u-1', lerSessaoDoDisco: async () => null },
   './widget-voz-pendentes': { adicionarVozPendente: async () => {}, listarVozesPendentes: async () => [], removerVozPendente: async () => {}, reservarFalaEmAndamento: async () => true, liberarFalaEmAndamento: async () => {} },
   './widgets-home-sync': { sincronizarResumoDosWidgets: async () => {} },
-  '@react-native-async-storage/async-storage': {},
+  '@react-native-async-storage/async-storage': (() => {
+    const armazenamento = new Map();
+    return { __esModule: true, default: {
+      getItem: async (chave) => armazenamento.get(chave) ?? null,
+      setItem: async (chave, valor) => { armazenamento.set(chave, valor); },
+      removeItem: async (chave) => { armazenamento.delete(chave); },
+    } };
+  })(),
   'expo-file-system/legacy': { deleteAsync: async () => {} },
-});
+};
+const cacheVoz = new Map();
+carregarVm('lib/widget-voz-task.ts', dublesVoz, cacheVoz);
 
 async function pelaVoz(frase, fonte) {
   transcricao = frase;
   const antes = gravadosVoz.length;
-  await tarefa({ caminho: '/v.m4a', requestId: fonte + '-' + frase, source: fonte });
+  const requestId = fonte + '-' + frase;
+  await tarefa({ caminho: '/v.m4a', requestId, source: fonte });
+  /* Desde 50bf909e a revisão de voz mora no sino (app e widget); é lá que se lê o título. */
+  const caixa = carregarVm('lib/avisos-banco/caixa-voz.ts', dublesVoz, cacheVoz);
+  for (const r of await caixa.listarRevisoesVoz('u-1')) if (r.requestId === requestId) revisoesVoz.push(r.titulo);
   assert.ok(gravadosVoz.length - antes <= 1, 'no máximo uma escrita por fala');
   const e = gravadosVoz[antes];
   return e ? resumo(e.kind, e) : { grava: false };

@@ -123,8 +123,12 @@ function carregarVm(arquivo, dubles = {}, cache = new Map()) {
     setTimeout, clearTimeout, AbortController,
     require: (id) => {
       if (id in dubles) return dubles[id];
-      if (id.startsWith('./')) {
-        const alvo = path.join(path.dirname(arquivo), id.slice(2) + '.ts');
+      if (id.startsWith('.')) {
+        /* Módulos de subpasta (lib/avisos-banco) importam '../x': o dublê de './x' vale para eles. */
+        const relativo = path.posix.join(path.posix.dirname(arquivo.split(path.sep).join('/')), id);
+        const diretoDeLib = './' + path.posix.relative('lib', relativo);
+        if (diretoDeLib in dubles) return dubles[diretoDeLib];
+        const alvo = relativo + '.ts';
         if (fs.existsSync(path.join(root, alvo))) return carregarVm(alvo, dubles, cache);
       }
       throw new Error('import nao simulado em ' + arquivo + ': ' + id);
@@ -146,7 +150,7 @@ carregarVm('lib/widget-voz-task.ts', {
   '@/modules/grana-voice-widget': { definirEstado: () => {} },
   './voz': { transcreverAudio: async () => ({ ok: true, transcript: transcricao }) },
   './widget-voz-notificacoes': {
-    podeNotificar: async () => true, notificarRevisao: async () => {}, notificarFalha: async () => {},
+    podeNotificar: async () => true, notificarConferenciaVoz: async () => {}, notificarFalha: async () => {},
     notificarPendenteOffline: async () => {}, notificarSucesso: async () => {}, notificarSalvoLocal: async () => {},
   },
   './data': { fetchCreditCards: async () => CARTOES, fetchApelidosCategoria: async () => [], fetchCategories: async () => [] },
@@ -165,7 +169,7 @@ carregarVm('lib/widget-voz-task.ts', {
     liberarFalaEmAndamento: async () => {},
   },
   './widgets-home-sync': { sincronizarResumoDosWidgets: async () => {} },
-  '@react-native-async-storage/async-storage': {},
+  /* O sino (50bf909e) guarda a revisão no aparelho. */ '@react-native-async-storage/async-storage': require('./helpers/sino-em-memoria.cjs').sinoEmMemoria(),
   'expo-file-system/legacy': { deleteAsync: async () => {} },
 });
 async function pelaVoz(frase, fonte) {
