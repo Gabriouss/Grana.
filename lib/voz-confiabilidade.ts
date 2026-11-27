@@ -168,6 +168,8 @@ export function transcricaoForaDeContexto(texto: string): boolean {
  * ou 4 dígitos, sem "reais", "R$", "mil" nem separador, é reais e centavos e
  * grava direto (2997 -> 29,97; 590 -> 5,90). "21 com 64" é a mesma fala com
  * outra ligação.
+ * Em 27/11, quatro dígitos nus terminados em 00 passaram a ser valor cheio
+ * (1500 -> R$ 1.500,00).
  *
  * Três dígitos entraram depois, também por decisão explícita do autor em
  * 17/10, sabendo do risco: "590" também pode ser "quinhentos e noventa", e
@@ -192,7 +194,8 @@ export function lerCentavosColadosVoz(texto: string): string {
   if (nus.length !== 1) return saida;
   const n = nus[0][1];
   const indice = nus[0].index ?? 0;
-  return `${saida.slice(0, indice)}${n.slice(0, -2)},${n.slice(-2)}${saida.slice(indice + n.length)}`;
+  const lido = n.length === 4 && n.endsWith('00') ? `${n},00` : `${n.slice(0, -2)},${n.slice(-2)}`;
+  return `${saida.slice(0, indice)}${lido}${saida.slice(indice + n.length)}`;
 }
 
 /** Valor da fala, com a leitura de centavos colados. Mesma conta no widget e no app. */
