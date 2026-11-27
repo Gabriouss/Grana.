@@ -364,6 +364,18 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
         origem + ': cartão dito que não existe pergunta qual (' + frase + ')');
     }
+    /* Achado D do Lynx e P3-1 do T7 (27/11): parcelamento não entra na descrição. */
+    for (const [n, [frase, nome, parcelas]] of [
+      ['mercado 90 reais no crédito parcelado em 3 vezes alimentação', 'Mercado', 3],
+      ['gastei 642 reais na papelaria no crédito saúde em 3 vezes na carteira Pessoal', 'Papelaria', 3],
+      ['farmácia 120 reais no crédito em 4x saúde', 'Farmácia', 4],
+      ['mercado 90 reais no crédito parcelado em três vezes alimentação', 'Mercado', 3],
+    ].entries()) {
+      m = await falarComUmCartao(frase, 'parcelado-' + n);
+      const g = m.e.salvos[0];
+      ok(g && g.description === nome && g.installments === parcelas,
+        origem + ': parcelamento fora da descrição (' + frase + ' -> ' + JSON.stringify(g && { d: g.description, p: g.installments }) + ')');
+    }
     m = await falar('mercado 18,99 no crédito alimentação', 'cartoes-multiplos');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
       origem + ': dois cartões exigem escolha');

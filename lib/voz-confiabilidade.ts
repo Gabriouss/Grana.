@@ -47,8 +47,18 @@ export function transcricaoServeParaRevisaoVoz(texto: string): boolean {
  * and "Credito do celular", or "Pagamento de internet". It only rejects an
  * empty/generic name or a name made solely of payment/card metadata.
  */
+const NUMERAL_DE_PARCELAS = String.raw`(?:\d+|duas|dois|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)`;
+/* Parcelamento é forma de pagamento, nunca descrição: "parcelado em 3 vezes", "em 4x", "em três vezes"
+   (achado D do Lynx e P3-1 do T7, 27/11). */
+const PARCELAMENTO_NA_FALA = new RegExp(
+  String.raw`(?<![\p{L}\d])(?:(?:parcelad[oa]s?|parcelei|parcelar)(?:\s+(?:em|de))?(?:\s+${NUMERAL_DE_PARCELAS}\s*(?:x|vezes))?` +
+  String.raw`|(?:(?:em|de)\s+)?${NUMERAL_DE_PARCELAS}\s*(?:x|vezes))(?![\p{L}\d])`,
+  'giu',
+);
+
 export function textoVozSemDicaDeCategoria(texto: string): string {
-  return texto.replace(/(?:,\s*|\s+)\bcategoria\b.*$/iu, '').trim();
+  return texto.replace(/(?:,\s*|\s+)\bcategoria\b.*$/iu, '').replace(PARCELAMENTO_NA_FALA, ' ')
+    .replace(/\s{2,}/g, ' ').trim();
 }
 
 /** Palavras da fala que não descrevem o lançamento: com nome gerado genérico, só sobra valor e metadado. */
