@@ -377,6 +377,21 @@ const resumo = (m) => JSON.stringify({
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual categoria?' &&
       m.e.revisoes[0].rascunho?.valor === 61.81 && m.e.revisoes[0].rascunho?.tipo === 'in',
       origem + ': fala curta pontuada leva valor e direção corretos ao sino');
+
+    /* Lote 7, decisão 3: quatro dígitos nus terminados em 00 são reais cheios. */
+    for (const [n, [frase, valor, tipo]] of [
+      ['recebi 1500 de freela', 1500, 'in'],
+      ['mercado 1000 no pix alimentação', 1000, 'out'],
+      ['mercado 2997 no pix alimentação', 29.97, 'out'],
+      ['mercado 100 no pix alimentação', 1, 'out'],
+    ].entries()) {
+      m = await falar(frase, 'inteiro-redondo' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.salvos[0].type === tipo,
+        origem + ': a exceção de quatro dígitos respeita a quantia (' + frase + ')');
+    }
+    m = await falar('mercado R$ 2500 no pix', 'inteiro-com-simbolo');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
+      origem + ': com R$ explícito o inteiro sem separador continua pedindo revisão');
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */

@@ -46,14 +46,17 @@ async function valoresEParidade() {
   // Não introduzir heurística de dividir por 100: nem 1254 nem 125400 provam centavos.
   /* Exceção decidida pelo autor em 17/10/2026 (build 1.10.7, "Mercado 2997"):
      três ou quatro dígitos nus, sem "reais", "R$", "mil" nem outro número,
-     são reais e centavos. Cinco ou mais continuam presos aqui. */
+     são reais e centavos. Desde 27/11, quatro dígitos terminados em 00 são
+     reais cheios. Cinco ou mais seguem exigindo confirmação. */
   for (const inteiro of [1, 5, 12, 18, 99, 100, 1254, 1899, 10000, 45000, 125400, 999999]) {
     for (let centavos = 0; centavos < 100; centavos++) {
       const c = String(centavos).padStart(2, '0');
       for (const t of [`Cinema ${inteiro}${c}`, `Cinema ${inteiro} ${c}`]) {
         const centavosColados = /^Cinema [1-9]\d{2,3}$/.test(t);
+        const quatroDigitosRedondos = /^Cinema [1-9]\d00$/.test(t);
+        const valor = quatroDigitosRedondos ? Number(`${inteiro}${c}`) : Number(`${inteiro}.${c}`);
         check('valor inseguro não preenche revisão: ' + t, confianca.valorSeguroParaRevisaoVoz(t),
-          centavosColados ? Number(`${inteiro}.${c}`) : null);
+          centavosColados ? valor : null);
       }
       const t = `Cinema ${inteiro},${c}`;
       check('decimal explícito: ' + t, confianca.valorSeguroParaRevisaoVoz(t), Number(`${inteiro}.${c}`));
@@ -77,8 +80,8 @@ async function valoresEParidade() {
   for (let reais = 1; reais <= 50; reais++) {
     for (const c of ['00', '01', '09', '10', '54', '99']) {
       await caso(`Cinema ${reais},${c} no pix`, Number(`${reais}.${c}`));
-      // Três ou quatro dígitos nus são reais e centavos (autor, 17/10/2026).
-      await caso(`Cinema ${reais}${c}`, Number(`${reais}.${c}`));
+      const nu = reais >= 10 && c === '00' ? reais * 100 : Number(`${reais}.${c}`);
+      await caso(`Cinema ${reais}${c}`, nu);
       await caso(`Cinema ${reais} ${c}`, null);
     }
   }
