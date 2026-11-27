@@ -176,6 +176,18 @@ const resumo = (m) => JSON.stringify({
     const r7 = m.e.revisoes[0];
     ok(r7 && r7.transcricao === 'mercado' && r7.rascunho.valor === undefined && m.e.salvos.length === 0, `${origem}: "mercado" sem valor continua sendo mostrado como ouvido`);
 
+    /* 7b. Alucinação curta de silêncio (Lynx P2 nº1, 27/11): fora de contexto de qualquer tamanho é "não entendi"
+       ao vivo, sem item no sino; palavra curta com sentido financeiro continua indo ao sino, como em 9efd55f1. */
+    /* "Oi." fica de fora: é também a operadora Oi (categoria Moradia), não é fora de contexto. */
+    for (const frase of ['Obrigado.', 'Tchau.', 'Valeu!', 'Amém.', 'E aí?', 'Obrigado pela atenção.']) {
+      m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase) }), { requestId: `r-${origem}-curta-${frase}` });
+      ok(m.e.salvos.length === 0 && m.e.revisoes.length === 0 && m.e.falhas.join() === 'nao_entendi', `${origem}: "${frase}" vira "não entendi" sem item no sino`);
+    }
+    for (const frase of ['mercado', 'roupa', '145']) {
+      m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase) }), { requestId: `r-${origem}-curta-${frase}` });
+      ok(m.e.salvos.length === 0 && m.e.revisoes.length === 1 && m.e.revisoes[0].transcricao === frase, `${origem}: "${frase}" curto e financeiro vai ao sino`);
+    }
+
     /* 8. Servidor recusa de vez (nao_entendi) com lixo do aparelho: não mostra o lixo. */
     m = await rodar(origem, (x) => ({ local: LIXO, servidor: x.servidorFalha('nao_entendi', 422) }), { daFila: true });
     ok(!vazou(m) && m.e.fila.some((i) => i.revisao), `${origem}: servidor também não entendeu: revisão sem o lixo e áudio guardado`);
