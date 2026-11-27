@@ -238,7 +238,15 @@ const resumo = (m) => JSON.stringify({
     ok(m.e.salvos.length === 1 && m.e.salvos[0].type === 'out' && m.e.salvos[0].payment_method === 'debit', origem + ': pagamento no débito continua saída');
 
     /* Lote 6.2: entrada no cartão vai para revisão mesmo que só o nome do cartão tenha sido dito. */
-    for (const [n, frase] of ['estorno de 73 reais da loja do Zé no Nubank alimentação', 'reembolso de 40 reais da farmácia no C6', 'reembolso de 40 reais da farmácia no cartão C6'].entries()) {
+    for (const [n, frase] of [
+      'estorno de 73 reais da loja do Zé no Nubank alimentação',
+      'no Nubank estorno de 73 reais da loja do Zé alimentação',
+      'estorno do Nubank de 73 reais da loja do Zé alimentação',
+      'caiu estorno de 73 reais na fatura do Nubank alimentação',
+      'reembolso de 40 reais da farmácia via Nubank saúde',
+      'reembolso de 40 reais da farmácia no C6',
+      'reembolso de 40 reais da farmácia no cartão C6',
+    ].entries()) {
       m = await falar(frase, 'estorno' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes.length === 1 && m.e.revisoes[0].titulo === 'Não consegui salvar', origem + ': estorno no cartão vai ao sino sem RPC (' + frase + ')');
     }

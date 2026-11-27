@@ -772,8 +772,8 @@ async function processar(
   contexto.transcricao = original;
   // A forma curta "cartão C6" preserva a intenção da heurística existente.
   let texto = original.replace(/\bcart[aã]o\b/giu, 'no cartão');
-  // Em "estorno no Nubank", a forma é o próprio nome do cartão.
-  const estornoComForma = /\b(?:estorno|estornaram|reembolso|reembolsaram|devolu[cç][aã]o|devolveram)\b.*\b(?:no|na|pelo|pela)\s+(?!(?:pix|d[ée]bito|dinheiro|esp[ée]cie|carteira|conta)\b)/iu.test(texto);
+  // Em "estorno no Nubank", "no Nubank estorno" ou "estorno do Nubank", o cartão identifica crédito.
+  const estornoComForma = /\b(?:estorno|estornaram|reembolso|reembolsaram|devolu[cç][aã]o|devolveram)\b/iu.test(texto);
   const { fetchWallets } = await import('./wallets');
   let prazoReferencias: ReturnType<typeof setTimeout> | undefined;
   const [extras, carteiras, cartoesDisponiveis, apelidos] = await Promise.race([
@@ -794,10 +794,11 @@ async function processar(
   const dataDoGasto = lida?.data ?? referencia.referencia;
   if (lida) texto = lida.textoSemData;
   const credito = !boleto && heuristics.ehIntencaoCredito(texto);
+  const formaPagamento = heuristics.parseFormaPagamento(texto);
   /* Independe de `credito`: "reembolso de 40 no crédito" não é intenção de compra,
      mas é entrada no cartão e vai à revisão (autor, 15/10/2026), como antes de 50bf909e. */
   const entradaNoCredito = !boleto && (heuristics.entradaComIntencaoDeCredito(texto, cartoesDisponiveis) ||
-    (estornoComForma && heuristics.citaCartaoComoForma(texto, cartoesDisponiveis)));
+    (estornoComForma && !formaPagamento && heuristics.citaCartaoComoForma(texto, cartoesDisponiveis)));
   let textoDoValor = texto;
   const vencimento = boleto ? heuristics.parseDiaVencimento(texto, false, (semVencimento) => {
     textoDoValor = semVencimento;
@@ -805,7 +806,6 @@ async function processar(
   textoDoValor = textoSemDiaDaSerie(textoDoValor);
   const valor = confiabilidade.valorDaFalaVoz(textoDoValor);
   const valorSeguro = !confiabilidade.precisaRevisarValorVoz(textoDoValor);
-  const formaPagamento = heuristics.parseFormaPagamento(texto);
   const parcelas = heuristics.parseParcelas(texto);
   const parcelaInvalida = /\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/i.test(texto) && parcelas === null;
   const cartoesDaCarteira = cartoesDisponiveis.filter((cartao) => !carteira || !cartao.wallet_id || cartao.wallet_id === carteira.id);
