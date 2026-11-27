@@ -79,7 +79,7 @@ export const RECIBOS_VOZ = {
   },
   caixaIndisponivel: {
     titulo: 'Não consegui enviar a fala ao sino',
-    texto: 'Abra o Grana para conferir a fila de voz.',
+    texto: 'Abra o Grana. para conferir a fila de voz.',
   } as ReciboVoz,
   caixaIndisponivelSemCopia: {
     titulo: 'Não consegui enviar a fala ao sino',
