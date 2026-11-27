@@ -969,9 +969,28 @@ async function lancarNoCredito(args: {
   if (cartoes.length === 0) return revisar('Nenhum cartão cadastrado');
 
   const cartaoIdentificado = heuristics.matchCardByText(texto, cartoes);
-  // O valor e a categoria depois de "no crédito" são outros campos da fala.
+  // O valor, a categoria, o parcelamento e muletas depois de "no crédito" não são outro cartão.
   const textoDoCartao = heuristics.normalizarTexto(heuristics.semNomeDaCategoria(texto, categoria.name));
-  const cartaoExplicito = /\b(?:cr[eé]dito|cart[aã]o)\s+(?:(?:no|na|do|da|de)\s+)?(?!(?:em|no|na|do|da|de|todo|recorrente|categoria)\b|r\$)\p{L}/iu.test(textoDoCartao);
+  const palavrasForaDoCartao = new Set([
+    'em', 'no', 'na', 'nos', 'nas', 'do', 'da', 'dos', 'das', 'de', 'com', 'por', 'para', 'pra', 'pro', 'pelo', 'pela', 'via',
+    'a', 'o', 'as', 'os', 'um', 'uma', 'e', 'ou',
+    'todo', 'toda', 'todos', 'todas', 'cada', 'mensalmente', 'recorrente', 'categoria', 'carteira', 'conta', 'outros',
+    'parcelado', 'parcelada', 'parcelar', 'parcelei', 'parcela', 'parcelas', 'vezes', 'vista',
+    'hoje', 'ontem', 'anteontem', 'amanha', 'agora', 'dia',
+    'reais', 'real', 'rs', 'r', 'conto', 'contos', 'pila', 'pilas', 'centavo', 'centavos', 'mil',
+    'ne', 'tipo', 'entao', 'beleza', 'ai', 'la', 'assim', 'mesmo', 'po', 'cara', 'mano', 'uai', 'oxe',
+    'credito', 'cartao', 'debito', 'pix', 'dinheiro',
+  ]);
+  let cartaoExplicito = false;
+  for (const m of textoDoCartao.matchAll(/\b(?:cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\s+(?:(?:do|da)\s+)?([^\s,;:!?]+)/giu)) {
+    const candidato = m[1].replace(/[.,;:!?]+$/g, '');
+    if (!candidato || !/^\p{L}/u.test(candidato) || /^r\$/iu.test(candidato)) continue;
+    const chave = candidato.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (palavrasForaDoCartao.has(chave)) continue;
+    if (heuristics.guessCategoryFromText(candidato).name !== 'Outros') continue;
+    cartaoExplicito = true;
+    break;
+  }
   if (!cartaoIdentificado && (cartoes.length > 1 || cartaoExplicito)) {
     return revisar('Qual cartão?');
   }
