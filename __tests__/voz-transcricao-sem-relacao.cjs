@@ -223,6 +223,13 @@ const resumo = (m) => JSON.stringify({
     m = await falar('Comando de voz em português do Brasil sobre um lançamento financeiro pessoal: gasto, receita, boleto ou compra.', 'eco');
     ok(m.e.salvos.length === 0 && m.e.revisoes.length === 0 && m.e.falhas.join() === 'nao_entendi', `${origem}: eco do prompt vira "não entendi" (${JSON.stringify(m.e.revisoes.map((r) => r.titulo))} ${m.e.falhas.join()})`);
 
+    /* (4) "pila" e "conto" depois do número são reais cheios, nunca centavos. */
+    for (const [n, [frase, valor]] of [['mercado 395 pila no pix', 395], ['netflix 105 conto no débito', 105], ['padaria 12 conto no pix', 12], ['mercado 1500 contos no pix', 1500]].entries()) {
+      m = await falar(frase, 'giria' + n);
+      const visto = m.e.salvos[0]?.amount;
+      ok(visto === valor && m.e.salvos.length === 1 && m.e.revisoes.length === 0, `${origem}: "${frase}" é R$ ${valor} (obtido ${visto})`);
+    }
+
   }
 
   /* Paridade: mesma fala, mesma decisão e mesmos efeitos nas duas entradas. */
