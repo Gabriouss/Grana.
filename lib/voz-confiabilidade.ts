@@ -1,4 +1,5 @@
 import {
+  CATEGORY_KEYWORDS,
   descricaoDoLancamento,
   guessAmountFromText,
   guessCategoryFromText,
@@ -24,7 +25,8 @@ export function transcricaoServeParaRevisaoVoz(texto: string): boolean {
   if (/\b(?:https?:\/\/|www\.|\w+\.(?:com|com\.br|net|org|io))\b/i.test(original)) return false;
   if (/\b(?:obrigad[oa]\s+por\s+assistir|inscreva-se|legendas?\s+(?:pela|por)|acesse\s+o\s+site|todos\s+os\s+direitos\s+reservados)\b/i.test(t)) return false;
   const palavras = t.match(/[\p{L}\p{N}]+/gu) ?? [];
-  return palavras.length > 0 && (palavras.length <= 3 || !transcricaoForaDeContexto(original));
+  /* Fora de contexto em qualquer tamanho ("Obrigado.", "Tchau."): alucinação de silêncio, como em 9efd55f1. */
+  return palavras.length > 0 && !transcricaoForaDeContexto(original);
 }
 
 /**
@@ -106,6 +108,14 @@ export function transcricaoTemNomeInformativo(
  * disse. "mercado" (sem valor) NÃO entra aqui: tem categoria, e mostrar o que
  * foi ouvido ajuda a completar o lançamento à mão.
  */
+const semAcento = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let palavrasDeOutros: string[] | undefined;
+function falaCitaPalavraDeOutros(texto: string): boolean {
+  palavrasDeOutros ??= CATEGORY_KEYWORDS['Outros'].map(semAcento);
+  const palavras = ` ${semAcento(texto).replace(/[^\p{L}\p{N}&]+/gu, ' ').trim()} `;
+  return palavrasDeOutros.some((chave) => palavras.includes(` ${chave} `));
+}
+
 export function transcricaoForaDeContexto(texto: string): boolean {
   const original = texto.trim();
   if (!original) return true;
@@ -113,6 +123,8 @@ export function transcricaoForaDeContexto(texto: string): boolean {
   const valor = guessAmountFromText(t);
   if (Number.isFinite(valor) && valor > 0) return false;
   if (guessCategoryFromText(t).name !== 'Outros') return false;
+  /* "roupa", "tênis": palavra-chave da própria categoria Outros também é fala com sentido financeiro. */
+  if (falaCitaPalavraDeOutros(t)) return false;
   return !/\b(?:gast|pag(?:u|ar|o|a)|compr|receb|ganh|transfer|pix|debito|credito|cartao|boleto|conta|parcel|fatura|salario|dinheiro|reais|real|lanc|despesa|renda|vendi|caiu)/i
     .test(t.normalize('NFD').replace(/[̀-ͯ]/g, ''));
 }

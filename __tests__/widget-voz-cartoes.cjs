@@ -56,13 +56,27 @@ const deps = {
 };
 /* Use the real confidence guard; the rest of this test keeps controlled
    card heuristics and only needs accent folding for its transcript. */
+/* Lista real de palavras-chave (a confiabilidade lê a de "Outros" desde 27/11). */
+function carregarHeuristicaReal() {
+  const real = {};
+  const cache = new Map();
+  const carregarLib = (arquivo, exportsAlvo = {}) => {
+    if (cache.has(arquivo)) return cache.get(arquivo);
+    cache.set(arquivo, exportsAlvo);
+    vm.runInNewContext(ts.transpileModule(fs.readFileSync(arquivo, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText, { exports: exportsAlvo, require: (id) => carregarLib(path.posix.join('lib', id.replace(/^\.\//, '')) + '.ts') });
+    return exportsAlvo;
+  };
+  return carregarLib('lib/heuristics.ts', real);
+}
 const confiabilidadeReal = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/voz-confiabilidade.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, {
   exports: confiabilidadeReal,
   require: (id) => id === './heuristics'
-    ? { ...deps['./heuristics'], normalizarTexto: (texto) => String(texto).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase() }
+    ? { ...deps['./heuristics'], CATEGORY_KEYWORDS: carregarHeuristicaReal().CATEGORY_KEYWORDS, normalizarTexto: (texto) => String(texto).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase() }
     : (() => { throw new Error(`import not stubbed in voice reliability: ${id}`); })(),
 });
 deps['./voz-confiabilidade'].transcricaoServeParaRevisaoVoz = confiabilidadeReal.transcricaoServeParaRevisaoVoz;
