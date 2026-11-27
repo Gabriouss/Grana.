@@ -827,14 +827,18 @@ async function processar(
   // No boleto, tirar a categoria primeiro deixa o valor no fim do trecho do nome.
   const textoDoNome = boleto && categoriaDita ? heuristics.semNomeDaCategoria(textoParaDescricao, categoriaDita.name) : textoParaDescricao;
   const nomeDaFala = heuristics.descricaoDoLancamento(textoDoNome, tipo, cartaoMencionado ?? undefined);
-  const descricao = (nomeDaFala && categoriaReconhecida ? heuristics.semNomeDaCategoria(nomeDaFala, categoria.name) : nomeDaFala) || 'Lançamento por voz';
-  const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(texto, descricao, categoriaReconhecida ? categoria.name : 'Outros');
+  const descricaoLida = (nomeDaFala && categoriaReconhecida ? heuristics.semNomeDaCategoria(nomeDaFala, categoria.name) : nomeDaFala) || 'Lançamento por voz';
+  const nomeInformativo = confiabilidade.transcricaoTemNomeInformativo(texto, descricaoLida, categoriaReconhecida ? categoria.name : 'Outros');
+  // Repetir o meio de pagamento sem nome é sinal de transcrição parcial.
+  const creditoRepetido = credito && (texto.match(/\b(?:cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\b/giu)?.length ?? 0) > 1;
+  const descricaoDaCategoria = creditoRepetido || categoriaDita?.name === 'Outros' ? undefined : categoriaDita?.name;
+  const descricao = nomeInformativo ? descricaoLida : descricaoDaCategoria;
 
   contexto.rascunho = {
     modo: boleto ? 'boleto' : entradaNoCredito ? undefined : credito ? 'credito'
       : carteiraMencionada || formaPagamento || tipoMencionado ? 'carteira' : undefined,
     tipo: tipoMencionado ?? (boleto || (credito && !entradaNoCredito) ? 'out' : undefined),
-    descricao: nomeInformativo ? descricao : undefined,
+    descricao,
     valor: valorSeguro && Number.isFinite(valor) && valor > 0 ? valor : undefined,
     categoria: categoriaReconhecida ? { nome: categoria.name, cor: categoria.color } : undefined,
     carteiraId: carteiraMencionada?.id,
@@ -854,7 +858,7 @@ async function processar(
   if (entradaNoCredito) return revisar('Não consegui salvar');
   if (!categoriaReconhecida) return revisar('Qual categoria?');
   if (parcelaInvalida) return revisar('Confirme o parcelamento');
-  if (!nomeInformativo) return revisar('Qual a descrição?');
+  if (!descricao) return revisar('Qual a descrição?');
 
   // Boleto antes de crédito: o vencimento pertence à conta a pagar.
   if (boleto) {
@@ -979,8 +983,11 @@ async function lancarNoCredito(args: {
   const confiabilidade = await import('./voz-confiabilidade');
   const textoParaDescricao = confiabilidade.textoVozSemDicaDeCategoria(texto);
   const nomeNoCartao = heuristics.descricaoDoLancamento(textoParaDescricao, 'out', cartao);
-  const descricaoNoCartao = (nomeNoCartao && heuristics.semNomeDaCategoria(nomeNoCartao, categoria.name)) || descricao;
-  if (!confiabilidade.transcricaoTemNomeInformativo(texto, descricaoNoCartao, categoria.name)) {
+  const descricaoLida = (nomeNoCartao && heuristics.semNomeDaCategoria(nomeNoCartao, categoria.name)) || descricao;
+  const descricaoNoCartao = confiabilidade.transcricaoTemNomeInformativo(texto, descricaoLida, categoria.name)
+    ? descricaoLida
+    : descricao === categoria.name && categoria.name !== 'Outros' ? descricao : undefined;
+  if (!descricaoNoCartao) {
     delete rascunho.descricao;
     return revisar('Qual a descrição?');
   }

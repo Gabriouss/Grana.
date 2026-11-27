@@ -1,6 +1,7 @@
 import {
   CATEGORY_KEYWORDS,
   descricaoDoLancamento,
+  decidirCategoria,
   guessAmountFromText,
   guessCategoryFromText,
   guessTypeFromText,
@@ -69,6 +70,12 @@ export function transcricaoTemNomeInformativo(
   descricao?: string,
   categoria?: string,
 ): boolean {
+  // Antes de consultar as referências, uma categoria padrão dita já pode nomear a fala.
+  const acaoDita = /\b(?:comprei|paguei|gastei|recebi|ganhei|vendi|entrou|lan[cç]a|anota|registra)\b/iu.test(texto);
+  if (descricao === undefined && categoria === undefined && acaoDita) {
+    const { categoria: dita } = decidirCategoria(texto, null);
+    if (dita && dita.name !== 'Outros') return true;
+  }
   const categoriaDaFala = categoria ?? guessCategoryFromText(texto).name;
   const textoSemDica = textoVozSemDicaDeCategoria(texto);
   const descricaoDaFala = (descricao ? textoVozSemDicaDeCategoria(descricao) : null) ?? semNomeDaCategoria(
@@ -92,7 +99,7 @@ export function transcricaoTemNomeInformativo(
      payment marker cannot become the name when it is all that remains. */
   const referencias = new Set<string>();
   const t = normalizarTexto(texto);
-  const padraoCartao = /\b(?:(no|na|em|via)\s+)?(cartao(?:\s+de\s+credito)?|credito|debito)\s+(?:(do|da|de)\s+)?([\p{L}\d][\p{L}\d.-]{0,20})/giu;
+  const padraoCartao = /\b(?:(no|na|em|via)\s+)?(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|d[eé]bito)\s+(?:(do|da|de)\s+)?([\p{L}\d][\p{L}\d.-]{0,20})/giu;
   for (const correspondencia of t.matchAll(padraoCartao)) {
     const referencia = correspondencia[4].replace(/[.,]+$/g, '');
     const chave = normalizarTexto(referencia);
@@ -100,7 +107,7 @@ export function transcricaoTemNomeInformativo(
     if (/\d/u.test(chave) && !/[\p{L}]/u.test(chave)) continue;
     if (guessCategoryFromText(chave).name !== 'Outros') continue;
     const marcador = correspondencia[2];
-    const ligacaoExplicita = !!correspondencia[1] || !!correspondencia[3] || /^cartao/u.test(marcador);
+    const ligacaoExplicita = !!correspondencia[1] || !!correspondencia[3] || /^cart[aã]o/iu.test(marcador);
     if (!ligacaoExplicita && !/\d/u.test(chave)) continue;
     referencias.add(chave);
   }
@@ -116,7 +123,8 @@ export function transcricaoTemNomeInformativo(
   const vazias = new Set([...metadados, ...PALAVRAS_SEM_DESCRICAO].map((p) => p.toLowerCase()));
   const soMetadado = nome.replace(/\bcarteira\s+[\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/).every((token) => /^\d/u.test(token) || vazias.has(semAcento(token)));
   if (nomeGenerico || soMetadado) {
-    return normalizarTexto(textoSemDica).replace(/\bcarteira\s+[\p{L}\p{N}]+/gu, ' ')
+    const soDescricao = semNomeDaCategoria(textoSemDica, categoriaDaFala);
+    return normalizarTexto(soDescricao).replace(/\bcarteira\s+[\p{L}\p{N}]+/gu, ' ')
       .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/)
       .some((palavra) => palavra && !/^\d/u.test(palavra) && !vazias.has(semAcento(palavra)));
   }
