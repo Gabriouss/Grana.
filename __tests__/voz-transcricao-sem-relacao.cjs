@@ -339,7 +339,7 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.revisoes.length === 0,
         origem + ': milhar dito por extenso mantém a quantia (' + frase + ')');
     }
-    for (const [n, frase] of ['bolo de mil folhas no pix alimentação', 'mercado 45 mil reais'].entries()) {
+    for (const [n, frase] of ['bolo de mil folhas no pix alimentação', 'comprei um mil folhas no pix alimentação', 'comprei dois mil folhas no pix alimentação', 'mercado 45 mil reais'].entries()) {
       m = await falar(frase, 'mil-ambiguo' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
         origem + ': mil sem numeral claro mantém a revisão (' + frase + ')');
