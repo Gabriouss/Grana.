@@ -958,6 +958,15 @@ async function processar(
   return true;
 }
 
+const EMISSORES_DE_CARTAO = [
+  'itau', 'caixa', 'bradesco', 'santander', 'banco do brasil', 'bb', 'nubank', 'nu', 'inter', 'c6', 'mercado pago',
+  'picpay', 'neon', 'next', 'original', 'pan', 'will', 'will bank', 'xp', 'btg', 'sicredi', 'sicoob', 'carrefour',
+  'renner', 'riachuelo', 'porto', 'porto seguro', 'credicard', 'ourocard', 'digio', 'agibank', 'bmg', 'banrisul',
+  'safra', 'pagbank', 'pagseguro', 'havan', 'trigg', 'bv', 'brb', 'unicred', 'cresol', 'c&a', 'cea',
+  'elo', 'visa', 'master', 'mastercard', 'amex', 'american express', 'hipercard',
+  'pernambucanas', 'atacadao', 'assai', 'magalu', 'magazine luiza', 'americanas', 'marisa',
+];
+
 async function lancarNoCredito(args: {
   requestId: string;
   source: 'app' | 'widget';
@@ -993,20 +1002,22 @@ async function lancarNoCredito(args: {
   const marcadores = textoDoCartao.matchAll(/\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\s+/giu);
   const preposicao = /^(?:no|na|do|da|de|via|pelo|pela|em)\s+/iu;
   const metadado = /^(?:pix|d[ée]bito|cr[ée]dito|cart[aã]o|dinheiro|esp[ée]cie|[àa]\s+vista|r\$|parcelad[oa]s?|parcelar|parcelei|parcelas?|vezes|categoria|carteira|conta|recorrente|tod[oa]s?|mensalmente|hoje|ontem|amanh[ãa]|dia)(?![\p{L}\d])/iu;
-  let cartaoExplicito = false;
+  const chave = (nome: string) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^\p{L}\d&]+/gu, ' ').trim();
+  const nomesDoCartao = cartaoIdentificado ? [cartaoIdentificado.name, cartaoIdentificado.bank].map(chave).filter(Boolean) : [];
   for (const marcador of marcadores) {
     const resto = textoDoCartao.slice(marcador.index + marcador[0].length);
     const ligacao = resto.match(preposicao);
-    if (!ligacao && !/^cart/iu.test(marcador[1])) continue;
     const complemento = resto.slice(ligacao?.[0].length ?? 0);
-    if (/^\p{L}/u.test(complemento) && !metadado.test(complemento)) {
-      cartaoExplicito = true;
-      break;
+    if (!/^\p{L}/u.test(complemento) || metadado.test(complemento) || preposicao.test(complemento)) continue;
+    const nomeDito = chave(complemento) + ' ';
+    const formaExplicita = /^cart/iu.test(marcador[1]) || /^via\s/iu.test(ligacao?.[0] ?? '');
+    const emissorDito = EMISSORES_DE_CARTAO.some((emissor) => nomeDito.startsWith(emissor + ' '));
+    if ((formaExplicita || emissorDito) && !nomesDoCartao.some((nome) => nomeDito.startsWith(nome + ' '))) {
+      return revisar('Qual cartão?');
     }
   }
-  if (!cartaoIdentificado && (cartoes.length > 1 || cartaoExplicito)) {
-    return revisar('Qual cartão?');
-  }
+  if (!cartaoIdentificado && cartoes.length > 1) return revisar('Qual cartão?');
   const cartao = cartaoIdentificado ?? cartoes[0];
   if (cartao.wallet_id && cartao.wallet_id !== carteiraId) {
     return revisar('Cartão e carteira não combinam');
