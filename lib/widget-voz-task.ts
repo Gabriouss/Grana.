@@ -771,10 +771,11 @@ async function processar(
   }
   contexto.transcricao = original;
   // A forma curta "cartão C6" preserva a intenção da heurística existente.
-  /* P3-5 (28/11): só quando não há preposição antes; "no cartão C6" virava
-     "no no cartão C6", e a descrição ficava "Mercado no". */
+  /* P3-5 (28/11): pula só depois de "no"/"na", onde a troca gerava "no no cartão C6"
+     e o nome "Mercado no". Depois de "com o", "pelo", "um", "do meu" ela continua:
+     é o que leva a fala ao crédito (regressão de 97b59dd7, P1-1 do Lynx). */
   let texto = original.replace(
-    /(?<!(?:^|[\s,])(?:no|na|pelo|pela|do|da|de|o|um|com|meu|seu)\s+)(?<![\p{L}\d])cart[aã]o(?![\p{L}\d])/giu, 'no cartão');
+    /(?<!(?:^|[\s,])(?:no|na)\s+)(?<![\p{L}\d])cart[aã]o(?![\p{L}\d])/giu, 'no cartão');
   // Em "estorno no Nubank", "no Nubank estorno" ou "estorno do Nubank", o cartão identifica crédito.
   /* Pelo radical, toda a família: estorno, estornou, estornaram, estornando, reembolsou, devolveu... (achado A
      do Lynx, 27/11). Com o cartão como sujeito ("Nubank me estornou 73"), também é dinheiro voltando ao cartão. */
