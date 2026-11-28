@@ -283,13 +283,21 @@ function temMilharPorExtenso(texto: string): boolean {
 
 const numeraisPorExtenso = new Set(Object.keys(NUMERO_POR_EXTENSO).map(semAcento));
 
+function ehPedacoDeNumeral(palavra: string): boolean {
+  const pedaco = semAcento(palavra);
+  return pedaco.length >= 2 && !numeraisPorExtenso.has(pedaco) &&
+    [...numeraisPorExtenso].some((numeral) => numeral.endsWith(pedaco));
+}
+
 function comecaComNumeralPartido(texto: string): boolean {
+  /* V2b (28/11): o pedaço seguido de "reais"/"real" também é corte ("tecentos
+     reais e noventa e três centavos" gravava R$ 0,93). */
+  const comMoeda = texto.match(/^\s*(\p{L}+)\s+(?:reais|real)(?![\p{L}\d])/iu);
+  if (comMoeda && ehPedacoDeNumeral(comMoeda[1])) return true;
   const inicio = texto.match(/^\s*(?:(e)|(\p{L}+)\s+e)\s+([\p{L}\d]+)(?![\p{L}\d])/iu);
   if (!inicio || !(/^\d+$/u.test(inicio[3]) || numeraisPorExtenso.has(semAcento(inicio[3])))) return false;
   if (inicio[1]) return true;
-  const pedaco = semAcento(inicio[2]);
-  return pedaco.length >= 2 && !numeraisPorExtenso.has(pedaco) &&
-    [...numeraisPorExtenso].some((numeral) => numeral.endsWith(pedaco));
+  return ehPedacoDeNumeral(inicio[2]);
 }
 
 /** Não repara dígitos por palpite: separador perdido exige confirmação. */
