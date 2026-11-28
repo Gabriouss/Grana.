@@ -13,7 +13,7 @@ import { LIMITS } from './limits';
  * identifiquei o valor".
  */
 
-const NUMERO_POR_EXTENSO: Record<string, number> = {
+export const NUMERO_POR_EXTENSO: Record<string, number> = {
   zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, três: 3, quatro: 4, cinco: 5,
   seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13,
   catorze: 14, quatorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18,
