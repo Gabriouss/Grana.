@@ -1003,19 +1003,24 @@ async function lancarNoCredito(args: {
 
   const cartaoIdentificado = heuristics.matchCardByText(texto, cartoes);
   const textoDoCartao = heuristics.normalizarTexto(texto);
-  const marcadores = textoDoCartao.matchAll(/\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito)\s+/giu);
-  const preposicao = /^(?:no|na|do|da|de|via|pelo|pela|em)\s+/iu;
+  const marcadores = textoDoCartao.matchAll(/\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via)(?![\p{L}\d])/giu);
+  const ligacaoRe = /^(?:(?:(?:em|no)\s+nome\s+(?:do|da|de)|via|pelo|pela|no|na|do|da|de|em)(?![\p{L}\d])[\s,;:-]*)+/iu;
   const metadado = /^(?:pix|d[ée]bito|cr[ée]dito|cart[aã]o|dinheiro|esp[ée]cie|[àa]\s+vista|r\$|parcelad[oa]s?|parcelar|parcelei|parcelas?|vezes|categoria|carteira|conta|recorrente|tod[oa]s?|mensalmente|hoje|ontem|amanh[ãa]|dia)(?![\p{L}\d])/iu;
   const chave = (nome: string) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^\p{L}\d&]+/gu, ' ').trim();
   const nomesDoCartao = cartaoIdentificado ? [cartaoIdentificado.name, cartaoIdentificado.bank].map(chave).filter(Boolean) : [];
+  const falaChave = ` ${chave(textoDoCartao)} `;
+  if (EMISSORES_DE_CARTAO.some((emissor) => falaChave.includes(` ${emissor} `) &&
+    !nomesDoCartao.some((nome) => nome === emissor || nome.startsWith(emissor + ' ') || emissor.startsWith(nome + ' ')))) {
+    return revisar('Qual cartão?');
+  }
   for (const marcador of marcadores) {
-    const resto = textoDoCartao.slice(marcador.index + marcador[0].length);
-    const ligacao = resto.match(preposicao);
+    const resto = textoDoCartao.slice(marcador.index + marcador[0].length).replace(/^[\s,;:-]+/u, '');
+    const ligacao = resto.match(ligacaoRe);
     const complemento = resto.slice(ligacao?.[0].length ?? 0);
-    if (!/^\p{L}/u.test(complemento) || metadado.test(complemento) || preposicao.test(complemento)) continue;
+    if (!/^\p{L}/u.test(complemento) || metadado.test(complemento)) continue;
     const nomeDito = chave(complemento) + ' ';
-    const formaExplicita = /^cart/iu.test(marcador[1]) || /^via\s/iu.test(ligacao?.[0] ?? '');
+    const formaExplicita = /^(?:cart|via\b)/iu.test(marcador[1]) || /\b(?:via|nome)\b/iu.test(ligacao?.[0] ?? '');
     const emissorDito = EMISSORES_DE_CARTAO.some((emissor) => nomeDito.startsWith(emissor + ' '));
     if ((formaExplicita || emissorDito) && !nomesDoCartao.some((nome) => nomeDito.startsWith(nome + ' '))) {
       return revisar('Qual cartão?');
