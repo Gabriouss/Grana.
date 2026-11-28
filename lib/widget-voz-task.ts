@@ -1013,13 +1013,13 @@ async function lancarNoCredito(args: {
   const marcadores = textoDoCartao.matchAll(/\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via|(?:em|no)\s+nome\s+(?:do|da|de))(?![\p{L}\d])/giu);
   const ligacaoRe = /^(?:(?:(?:em|no)\s+nome\s+(?:do|da|de)|via|pelo|pela|no|na|do|da|de|em)(?![\p{L}\d])[\s,;:-]*)+/iu;
   const metadado = /^(?:pix|d[ée]bito|cr[ée]dito|cart[aã]o|dinheiro|esp[ée]cie|[àa]\s+vista|r\$|parcelad[oa]s?|parcelar|parcelei|parcelas?|vezes|categoria|carteira|conta|recorrente|tod[oa]s?|mensalmente|hoje|ontem|amanh[ãa]|dia)(?![\p{L}\d])/iu;
-  const chave = (nome: string) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const chave = (nome?: string | null) => (nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^\p{L}\d&]+/gu, ' ').trim();
   const nomesDoCartao = cartaoIdentificado
     ? [
         cartaoIdentificado.name,
         cartaoIdentificado.bank,
-        ...cartaoIdentificado.name.split(/\s+/).filter((parte) => chave(parte).length >= 4),
+        ...(cartaoIdentificado.name ?? '').split(/\s+/).filter((parte) => chave(parte).length >= 4),
       ].map(chave).filter(Boolean)
     : [];
   const falaChave = ` ${chave(textoDoCartao)} `;

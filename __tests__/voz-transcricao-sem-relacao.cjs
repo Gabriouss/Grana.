@@ -427,6 +427,11 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
         origem + ': match parcial de Mercado Pago não engole outro emissor dito (' + frase + ')');
     }
+    const cartaoSemBank = [{ id: 'leg', name: 'Nubank Antigo', wallet_id: 'w' }];
+    m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz('mercado 18,99 no cartão Nubank Antigo alimentação'), cartoes: cartaoSemBank }),
+      { requestId: 'cartao-sem-bank-' + origem });
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'leg',
+      origem + ': cartão em cache sem bank continua gravando');
 
     /* Lote 7.7: um milhar pronunciado por extenso tem valor inteiro. */
     for (const [n, [frase, valor]] of [

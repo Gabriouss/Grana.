@@ -489,9 +489,9 @@ type CartaoBusca = { id: string; name: string; bank: string; wallet_id?: string 
 
 /** Acha o cartão citado no texto pelo nome que o usuário deu a ele ou pelo banco ("Nubank", "Itaú Click", "no Inter"). */
 export function matchCardByText(text: string, cards: CartaoBusca[]): CartaoBusca | null {
-  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const norm = (s?: string | null) => (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const alvo = norm(text);
-  const contem = (s: string) => !!s.trim() && new RegExp(`(?<![\\p{L}\\d])${norm(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u').test(alvo);
+  const contem = (s?: string | null) => !!s?.trim() && new RegExp(`(?<![\\p{L}\\d])${norm(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u').test(alvo);
   const nomes = cards.filter(c => contem(c.name));
   // Nomes completos mais específicos prevalecem sobre o nome-base do banco.
   const especificos = nomes.filter(c => !nomes.some(outro => outro !== c && norm(outro.name).includes(norm(c.name)) && outro.name.length > c.name.length));
@@ -549,14 +549,14 @@ export function entradaComIntencaoDeCredito(text: string, cards: CartaoBusca[]):
 
 export function citaCartaoComoForma(texto: string, cartoes: CartaoBusca[]): boolean {
   const alvo = normalizarParaBusca(texto);
-  if (cartoes.some(({ name, bank }) => [name, bank].some((nome) => nome.trim() &&
+  if (cartoes.some(({ name, bank }) => [name, bank].some((nome) => nome?.trim() &&
     ['no', 'na', 'pelo', 'pela', 'via', 'em'].some((preposicao) => contemPalavra(alvo, preposicao + ' ' + nome))))) {
     return true;
   }
   const cartao = matchCardByText(texto, cartoes);
   if (!cartao) return false;
   return [cartao.name, cartao.bank].some((nome) => {
-    const limpo = nome.trim();
+    const limpo = (nome ?? '').trim();
     return !!limpo && contemPalavra(alvo, limpo) && guessCategoryFromText(limpo).name === 'Outros';
   });
 }
