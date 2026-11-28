@@ -106,13 +106,15 @@ function casarCartao(trecho: Token[], inicios: number[], cartoes: CartaoNormaliz
 const perguntar = { cartao: null, titulo: 'Qual cartão?' } as const;
 
 export function decidirCartaoDaFala({
-  texto, valor, cartoesDaCarteira, cartoesDisponiveis, metadados,
+  texto, valor, cartoesDaCarteira, cartoesDisponiveis, metadados, carteiraDita = false,
 }: {
   texto: string;
   valor: { inicio: number; fim: number } | null;
   cartoesDaCarteira: CreditCard[];
   cartoesDisponiveis: CreditCard[];
   metadados: string[];
+  /** A fala disse a carteira (e não é só a padrão). */
+  carteiraDita?: boolean;
 }): Decisao {
   const cartoes = cartoesDisponiveis.map((cartao) => ({
     cartao, nome: palavras(cartao.name), banco: palavras(cartao.bank ?? ''),
@@ -137,6 +139,16 @@ export function decidirCartaoDaFala({
 
     const inicios = iniciosDaReferencia(trecho, primeiro);
     const { candidatos, fimDoNome } = casarCartao(trecho, inicios, cartoes);
+    /* Decisão J (28/11): cartões de mesmo nome em carteiras diferentes; a carteira
+       DITA desempata. Sem carteira dita, continua perguntando. */
+    if (candidatos.size > 1 && carteiraDita) {
+      const nomes = new Set([...candidatos.values()].map((cartao) => palavras(cartao.name).join(' ')));
+      const daCarteira = [...candidatos.values()].filter((cartao) => cartoesDaCarteira.some((c) => c.id === cartao.id));
+      if (nomes.size === 1 && daCarteira.length === 1) {
+        candidatos.clear();
+        candidatos.set(daCarteira[0].id, daCarteira[0]);
+      }
+    }
     if (candidatos.size > 1) return perguntar;
     const candidato = candidatos.values().next().value;
     if (candidato) {
