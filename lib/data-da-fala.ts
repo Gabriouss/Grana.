@@ -279,6 +279,40 @@ type Achado = {
   dito: string;
 };
 
+function recorrenciaAtivaNaFala(texto: string): boolean {
+  if (/\b(?:n[ãa]o|sem)\s+(?:(?:ser|[ée]|vai|deve|quero|precisa|que|se)\s+)*(?:recorrente|repita|repete|repetir|recorr[êe]ncia|mensalmente)\b/iu.test(texto)) {
+    return false;
+  }
+  if (/\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/iu.test(texto)) return false;
+  const extensoParcelas: Record<string, number> = {
+    dois: 2, duas: 2, tres: 3, três: 3, quatro: 4, cinco: 5, seis: 6, sete: 7,
+    oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14,
+    quatorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18,
+    dezenove: 19, vinte: 20, 'vinte e quatro': 24, trinta: 30, 'trinta e seis': 36,
+  };
+  for (const [dezena, base] of [['vinte', 20], ['trinta', 30]] as const) {
+    for (const [unidade, valor] of Object.entries({ um: 1, uma: 1, dois: 2, duas: 2, tres: 3, três: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9 })) {
+      extensoParcelas[`${dezena} e ${unidade}`] = base + valor;
+    }
+  }
+  const termosParcela = Object.keys(extensoParcelas)
+    .sort((a, b) => b.length - a.length)
+    .map((p) => p.replace(/ /g, '\\s+'))
+    .join('|');
+  const normalizado = texto.replace(new RegExp(`\\b(?:${termosParcela})\\b`, 'gi'), (m) =>
+    String(extensoParcelas[m.toLowerCase().replace(/\s+/g, ' ')])
+  );
+  return ![
+    /\b(\d{1,2})\s*x\b/i,
+    /\b(\d{1,2})\s+vezes\b/i,
+    /\b(\d{1,2})\s+parcelas?\b/i,
+  ].some((re) => {
+    const m = normalizado.match(re);
+    const n = m ? parseInt(m[1], 10) : 0;
+    return n >= 2 && n <= 36;
+  });
+}
+
 /**
  * Lê a data do gasto na fala. Não deve ser chamada para conta a pagar
  * (`ehIntencaoBoleto`): lá a data dita é o vencimento.
@@ -286,8 +320,8 @@ type Achado = {
 export function dataDaFala(texto: string, { referencia, aproximada = false }: OpcoesDataDaFala): DataDaFala {
   const t = texto.toLowerCase();
   const achados: Achado[] = [];
-  // O início e as alternativas da série pertencem ao agendamento, não à compra.
-  const agendas = [...t.matchAll(DIA_DA_SERIE_MENSAL)];
+  // O início e as alternativas da série pertencem ao agendamento só quando a série mensal está ativa.
+  const agendas = recorrenciaAtivaNaFala(texto) ? [...t.matchAll(DIA_DA_SERIE_MENSAL)] : [];
   const livre = (i: number, f: number) => !achados.some((a) => i < a.fim && f > a.inicio);
   const procurar = (re: RegExp, montar: (m: RegExpExecArray) => Omit<Achado, 'inicio' | 'fim'> | null) => {
     for (const m of t.matchAll(new RegExp(re.source, 'gu'))) {
