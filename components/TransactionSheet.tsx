@@ -57,6 +57,8 @@ type Props = {
   onEscolherModo?: (modo: ModoLancamento) => void;
   editando: boolean;
   inicial: Omit<ValoresLancamento, 'type'> & { type: TxType | null };
+  /** Sugestão que pode chegar depois da abertura do Colar. */
+  categoriaSugerida?: { name: string; color: string } | null;
   /** Obrigatório no modo crédito: cartões entre os quais escolher. */
   cartoes?: CreditCard[];
   carteiras: Wallet[];
@@ -113,6 +115,7 @@ export default function TransactionSheet({
   onEscolherModo,
   editando,
   inicial,
+  categoriaSugerida,
   cartoes = [],
   carteiras,
   salvando,
@@ -136,6 +139,7 @@ export default function TransactionSheet({
   const [amount, setAmount] = useState(inicial.amount);
   const [category, setCategory] = useState(inicial.category);
   const [catColor, setCatColor] = useState(inicial.color);
+  const [categoriaManual, setCategoriaManual] = useState(false);
   const [occurredOn, setOccurredOn] = useState(inicial.occurred_on);
   const [recurring, setRecurring] = useState(inicial.recurring);
   const [installment, setInstallment] = useState(inicial.installments > 1);
@@ -168,6 +172,7 @@ export default function TransactionSheet({
     setAmount(inicial.amount);
     setCategory(inicial.category);
     setCatColor(inicial.color);
+    setCategoriaManual(false);
     setOccurredOn(inicial.occurred_on);
     setRecurring(inicial.recurring);
     setInstallment(inicial.installments > 1);
@@ -178,6 +183,15 @@ export default function TransactionSheet({
     setDataEscolhida(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, carteiraInicial]);
+
+  const nomeSugerido = categoriaSugerida === null ? '' : categoriaSugerida?.name;
+  const corSugerida = categoriaSugerida?.color ?? '';
+  useEffect(() => {
+    if (!visible || categoriaManual || nomeSugerido === undefined) return;
+    setCategory(nomeSugerido);
+    setCatColor(corSugerida);
+    setFormError((erro) => nomeSugerido && erro?.startsWith(PERGUNTA_CATEGORIA.titulo) ? null : erro);
+  }, [visible, carteiraInicial, categoriaManual, nomeSugerido, corSugerida]);
 
   const parcelas = Math.max(2, Math.round(Number(installmentCount) || 2));
   const ehCredito = modo === 'credito';
@@ -569,6 +583,7 @@ export default function TransactionSheet({
         tipo={somenteSaida ? 'out' : (type ?? undefined)}
         currentCategory={category}
         onSelectCategory={({ name, color }) => {
+          setCategoriaManual(true);
           setCategory(name);
           setCatColor(color);
           if (formError) setFormError(null);
