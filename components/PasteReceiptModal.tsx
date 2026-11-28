@@ -24,7 +24,7 @@ import {
 } from '@/lib/heuristics';
 import { formatMoney, parseAmount, todayISO } from '@/lib/format';
 import { dataDoTexto, semDatasDoTexto } from '@/lib/nota-foto-parser';
-import { fetchCategories } from '@/lib/data';
+import { fetchApelidosCategoria, fetchCategories } from '@/lib/data';
 import { salvarOuGuardarNoAparelho } from '@/lib/offline-cache';
 import { marcarLancamentosAlterados } from '@/lib/lancamentos-alterados';
 import { mensagemErro } from '@/lib/erros';
@@ -71,8 +71,8 @@ export default function PasteReceiptModal({
   const [type, setType] = useState<TxType>('out');
   const [desc, setDesc] = useState('');
   const [amount, setAmount] = useState('');
-  // Vazia até ser reconhecida no texto ou escolhida: nunca uma categoria padrão.
-  const [category, setCategory] = useState('');
+  const [textoDaCategoria, setTextoDaCategoria] = useState('');
+  const [apelidos, setApelidos] = useState<Awaited<ReturnType<typeof fetchApelidosCategoria>> | null>(null);
   const [saving, setSaving] = useState(false);
   /* `saving` (estado) já desabilita o botão visualmente, mas o próprio
      `AppPressable` só reflete o novo valor de `disabled` depois de um
@@ -119,9 +119,17 @@ export default function PasteReceiptModal({
 
   useEffect(() => {
     if (!visible) return;
+    let ativo = true;
+    setApelidos(null);
     fetchCategories()
-      .then((cats) => setCategoriasExtras(cats.filter((c) => !c.is_default)))
+      .then((cats) => { if (ativo) setCategoriasExtras(cats.filter((c) => !c.is_default)); })
       .catch(() => {});
+    fetchApelidosCategoria()
+      .then((lista) => { if (ativo) setApelidos(lista); })
+      .catch(() => {
+        if (ativo) console.warn('[colar] apelidos do Granabô indisponíveis');
+      });
+    return () => { ativo = false; };
   }, [visible]);
 
   function resetState() {
@@ -133,7 +141,7 @@ export default function PasteReceiptModal({
     setType('out');
     setSaving(false);
     setOrigemVoz(false);
-    setCategory('');
+    setTextoDaCategoria('');
     setDataDoComprovante(null);
     setDataRecusada(false);
     setDataLida(false);
@@ -153,14 +161,13 @@ export default function PasteReceiptModal({
     setWalletId(wallet?.id ?? (mencionada ? '' : activeWallet?.id ?? wallets.find((w) => w.is_default)?.id ?? wallets[0]?.id ?? ''));
     const guessedAmount = voz ? valorSeguroParaRevisaoVoz(textoFinanceiro) : guessAmountFromText(textoFinanceiro);
     const guessedType = guessTypeFromText(textoFinanceiro);
-    const guessedCat = categoriaReconhecida(textoFinanceiro, categoriasExtras);
     const guessedDesc = guessDescFromText(textoFinanceiro, guessedType);
 
     setType(guessedType);
     setDesc(guessedDesc);
     setAmount(guessedAmount != null && guessedAmount > 0 ? formatMoney(guessedAmount) : '');
     setValorAchado(guessedAmount != null && guessedAmount > 0);
-    setCategory(guessedCat?.name ?? '');
+    setTextoDaCategoria(textoFinanceiro);
     /* Forma de pagamento e recorrência ditas na frase eram simplesmente
        jogadas fora aqui: "mercado 120 no pix" salvava sem payment_method
        nenhum, e "aluguel 1500 todo mês" salvava avulso. O bot do WhatsApp já
@@ -290,13 +297,14 @@ export default function PasteReceiptModal({
   }
 
   if (recognized) {
-    const cat = categoriaEscolhida(category, categoriasExtras);
+    const cat = categoriaReconhecida(textoDaCategoria, categoriasExtras, origemVoz ? [] : apelidos);
     return <TransactionSheet
       visible={visible}
       onClose={fechar}
       modo="carteira"
       editando={false}
-      inicial={{ type, description: desc, amount, category, color: cat?.color ?? '',
+      categoriaSugerida={origemVoz ? undefined : cat}
+      inicial={{ type, description: desc, amount, category: cat?.name ?? '', color: cat?.color ?? '',
         occurred_on: dataDoComprovante ?? '', recurring: recorrente, installments: 1,
         card_id: null, wallet_id: walletId }}
       carteiras={wallets}

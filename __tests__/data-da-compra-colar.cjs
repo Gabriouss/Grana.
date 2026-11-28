@@ -81,6 +81,7 @@ const react = {
 const registro = { alertas: [], gravados: [], voz: [] };
 /** O que o núcleo devolve na próxima gravação de voz (caso 31). */
 let respostaDaVoz = null;
+let lerApelidos = async () => [];
 const imports = {
   react,
   'react/jsx-runtime': {
@@ -98,7 +99,7 @@ const imports = {
   '@/lib/nota-foto-parser': lib('nota-foto-parser'),
   '@/lib/voz-confiabilidade': lib('voz-confiabilidade'),
   '@/lib/limits': lib('limits'),
-  '@/lib/data': { fetchApelidosCategoria: async () => [], fetchCategories: async () => [] },
+  '@/lib/data': { fetchApelidosCategoria: () => lerApelidos(), fetchCategories: async () => [] },
   '@/lib/offline-cache': { salvarOuGuardarNoAparelho: async (input) => { registro.gravados.push(input); return { guardado: false }; } },
   '@/lib/lancamentos-alterados': { marcarLancamentosAlterados() {} },
   '@/lib/erros': { mensagemErro: (e) => String(e) },
@@ -155,8 +156,9 @@ function abrir(extra = {}) {
   props = { visible: true, onClose() {}, onSuccess() {}, ...extra };
   return render();
 }
-function colar(texto) {
+async function colar(texto, aguardarLeitura = true) {
   abrir();
+  if (aguardarLeitura) await esperar();
   porRotulo(render(), /^Texto do comprovante$/).props.onChangeText(texto);
   achar(render(), (n) => n.props?.onPress?.name === 'handleProcessText')[0].props.onPress();
   return render();
@@ -168,7 +170,7 @@ async function salvar() {
 
 (async () => {
   /* ── 1. Data lida do texto: selo, edição e a data gravada ─────────────── */
-  let tela = colar('Pix enviado para Mercado AUDIT R$ 50,00 em 26/09/2026 18:42');
+  let tela = await colar('Pix enviado para Mercado AUDIT R$ 50,00 em 26/09/2026 18:42');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: 26 set 2026, lida do texto', 'a data do texto aparece no campo, com o selo');
   ok(!textos(tela).some((t) => /Também reconhecido:.*data/.test(t)), 'a data não aparece mais como chip em "Também reconhecido"');
   {
@@ -193,7 +195,7 @@ async function salvar() {
   ok(registro.gravados.length === 1 && registro.gravados[0].occurred_on === '2026-09-20', 'grava a data escolhida no campo');
 
   /* ── 1b. Descrição sem o resto da data (achado do P2, 30/09/2026) ─────── */
-  tela = colar('AUDIT Pix recebido em 29/09/2026 R$ 500,00');
+  tela = await colar('AUDIT Pix recebido em 29/09/2026 R$ 500,00');
   ok(porRotulo(tela, /^Descrição do lançamento$/)?.props.value === 'AUDIT Pix recebido', 'a descrição sai sem "em / /"');
   ok(porRotulo(tela, /^Valor do lançamento em reais$/)?.props.value === '500,00', 'o valor é 500,00');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: 29 set 2026, lida do texto', 'a data continua lida do texto original, com o selo');
@@ -203,29 +205,29 @@ async function salvar() {
   await salvar();
   ok(registro.gravados[0]?.occurred_on === '2026-09-29' && registro.gravados[0]?.description === 'AUDIT Pix recebido' && registro.gravados[0]?.amount === 500,
     'grava a descrição limpa, o valor e a data do texto');
-  tela = colar('TV parcela 2/12 R$ 1.250,50 em 26/09/2026');
+  tela = await colar('TV parcela 2/12 R$ 1.250,50 em 26/09/2026');
   ok(porRotulo(tela, /^Valor do lançamento em reais$/)?.props.value === '1.250,50', 'valor decimal intacto');
   ok(/parcela/i.test(porRotulo(tela, /^Descrição do lançamento$/)?.props.value ?? ''), 'a parcela "2/12" não é lida como data');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: 26 set 2026, lida do texto', 'e a data certa é a 26/09');
   /* dd/mm sem ano (30/10/2026): a tela real lê a data e grava a descrição limpa. */
-  tela = colar('AUDIT Mercado no debito em 08/09 R$ 829,00');
+  tela = await colar('AUDIT Mercado no debito em 08/09 R$ 829,00');
   ok(porRotulo(tela, /^Descrição do lançamento$/)?.props.value === 'AUDIT Mercado', 'dd/mm sem ano: a descrição sai sem "em /"');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: 08 set 2026, lida do texto', 'dd/mm sem ano: data do ano corrente, com o selo');
-  tela = colar('AUDIT Mercado em 31/02 R$ 10,00');
+  tela = await colar('AUDIT Mercado em 31/02 R$ 10,00');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: Escolha a data', 'dd/mm impossível: o campo fica sem data');
   ok(textos(tela).includes('A data do texto não foi usada. Escolha a data.'), 'dd/mm impossível: com a dica');
-  tela = colar('AUDIT TV 03/12 R$ 100,00');
+  tela = await colar('AUDIT TV 03/12 R$ 100,00');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: 30 set 2026', 'parcela sem palavra: hoje e sem selo');
 
   /* ── 2. Sem data no texto: hoje, sem selo ─────────────────────────────── */
-  tela = colar('Pix enviado para Mercado AUDIT R$ 50,00');
+  tela = await colar('Pix enviado para Mercado AUDIT R$ 50,00');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: 30 set 2026', 'sem data no texto, hoje e sem selo');
   registro.gravados.length = 0;
   await salvar();
   ok(registro.gravados[0]?.occurred_on === '2026-09-30', 'grava hoje');
 
   /* ── 3. Data recusada: campo sem data, dica e Salvar bloqueado ────────── */
-  tela = colar('Pix enviado para Mercado AUDIT R$ 50,00 em 05/10/2026 18:42');
+  tela = await colar('Pix enviado para Mercado AUDIT R$ 50,00 em 05/10/2026 18:42');
   ok(linhaData(tela)?.props.accessibilityLabel === 'Data do lançamento: Escolha a data', 'data futura no texto: o campo fica sem data');
   ok(textos(tela).includes('A data do texto não foi usada. Escolha a data.'), 'com a dica');
   registro.gravados.length = 0;
@@ -318,7 +320,7 @@ async function salvar() {
      a cor que o seletor entregou. Antes o Salvar respondia "Qual categoria?"
      com a categoria escolhida na tela, e nunca gravava. */
   const escolher = (categoria) => achar(render(), (n) => n.type === 'CategoryPickerModal')[0].props.onSelectCategory(categoria);
-  colar('AUDIT Pix recebido em 29/09/2026 R$ 500,00');
+  await colar('AUDIT Pix recebido em 29/09/2026 R$ 500,00');
   escolher({ name: 'Freela AUDIT', color: '#3fd46a' });
   registro.gravados.length = 0;
   registro.alertas.length = 0;
@@ -334,18 +336,59 @@ async function salvar() {
   ok(registro.voz.length === 1 && registro.voz[0].payload.category === 'Freela AUDIT' && registro.voz[0].payload.color === '#3fd46a',
     'voz no débito: categoria criada no seletor é gravada pelo núcleo da voz');
   /* E continua valendo: sem categoria nenhuma, nada é gravado. */
-  colar('AUDIT Pix recebido em 29/09/2026 R$ 500,00');
+  await colar('AUDIT Pix recebido em 29/09/2026 R$ 500,00');
   registro.gravados.length = 0;
   await salvar();
   ok(registro.gravados.length === 0, 'Colar: sem categoria escolhida, continua sem gravar');
 
   /* V23 (Vigil, 15/10/2026): texto colado sem valor abria R$ 0,00 calado. */
   const AVISO_SEM_VALOR = 'Não achei o valor no texto. Digite o valor do comprovante.';
-  ok(textos(colar('AUDIT teste sem valor')).includes(AVISO_SEM_VALOR), 'Colar sem valor: a folha diz que não achou o valor');
-  ok(!textos(colar('AUDIT mercado R$ 45,90')).includes(AVISO_SEM_VALOR), 'Colar com valor: sem o aviso');
+  ok(textos(await colar('AUDIT teste sem valor')).includes(AVISO_SEM_VALOR), 'Colar sem valor: a folha diz que não achou o valor');
+  ok(!textos(await colar('AUDIT mercado R$ 45,90')).includes(AVISO_SEM_VALOR), 'Colar com valor: sem o aviso');
   abrir({ initialText: 'bico de sábado', referenciaDaVoz: REF('2026-09-30') });
   ok(!textos(render()).includes(AVISO_SEM_VALOR), 'revisão de voz: o aviso do Colar não aparece (a voz tem o próprio recibo)');
-  ok(!textos(colar('AUDIT mercado R$ 45,90')).includes(AVISO_SEM_VALOR), 'Colar de novo depois da voz: sem aviso velho');
+  ok(!textos(await colar('AUDIT mercado R$ 45,90')).includes(AVISO_SEM_VALOR), 'Colar de novo depois da voz: sem aviso velho');
+
+  const apelidosAprendidos = [{ chave: 'categoria:uber', valor: 'Lazer' }];
+  lerApelidos = async () => apelidosAprendidos;
+  await colar('uber 35 reais');
+  registro.gravados.length = 0;
+  await salvar();
+  ok(registro.gravados[0]?.category === 'Lazer', 'Colar: o apelido aprendido vence a palavra-chave');
+
+  for (const manual of [false, true]) {
+    let concluir;
+    const pendente = new Promise((resolve) => { concluir = resolve; });
+    lerApelidos = () => pendente;
+    await colar('uber 35 reais', false);
+    ok(porRotulo(render(), /^Valor do lançamento em reais$/)?.props.value === '35,00',
+      'Colar: reconhecimento abre com a leitura de apelidos pendente');
+    if (manual) escolher({ name: 'Moradia', color: '#123456' });
+    concluir(apelidosAprendidos);
+    await esperar();
+    render();
+    registro.gravados.length = 0;
+    await salvar();
+    ok(registro.gravados[0]?.category === (manual ? 'Moradia' : 'Lazer'),
+      manual ? 'Colar: a resposta tardia preserva a escolha manual' : 'Colar: o apelido tardio atualiza a sugestão');
+  }
+
+  const avisos = [];
+  const avisar = console.warn;
+  console.warn = (...args) => avisos.push(args.join(' '));
+  lerApelidos = async () => { throw new Error('leitura simulada'); };
+  try {
+    await colar('uber 35 reais');
+    registro.gravados.length = 0;
+    await salvar();
+    ok(registro.gravados.length === 0 && avisos.some((linha) => /\[colar\].*apelidos/i.test(linha)),
+      'Colar: falha do leitor deixa log e mantém a categoria sem sugestão');
+    await colar('uber 35 reais lazer');
+    await salvar();
+    ok(registro.gravados[0]?.category === 'Lazer', 'Colar: categoria dita vale mesmo sem ler os apelidos');
+  } finally {
+    console.warn = avisar;
+  }
 
   console.log(`\n${checagens} checagens da data da compra no Colar passaram — 0 falhas`);
 })().catch((e) => { console.error(e); process.exit(1); });

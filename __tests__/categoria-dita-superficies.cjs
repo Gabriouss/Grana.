@@ -322,6 +322,7 @@ function pelosAvisos(frase) {
 (async () => {
   const CASOS = [
     ['uber 35 reais pet', 'Pet'],
+    ['uber 35 reais', 'Lazer'],
     ['mercado 35 reais outros', 'Outros'],
     ['Petiscos da Lua 18,99 no débito', 'Petiscos da Lua'],
     ['compra Mercado Livre 120 reais lazer', 'Lazer'],
