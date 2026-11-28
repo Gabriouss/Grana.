@@ -72,7 +72,7 @@ function carregarHeuristicaReal() {
 }
 /* Funções puras que a tarefa chama desde o lote 8: reais, não dublês de valor fixo. */
 const heuristicaReal = carregarHeuristicaReal();
-Object.assign(deps['./heuristics'], { CATEGORIES: heuristicaReal.CATEGORIES, mencionaCategoria: heuristicaReal.mencionaCategoria, normalizarTexto: heuristicaReal.normalizarTexto });
+Object.assign(deps['./heuristics'], { CATEGORIES: heuristicaReal.CATEGORIES, mencionaCategoria: heuristicaReal.mencionaCategoria, normalizarTexto: heuristicaReal.normalizarTexto, categoriaServeAoTipo: heuristicaReal.categoriaServeAoTipo });
 const confiabilidadeReal = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/voz-confiabilidade.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
