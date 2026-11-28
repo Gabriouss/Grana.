@@ -621,11 +621,13 @@ export function matchWalletByText(text: string, wallets: CarteiraBusca[]): Carte
 export function limparReferenciaCarteira(text: string, walletName: string): string {
   const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const escaped = norm(walletName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`\\b(?:carteira|conta)\\s+(?:(?:corrente|poupanca|digital)\\s+)?${escaped}(?![\\p{L}\\d])`, 'gu');
+  /* T2 (28/11): a preposição que apresenta a carteira sai junto ("na carteira
+     Casa"), para não sobrar "Na" no nome do lançamento. */
+  const re = new RegExp(`(?:(?:na|no|da|do|de|em|pela|pelo|para|pra|pro)\\s+)?\\b(?:carteira|conta)\\s+(?:(?:corrente|poupanca|digital)\\s+)?${escaped}(?![\\p{L}\\d])`, 'gu');
   // Busca sem acento, preservando a grafia do restante da descrição.
   const chars = Array.from(text.normalize('NFC'));
   const original = chars.join('');
-  return original.replace(/\b(?:carteira|conta)\s+[^\n]+/giu, trecho => {
+  return original.replace(/(?:(?<![\p{L}\d])(?:na|no|da|do|de|em|pela|pelo|para|pra|pro)\s+)?\b(?:carteira|conta)\s+[^\n]+/giu, trecho => {
     const match = re.exec(norm(trecho));
     re.lastIndex = 0;
     return match ? trecho.slice(0, match.index) + ' ' + trecho.slice(match.index + match[0].length) : trecho;
