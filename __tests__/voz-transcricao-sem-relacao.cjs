@@ -359,6 +359,7 @@ const resumo = (m) => JSON.stringify({
       'comprei na Havan 150 reais no crédito lazer',
       'comprei no Assaí 250 reais no crédito alimentação',
       'lanche no Bradesco 30 reais no crédito alimentação',
+      'comprei no Itaú mercado 50 reais no crédito alimentação',
       'almoço perto do Santander 40 reais no crédito alimentação',
       'uber 30 reais via app no crédito transporte',
       'lanche 40 reais via iFood no crédito alimentação',
@@ -397,6 +398,11 @@ const resumo = (m) => JSON.stringify({
         'mercado 50 reais no crédito ' + ligacao + ' o banco Itaú alimentação'),
       'mercado 50 reais no crédito, via Itaú alimentação',
       'comprei no crédito mercado 50 reais via Itaú alimentação',
+      'comprei no crédito mercado 50 reais no Itaú alimentação',
+      'comprei no crédito mercado cinquenta reais na Renner alimentação',
+      'comprei no crédito mercado 50,75 Visa alimentação',
+      'comprei no crédito mercado R$ 50 no C6 alimentação',
+      'comprei no crédito mercado 50 reais no Banco do Brasil alimentação',
       'comprei no crédito mercado 50 reais cartão Atacadão alimentação',
       'mercado 50 reais no crédito, Itaú alimentação',
     ].entries()) {
@@ -442,6 +448,16 @@ const resumo = (m) => JSON.stringify({
     ok(m.e.salvos.length === 1 && compraEmParcelas.kind === 'installment' && compraEmParcelas.installments === 3 &&
       compraEmParcelas.card_id === 'c6' && compraEmParcelas.amount === 90 && compraEmParcelas.description === 'Mercado',
       origem + ': em 3 parcelas fica no parcelamento e sai da descrição (' + compraEmParcelas?.description + ')');
+    m = await falar('comprei no crédito mercado 50 reais no Nubank alimentação', 'emissor-avulso-cadastrado');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?' && !m.e.revisoes[0]?.rascunho?.cartaoId,
+      origem + ': emissor após valor sem marcador é só possível cartão e fica sem seleção');
+    m = await rodar(origem, (x) => ({
+      local: null,
+      servidor: x.servidorDiz('mercado 50 reais no crédito Nubank Mastercard alimentação'),
+      cartoes: [...unicoCartao, { id: 'num', name: 'Nubank Mastercard', bank: 'Nubank', wallet_id: 'w' }],
+    }), { requestId: 'bandeira-no-nome-marcado-' + origem });
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'num',
+      origem + ': bandeira dentro do nome completo continua sob o marcador');
     m = await falar('mercado 18,99 no crédito alimentação', 'cartoes-multiplos');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
       origem + ': dois cartões exigem escolha');

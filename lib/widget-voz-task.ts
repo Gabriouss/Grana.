@@ -812,9 +812,12 @@ async function processar(
   const parcelas = heuristics.parseParcelas(texto);
   const parcelaInvalida = /\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/i.test(texto) && parcelas === null;
   const cartoesDaCarteira = cartoesDisponiveis.filter((cartao) => !carteira || !cartao.wallet_id || cartao.wallet_id === carteira.id);
+  const posicaoDoValor = credito ? confiabilidade.localizarValorVoz(textoDoValor, valor) : null;
+  const emissorSemMarcador = cartoesDaCarteira.length > 0 && posicaoDoValor !== null &&
+    emissorDitoSemMarcadorDepoisDoValor(posicaoDoValor.texto, posicaoDoValor.fim, cartoesDisponiveis);
   const ditoNaCarteira = credito ? cartaoDitoAposMarcador(texto, cartoesDaCarteira, heuristics.normalizarTexto) : null;
   const ditoDisponivel = credito && !ditoNaCarteira ? cartaoDitoAposMarcador(texto, cartoesDisponiveis, heuristics.normalizarTexto) : null;
-  const cartaoMencionado = !credito || ditoNaCarteira === 'ambiguo' || ditoDisponivel === 'ambiguo'
+  const cartaoMencionado = !credito || emissorSemMarcador || ditoNaCarteira === 'ambiguo' || ditoDisponivel === 'ambiguo'
     ? null
     : ditoNaCarteira ?? heuristics.matchCardByText(texto, cartoesDaCarteira) ?? ditoDisponivel ?? heuristics.matchCardByText(texto, cartoesDisponiveis);
   const textoDaCategoria = heuristics.textoDaCategoria(texto, cartoesDisponiveis, carteira?.id);
@@ -929,6 +932,7 @@ async function processar(
   }
 
   if (credito) {
+    if (emissorSemMarcador) return revisar('Qual cartão?');
     return lancarNoCredito({
       requestId, source: payload.source ?? 'widget', texto, valor, descricao, categoria, carteiraId: carteira.id, cartoesDisponiveis, heuristics, notificacoes, voiceOperations,
       dataDoGasto, referencia: referencia.referencia, transcricao: original, revisar, rascunho: contexto.rascunho,
@@ -986,17 +990,46 @@ function chaveComparacaoCartao(nome?: string | null): string {
     .replace(/[^\p{L}\d&]+/gu, ' ').trim();
 }
 
-function trechosAposMarcadorDeCartao(textoNormalizado: string): { complemento: string; formaCartao: boolean }[] {
-  const trechos: { complemento: string; formaCartao: boolean }[] = [];
+function trechosAposMarcadorDeCartao(textoNormalizado: string) {
+  const trechos: { inicio: number; complemento: string; formaCartao: boolean }[] = [];
   for (const marcador of textoNormalizado.matchAll(MARCADOR_CARTAO_DITO)) {
-    const resto = textoNormalizado.slice(marcador.index + marcador[0].length).replace(/^[\s,;:-]+/u, '');
+    const fimDoMarcador = marcador.index + marcador[0].length;
+    const separador = textoNormalizado.slice(fimDoMarcador).match(/^[\s,;:-]+/u);
+    const inicioDoResto = fimDoMarcador + (separador?.[0].length ?? 0);
+    const resto = textoNormalizado.slice(inicioDoResto);
     const ligacao = resto.match(LIGACAO_APOS_MARCADOR);
-    const complemento = resto.slice(ligacao?.[0].length ?? 0);
+    const inicio = inicioDoResto + (ligacao?.[0].length ?? 0);
+    const complemento = textoNormalizado.slice(inicio);
     if (!/^\p{L}/u.test(complemento) || METADADO_APOS_MARCADOR.test(complemento)) continue;
     const formaCartao = /^cart/iu.test(marcador[1]) && !/\b(?:via|nome)\b/iu.test(ligacao?.[0] ?? '');
-    trechos.push({ complemento, formaCartao });
+    trechos.push({ inicio, complemento, formaCartao });
   }
   return trechos;
+}
+
+function comecaComEmissorDeCartao(texto: string): boolean {
+  const nome = chaveComparacaoCartao(texto) + ' ';
+  return EMISSORES_DE_CARTAO.some((emissor) => nome.startsWith(emissor + ' '));
+}
+
+function emissorDitoSemMarcadorDepoisDoValor(texto: string, fimDoValor: number, cartoes: CreditCard[]): boolean {
+  const nomesDosCartoes = cartoes.flatMap((c) => [c.name, c.bank].map(chaveComparacaoCartao)).filter(Boolean);
+  const palavrasMarcadas = new Set<number>();
+  for (const { inicio, complemento } of trechosAposMarcadorDeCartao(texto)) {
+    const chave = chaveComparacaoCartao(complemento) + ' ';
+    // Uma bandeira dentro de um nome completo, como "Nubank Mastercard", também está marcada.
+    let faltam = nomesDosCartoes.reduce((maior, nome) =>
+      chave.startsWith(nome + ' ') ? Math.max(maior, nome.split(' ').length) : maior, 1);
+    for (const palavra of complemento.matchAll(/[\p{L}\d&]+/gu)) {
+      palavrasMarcadas.add(inicio + palavra.index);
+      if (--faltam === 0) break;
+    }
+  }
+  for (const palavra of texto.slice(fimDoValor).matchAll(/[\p{L}\d&]+/gu)) {
+    const inicio = fimDoValor + palavra.index;
+    if (!palavrasMarcadas.has(inicio) && comecaComEmissorDeCartao(texto.slice(inicio))) return true;
+  }
+  return false;
 }
 
 function cartaoDitoAposMarcador(
@@ -1042,8 +1075,9 @@ function cartaoDitoAposMarcador(
     const conector = (tokens[k] ?? '').toLowerCase();
     if (conector === ',' || conector === 'e' || conector === 'ou') {
       const segundo = tokens.slice(k + 1).filter((t) => t !== ',').join(' ');
-      const segundoDito = chaveComparacaoCartao(segundo.replace(LIGACAO_APOS_MARCADOR, '')) + ' ';
-      const outroEmissor = EMISSORES_DE_CARTAO.some((e) => segundoDito.startsWith(e + ' '));
+      const segundoNome = segundo.replace(LIGACAO_APOS_MARCADOR, '');
+      const segundoDito = chaveComparacaoCartao(segundoNome) + ' ';
+      const outroEmissor = comecaComEmissorDeCartao(segundoNome);
       const outroCartao = cartoes.some((c) => c.id !== escolhido!.id &&
         [c.name, c.bank].map(chaveComparacaoCartao).filter(Boolean).some((n) => segundoDito.startsWith(n + ' ')));
       if (outroEmissor || outroCartao) return 'ambiguo';
@@ -1096,7 +1130,7 @@ async function lancarNoCredito(args: {
     : [];
   for (const { complemento, formaCartao } of trechosAposMarcadorDeCartao(heuristics.normalizarTexto(texto))) {
     const nomeDito = chaveComparacaoCartao(complemento) + ' ';
-    const emissorDito = EMISSORES_DE_CARTAO.some((emissor) => nomeDito.startsWith(emissor + ' '));
+    const emissorDito = comecaComEmissorDeCartao(complemento);
     if ((formaCartao || emissorDito) && !nomesDoCartao.some((nome) => nomeDito.startsWith(nome + ' '))) {
       return revisar('Qual cartão?');
     }

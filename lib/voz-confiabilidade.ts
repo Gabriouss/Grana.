@@ -215,11 +215,26 @@ export function valorDaFalaVoz(texto: string): number {
 
 const numeroComSeparadorMonetario = (numero: string) =>
   /^\d+[.,]\d{1,2}$/.test(numero) || /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(numero);
+const QUANTIA_NA_FALA = /(?<![\p{L}\d.,])(r\$\s*)?(\d+(?:[.,]\d+)*)(?:\s*(reais?|pila|contos?)\b)?(?![\p{L}\d])/giu;
+
+/** Localiza a quantia já lida, com as mesmas normalizações da voz. */
+export function localizarValorVoz(texto: string, valor: number): { texto: string; fim: number } | null {
+  if (!(valor > 0)) return null;
+  const normalizado = normalizarTexto(lerCentavosColadosVoz(texto));
+  const candidatos = [...normalizado.matchAll(QUANTIA_NA_FALA)]
+    .filter(([, , numero]) => guessAmountFromText('R$ ' + numero) === valor);
+  // Se a quantia também for dita como número de parcela ou parte de um nome, a marca de moeda prevalece.
+  const quantia = candidatos.find(([, simbolo]) => simbolo)
+    ?? candidatos.find(([, , , unidade]) => unidade)
+    ?? candidatos.find(([, , numero]) => numeroComSeparadorMonetario(numero))
+    ?? candidatos[0];
+  return quantia ? { texto: normalizado, fim: quantia.index + quantia[0].length } : null;
+}
 
 /** Duas quantias com unidade, símbolo ou separador monetário exigem escolha. */
 export function temMaisDeUmaQuantiaExplicitaVoz(texto: string): boolean {
   const temDuas = (entrada: string) => {
-    const numeros = entrada.matchAll(/(?<![\p{L}\d.,])(r\$\s*)?(\d+(?:[.,]\d+)*)(?:\s*(reais?|pila|contos?)\b)?(?![\p{L}\d])/giu);
+    const numeros = entrada.matchAll(QUANTIA_NA_FALA);
     let quantias = 0;
     for (const [, simbolo, numero, unidade] of numeros) {
       if (simbolo || unidade || numeroComSeparadorMonetario(numero)) quantias += 1;
