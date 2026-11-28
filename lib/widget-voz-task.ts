@@ -813,18 +813,17 @@ async function processar(
   const parcelaInvalida = /\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/i.test(texto) && parcelas === null;
   const cartoesDaCarteira = cartoesDisponiveis.filter((cartao) => !carteira || !cartao.wallet_id || cartao.wallet_id === carteira.id);
   const posicaoDoValor = credito ? confiabilidade.localizarValorVoz(textoDoValor, valor) : null;
-  const emissorSemMarcador = cartoesDaCarteira.length > 0 && posicaoDoValor !== null &&
-    emissorDitoSemMarcadorDepoisDoValor(posicaoDoValor.texto, posicaoDoValor.fim, cartoesDisponiveis);
-  const trechoBuscaCartao = cartoesDisponiveis.length > 1
-    ? posicaoDoValor?.texto.slice(posicaoDoValor.fim) ?? ''
-    : texto;
-  const ditoNaCarteira = credito ? cartaoDitoAposMarcador(texto, cartoesDaCarteira, heuristics.normalizarTexto) : null;
-  const ditoDisponivel = credito && !ditoNaCarteira ? cartaoDitoAposMarcador(texto, cartoesDisponiveis, heuristics.normalizarTexto) : null;
-  const cartaoMencionado = !credito || emissorSemMarcador || ditoNaCarteira === 'ambiguo' || ditoDisponivel === 'ambiguo'
-    ? null
-    : ditoNaCarteira ?? heuristics.matchCardByText(trechoBuscaCartao, cartoesDaCarteira) ??
-      ditoDisponivel ?? heuristics.matchCardByText(trechoBuscaCartao, cartoesDisponiveis);
-  const textoDaCategoria = heuristics.textoDaCategoria(texto, cartoesDisponiveis, carteira?.id);
+  const decisaoCartao = credito ? (await import('./voz-cartao')).decidirCartaoDaFala({
+    texto: posicaoDoValor?.texto ?? heuristics.normalizarTexto(textoDoValor),
+    valor: posicaoDoValor,
+    cartoesDaCarteira,
+    cartoesDisponiveis,
+    metadados: [...heuristics.CATEGORIES, ...extras, ...carteiras].map((item) => item.name)
+      .concat((apelidos ?? []).map((apelido) => apelido.chave)),
+  }) : null;
+  const cartaoMencionado = decisaoCartao?.cartao;
+  const textoDaCategoria = cartaoMencionado && !decisaoCartao?.titulo
+    ? heuristics.limparReferenciaCartao(texto, cartaoMencionado) : texto;
   const { categoria, doApelido } = heuristics.decidirCategoria(textoDaCategoria, apelidos, extras);
   const categoriaFoiDita = !!categoria && heuristics.mencionaCategoria(textoDaCategoria, categoria.name);
   const categoriaReconhecida = categoria &&
@@ -935,12 +934,12 @@ async function processar(
     contexto.rascunho.data = dataDoGasto;
   }
 
-  if (credito) {
-    if (emissorSemMarcador) return revisar('Qual cartão?');
+  if (decisaoCartao) {
+    if (decisaoCartao.titulo !== null) return revisar(decisaoCartao.titulo);
     return lancarNoCredito({
-      requestId, source: payload.source ?? 'widget', texto, valor, descricao, categoria, carteiraId: carteira.id, cartoesDisponiveis, heuristics, notificacoes, voiceOperations,
+      requestId, source: payload.source ?? 'widget', texto, valor, descricao, categoria, carteiraId: carteira.id,
+      cartao: decisaoCartao.cartao, heuristics, notificacoes, voiceOperations,
       dataDoGasto, referencia: referencia.referencia, transcricao: original, revisar, rascunho: contexto.rascunho,
-      trechoBuscaCartao,
     });
   }
 
@@ -976,147 +975,6 @@ async function processar(
   return true;
 }
 
-const EMISSORES_DE_CARTAO = [
-  'itau', 'caixa', 'bradesco', 'santander', 'banco do brasil', 'bb', 'nubank', 'nu', 'inter', 'c6', 'mercado pago',
-  'picpay', 'neon', 'next', 'original', 'pan', 'will', 'will bank', 'xp', 'btg', 'sicredi', 'sicoob', 'carrefour',
-  'renner', 'riachuelo', 'porto', 'porto seguro', 'credicard', 'ourocard', 'digio', 'agibank', 'bmg', 'banrisul',
-  'safra', 'pagbank', 'pagseguro', 'havan', 'trigg', 'bv', 'brb', 'unicred', 'cresol', 'c&a', 'cea',
-  'elo', 'visa', 'master', 'mastercard', 'amex', 'american express', 'hipercard',
-  'pernambucanas', 'atacadao', 'assai', 'magalu', 'magazine luiza', 'americanas', 'marisa',
-];
-
-const MARCADOR_CARTAO_DITO = /\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via|(?:em|no)\s+nome\s+(?:do|da|de))(?![\p{L}\d])/giu;
-// Preserve "Banco do Brasil" e a forma de pagamento "a vista" ao tirar as ligações.
-const LIGACAO_APOS_MARCADOR = /^(?:(?:(?:em|no)\s+nome\s+(?:do|da|de)|via|pelo|pela|no|na|do|da|de|em|o|a(?!\s+vista\b)|os|as|banco(?!\s+do\s+brasil\b))(?![\p{L}\d])[\s,;:-]*)+/iu;
-const METADADO_APOS_MARCADOR = /^(?:pix|d[ée]bito|cr[ée]dito|cart[aã]o|dinheiro|esp[ée]cie|[àa]\s+vista|r\$|parcelad[oa]s?|parcelar|parcelei|parcelas?|vezes|categoria|carteira|conta|recorrente|tod[oa]s?|mensalmente|hoje|ontem|amanh[ãa]|dia)(?![\p{L}\d])/iu;
-
-function chaveComparacaoCartao(nome?: string | null): string {
-  return (nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[^\p{L}\d&]+/gu, ' ').trim();
-}
-
-function trechosAposMarcadorDeCartao(textoNormalizado: string) {
-  const trechos: { inicio: number; complemento: string; comBanco: string; formaCartao: boolean }[] = [];
-  for (const marcador of textoNormalizado.matchAll(MARCADOR_CARTAO_DITO)) {
-    const fimDoMarcador = marcador.index + marcador[0].length;
-    const separador = textoNormalizado.slice(fimDoMarcador).match(/^[\s,;:-]+/u);
-    const inicioDoResto = fimDoMarcador + (separador?.[0].length ?? 0);
-    const resto = textoNormalizado.slice(inicioDoResto);
-    const ligacao = resto.match(LIGACAO_APOS_MARCADOR);
-    const inicio = inicioDoResto + (ligacao?.[0].length ?? 0);
-    const complemento = textoNormalizado.slice(inicio);
-    if (!/^\p{L}/u.test(complemento) || METADADO_APOS_MARCADOR.test(complemento)) continue;
-    const formaCartao = /^cart/iu.test(marcador[1]) && !/\b(?:via|nome)\b/iu.test(ligacao?.[0] ?? '');
-    // "Banco" também pode fazer parte do nome cadastrado.
-    const inicioBanco = ligacao?.[0].search(/\bbanco\b/iu) ?? -1;
-    const comBanco = inicioBanco >= 0 ? resto.slice(inicioBanco) : '';
-    trechos.push({ inicio, complemento, comBanco, formaCartao });
-  }
-  return trechos;
-}
-
-function comecaComEmissorDeCartao(texto: string): boolean {
-  const nome = chaveComparacaoCartao(texto) + ' ';
-  return EMISSORES_DE_CARTAO.some((emissor) => nome.startsWith(emissor + ' '));
-}
-
-function nomesCadastradosDosCartoes(cartoes: CreditCard[]): string[] {
-  return cartoes.flatMap((c) => [c.name, c.bank].map(chaveComparacaoCartao)).filter(Boolean);
-}
-
-function complementoDoCartaoCadastrado(complemento: string, comBanco: string, nomes: string[]): string {
-  const chave = chaveComparacaoCartao(comBanco) + ' ';
-  return comBanco && nomes.some((nome) => chave.startsWith(nome + ' ')) ? comBanco : complemento;
-}
-
-function emissorDitoSemMarcadorDepoisDoValor(texto: string, fimDoValor: number, cartoes: CreditCard[]): boolean {
-  const nomesDosCartoes = nomesCadastradosDosCartoes(cartoes);
-  const palavrasMarcadas = new Set<number>();
-  for (const { inicio, complemento, comBanco } of trechosAposMarcadorDeCartao(texto)) {
-    const trechoDito = complementoDoCartaoCadastrado(complemento, comBanco, nomesDosCartoes);
-    const inicioDoTrecho = inicio + complemento.length - trechoDito.length;
-    const chave = chaveComparacaoCartao(trechoDito) + ' ';
-    // Uma bandeira dentro de um nome completo, como "Nubank Mastercard", também está marcada.
-    let faltam = nomesDosCartoes.reduce((maior, nome) =>
-      chave.startsWith(nome + ' ') ? Math.max(maior, nome.split(' ').length) : maior, 1);
-    for (const palavra of trechoDito.matchAll(/[\p{L}\d&]+/gu)) {
-      palavrasMarcadas.add(inicioDoTrecho + palavra.index);
-      if (--faltam === 0) break;
-    }
-  }
-  for (const palavra of texto.slice(fimDoValor).matchAll(/[\p{L}\d&]+/gu)) {
-    const inicio = fimDoValor + palavra.index;
-    if (!palavrasMarcadas.has(inicio) && comecaComEmissorDeCartao(texto.slice(inicio))) return true;
-  }
-  return false;
-}
-
-function cartaoDitoAposMarcador(
-  texto: string,
-  cartoes: CreditCard[],
-  normalizarTexto: (s: string) => string,
-): CreditCard | 'ambiguo' | null {
-  if (cartoes.length === 0) return null;
-  const achados = new Map<string, CreditCard>();
-  const nomesDosCartoes = nomesCadastradosDosCartoes(cartoes);
-  for (const { complemento, comBanco } of trechosAposMarcadorDeCartao(normalizarTexto(texto))) {
-    const trechoDito = complementoDoCartaoCadastrado(complemento, comBanco, nomesDosCartoes);
-    const nomeDito = chaveComparacaoCartao(trechoDito) + ' ';
-    const porNome = cartoes.filter((c) => {
-      const n = chaveComparacaoCartao(c.name);
-      return !!n && nomeDito.startsWith(n + ' ');
-    });
-    const especificos = porNome.filter((c) => !porNome.some((o) =>
-      o !== c && chaveComparacaoCartao(o.name).includes(chaveComparacaoCartao(c.name)) && o.name.length > c.name.length));
-    let escolhido: CreditCard | null = null;
-    let prefixoCasado = '';
-    if (especificos.length > 1) return 'ambiguo';
-    if (especificos.length === 1) {
-      const candidato = especificos[0];
-      if (chaveComparacaoCartao(candidato.name) === chaveComparacaoCartao(candidato.bank) &&
-        cartoes.filter((c) => chaveComparacaoCartao(c.bank) === chaveComparacaoCartao(candidato.bank)).length > 1) {
-        return 'ambiguo';
-      }
-      escolhido = candidato;
-      prefixoCasado = chaveComparacaoCartao(candidato.name);
-    } else {
-      const porBanco = cartoes.filter((c) => {
-        const b = chaveComparacaoCartao(c.bank);
-        return !!b && nomeDito.startsWith(b + ' ');
-      });
-      if (porBanco.length > 1) return 'ambiguo';
-      if (porBanco.length === 1) {
-        escolhido = porBanco[0];
-        prefixoCasado = chaveComparacaoCartao(escolhido.bank);
-      }
-    }
-    if (!escolhido) {
-      const primeiraPalavra = nomeDito.split(' ')[0];
-      if (primeiraPalavra.length < 4) continue;
-      const abreviados = cartoes.filter((c) => chaveComparacaoCartao(c.name).split(' ').includes(primeiraPalavra));
-      if (abreviados.length > 1) return 'ambiguo';
-      if (abreviados.length === 0) continue;
-      escolhido = abreviados[0];
-      prefixoCasado = primeiraPalavra;
-    }
-    const tokens = trechoDito.match(/[\p{L}\d&]+|,/gu) ?? [];
-    const k = prefixoCasado.split(' ').length;
-    const conector = (tokens[k] ?? '').toLowerCase();
-    if (conector === ',' || conector === 'e' || conector === 'ou') {
-      const segundo = tokens.slice(k + 1).filter((t) => t !== ',').join(' ');
-      const segundoNome = segundo.replace(LIGACAO_APOS_MARCADOR, '');
-      const segundoDito = chaveComparacaoCartao(segundoNome) + ' ';
-      const outroEmissor = comecaComEmissorDeCartao(segundoNome);
-      const outroCartao = cartoes.some((c) => c.id !== escolhido!.id &&
-        [c.name, c.bank].map(chaveComparacaoCartao).filter(Boolean).some((n) => segundoDito.startsWith(n + ' ')));
-      if (outroEmissor || outroCartao) return 'ambiguo';
-    }
-    achados.set(escolhido.id, escolhido);
-  }
-  if (achados.size > 1) return 'ambiguo';
-  return achados.size === 1 ? [...achados.values()][0] : null;
-}
-
 async function lancarNoCredito(args: {
   requestId: string;
   source: 'app' | 'widget';
@@ -1125,7 +983,7 @@ async function lancarNoCredito(args: {
   descricao: string;
   categoria: { name: string; color: string };
   carteiraId: string;
-  cartoesDisponiveis: CreditCard[];
+  cartao: CreditCard;
   heuristics: typeof import('./heuristics');
   notificacoes: ReciboVoz;
   voiceOperations: typeof import('./voice-operations');
@@ -1135,42 +993,9 @@ async function lancarNoCredito(args: {
   transcricao: string;
   revisar: PedirRevisao;
   rascunho: RascunhoRevisaoVoz;
-  trechoBuscaCartao: string;
 }): Promise<boolean> {
-  const { requestId, texto, valor, descricao, categoria, carteiraId, heuristics, notificacoes, voiceOperations, dataDoGasto, referencia, revisar, rascunho, trechoBuscaCartao } = args;
+  const { requestId, texto, valor, descricao, categoria, carteiraId, cartao, heuristics, notificacoes, voiceOperations, dataDoGasto, referencia, revisar, rascunho } = args;
 
-  const cartoes = args.cartoesDisponiveis.filter(c => !c.wallet_id || c.wallet_id === carteiraId);
-  /* Sem cartão cadastrado, crédito NÃO vira Pix nem débito caladinho: a
-     forma de pagamento muda de quem cobra e quando, e adivinhar isso é
-     inventar um fato financeiro. */
-  if (rascunho.cartaoId && !cartoes.some((cartao) => cartao.id === rascunho.cartaoId)) {
-    return revisar('Cartão e carteira não combinam');
-  }
-  if (cartoes.length === 0) return revisar('Nenhum cartão cadastrado');
-
-  const ditoNoMarcador = cartaoDitoAposMarcador(texto, cartoes, heuristics.normalizarTexto);
-  if (ditoNoMarcador === 'ambiguo') return revisar('Qual cartão?');
-  const cartaoIdentificado = ditoNoMarcador ?? heuristics.matchCardByText(trechoBuscaCartao, cartoes);
-  const nomesDoCartao = cartaoIdentificado
-    ? [
-        cartaoIdentificado.name,
-        cartaoIdentificado.bank,
-        ...(cartaoIdentificado.name ?? '').split(/\s+/).filter((parte) => chaveComparacaoCartao(parte).length >= 4),
-      ].map(chaveComparacaoCartao).filter(Boolean)
-    : [];
-  for (const { complemento, comBanco, formaCartao } of trechosAposMarcadorDeCartao(heuristics.normalizarTexto(texto))) {
-    const nomesDitos = [complemento, comBanco].map((nome) => chaveComparacaoCartao(nome) + ' ');
-    const emissorDito = comecaComEmissorDeCartao(complemento);
-    const corresponde = nomesDoCartao.some((nome) => nomesDitos.some((dito) => dito.startsWith(nome + ' ')));
-    if ((formaCartao || emissorDito) && !corresponde) {
-      return revisar('Qual cartão?');
-    }
-  }
-  if (!cartaoIdentificado && cartoes.length > 1) return revisar('Qual cartão?');
-  const cartao = cartaoIdentificado ?? cartoes[0];
-  if (cartao.wallet_id && cartao.wallet_id !== carteiraId) {
-    return revisar('Cartão e carteira não combinam');
-  }
   const parcelas = heuristics.parseParcelas(texto);
   /* O nome sai de novo, agora que o cartão é conhecido: sem isso "crédito C6"
      ficava grudado no lançamento ("Almoço crédito C6"). Ver
@@ -1192,8 +1017,7 @@ async function lancarNoCredito(args: {
      parcelado nasce da data e repete o erro em cada parcela. Nos dois casos,
      a pessoa confirma na revisão do Crédito. */
   const { mesFaturaDoLancamento } = await import('./faturaCiclo');
-  // O cartão casado pelo nome vem sem o fechamento; o da lista tem.
-  const fechamento = cartoes.find((c) => c.id === cartao.id)?.closing_day ?? 1;
+  const fechamento = cartao.closing_day ?? 1;
   const fatura = mesFaturaDoLancamento(dataDoGasto, fechamento);
   const faturaDaFala = mesFaturaDoLancamento(referencia, fechamento);
   if (dataDoGasto !== referencia && (fatura.year !== faturaDaFala.year || fatura.month !== faturaDaFala.month)) {

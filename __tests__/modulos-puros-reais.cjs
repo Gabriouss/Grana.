@@ -30,6 +30,7 @@ module.exports = {
   './faturaCiclo': faturaCiclo,
   '@/lib/faturaCiclo': faturaCiclo,
   /* Catálogo de recibos de voz, sem import; lib/voz.ts lê dele desde 50bf909e. */
+  './voz-cartao': puro('voz-cartao'),
   './voz-recibos': vozRecibos,
   '@/lib/voz-recibos': vozRecibos,
 };

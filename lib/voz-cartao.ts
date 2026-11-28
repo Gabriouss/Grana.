@@ -1,0 +1,139 @@
+import type { CreditCard } from './types';
+
+const EMISSORES_DE_CARTAO = [
+  'itau', 'caixa', 'bradesco', 'santander', 'banco do brasil', 'bb', 'nubank', 'nu', 'inter', 'c6', 'mercado pago',
+  'picpay', 'neon', 'next', 'original', 'pan', 'will', 'will bank', 'xp', 'btg', 'sicredi', 'sicoob', 'carrefour',
+  'renner', 'riachuelo', 'porto', 'porto seguro', 'credicard', 'ourocard', 'digio', 'agibank', 'bmg', 'banrisul',
+  'safra', 'pagbank', 'pagseguro', 'havan', 'trigg', 'bv', 'brb', 'unicred', 'cresol', 'c&a', 'cea',
+  'elo', 'visa', 'master', 'mastercard', 'amex', 'american express', 'hipercard',
+  'pernambucanas', 'atacadao', 'assai', 'magalu', 'magazine luiza', 'americanas', 'marisa',
+];
+const MARCADOR_CARTAO_DITO = /(?<![\p{L}\d])(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via|(?:em|no)\s+nome\s+(?:do|da|de))(?![\p{L}\d])/giu;
+const LIGACOES = new Set('o a os as um uma no na nos nas do da dos das de em pelo pela pelos pelas com banco bancos'.split(' '));
+const BANCOS = new Set(['banco', 'bancos']);
+const CONECTORES = new Set(['e', 'ou', ',']);
+const METADADOS = [
+  'pix', 'debito', 'credito', 'cartao', 'dinheiro', 'especie', 'a vista', 'pago a vista', 'r', 'boleto',
+  'parcelado', 'parcelada', 'parcelar', 'parcelei', 'parcela', 'parcelas', 'vezes', 'categoria', 'carteira', 'conta',
+  'recorrente', 'todo', 'toda', 'todos', 'todas', 'mensalmente', 'hoje', 'ontem', 'anteontem', 'amanha', 'dia',
+];
+
+type Titulo = 'Qual cartão?' | 'Cartão e carteira não combinam' | 'Nenhum cartão cadastrado';
+type Decisao = { cartao: CreditCard; titulo: null } | { cartao: CreditCard | null; titulo: Titulo };
+type Token = { palavra: string; inicio: number };
+
+function semAcento(s: string): string {
+  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+function palavras(s: string): string[] {
+  return semAcento(s).match(/[\p{L}\d&]+/gu) ?? [];
+}
+
+function tamanhoDoPrefixo(nome: string[], trecho: Token[], inicio: number): number {
+  let tamanho = 0;
+  while (tamanho < nome.length && nome[tamanho] === trecho[inicio + tamanho]?.palavra) tamanho++;
+  return tamanho;
+}
+
+function comecaCom(nomes: string[][], trecho: Token[], inicio: number): boolean {
+  return nomes.some((nome) => nome.length > 0 && tamanhoDoPrefixo(nome, trecho, inicio) === nome.length);
+}
+
+/** Testa também a ligação como parte do nome, como nos cartões "Banco ABC" e "Banco do Brasil". */
+function iniciosDaReferencia(trecho: Token[], inicio = 0): number[] {
+  const inicios = [inicio];
+  while (LIGACOES.has(trecho[inicio]?.palavra)) {
+    inicio++;
+    inicios.push(inicio);
+  }
+  return inicios;
+}
+
+const perguntar = { cartao: null, titulo: 'Qual cartão?' } as const;
+
+export function decidirCartaoDaFala({
+  texto, valor, cartoesDaCarteira, cartoesDisponiveis, metadados,
+}: {
+  texto: string;
+  valor: { inicio: number; fim: number } | null;
+  cartoesDaCarteira: CreditCard[];
+  cartoesDisponiveis: CreditCard[];
+  metadados: string[];
+}): Decisao {
+  const cartoes = cartoesDisponiveis.map((cartao) => ({
+    cartao, nome: palavras(cartao.name), banco: palavras(cartao.bank ?? ''),
+  }));
+  const emissores = [...EMISSORES_DE_CARTAO.map(palavras), ...cartoes.flatMap(({ nome, banco }) => [nome, banco])];
+  const termosDeMetadados = [...METADADOS, ...metadados].map(palavras);
+  const tokens = [...texto.matchAll(/[\p{L}\d&]+|,/gu)]
+    .map((m) => ({ palavra: semAcento(m[0]), inicio: m.index }));
+  const marcadores = [...texto.matchAll(MARCADOR_CARTAO_DITO)];
+  const cobertos = new Set<number>();
+  let escolhido: CreditCard | null = null;
+
+  for (const [i, marcador] of marcadores.entries()) {
+    const fimDoMarcador = marcador.index + marcador[0].length;
+    const proximoMarcador = marcadores[i + 1]?.index ?? texto.length;
+    const fimDoTrecho = valor && valor.inicio >= fimDoMarcador ? Math.min(proximoMarcador, valor.inicio) : proximoMarcador;
+    const trecho = tokens.filter((t) => t.inicio >= fimDoMarcador && t.inicio < fimDoTrecho);
+    const primeiro = trecho.findIndex((t) => t.palavra !== ',');
+    if (primeiro < 0) continue;
+
+    const inicios = iniciosDaReferencia(trecho, primeiro);
+    let melhor = 0;
+    let fimDoNome = 0;
+    const candidatos = new Map<string, CreditCard>();
+    for (const inicio of inicios) {
+      for (const { cartao, nome, banco } of cartoes) {
+        const cobreNome = tamanhoDoPrefixo(nome, trecho, inicio);
+        const cobreBanco = tamanhoDoPrefixo(banco, trecho, inicio) === banco.length ? banco.length : 0;
+        const tamanho = Math.max(cobreNome, cobreBanco);
+        if (tamanho === 0 || tamanho < melhor) continue;
+        if (tamanho > melhor) {
+          candidatos.clear();
+          fimDoNome = inicio + tamanho;
+        }
+        melhor = tamanho;
+        fimDoNome = Math.max(fimDoNome, inicio + tamanho);
+        candidatos.set(cartao.id, cartao);
+      }
+    }
+
+    if (candidatos.size > 1) return perguntar;
+    const candidato = candidatos.values().next().value;
+    if (candidato) {
+      if (escolhido && escolhido.id !== candidato.id) return perguntar;
+      if (CONECTORES.has(trecho[fimDoNome]?.palavra)) {
+        let segundo = fimDoNome;
+        while (CONECTORES.has(trecho[segundo]?.palavra)) segundo++;
+        if (iniciosDaReferencia(trecho, segundo).some((inicio) =>
+          BANCOS.has(trecho[inicio]?.palavra) || comecaCom(emissores, trecho, inicio))) return perguntar;
+      }
+      for (const t of trecho.slice(0, fimDoNome)) cobertos.add(t.inicio);
+      escolhido = candidato;
+      continue;
+    }
+
+    const temMetadado = inicios.some((inicio) => /^\d/u.test(trecho[inicio]?.palavra ?? '') ||
+      comecaCom(termosDeMetadados, trecho, inicio));
+    if (temMetadado) continue;
+    const palavra = trecho[inicios[inicios.length - 1]]?.palavra;
+    const forte = semAcento(marcador[1]) !== 'credito';
+    if ((forte && palavra) || inicios.some((inicio) =>
+      BANCOS.has(trecho[inicio]?.palavra) || comecaCom(emissores, trecho, inicio))) return perguntar;
+  }
+
+  if (valor && tokens.some((token, i) => token.inicio >= valor.fim && !cobertos.has(token.inicio) &&
+    comecaCom(emissores, tokens, i))) return perguntar;
+
+  if (escolhido) {
+    if (!cartoesDaCarteira.some((cartao) => cartao.id === escolhido.id)) {
+      return { cartao: escolhido, titulo: 'Cartão e carteira não combinam' };
+    }
+    return { cartao: escolhido, titulo: null };
+  }
+  if (cartoesDaCarteira.length === 0) return { cartao: null, titulo: 'Nenhum cartão cadastrado' };
+  if (cartoesDaCarteira.length === 1) return { cartao: cartoesDaCarteira[0], titulo: null };
+  return perguntar;
+}

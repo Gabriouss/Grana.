@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const ts = require('typescript');
-let task, permission = true, cards = [], matched = null, saved = [], revisions = [], cleaned = 0, pending = [];
+let task, permission = true, cards = [], saved = [], revisions = [], cleaned = 0, pending = [];
 const armazenamento = new Map();
 const deps = {
   './voz-confiabilidade': {
@@ -24,7 +24,7 @@ const deps = {
     guessTypeFromText: () => 'out', descricaoDoLancamento: () => 'mercado', semNomeDaCategoria: (nome) => nome, ehIntencaoBoleto: () => false,
     tipoMencionadoNaFala: () => undefined, parseFormaPagamento: () => 'credit',
     textoDaCategoria: (t) => t, decidirCategoria: () => ({ categoria: { name: 'Alimentação', color: '#fff' }, doApelido: false }),
-    ehIntencaoCredito: () => true, matchCardByText: () => matched, matchWalletByText: () => null,
+    ehIntencaoCredito: () => true, matchWalletByText: () => null,
     /* Tipo 'out' acima: compra, então não é entrada com intenção de crédito. */
     entradaComIntencaoDeCredito: () => false,
     citaCarteira: () => false,
@@ -72,7 +72,7 @@ function carregarHeuristicaReal() {
 }
 /* Funções puras que a tarefa chama desde o lote 8: reais, não dublês de valor fixo. */
 const heuristicaReal = carregarHeuristicaReal();
-Object.assign(deps['./heuristics'], { mencionaCategoria: heuristicaReal.mencionaCategoria, normalizarTexto: heuristicaReal.normalizarTexto });
+Object.assign(deps['./heuristics'], { CATEGORIES: heuristicaReal.CATEGORIES, mencionaCategoria: heuristicaReal.mencionaCategoria, normalizarTexto: heuristicaReal.normalizarTexto });
 const confiabilidadeReal = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/voz-confiabilidade.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -119,9 +119,9 @@ carregar('lib/widget-voz-task.ts');
   assert.equal(saved.length, 0); assert.deepEqual(revisions, ['Qual cartão?']);
   const caixa = carregar('lib/avisos-banco/caixa-voz.ts');
   assert.equal((await caixa.listarRevisoesVoz('qa-user'))[0].titulo, 'Qual cartão?');
-  matched = cards[1]; await task({ caminho: '/qa.m4a', requestId: '2' });
+  await task({ caminho: '/qa.m4a', requestId: '2', transcricao: 'mercado 32 no credito Nubank' });
   assert.equal(saved[0].card_id, 'nubank'); assert.equal(saved[0].amount, 32);
-  cards = [cards[0]]; matched = null; await task({ caminho: '/qa.m4a', requestId: '3' });
+  cards = [cards[0]]; await task({ caminho: '/qa.m4a', requestId: '3' });
   assert.equal(saved[1].card_id, 'c6');
   permission = false; await task({ caminho: '/qa.m4a', requestId: '4' });
   /* Sem permissão de notificação o widget NÃO grava — a regra de que sem
@@ -144,7 +144,6 @@ carregar('lib/widget-voz-task.ts');
   /* Cliente antigo / cache sem `bank`: o comparador não estoura. */
   deps['./voz'].transcreverAudio = async () => ({ ok: true, transcript: 'mercado 32 no crédito' });
   cards = [{ id: 'legado', name: 'QA Legado', wallet_id: 'wallet' }];
-  matched = cards[0];
   await task({ caminho: '/qa-legado.m4a', requestId: '6' });
   assert.equal(saved[2].card_id, 'legado');
   console.log('OK tarefa real: cartão ambíguo vai à revisão; cartão citado é usado; único cartão funciona; sem notificação não grava; áudio offline fica na fila; erros não apagam o áudio pendente.');
