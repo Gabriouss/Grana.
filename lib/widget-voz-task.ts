@@ -974,7 +974,8 @@ const EMISSORES_DE_CARTAO = [
 ];
 
 const MARCADOR_CARTAO_DITO = /\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via|(?:em|no)\s+nome\s+(?:do|da|de))(?![\p{L}\d])/giu;
-const LIGACAO_APOS_CREDITO = /^(?:(?:(?:em|no)\s+nome\s+(?:do|da|de)|via|pelo|pela|no|na|do|da|de|em)(?![\p{L}\d])[\s,;:-]*)+/iu;
+// Preserve "Banco do Brasil" e a forma de pagamento "a vista" ao tirar as ligações.
+const LIGACAO_APOS_MARCADOR = /^(?:(?:(?:em|no)\s+nome\s+(?:do|da|de)|via|pelo|pela|no|na|do|da|de|em|o|a(?!\s+vista\b)|os|as|banco(?!\s+do\s+brasil\b))(?![\p{L}\d])[\s,;:-]*)+/iu;
 const METADADO_APOS_MARCADOR = /^(?:pix|d[ée]bito|cr[ée]dito|cart[aã]o|dinheiro|esp[ée]cie|[àa]\s+vista|r\$|parcelad[oa]s?|parcelar|parcelei|parcelas?|vezes|categoria|carteira|conta|recorrente|tod[oa]s?|mensalmente|hoje|ontem|amanh[ãa]|dia)(?![\p{L}\d])/iu;
 
 function chaveComparacaoCartao(nome?: string | null): string {
@@ -986,8 +987,7 @@ function trechosAposMarcadorDeCartao(textoNormalizado: string): { complemento: s
   const trechos: { complemento: string; formaCartao: boolean }[] = [];
   for (const marcador of textoNormalizado.matchAll(MARCADOR_CARTAO_DITO)) {
     const resto = textoNormalizado.slice(marcador.index + marcador[0].length).replace(/^[\s,;:-]+/u, '');
-    const aceitaLigacao = /^(?:cart|cr[eé]d)/iu.test(marcador[1]);
-    const ligacao = aceitaLigacao ? resto.match(LIGACAO_APOS_CREDITO) : null;
+    const ligacao = resto.match(LIGACAO_APOS_MARCADOR);
     const complemento = resto.slice(ligacao?.[0].length ?? 0);
     if (!/^\p{L}/u.test(complemento) || METADADO_APOS_MARCADOR.test(complemento)) continue;
     const formaCartao = /^cart/iu.test(marcador[1]) && !/\b(?:via|nome)\b/iu.test(ligacao?.[0] ?? '');
@@ -1038,7 +1038,8 @@ function cartaoDitoAposMarcador(
     const k = prefixoCasado.split(' ').length;
     const conector = (tokens[k] ?? '').toLowerCase();
     if (conector === ',' || conector === 'e' || conector === 'ou') {
-      const segundoDito = chaveComparacaoCartao(tokens.slice(k + 1).filter((t) => t !== ',').join(' ')) + ' ';
+      const segundo = tokens.slice(k + 1).filter((t) => t !== ',').join(' ');
+      const segundoDito = chaveComparacaoCartao(segundo.replace(LIGACAO_APOS_MARCADOR, '')) + ' ';
       const outroEmissor = EMISSORES_DE_CARTAO.some((e) => segundoDito.startsWith(e + ' '));
       const outroCartao = cartoes.some((c) => c.id !== escolhido!.id &&
         [c.name, c.bank].map(chaveComparacaoCartao).filter(Boolean).some((n) => segundoDito.startsWith(n + ' ')));

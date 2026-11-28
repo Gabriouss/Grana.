@@ -381,6 +381,20 @@ const resumo = (m) => JSON.stringify({
       'mercado 50 reais no crédito Assaí alimentação', 'mercado 50 reais no cartão CartãoFictício alimentação',
       'mercado C6 50 reais no crédito via Itaú alimentação',
       'mercado 50 reais no crédito em nome do Itaú alimentação',
+      'mercado 50 reais no crédito via o Itaú alimentação',
+      'mercado 50 reais via o Itaú no crédito alimentação',
+      'mercado 50 reais no crédito via a Caixa alimentação',
+      'mercado 50 reais no crédito via a Renner lazer',
+      'mercado 50 reais no crédito pelo o Itaú alimentação',
+      'mercado 50 reais no crédito do banco Itaú alimentação',
+      'mercado 50 reais no crédito banco Itaú alimentação',
+      'mercado 50 reais no crédito em nome do o Itaú alimentação',
+      'mercado 50 reais no crédito em nome de os banco Itaú alimentação',
+      'mercado 50 reais no cartão as Renner alimentação',
+      'mercado 50 reais no crédito via Banco do Brasil alimentação',
+      'mercado 50 reais no crédito via C6 ou o Itaú alimentação',
+      ...['pelo', 'pela', 'do', 'da', 'no', 'na'].map((ligacao) =>
+        'mercado 50 reais no crédito ' + ligacao + ' o banco Itaú alimentação'),
       'mercado 50 reais no crédito, via Itaú alimentação',
       'comprei no crédito mercado 50 reais via Itaú alimentação',
       'comprei no crédito mercado 50 reais cartão Atacadão alimentação',
@@ -436,6 +450,14 @@ const resumo = (m) => JSON.stringify({
       origem + ': emissor conhecido sem preposição ainda pede o cartão cadastrado');
     m = await falarComUmCartao('mercado 18,99 no crédito via C6', 'cadastrado-via');
     ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6', origem + ': aceita o cartão cadastrado citado com via');
+    for (const [frase, id] of [
+      ['mercado 50 reais no crédito via o Nubank alimentação', 'nu'],
+      ['mercado 50 reais no crédito via o C6 alimentação', 'c6'],
+    ]) {
+      m = await falar(frase, 'artigo-' + id);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === id,
+        origem + ': via com artigo escolhe o cartão (' + frase + ')');
+    }
     const cartaoViagens = [{ id: 'vp', name: 'Viagens Platinum', bank: 'C6', wallet_id: 'w' }];
     for (const [n, frase] of [
       'mercado 50 reais no cartão Viagens alimentação',
@@ -458,6 +480,7 @@ const resumo = (m) => JSON.stringify({
     for (const [n, frase] of [
       'mercado 50 reais no crédito Nubank alimentação',
       'mercado 50 reais no crédito via Itaú',
+      'mercado 50 reais no crédito via o Itaú alimentação',
       'mercado 50 reais no crédito em nome do Itaú',
       'mercado 50 reais no crédito Caixa alimentação',
     ].entries()) {
