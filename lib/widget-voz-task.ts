@@ -854,7 +854,7 @@ async function processar(
   if (mencionaCarteira && !carteiraMencionada) return revisar('Qual carteira?');
   if (!carteira) return revisar('Nenhuma carteira cadastrada');
   const serie = !boleto && heuristics.parseRecorrencia(texto);
-  const diaDaSerie = serie ? diaDaSerieMensal(texto) : null;
+  const diaDaSerie = serie ? diaDaSerieMensal(texto, referencia.referencia) : null;
   if (diaDaSerie === 'ambigua') {
     // Conserva o valor cheio declarado no rascunho enquanto a data é conferida.
     const declarado = textoDoValor.match(/(?<![\p{L}\d.,])([1-9]\d00)\s+reais?\b/iu);
