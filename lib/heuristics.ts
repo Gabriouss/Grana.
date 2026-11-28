@@ -1215,7 +1215,9 @@ export function guessDescFromText(text: string, type: TxType): string {
        "Maria". Padrão local porque o sync-parser compara o corpo da função. */
     const NUCLEO_COMUM = /(?:^|\s)(sal[ãa]o|conta|loja|curso|aula|corte|taxa|conserto|mensalidade|plano|seguro)\s+$/i;
     const nucleo = /^de/i.test(nomeDepois[0]) ? texto.slice(0, nomeDepois.index).match(NUCLEO_COMUM) : null;
-    const nome = limparSobra((nucleo ? nucleo[1] + ' de ' : '') + nomeDepois[1].replace(/\s+em\s+.*$/i, ''));
+    /* P3-5 (28/11): o nome nunca leva o valor dito ("pão de açúcar 80 reais" -> "Açúcar"). */
+    const semValorDito = nomeDepois[1].replace(/(?<![a-zà-ÿ\d])(?:r\s*\$\s*)?\d.*$/i, '');
+    const nome = limparSobra((nucleo ? nucleo[1] + ' de ' : '') + semValorDito.replace(/\s+em\s+.*$/i, ''));
     if (nome.length >= 2) return capitalizar(nome);
   }
 

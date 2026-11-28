@@ -116,6 +116,8 @@ export function decidirCartaoDaFala({
   /** A fala disse a carteira (e não é só a padrão). */
   carteiraDita?: boolean;
 }): Decisao {
+  // P3-2 (28/11): sem cartão nenhum cadastrado, R8 vem antes de R4/R5 (não há o que escolher).
+  if (cartoesDisponiveis.length === 0) return { cartao: null, titulo: 'Nenhum cartão cadastrado' };
   const cartoes = cartoesDisponiveis.map((cartao) => ({
     cartao, nome: palavras(cartao.name), banco: palavras(cartao.bank ?? ''),
   }));
