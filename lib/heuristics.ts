@@ -762,13 +762,17 @@ export function parseFormaPagamento(text: string): string | null {
  * recorrência do app é mensal. Marcar "toda semana" como mensal seria dar uma
  * resposta errada em vez de nenhuma.
  */
+export function recorrenciaNegada(text: string): boolean {
+  return /\b(?:n[ãa]o|sem)\s+(?:(?:ser|[ée]|vai|deve|quero|precisa|que|se)\s+)*(?:recorrente|repita|repete|repetir|recorr[êe]ncia)\b/i.test(text);
+}
+
 export function parseRecorrencia(text: string): boolean {
   const t = text.toLowerCase();
   /* "Parcelado em 3x" é uma série FECHADA de três linhas, criada de uma vez —
      o oposto de uma série aberta. Dizer as duas coisas é contradição, e o
      parcelamento é o mais específico dos dois. */
   if (parseParcelas(text) !== null) return false;
-  if (/\b(?:n[ãa]o|sem)\s+(?:(?:ser|[ée]|vai|deve|quero|precisa|que|se)\s+)*(?:recorrente|repita|repete|repetir|recorr[êe]ncia)\b/i.test(t)) return false;
+  if (recorrenciaNegada(t)) return false;
   return /\btod[oa]s?\s+(?:o\s+|os\s+)?m[êe]s(?:es)?\b|\bcada\s+m[êe]s\b|\bmensalmente\b|\brecorrente\b|\bse\s+repete\b|\bque\s+repete\b|\brepete\s+tod[oa]\s+m[êe]s\b/.test(t);
 }
 

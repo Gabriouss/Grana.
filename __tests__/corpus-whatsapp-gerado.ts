@@ -47,7 +47,7 @@ const fonte = [
   ...[
     'matchCategoryByKeyword',
     'parseParcelas', 'ehIntencaoCredito', 'ehIntencaoBoleto', 'parseDiaVencimento',
-    'parseFormaPagamento', 'parseRecorrencia', 'CANCELAR', 'ehIntencaoCancelar',
+    'parseFormaPagamento', 'recorrenciaNegada', 'parseRecorrencia', 'CANCELAR', 'ehIntencaoCancelar',
     'COMANDO_CANCELAR_FINAL',
   ].map((n) => corpoDaFuncao(n)),
 ].join('\n\n');

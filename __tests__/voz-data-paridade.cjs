@@ -286,6 +286,16 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
   revisou(await falar('netflix 40 reais não é recorrente dia 25', { captura: em(18) }), 'Confirme a data', '20m: recorrência negada com dia maior que captura revisa');
   revisou(await falar('netflix 40 reais no crédito C6 em 3 parcelas recorrente dia 25 de setembro', { captura: em(18) }), 'Confirme a data', '20n: parcelas com recorrente dia futuro revisam');
   revisou(await falar('netflix 40 reais no crédito C6 parcelado em 3 vezes recorrente dia 10', { captura: em(18) }), 'Confirme a data', '20o: parcelas com data anterior à captura revisam');
+  for (const fala of [
+    'parcela do carro 900 reais todo dia 10 transporte',
+    'parcela do financiamento R$ 1.200,00 todo mês dia 5 moradia',
+    'parcela da casa 900 reais todo dia 10 moradia',
+    'parcela do carro 900 reais recorrente dia 10 transporte',
+  ]) {
+    const r = await falar(fala, { captura: em(18) });
+    revisou(r, 'Confirme o parcelamento', fala);
+    checar.equal(r.publicados[0]?.data, undefined, `${fala}: substantivo parcela não transforma dia da série em data avulsa`);
+  }
   ok('20c a 20o: forma curta usa a data da série no Caixa e no Crédito e preserva parcelamento e negação');
   for (const [fala, valor] of [['netflix 40 reais todo dia 25 e 26', 40], ['aluguel 1500 reais todo dia 25 e 26', 1500]]) {
     const r = await falar(fala, { captura: em(18) });
