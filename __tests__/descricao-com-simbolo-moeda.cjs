@@ -45,14 +45,14 @@ const copias = {
 
 const casos = [
   // Os quatro do B4, que saíam 'Luz R', 'Água R', 'Internet R' e 'Dia'.
-  ['Conta de luz R$ 180 vence dia 10.', 'Luz'],
-  ['Conta de água R$ 90 vence dia 5.', 'Água'],
-  ['Conta de internet R$ 100 vence dia 15.', 'Internet'],
+  ['Conta de luz R$ 180 vence dia 10.', 'Conta de luz'], // decisão G (28/11): era 'Luz'
+  ['Conta de água R$ 90 vence dia 5.', 'Conta de água'], // decisão G (28/11): era 'Água'
+  ['Conta de internet R$ 100 vence dia 15.', 'Conta de internet'], // decisão G (28/11): era 'Internet'
   ['boleto da luz R$ 180 dia 10', 'Boleto da luz'],
   // Os que já davam certo e não podem mudar.
   ['Mercado R$ 120 no débito.', 'Mercado'],
   ['Boleto da luz R$ 180 vence dia 10.', 'Boleto da luz'],
-  ['conta de luz 180 reais vence dia 10', 'Luz'],
+  ['conta de luz 180 reais vence dia 10', 'Conta de luz'], // decisão G (28/11): era 'Luz'
   ['Uber R$ 25 no crédito.', 'Uber'],
   ['Almoço de R$ 20', 'Almoço'],
   ['boleto para o dia 13 de setembro, 47 reais Liga das lendas', 'Liga das lendas'],

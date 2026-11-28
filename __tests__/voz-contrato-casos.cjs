@@ -597,9 +597,7 @@ const casos = [
   ["R8","DOIS",null,"mercado 50 reais no crédito alimentação",{"sino":"Qual cartão?"}],
   ["V2","UM",null,"e cinquenta e seis reais no pix alimentação",{"sino":"Confirme o valor que ouvi"}],
   ["V1","UM",null,"mercado 1500 no pix alimentação",{"grava":true,"valor":1500}],
-  // PENDENTE (Anvil, 28/11): T1 já não tira "beleza" depois de "de", mas a regra antiga "<algo> de <Nome>"
-  // de guessDescFromText reduz "salão de beleza" a "Beleza" (igual antes do T1). Fora da tabela: decisão do autor.
-  ["PEND-T1","50k",null,"né comprei 30 reais salão de beleza no pix saúde",{"grava":true,"descricaoContem":"salão de beleza"}],
+  ["G","50k",null,"né comprei 30 reais salão de beleza no pix saúde",{"grava":true,"descricao":"Salão de beleza"}],
   ["T2","50k",null,"comprei 30 reais no pix alimentação na carteira Casa",{"grava":true,"descricaoContem":"Alimentação","carteira":"casa"}],
   ["T3","UM",null,"no pix saúde ontem sessenta e sete reais e vinte e quatro centavos",{"grava":true,"descricaoContem":"Saúde"}],
   ["K1","UM",null,"comprei 32 reais no pix salário",{"sino":"Qual categoria?"}],
@@ -611,6 +609,10 @@ const casos = [
   ["F","C6_E_EMPRESA",null,"mercado 50 reais no crédito C6 alimentação",{"grava":true,"cartao":"c6"}],
   ["F","C6_E_EMPRESA",null,"mercado 50 reais no crédito C6 Empresa alimentação",{"grava":true,"cartao":"ec6"}],
   ["F","C6_PESSOAL_EMPRESA",null,"mercado 50 reais no crédito C6 alimentação",{"sino":"Qual cartão?"}],
+  ["G","UM",null,"paguei 120 reais conta de luz no pix",{"grava":true,"descricao":"Conta de luz"}],
+  ["G","UM",null,"gastei 80 reais na loja de roupa no pix lazer",{"grava":true,"descricao":"Loja de roupa"}],
+  ["G","UM",null,"lanche de maria 20 reais no pix",{"grava":true,"descricao":"Maria"}],
+  ["G","UM",null,"paguei 40 reais pizza para maria no pix",{"grava":true,"descricao":"Maria"}],
 ];
 
 module.exports = { casos, cartoes };

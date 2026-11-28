@@ -1207,7 +1207,13 @@ export function guessDescFromText(text: string, type: TxType): string {
      números logo depois do conector, para nunca capturar o próprio valor. */
   const nomeDepois = texto.match(/(?<![a-zà-ÿ\d])(?:de|para)(?![a-zà-ÿ\d])\s+((?!\d)(?:(?!r\s*\$)[A-ZÀ-Úa-zà-ú0-9 .]){3,40})/i);
   if (nomeDepois) {
-    const nome = limparSobra(nomeDepois[1].replace(/\s+em\s+.*$/i, ''));
+    /* Decisão G (28/11): quando o "de" liga um nome comum ao que vem depois
+       ("salão de beleza", "conta de luz", "loja de roupa"), a expressão é o
+       nome inteiro. Fora dessa lista a regra continua: "lanche de Maria" vira
+       "Maria". Padrão local porque o sync-parser compara o corpo da função. */
+    const NUCLEO_COMUM = /(?:^|\s)(sal[ãa]o|conta|loja|curso|aula|corte|taxa|conserto|mensalidade|plano|seguro)\s+$/i;
+    const nucleo = /^de/i.test(nomeDepois[0]) ? texto.slice(0, nomeDepois.index).match(NUCLEO_COMUM) : null;
+    const nome = limparSobra((nucleo ? nucleo[1] + ' de ' : '') + nomeDepois[1].replace(/\s+em\s+.*$/i, ''));
     if (nome.length >= 2) return capitalizar(nome);
   }
 
