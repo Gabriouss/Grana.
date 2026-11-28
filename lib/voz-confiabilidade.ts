@@ -310,6 +310,11 @@ export function precisaRevisarValorVoz(texto: string): boolean {
   if (comecaComNumeralPartido(texto)) return true;
   if (/\bn[ãa]o\s+(?:(?:quero|deve|[ée]|para|pra|que|seja)\s+)*(?:lan[cç](?:ar|a|e)|registr(?:ar|a|e)|salv(?:ar|a|e))\b/i.test(texto)) return true;
   const transcrito = texto;
+  /* Decisão O (28/11), forma mista invertida: dígitos seguidos de "e" e numeral por
+     extenso ("200 e cinquenta") é a mesma mistura que "duzentos e 50" e vai à
+     revisão. "18 e 99" e "dezoito e noventa e nove" não são mistura e ficam. */
+  const misto = transcrito.match(/(?<![\p{L}\d.,])\d+\s+e\s+(\p{L}+)(?![\p{L}\d])/iu);
+  if (misto && numeraisPorExtenso.has(semAcento(misto[1]))) return true;
   texto = lerCentavosColadosVoz(texto);
   const t = normalizarTexto(texto);
   const valor = guessAmountFromText(t);
