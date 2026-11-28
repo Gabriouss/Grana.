@@ -280,7 +280,13 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
   const r20j = await falar('netflix 40 reais em 2x no crédito C6 todo dia 10');
   gravou(r20j, { data: '2026-09-30', valor: 40 }, '20j');
   checar.equal(r20j.gravacoes[0]?.kind, 'installment', '20j: série fechada prevalece quando há parcelas');
-  ok('20c a 20j: forma curta usa a data da série no Caixa e no Crédito e preserva parcelamento');
+  /* Recorrência negada ou parcelada não engole a data dita de compra avulsa (Watchtower r3, item 1). */
+  gravou(await falar('netflix 40 reais não é recorrente dia 10', { captura: em(18) }), { data: '2026-09-10', valor: 40 }, '20k: recorrência negada preserva dia dito');
+  gravou(await falar('netflix 40 reais não recorrente dia 10 de agosto', { captura: em(18) }), { data: '2026-08-10', valor: 40 }, '20l: recorrência negada preserva dia e mês ditos');
+  revisou(await falar('netflix 40 reais não é recorrente dia 25', { captura: em(18) }), 'Confirme a data', '20m: recorrência negada com dia maior que captura revisa');
+  revisou(await falar('netflix 40 reais no crédito C6 em 3 parcelas recorrente dia 25 de setembro', { captura: em(18) }), 'Confirme a data', '20n: parcelas com recorrente dia futuro revisam');
+  revisou(await falar('netflix 40 reais no crédito C6 parcelado em 3 vezes recorrente dia 10', { captura: em(18) }), 'Confirme a data', '20o: parcelas com data anterior à captura revisam');
+  ok('20c a 20o: forma curta usa a data da série no Caixa e no Crédito e preserva parcelamento e negação');
   for (const [fala, valor] of [['netflix 40 reais todo dia 25 e 26', 40], ['aluguel 1500 reais todo dia 25 e 26', 1500]]) {
     const r = await falar(fala, { captura: em(18) });
     revisou(r, 'Confirme a data', fala);

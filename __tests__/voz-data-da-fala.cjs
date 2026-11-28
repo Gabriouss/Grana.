@@ -176,6 +176,13 @@ caso('controle: dia por extenso', 'almoço dia doze R$ 30', { data: '2026-09-12'
 caso('controle: outro número depois', 'farmácia dia 12 40 reais', { data: '2026-09-12', valor: 40 });
 caso('controle: palavra começada por "real"', 'mercado dia 10 realizado 20 reais', { data: '2026-09-10', valor: 20 });
 
+/* ── Recorrência negada ou parcelamento não reservam a data avulsa ─────── */
+caso('recorrência negada: dia no mês', 'netflix 40 reais não é recorrente dia 10', { data: '2026-11-10', valor: 40, sem: 'dia 10' }, '2026-11-18');
+caso('recorrência negada: dia e mês', 'netflix 40 reais não recorrente dia 10 de outubro', { data: '2026-10-10', valor: 40, sem: 'outubro' }, '2026-11-18');
+caso('recorrência negada: dia posterior no mês vira mês anterior', 'netflix 40 reais não é recorrente dia 25', { revisao: 'Confirme a data', proposta: '2026-10-25', valor: 40 }, '2026-11-18');
+caso('parcelas prevalecem sobre recorrente: data futura revisa', 'netflix 40 reais no crédito C6 em 3 parcelas recorrente dia 25 de novembro', { revisao: 'Confirme a data', proposta: '2026-11-25', valor: 40 }, '2026-11-18');
+caso('parcelas por extenso prevalecem sobre recorrente', 'netflix 40 reais no crédito C6 em três vezes recorrente dia 10', { data: '2026-11-10', valor: 40, sem: 'dia 10' }, '2026-11-18');
+
 /* ── Mapa de extenso igual ao de parseDiaVencimento (AST) ──────────────── */
 {
   function mapa(arquivo, funcao) {
