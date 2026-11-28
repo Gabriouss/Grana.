@@ -139,14 +139,15 @@ function numero(s: string): number {
 }
 
 const DIA_DA_SERIE_MENSAL = new RegExp(
-  `\\btod[oa]s?\\s+(?:(?:o\\s+)?m[êe]s\\s+)?(?:no\\s+)?dia\\s+(${NUMERO})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM})`,
+  `\\btod[oa]s?\\s+(?:(?:o\\s+)?m[êe]s\\s+)?(?:no\\s+)?dia\\s+(${NUMERO})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM})(?:\\s+e\\s+(${NUMERO})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM}))?`,
   'giu',
 );
 
 /** O dia N de "todo mês dia N" ou "todo dia N" (1 a 31), ou nulo: é o dia em que a série nasce e se repete
     (decisão do autor, 27/11/2026). */
-export function diaDaSerieMensal(texto: string): number | null {
+export function diaDaSerieMensal(texto: string): number | 'ambigua' | null {
   for (const m of texto.matchAll(DIA_DA_SERIE_MENSAL)) {
+    if (m[2]) return 'ambigua';
     const dia = numero(m[1].toLowerCase());
     if (dia >= 1 && dia <= 31) return dia;
   }
