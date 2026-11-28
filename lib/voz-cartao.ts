@@ -11,9 +11,9 @@ const EMISSORES_DE_CARTAO = [
 const MARCADOR_CARTAO_DITO = /(?<![\p{L}\d])(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via|(?:em|no)\s+nome\s+(?:do|da|de))(?![\p{L}\d])/giu;
 const LIGACOES = new Set('o a os as um uma no na nos nas do da dos das de em pelo pela pelos pelas com banco bancos'.split(' '));
 const BANCOS = new Set(['banco', 'bancos']);
-/* Decisão I (28/11): além de "e", "ou" e ",", as palavras de correção ("não", "aliás",
-   "quer dizer", "ou então", "ou talvez", "ou melhor") ligam o cartão dito a outro. */
-const CONECTORES = new Set(['e', 'ou', ',', 'nao', 'alias', 'quer', 'dizer', 'entao', 'talvez', 'melhor']);
+/* Decisão M (28/11): "e", "ou" e "," ligam o cartão dito a outro, inclusive por uma
+   palavra só do nome dele ("C6 ou ABC"). A decisão N cobre o resto, sem lista. */
+const CONECTORES = new Set(['e', 'ou', ',']);
 const METADADOS = [
   'pix', 'debito', 'credito', 'cartao', 'dinheiro', 'especie', 'a vista', 'pago a vista', 'r', 'boleto',
   'parcelado', 'parcelada', 'parcelar', 'parcelei', 'parcela', 'parcelas', 'vezes', 'categoria', 'carteira', 'conta',
@@ -155,6 +155,15 @@ export function decidirCartaoDaFala({
     const candidato = candidatos.values().next().value;
     if (candidato) {
       if (escolhido && escolhido.id !== candidato.id) return perguntar;
+      /* Decisão N (28/11, substitui a lista da decisão I): depois do marcador e antes
+         do valor, outro cartão cadastrado ou outro emissor dito pergunta, seja qual for
+         a palavra no meio ("crédito C6 digo Nubank 50 reais"). Depois do valor vale R5. */
+      const proprios = [palavras(candidato.name), palavras(candidato.bank ?? '')].filter((p) => p.length > 0);
+      const deOutro = emissores.filter((e) => !proprios.some((p) => e.every((w, k) => p[k] === w)));
+      for (let j = fimDoNome; j < trecho.length; j++) {
+        const outro = [...casarCartao(trecho, [j], cartoes).candidatos.keys()].some((id) => id !== candidato.id);
+        if (outro || comecaCom(deOutro, trecho, j)) return perguntar;
+      }
       if (CONECTORES.has(trecho[fimDoNome]?.palavra)) {
         let segundo = fimDoNome;
         while (CONECTORES.has(trecho[segundo]?.palavra)) segundo++;
