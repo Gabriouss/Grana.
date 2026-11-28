@@ -126,7 +126,10 @@ async function widget(text, expected) {
   writes = []; reviews = [];
   /* Uma fala, um requestId: o sino deduplica pelo id desde 50bf909e. */
   await task({ caminho: '/fake.m4a', requestId: text + '#' + (++falasDoTeste), transcricao: text, source });
-  if (expected === null) check('widget deveria revisar', text, writes.length, 0);
+  if (expected === null || typeof expected === 'string') {
+    check('widget deveria revisar', text, writes.length, 0);
+    if (typeof expected === 'string') check('título da revisão do widget', text, reviews[0], expected);
+  }
   else {
     check('widget deveria gravar', text, writes.length, 1);
     if (writes.length === 1) for (const [key, value] of Object.entries(expected)) check('widget ' + key, text, writes[0][key], value);
@@ -173,9 +176,12 @@ function screen(file, name, text) {
   const creditState = screen('app/(app)/credito.tsx', 'abrirNovaCompraDoTexto', creditText);
   check('app parcelas', creditText, creditState.TxInstallments, '22');
   for (const [text, expected] of [
-    ['mercado 1200,50 no crédito C6 em vinte e duas vezes', { kind: 'installment', installments: 22 }],
-    ['mercado 1200,50 no crédito C6 em vinte e uma parcelas', { kind: 'installment', installments: 21 }],
-    ['mercado 1200,50 no crédito C6 em trinta e cinco parcelas', { kind: 'installment', installments: 35 }],
+    ['mercado 1200,50 no crédito C6 em vinte e duas vezes', 'Qual cartão?'],
+    ['mercado 1200,50 no crédito C6 Empresa em vinte e duas vezes carteira Empresa', { kind: 'installment', installments: 22, card_id: 'ec6' }],
+    ['mercado 1200,50 no crédito C6 em vinte e uma parcelas', 'Qual cartão?'],
+    ['mercado 1200,50 no crédito C6 Empresa em vinte e uma parcelas carteira Empresa', { kind: 'installment', installments: 21, card_id: 'ec6' }],
+    ['mercado 1200,50 no crédito C6 em trinta e cinco parcelas', 'Qual cartão?'],
+    ['mercado 1200,50 no crédito C6 Empresa em trinta e cinco parcelas carteira Empresa', { kind: 'installment', installments: 35, card_id: 'ec6' }],
     ['mercado 1200,50 no crédito C6 em 37 parcelas', null],
     ['internet 89,90 não recorrente', { recurring: false }],
     ['internet 89,90 não se repete', { recurring: false }],

@@ -218,7 +218,7 @@ const numeroComSeparadorMonetario = (numero: string) =>
 const QUANTIA_NA_FALA = /(?<![\p{L}\d.,])(r\$\s*)?(\d+(?:[.,]\d+)*)(?:\s*(reais?|pila|contos?)\b)?(?![\p{L}\d])/giu;
 
 /** Localiza a quantia já lida, com as mesmas normalizações da voz. */
-export function localizarValorVoz(texto: string, valor: number): { texto: string; fim: number } | null {
+export function localizarValorVoz(texto: string, valor: number): { texto: string; inicio: number; fim: number } | null {
   if (!(valor > 0)) return null;
   const normalizado = normalizarTexto(lerCentavosColadosVoz(texto));
   const candidatos = [...normalizado.matchAll(QUANTIA_NA_FALA)]
@@ -228,7 +228,7 @@ export function localizarValorVoz(texto: string, valor: number): { texto: string
     ?? candidatos.find(([, , , unidade]) => unidade)
     ?? candidatos.find(([, , numero]) => numeroComSeparadorMonetario(numero))
     ?? candidatos[0];
-  return quantia ? { texto: normalizado, fim: quantia.index + quantia[0].length } : null;
+  return quantia ? { texto: normalizado, inicio: quantia.index, fim: quantia.index + quantia[0].length } : null;
 }
 
 /** Duas quantias com unidade, símbolo ou separador monetário exigem escolha. */

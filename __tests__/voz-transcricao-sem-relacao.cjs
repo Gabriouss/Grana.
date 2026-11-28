@@ -25,7 +25,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
-const root = path.join(__dirname, '..');
+const root = process.env.RAIZ_CONTRATO || path.join(__dirname, '..');
+const compilados = new Map();
 
 let aprovadas = 0;
 const ok = (c, nome) => { assert.ok(c, nome); aprovadas++; console.log('  ok  ' + nome); };
@@ -64,14 +65,16 @@ function montar(origem) {
       notificarSalvoLocal: async () => {},
     },
     './widget-voz-pendentes': {
+      reservarFalaEmAndamento: async () => !!e.reserva,
+      liberarFalaEmAndamento: async () => {},
       adicionarVozPendente: async (i) => { e.fila.push(i); },
       marcarVozEmRevisao: async (id, t) => { e.fila.push({ revisao: id, transcricao: t ?? null }); },
       removerVozPendente: async (id) => { e.removidas.push(id); },
     },
     './voz-recibos-da-fila': { guardarReciboDaFila: async (r) => { e.recibos.push(r); } },
     './voice-operations': { desfechoDaOperacaoVoz: require('./desfecho-voz-real.cjs'), registrarOperacaoVoz: async (_, __, input) => { e.salvos.push(input); return { ids: ['tx'], operationId: 'op' }; }, desfechoDoErroVoz: () => null, ehRecusaCartaoObrigatorio: () => false },
-    './data': { fetchCreditCards: async () => e.cartoes ?? cartoes, fetchApelidosCategoria: async () => [], fetchCategories: async () => [{ id: 'acad', name: 'Academia', color: '#222222', is_default: false }, { id: 'pets', name: 'Pets', color: '#111111', is_default: false }] },
-    './wallets': { fetchWallets: async () => [{ id: 'w', name: 'Pessoal', is_default: true }, { id: 'boleto', name: 'Boleto', is_default: false }] },
+    './data': { fetchCreditCards: async () => e.cartoes ?? cartoes, fetchApelidosCategoria: async () => e.apelidos ?? [], fetchCategories: async () => [{ id: 'acad', name: 'Academia', color: '#222222', is_default: false }, { id: 'pets', name: 'Pets', color: '#111111', is_default: false }] },
+    './wallets': { fetchWallets: async () => e.carteiras ?? [{ id: 'w', name: 'Pessoal', is_default: true }, { id: 'boleto', name: 'Boleto', is_default: false }] },
     './creditLimitAlert': { checarLimiteCartao: async () => {} },
     './supabase': { supabase: { auth: { getUser: async () => ({ data: { user: null } }), getSession: async () => ({ data: { session: null } }) } } },
     './widgets-home-sync': {}, '@react-native-async-storage/async-storage': {
@@ -86,9 +89,13 @@ function montar(origem) {
     const exports = {};
     cache.set(arquivo, exports);
     const fonte = fontes[arquivo] || path.join(root, arquivo);
-    vm.runInNewContext(ts.transpileModule(fs.readFileSync(fonte, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-    }).outputText, {
+    if (!compilados.has(fonte)) {
+      const { outputText } = ts.transpileModule(fs.readFileSync(fonte, 'utf8'), {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+      });
+      compilados.set(fonte, outputText);
+    }
+    vm.runInNewContext(compilados.get(fonte), {
       exports, console: { ...console, warn: (...args) => e.erros.push(args), error: (...args) => e.erros.push(args) }, JSON, Date: class extends Date { static now() { return Date.now() + e.desvio; } }, String, Object, Array, Error, TypeError, Promise, RegExp, Number, Math, Set, Map, Intl, Uint8Array,
       FormData: class { append() {} }, AbortController, setTimeout, clearTimeout, __DEV__: false,
       process: { env: { EXPO_PUBLIC_SUPABASE_URL: 'https://example.invalid' } },
@@ -134,7 +141,9 @@ const resumo = (m) => JSON.stringify({
   desfecho: { ...m.desfecho, ...(m.desfecho.revisaoNoSino ? { revisaoNoSino: true } : null) },
 });
 
-(async () => {
+module.exports = { rodar };
+
+if (require.main === module) (async () => {
   for (const origem of ['app', 'widget']) {
     console.log(`Entrada: ${origem}`);
 
@@ -361,9 +370,6 @@ const resumo = (m) => JSON.stringify({
       'lanche no Bradesco 30 reais no crédito alimentação',
       'comprei no Itaú mercado 50 reais no crédito alimentação',
       'almoço perto do Santander 40 reais no crédito alimentação',
-      'uber 30 reais via app no crédito transporte',
-      'lanche 40 reais via iFood no crédito alimentação',
-      'presente 50 reais no crédito no nome da Maria',
     ].entries()) {
       m = await falarComUmCartao(frase, n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6' && m.e.salvos[0].payment_method === 'credit',
@@ -372,6 +378,9 @@ const resumo = (m) => JSON.stringify({
 
     /* Lista de emissores após marcador e “cartão X” indicam o cartão dito. */
     for (const [n, frase] of [
+      'uber 30 reais via app no crédito transporte',
+      'lanche 40 reais via iFood no crédito alimentação',
+      'presente 50 reais no crédito no nome da Maria',
       'mercado 18,99 no crédito na Pernambucanas alimentação', 'mercado 18,99 no crédito via Itaú alimentação',
       'paguei 50 reais no cartão Atacadão alimentação', 'mercado 18,99 no crédito no Itaú',
       'mercado 18,99 no crédito na Caixa', 'mercado 18,99 no crédito do Bradesco', 'mercado 18,99 no crédito em Inter',
@@ -413,12 +422,18 @@ const resumo = (m) => JSON.stringify({
     for (const [n, frase] of [
       'compras no Carrefour 50 reais no crédito Nubank alimentação',
       'Riachuelo 100 reais no crédito Nubank lazer',
-      'uber 30 reais via app no crédito Nubank',
-      'comprei via site 100 reais no crédito Nubank lazer',
     ].entries()) {
       m = await falar(frase, 'cartao-dito-vence-lugar-' + n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'nu',
         origem + ': cartão cadastrado dito após marcador vence loja ou via descrição (' + frase + ')');
+    }
+    for (const [n, frase] of [
+      'uber 30 reais via app no crédito Nubank',
+      'comprei via site 100 reais no crédito Nubank lazer',
+    ].entries()) {
+      m = await falar(frase, 'marcador-forte-desconhecido-' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
+        origem + ': outro marcador forte continua sem cartão confirmado (' + frase + ')');
     }
     const cartoesCarrefourENubank = [
       { id: 'car', name: 'Carrefour', bank: 'Carrefour', wallet_id: 'w' },
@@ -478,13 +493,19 @@ const resumo = (m) => JSON.stringify({
     for (const [n, frase] of [
       'mercado 50 reais no cartão Viagens alimentação',
       'mercado 50 reais no crédito via Viagens alimentação',
-      'mercado 50 reais no cartão Platinum alimentação',
     ].entries()) {
       m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase), cartoes: cartaoViagens }),
         { requestId: 'cartao-abreviado-' + origem + '-' + n });
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'vp',
         origem + ': nome abreviado de cartão cadastrado volta a gravar (' + frase + ')');
     }
+    m = await rodar(origem, (x) => ({
+      local: null,
+      servidor: x.servidorDiz('mercado 50 reais no cartão Platinum alimentação'),
+      cartoes: cartaoViagens,
+    }), { requestId: 'cartao-sufixo-' + origem });
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
+      origem + ': sufixo fora do começo do nome pede cartão');
     const cartaoBradesco = { id: 'brad', name: 'Bradesco', bank: 'Bradesco', wallet_id: 'w' };
     const cartaoCarrefour = { id: 'car', name: 'Carrefour', bank: 'Carrefour', wallet_id: 'w' };
     const cartaoCasa = { id: 'casa', name: 'Casa', bank: 'Itaú', wallet_id: 'w' };
