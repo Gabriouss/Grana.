@@ -71,19 +71,21 @@ function carregarHeuristicaReal() {
   return carregarLib('lib/heuristics.ts', real);
 }
 /* Funções puras que a tarefa chama desde o lote 8: reais, não dublês de valor fixo. */
-{ const real = carregarHeuristicaReal(); Object.assign(deps['./heuristics'], { mencionaCategoria: real.mencionaCategoria, normalizarTexto: real.normalizarTexto }); }
+const heuristicaReal = carregarHeuristicaReal();
+Object.assign(deps['./heuristics'], { mencionaCategoria: heuristicaReal.mencionaCategoria, normalizarTexto: heuristicaReal.normalizarTexto });
 const confiabilidadeReal = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/voz-confiabilidade.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, {
   exports: confiabilidadeReal,
   require: (id) => id === './heuristics'
-    ? { ...deps['./heuristics'], CATEGORY_KEYWORDS: carregarHeuristicaReal().CATEGORY_KEYWORDS, normalizarTexto: (texto) => String(texto).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase() }
+    ? { ...deps['./heuristics'], CATEGORY_KEYWORDS: heuristicaReal.CATEGORY_KEYWORDS, guessAmountFromText: heuristicaReal.guessAmountFromText }
     : (() => { throw new Error(`import not stubbed in voice reliability: ${id}`); })(),
 });
 deps['./voz-confiabilidade'].transcricaoServeParaRevisaoVoz = confiabilidadeReal.transcricaoServeParaRevisaoVoz;
 deps['./voz-confiabilidade'].transcricaoTemNomeInformativo = confiabilidadeReal.transcricaoTemNomeInformativo;
 deps['./voz-confiabilidade'].textoVozSemDicaDeCategoria = confiabilidadeReal.textoVozSemDicaDeCategoria;
+deps['./voz-confiabilidade'].localizarValorVoz = confiabilidadeReal.localizarValorVoz;
 const operacoesReais = require('./desfecho-voz-real.cjs');
 Object.assign(deps['./voice-operations'], {
   desfechoDoErroVoz: operacoesReais.desfechoDoErroVoz,
