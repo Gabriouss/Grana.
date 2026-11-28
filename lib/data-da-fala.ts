@@ -275,7 +275,7 @@ type Achado = {
   /** Data indicada (pode ser futura ou fora da janela), ou nula. */
   data: string | null;
   /** Por que não dá para usar a data sem perguntar. */
-  problema: null | 'futura' | 'impossivel' | 'vaga' | 'ambigua' | 'mes_anterior';
+  problema: null | 'futura' | 'impossivel' | 'vaga' | 'ambigua' | 'mes_anterior' | 'contraditoria';
   /** Conta a partir da referência (e cai em revisão se ela for aproximada). */
   relativa: boolean;
   /** O que a pessoa disse, para a dica ("12/09", "30/02", "dia 28"). */
@@ -293,8 +293,20 @@ function recorrenciaAtivaNaFala(texto: string): boolean {
 export function dataDaFala(texto: string, { referencia, aproximada = false }: OpcoesDataDaFala): DataDaFala {
   const t = texto.toLowerCase();
   const achados: Achado[] = [];
+  const serieAtiva = recorrenciaAtivaNaFala(texto);
   // O início e as alternativas da série pertencem ao agendamento só quando a série mensal está ativa.
-  const agendas = recorrenciaAtivaNaFala(texto) ? [...t.matchAll(DIA_DA_SERIE_MENSAL)] : [];
+  const agendas = serieAtiva ? [...t.matchAll(DIA_DA_SERIE_MENSAL)] : [];
+  if (!serieAtiva) {
+    const agendaContraditoria = new RegExp(
+      `\\b(?:tod[oa]s?(?:${PAUSA_AGENDA}(?:(?:o|os)\\s+)?m[êe]s(?:es)?)?|cada\\s+m[êe]s|mensalmente)` +
+        `${PAUSA_AGENDA}(?:n?o\\s+)?dia\\s+(${DIA_NA_SERIE})(${ALTERNATIVA_DE_DIA}*)(?:${PAUSA_AGENDA}${MES_APOS_AGENDA})?`,
+      'giu',
+    );
+    for (const m of t.matchAll(agendaContraditoria)) {
+      const inicio = m.index ?? 0;
+      achados.push({ inicio, fim: inicio + m[0].length, data: null, problema: 'contraditoria', relativa: true, dito: m[0].trim() });
+    }
+  }
   const livre = (i: number, f: number) => !achados.some((a) => i < a.fim && f > a.inicio);
   const procurar = (re: RegExp, montar: (m: RegExpExecArray) => Omit<Achado, 'inicio' | 'fim'> | null) => {
     for (const m of t.matchAll(new RegExp(re.source, 'gu'))) {
@@ -393,6 +405,9 @@ export function dataDaFala(texto: string, { referencia, aproximada = false }: Op
   const revisar = (titulo: RevisaoDaDataDaFala['titulo'], dica: string | null, proposta: string | null): DataDaFala =>
     ({ data: referencia, textoSemData, dita: true, revisao: { titulo, dica, proposta } });
 
+  if (achados.every((x) => x.problema === 'contraditoria')) {
+    return revisar('Confirme a data', 'A data da fala não ficou clara. Escolha a data.', null);
+  }
   const datas = new Set(achados.map((a) => a.data));
   if (achados.length > 1 && (datas.size > 1 || datas.has(null))) {
     return revisar('Qual foi a data?', 'A data da fala não ficou clara. Escolha a data.', null);
