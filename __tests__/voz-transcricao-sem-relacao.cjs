@@ -485,6 +485,32 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'vp',
         origem + ': nome abreviado de cartão cadastrado volta a gravar (' + frase + ')');
     }
+    const cartaoBradesco = { id: 'brad', name: 'Bradesco', bank: 'Bradesco', wallet_id: 'w' };
+    const cartaoCarrefour = { id: 'car', name: 'Carrefour', bank: 'Carrefour', wallet_id: 'w' };
+    const cartaoCasa = { id: 'casa', name: 'Casa', bank: 'Itaú', wallet_id: 'w' };
+    const cartaoComBancoNoNome = { id: 'abc', name: 'Banco ABC', bank: 'Banco ABC', wallet_id: 'w' };
+    for (const [n, [frase, cartoes, id]] of [
+      ['lanche no Bradesco 30 reais no crédito alimentação', [...unicoCartao, cartaoBradesco], null],
+      ['compras no Carrefour 50 reais no crédito alimentação', [...unicoCartao, cartaoCarrefour], null],
+      ['material pra casa 80 reais no crédito lazer', [...unicoCartao, cartaoCasa], null],
+      ['material pra casa 80 reais no crédito lazer', [cartaoCasa], 'casa'],
+      ['lanche 30 reais no crédito Bradesco alimentação', [...unicoCartao, cartaoBradesco], 'brad'],
+      ['material 80 reais no cartão Casa lazer', [...unicoCartao, cartaoCasa], 'casa'],
+      ['material 80 reais no crédito via Casa lazer', [...unicoCartao, cartaoCasa], 'casa'],
+      ['mercado no cartão Viagens 50 reais alimentação', [...unicoCartao, ...cartaoViagens], 'vp'],
+      ['mercado 50 reais no cartão Viagens alimentação', [...unicoCartao, ...cartaoViagens], 'vp'],
+      ['mercado no cartão do Banco ABC 50 reais alimentação', [...unicoCartao, cartaoComBancoNoNome], 'abc'],
+    ].entries()) {
+      m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase), cartoes }),
+        { requestId: 'cartao-ou-lugar-' + origem + '-' + n });
+      if (id) {
+        ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === id,
+          origem + ': marcador explícito ou cartão único (' + frase + ')');
+      } else {
+        ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?' && !m.e.revisoes[0]?.rascunho?.cartaoId,
+          origem + ': nome antes do valor sem marcador é lugar (' + frase + ')');
+      }
+    }
     const cartaoMercadoPago = [{ id: 'mp', name: 'Mercado Pago', bank: 'Mercado Pago', wallet_id: 'w' }];
     m = await rodar(origem, (x) => ({
       local: null,
