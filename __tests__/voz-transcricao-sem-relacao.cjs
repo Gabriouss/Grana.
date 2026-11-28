@@ -352,13 +352,24 @@ const resumo = (m) => JSON.stringify({
       'caixa de som 150 reais no crédito lazer',
       'tênis original 300 reais no crédito outros',
       'passagem para Porto Seguro 800 reais no crédito',
+      'compras no Carrefour 50 reais no crédito C6 alimentação',
+      'blusa na Renner 120 reais no crédito lazer',
+      'comprei na Americanas 90 reais no crédito lazer',
+      'comprei no Magalu 400 reais no crédito lazer',
+      'comprei na Havan 150 reais no crédito lazer',
+      'comprei no Assaí 250 reais no crédito alimentação',
+      'lanche no Bradesco 30 reais no crédito alimentação',
+      'almoço perto do Santander 40 reais no crédito alimentação',
+      'uber 30 reais via app no crédito transporte',
+      'lanche 40 reais via iFood no crédito alimentação',
+      'presente 50 reais no crédito no nome da Maria',
     ].entries()) {
       m = await falarComUmCartao(frase, n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6' && m.e.salvos[0].payment_method === 'credit',
         origem + ': cartão único escolhido para crédito genérico (' + frase + ')');
     }
 
-    /* Lista de emissores, “via X” e “cartão X” indicam o cartão dito. */
+    /* Lista de emissores após marcador e “cartão X” indicam o cartão dito. */
     for (const [n, frase] of [
       'mercado 18,99 no crédito na Pernambucanas alimentação', 'mercado 18,99 no crédito via Itaú alimentação',
       'paguei 50 reais no cartão Atacadão alimentação', 'mercado 18,99 no crédito no Itaú',
@@ -367,19 +378,39 @@ const resumo = (m) => JSON.stringify({
       'mercado 18,99 no cartão Carrefour', 'mercado 18,99 no crédito pelo Santander',
       'mercado 50 reais no crédito Bradesco alimentação', 'mercado 50 reais no crédito Magalu alimentação',
       'mercado 50 reais no crédito da Marisa alimentação', 'mercado 50 reais no crédito Americanas alimentação',
-      'mercado 50 reais no crédito Assaí alimentação', 'mercado 50 reais no crédito via CartãoFictício alimentação',
+      'mercado 50 reais no crédito Assaí alimentação', 'mercado 50 reais no cartão CartãoFictício alimentação',
       'mercado C6 50 reais no crédito via Itaú alimentação',
       'mercado 50 reais no crédito em nome do Itaú alimentação',
       'mercado 50 reais no crédito, via Itaú alimentação',
       'comprei no crédito mercado 50 reais via Itaú alimentação',
-      'comprei no crédito mercado 50 reais via CartãoFictício alimentação',
+      'comprei no crédito mercado 50 reais cartão Atacadão alimentação',
       'mercado 50 reais no crédito, Itaú alimentação',
-      'comprei no crédito mercado 50 reais no Itaú alimentação',
     ].entries()) {
       m = await falarComUmCartao(frase, 'nome-dito-' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
         origem + ': cartão dito que não existe pergunta qual (' + frase + ')');
     }
+    for (const [n, frase] of [
+      'compras no Carrefour 50 reais no crédito Nubank alimentação',
+      'Riachuelo 100 reais no crédito Nubank lazer',
+      'uber 30 reais via app no crédito Nubank',
+      'comprei via site 100 reais no crédito Nubank lazer',
+    ].entries()) {
+      m = await falar(frase, 'cartao-dito-vence-lugar-' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'nu',
+        origem + ': cartão cadastrado dito após marcador vence loja ou via descrição (' + frase + ')');
+    }
+    const cartoesCarrefourENubank = [
+      { id: 'car', name: 'Carrefour', bank: 'Carrefour', wallet_id: 'w' },
+      { id: 'nu', name: 'Nubank', bank: 'Nubank', wallet_id: 'w' },
+    ];
+    m = await rodar(origem, (x) => ({
+      local: null,
+      servidor: x.servidorDiz('compras no Carrefour 50 reais no crédito Nubank alimentação'),
+      cartoes: cartoesCarrefourENubank,
+    }), { requestId: 'cartao-marcador-vence-outro-cadastrado-' + origem });
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'nu',
+      origem + ': cartão dito após marcador vence outro cartão cadastrado citado como lugar');
     /* Achado D do Lynx e P3-1 do T7 (27/11): parcelamento não entra na descrição. */
     for (const [n, [frase, nome, parcelas]] of [
       ['mercado 90 reais no crédito parcelado em 3 vezes alimentação', 'Mercado', 3],
@@ -417,9 +448,17 @@ const resumo = (m) => JSON.stringify({
         origem + ': nome abreviado de cartão cadastrado volta a gravar (' + frase + ')');
     }
     const cartaoMercadoPago = [{ id: 'mp', name: 'Mercado Pago', bank: 'Mercado Pago', wallet_id: 'w' }];
+    m = await rodar(origem, (x) => ({
+      local: null,
+      servidor: x.servidorDiz('compras no Carrefour 50 reais no crédito Mercado Pago'),
+      cartoes: cartaoMercadoPago,
+    }), { requestId: 'cartao-mp-dito-' + origem });
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'mp',
+      origem + ': Mercado Pago dito após marcador grava mesmo com loja na descrição');
     for (const [n, frase] of [
       'mercado 50 reais no crédito Nubank alimentação',
       'mercado 50 reais no crédito via Itaú',
+      'mercado 50 reais no crédito em nome do Itaú',
       'mercado 50 reais no crédito Caixa alimentação',
     ].entries()) {
       m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase), cartoes: cartaoMercadoPago }),
