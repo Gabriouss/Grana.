@@ -29,7 +29,7 @@ const doWebhook = funcoesDoWebhook<{
   ehIntencaoCancelar: (t: string) => boolean;
   COMANDO_CANCELAR_FINAL: RegExp;
 }>(['ehIntencaoCredito', 'ehIntencaoBoleto', 'parseDiaVencimento', 'parseParcelas',
-  'parseFormaPagamento', 'parseRecorrencia', 'CANCELAR', 'ehIntencaoCancelar', 'COMANDO_CANCELAR_FINAL']);
+  'parseFormaPagamento', 'recorrenciaNegada', 'parseRecorrencia', 'CANCELAR', 'ehIntencaoCancelar', 'COMANDO_CANCELAR_FINAL']);
 
 /* ---------- casos ---------- */
 type Caso = {

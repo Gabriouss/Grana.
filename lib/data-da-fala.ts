@@ -3,9 +3,9 @@
  * lida no núcleo da voz, igual para o botão do app e para o widget (regra 13;
  * spec `data na voz`, 30/09/2026).
  *
- * Função pura, sem import: fora de `lib/heuristics.ts` de propósito, para não
- * mexer em nenhuma função espelhada no servidor (`__tests__/sync-parser.js`,
- * regra 11). A expressão de data sai do texto ANTES de valor, categoria,
+ * Função pura: lê `parseParcelas` e `recorrenciaNegada` de `./heuristics`
+ * (regra 13) para reservar a agenda mensal com a mesma regra do núcleo. A
+ * expressão de data sai do texto ANTES de valor, categoria,
  * parcelas e descrição: "farmácia dia 12 40 reais" não pode virar R$ 12 nem
  * ficar com "dia 12" no nome.
  *
@@ -17,6 +17,7 @@
  * vaga, em conflito ou com número ambíguo vai para revisão, com a data dita
  * como proposta, e nunca é trocada por hoje em silêncio.
  */
+import { parseParcelas, recorrenciaNegada } from './heuristics';
 
 export type RevisaoDaDataDaFala = {
   /** Título da revisão (notificação e tela). Textos do Flare, julgados pelo Meridian. */
@@ -280,37 +281,7 @@ type Achado = {
 };
 
 function recorrenciaAtivaNaFala(texto: string): boolean {
-  if (/\b(?:n[ãa]o|sem)\s+(?:(?:ser|[ée]|vai|deve|quero|precisa|que|se)\s+)*(?:recorrente|repita|repete|repetir|recorr[êe]ncia|mensalmente)\b/iu.test(texto)) {
-    return false;
-  }
-  if (/\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/iu.test(texto)) return false;
-  const extensoParcelas: Record<string, number> = {
-    dois: 2, duas: 2, tres: 3, três: 3, quatro: 4, cinco: 5, seis: 6, sete: 7,
-    oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14,
-    quatorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18,
-    dezenove: 19, vinte: 20, 'vinte e quatro': 24, trinta: 30, 'trinta e seis': 36,
-  };
-  for (const [dezena, base] of [['vinte', 20], ['trinta', 30]] as const) {
-    for (const [unidade, valor] of Object.entries({ um: 1, uma: 1, dois: 2, duas: 2, tres: 3, três: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9 })) {
-      extensoParcelas[`${dezena} e ${unidade}`] = base + valor;
-    }
-  }
-  const termosParcela = Object.keys(extensoParcelas)
-    .sort((a, b) => b.length - a.length)
-    .map((p) => p.replace(/ /g, '\\s+'))
-    .join('|');
-  const normalizado = texto.replace(new RegExp(`\\b(?:${termosParcela})\\b`, 'gi'), (m) =>
-    String(extensoParcelas[m.toLowerCase().replace(/\s+/g, ' ')])
-  );
-  return ![
-    /\b(\d{1,2})\s*x\b/i,
-    /\b(\d{1,2})\s+vezes\b/i,
-    /\b(\d{1,2})\s+parcelas?\b/i,
-  ].some((re) => {
-    const m = normalizado.match(re);
-    const n = m ? parseInt(m[1], 10) : 0;
-    return n >= 2 && n <= 36;
-  });
+  return !recorrenciaNegada(texto) && parseParcelas(texto) === null;
 }
 
 /**
