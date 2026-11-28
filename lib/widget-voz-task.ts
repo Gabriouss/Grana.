@@ -820,6 +820,7 @@ async function processar(
     cartoesDisponiveis,
     metadados: [...heuristics.CATEGORIES, ...extras, ...carteiras].map((item) => item.name)
       .concat((apelidos ?? []).map((apelido) => apelido.chave)),
+    carteiraDita: !!carteiraMencionada,
   }) : null;
   const cartaoMencionado = decisaoCartao?.cartao;
   const textoDaCategoria = cartaoMencionado && !decisaoCartao?.titulo
