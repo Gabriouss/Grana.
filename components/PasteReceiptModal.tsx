@@ -72,7 +72,7 @@ export default function PasteReceiptModal({
   const [desc, setDesc] = useState('');
   const [amount, setAmount] = useState('');
   const [textoDaCategoria, setTextoDaCategoria] = useState('');
-  const [apelidos, setApelidos] = useState<Awaited<ReturnType<typeof fetchApelidosCategoria>> | null>(null);
+  const [apelidos, setApelidos] = useState<Awaited<ReturnType<typeof fetchApelidosCategoria>>>([]);
   const [saving, setSaving] = useState(false);
   /* `saving` (estado) já desabilita o botão visualmente, mas o próprio
      `AppPressable` só reflete o novo valor de `disabled` depois de um
@@ -120,7 +120,7 @@ export default function PasteReceiptModal({
   useEffect(() => {
     if (!visible) return;
     let ativo = true;
-    setApelidos(null);
+    setApelidos([]);
     fetchCategories()
       .then((cats) => { if (ativo) setCategoriasExtras(cats.filter((c) => !c.is_default)); })
       .catch(() => {});

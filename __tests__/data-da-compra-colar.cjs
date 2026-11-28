@@ -356,6 +356,16 @@ async function salvar() {
   await salvar();
   ok(registro.gravados[0]?.category === 'Lazer', 'Colar: o apelido aprendido vence a palavra-chave');
 
+  let concluirLeitura;
+  lerApelidos = () => new Promise((resolve) => { concluirLeitura = resolve; });
+  await colar('uber 35 reais', false);
+  registro.gravados.length = 0;
+  await salvar();
+  ok(registro.gravados.length === 1 && registro.gravados[0]?.category === 'Transporte',
+    'Colar: a palavra-chave nativa permite salvar enquanto os apelidos carregam');
+  concluirLeitura(apelidosAprendidos);
+  await esperar();
+
   for (const manual of [false, true]) {
     let concluir;
     const pendente = new Promise((resolve) => { concluir = resolve; });
@@ -381,8 +391,10 @@ async function salvar() {
     await colar('uber 35 reais');
     registro.gravados.length = 0;
     await salvar();
-    ok(registro.gravados.length === 0 && avisos.some((linha) => /\[colar\].*apelidos/i.test(linha)),
-      'Colar: falha do leitor deixa log e mantém a categoria sem sugestão');
+    ok(registro.gravados.length === 1 && registro.gravados[0]?.category === 'Transporte',
+      'Colar: falha do leitor preserva a sugestão nativa e permite salvar');
+    ok(avisos.some((linha) => /\[colar\].*apelidos/i.test(linha)), 'Colar: falha do leitor deixa log');
+    registro.gravados.length = 0;
     await colar('uber 35 reais lazer');
     await salvar();
     ok(registro.gravados[0]?.category === 'Lazer', 'Colar: categoria dita vale mesmo sem ler os apelidos');
