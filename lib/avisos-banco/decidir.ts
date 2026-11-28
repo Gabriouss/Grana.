@@ -1,4 +1,4 @@
-import { categoriaReconhecida, decidirCategoria, semNomeDaCategoria } from '../heuristics';
+import { categoriaReconhecida, semNomeDaCategoria } from '../heuristics';
 import type { CreditCard, TxType } from '../types';
 import { APPS_INICIAIS, classeDoApp, type ClasseDoApp } from './catalogo';
 import { interpretarAviso, type AvisoParaInterpretar, type FormaDoAviso } from './interpretar';
@@ -490,10 +490,7 @@ export function categoriaDoItem(
   extras: { name: string; color: string }[] = [],
 ): { name: string; color: string } | null {
   if (item.tipo !== 'lancamento' || item.direcao === 'in' || !item.descricao) return null;
-  if (apelidos === null) return decidirCategoria(item.descricao, null, extras).categoria;
-  const { categoria, doApelido } = decidirCategoria(item.descricao, apelidos, extras);
-  if (doApelido) return categoria;
-  return categoriaReconhecida(item.descricao, extras);
+  return categoriaReconhecida(item.descricao, extras, apelidos);
 }
 
 export function descricaoDoItem(item: ItemAConferir, categoria?: string | null): string {

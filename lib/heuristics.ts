@@ -828,7 +828,7 @@ export function guessCategoryFromText(
 }
 
 /**
- * O palpite de categoria do texto, ou `null` quando nada foi reconhecido.
+ * A categoria do texto, com `Outros` aceito quando foi dito ou aprendido.
  * `guessCategoryFromText` devolve "Outros" nesse caso, e nenhum lançamento é
  * gravado em "Outros" ou em categoria padrão sem a pessoa escolher (decisão
  * do autor de 26/09/2026): toda entrada pergunta "Qual categoria?". É a mesma
@@ -838,10 +838,12 @@ export function guessCategoryFromText(
  */
 export function categoriaReconhecida(
   text: string,
-  extras: { name: string; color: string }[] = []
+  extras: { name: string; color: string }[] = [],
+  apelidos: { chave: string; valor: string }[] | null = [],
 ): { name: string; color: string } | null {
-  const categoria = guessCategoryFromText(text, extras);
-  return categoria.name === 'Outros' ? null : categoria;
+  const { categoria, doApelido } = decidirCategoria(text, apelidos, extras);
+  if (categoria?.name === 'Outros' && !doApelido && !mencionaCategoria(text, 'Outros')) return null;
+  return categoria;
 }
 
 /** Na voz, a palavra inteira confirma o palpite em "Outros". */
