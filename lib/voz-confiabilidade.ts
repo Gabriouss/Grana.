@@ -51,8 +51,8 @@ const NUMERAL_DE_PARCELAS = String.raw`(?:\d+|duas|dois|tr[eê]s|quatro|cinco|se
 /* Parcelamento é forma de pagamento, nunca descrição: "parcelado em 3 vezes", "em 4x", "em três vezes"
    (achado D do Lynx e P3-1 do T7, 27/11). */
 const PARCELAMENTO_NA_FALA = new RegExp(
-  String.raw`(?<![\p{L}\d])(?:(?:parcelad[oa]s?|parcelei|parcelar)(?:\s+(?:em|de))?(?:\s+${NUMERAL_DE_PARCELAS}\s*(?:x|vezes))?` +
-  String.raw`|(?:(?:em|de)\s+)?${NUMERAL_DE_PARCELAS}\s*(?:x|vezes))(?![\p{L}\d])`,
+  String.raw`(?<![\p{L}\d])(?:(?:parcelad[oa]s?|parcelei|parcelar)(?:\s+(?:em|de))?(?:\s+${NUMERAL_DE_PARCELAS}\s*(?:x|vezes|parcelas?))?` +
+  String.raw`|(?:(?:em|de)\s+)?${NUMERAL_DE_PARCELAS}\s*(?:x|vezes|parcelas?))(?![\p{L}\d])`,
   'giu',
 );
 

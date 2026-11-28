@@ -377,6 +377,11 @@ const resumo = (m) => JSON.stringify({
       ok(g && g.description === nome && g.installments === parcelas,
         origem + ': parcelamento fora da descrição (' + frase + ' -> ' + JSON.stringify(g && { d: g.description, p: g.installments }) + ')');
     }
+    m = await falarComUmCartao('mercado 90 reais no crédito C6 em 3 parcelas alimentação', 'em-parcelas');
+    const compraEmParcelas = m.e.salvos[0];
+    ok(m.e.salvos.length === 1 && compraEmParcelas.kind === 'installment' && compraEmParcelas.installments === 3 &&
+      compraEmParcelas.card_id === 'c6' && compraEmParcelas.amount === 90 && compraEmParcelas.description === 'Mercado',
+      origem + ': em 3 parcelas fica no parcelamento e sai da descrição (' + compraEmParcelas?.description + ')');
     m = await falar('mercado 18,99 no crédito alimentação', 'cartoes-multiplos');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
       origem + ': dois cartões exigem escolha');
