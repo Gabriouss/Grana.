@@ -619,6 +619,10 @@ const casos = [
   ["H","UM",null,"mercado 250 no pix alimentação",{"grava":true,"valor":2.5}],
   ["H","UM",null,"mercado 2997 no pix alimentação",{"grava":true,"valor":29.97}],
   ["H","UM",null,"mercado 1500 no pix alimentação",{"grava":true,"valor":1500}],
+  ["V2b","UM",null,"tecentos reais e noventa e três centavos alimentação dia 5",{"sino":"Confirme o valor que ouvi"}],
+  ["V2b","UM",null,"zentos reais no pix alimentação",{"sino":"Não encontrei o valor"}],
+  ["V2b","UM",null,"setecentos reais e noventa e três centavos alimentação no pix",{"grava":true,"valor":700.93}],
+  ["V2b","UM",null,"dez reais no pix alimentação",{"grava":true,"valor":10}],
 ];
 
 module.exports = { casos, cartoes };
