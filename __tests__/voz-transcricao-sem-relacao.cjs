@@ -405,6 +405,18 @@ const resumo = (m) => JSON.stringify({
       origem + ': emissor conhecido sem preposição ainda pede o cartão cadastrado');
     m = await falarComUmCartao('mercado 18,99 no crédito via C6', 'cadastrado-via');
     ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6', origem + ': aceita o cartão cadastrado citado com via');
+    const cartaoViagens = [{ id: 'vp', name: 'Viagens Platinum', bank: 'C6', wallet_id: 'w' }];
+    for (const [n, frase] of [
+      'mercado 50 reais no cartão Viagens alimentação',
+      'mercado 50 reais no crédito via Viagens alimentação',
+      'mercado 50 reais no cartão Platinum alimentação',
+      'comprei na Renner 50 reais no cartão Viagens alimentação',
+    ].entries()) {
+      m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase), cartoes: cartaoViagens }),
+        { requestId: 'cartao-abreviado-' + origem + '-' + n });
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'vp',
+        origem + ': nome abreviado de cartão cadastrado volta a gravar (' + frase + ')');
+    }
 
     /* Lote 7.7: um milhar pronunciado por extenso tem valor inteiro. */
     for (const [n, [frase, valor]] of [
