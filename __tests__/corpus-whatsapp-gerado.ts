@@ -248,8 +248,7 @@ function checar(tipoDeTeste: string, modo: string, txt: string, e: Esperado) {
     }
   }
   /* Confere o NÚCLEO do item, não a frase inteira: "conta de luz 120 boleto"
-     vira "Luz", e isso está certo — o "conta de" é conector, e o nome curto é
-     melhor na lista do app. Exigir a frase completa reprovaria uma limpeza
+     vira "Conta de luz" desde a decisão G (28/11; antes virava "Luz"). Exigir a frase completa reprovaria uma limpeza
      que é justamente o objetivo da função. */
   if (e.item) {
     const nucleo = e.item.toLowerCase().split(' ').pop()!;

@@ -9,7 +9,7 @@ const carteiras = [
 ];
 
 // Cada commit entrega uma regra. --todas executa também as linhas dos próximos commits.
-const regrasEntregues = ['R', 'E', 'F', 'V1', 'V2', 'D1', 'K1', 'T3', 'T2', 'T1'];
+const regrasEntregues = ['R', 'E', 'F', 'V1', 'V2', 'D1', 'K1', 'T3', 'T2', 'T1', 'G'];
 const todas = process.argv.includes('--todas');
 const inventario = process.argv.includes('--inventario');
 
@@ -21,6 +21,7 @@ function conferir(esperado, gravacoes, revisoes, falhas) {
   for (const [chave, campo] of Object.entries({ cartao: 'card_id', valor: 'amount', tipo: 'type', carteira: 'wallet_id' })) {
     if (chave in esperado) assert.equal(gravacoes[0]?.[campo], esperado[chave], campo);
   }
+  if ('descricao' in esperado) assert.equal(gravacoes[0]?.description, esperado.descricao, 'descrição exata');
   if (esperado.descricaoContem) {
     assert.ok(gravacoes[0]?.description.toLowerCase().includes(esperado.descricaoContem.toLowerCase()), 'descrição');
   }
