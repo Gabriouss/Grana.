@@ -182,11 +182,13 @@ export function transcricaoForaDeContexto(texto: string): boolean {
  * Em 27/11, quatro dígitos nus terminados em 00 passaram a ser valor cheio
  * (1500 -> R$ 1.500,00). Decisão H (28/11): três dígitos terminados em 00 também
  * (100 -> R$ 100,00); o resto continua centavos (590 -> 5,90, 250 -> 2,50).
+ * Decisão O (28/11): só para dígitos que vieram assim na transcrição; o extenso
+ * sem "reais" grava o valor cheio ("cento e cinquenta" -> R$ 150,00).
  *
  * Três dígitos entraram depois, também por decisão explícita do autor em
- * 17/10, sabendo do risco: "590" também pode ser "quinhentos e noventa", e
- * "Uber 150" dito "cento e cinquenta" sem "reais" grava R$ 1,50. Quem quiser
- * valor cheio diz "reais".
+ * 17/10, sabendo do risco: "590" em dígitos também pode ser "quinhentos e
+ * noventa". Quem quiser valor cheio diz "reais". (Até a decisão O, "Uber cento
+ * e cinquenta" sem "reais" gravava R$ 1,50.)
  *
  * Só reescreve o número que já seria o valor da fala: "IPVA 2026 1500 reais"
  * fica como está. Com "reais", "R$" ou "mil" vale a regra de sempre, inclusive
@@ -205,6 +207,9 @@ export function lerCentavosColadosVoz(texto: string): string {
     .filter((m) => Number(m[1]) === valor);
   if (nus.length !== 1) return saida;
   const n = nus[0][1];
+  /* Decisão O (28/11): só vale para número que já veio em dígitos na transcrição.
+     Extenso sem "reais" ("duzentos e cinquenta de aluguel") é valor cheio. */
+  if (!new RegExp(`(?<![\d.,])${n}(?![\d]|[.,]\d)`).test(texto)) return saida;
   const indice = nus[0].index ?? 0;
   const lido = n.endsWith('00') ? `${n},00` : `${n.slice(0, -2)},${n.slice(-2)}`;
   return `${saida.slice(0, indice)}${lido}${saida.slice(indice + n.length)}`;
@@ -304,6 +309,7 @@ function comecaComNumeralPartido(texto: string): boolean {
 export function precisaRevisarValorVoz(texto: string): boolean {
   if (comecaComNumeralPartido(texto)) return true;
   if (/\bn[ãa]o\s+(?:(?:quero|deve|[ée]|para|pra|que|seja)\s+)*(?:lan[cç](?:ar|a|e)|registr(?:ar|a|e)|salv(?:ar|a|e))\b/i.test(texto)) return true;
+  const transcrito = texto;
   texto = lerCentavosColadosVoz(texto);
   const t = normalizarTexto(texto);
   const valor = guessAmountFromText(t);
@@ -349,6 +355,14 @@ export function precisaRevisarValorVoz(texto: string): boolean {
     if (!/^\d+$/.test(n)) return false;
     if (temMultiplicador) return milharPorExtenso && n.length >= 4;
     if (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:contos?|pila)\\b`, 'iu').test(t)) return true;
+    /* Decisão O (28/11): até três dígitos que não vieram em dígitos na transcrição
+       foram ditos por extenso ("gasolina cento e cinquenta") e são valor cheio.
+       Só a fala toda por extenso com um número só, que é o valor: a forma mista
+       ("duzentos e 50"), "vinte e um com sessenta e quatro" e "em vinte e três
+       parcelas" continuam na revisão de antes. */
+    if (n.length <= 3 && numeros.length === 1 && !/\d/.test(transcrito) &&
+      guessAmountFromText(`R$ ${n}`) === valor &&
+      !new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:x|vezes|parcelas?)(?![\\p{L}\\d])`, 'iu').test(t)) return true;
     return n.length <= 3 &&
       (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:reais|real)\\b`, 'iu').test(t) ||
         new RegExp(`R\\$\\s*${n}(?![\\p{L}\\d]|[.,]\\d)`, 'iu').test(t));

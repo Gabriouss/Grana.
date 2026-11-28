@@ -669,6 +669,12 @@ const casos = [
   ["N","UM",null,"no crédito C6 lanche no Bradesco 50 reais",{"sino":"Qual cartão?"}],
   ["N","DOIS",null,"mercado no crédito C6 lanche 50 reais alimentação",{"grava":true,"cartao":"c6"}],
   ["N","DOIS",null,"mercado no crédito Nubank digo Nubank 50 reais alimentação",{"grava":true,"cartao":"nu"}],
+  ["O","UM",null,"paguei duzentos e cinquenta de aluguel",{"grava":true,"valor":250}],
+  ["O","UM",null,"gasolina cento e cinquenta",{"grava":true,"valor":150}],
+  ["O","UM",null,"mercado 590 no pix alimentação",{"grava":true,"valor":5.9}],
+  ["O","UM",null,"mercado 2997 no pix alimentação",{"grava":true,"valor":29.97}],
+  ["O","UM",null,"mercado duzentos e 50 no pix alimentação",{"sino":"Confirme o valor que ouvi"}],
+  ["O","UM",null,"mercado em vinte e três parcelas no crédito alimentação",{"sino":"Confirme o valor que ouvi"}],
 ];
 
 module.exports = { casos, cartoes };
