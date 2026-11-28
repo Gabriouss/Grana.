@@ -680,6 +680,11 @@ const casos = [
   ["O","UM",null,"mercado duzentos e 50 no crédito C6 alimentação",{"sino":"Confirme o valor que ouvi"}],
   ["O","UM",null,"mercado em 23 parcelas no crédito C6 alimentação",{"sino":"Confirme o valor que ouvi"}],
   ["P3","UM",null,"gasolina duzentos e cinquenta no posto C1250 no pix",{"grava":true,"valor":250}],
+  ["P3","UM",null,"mercado 50 reais com o cartão C6 alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
+  ["P3","UM",null,"mercado 50 reais pela cartão C6 alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
+  ["P3","UM",null,"mercado 50 reais um cartão C6 alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
+  ["P3","UM",null,"paguei 50 reais do meu cartão alimentação",{"grava":true,"cartao":"c6","descricao":"Alimentação"}],
+  ["P3","UM",null,"mercado 50 reais com cartão alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
 ];
 
 module.exports = { casos, cartoes };
