@@ -185,6 +185,10 @@ caso('parcelas por extenso prevalecem sobre recorrente', 'netflix 40 reais no cr
 caso('substantivo parcela sem número preserva agenda mensal', 'parcela do financiamento 1200 reais todo mês dia 5', { data: '2026-11-01', valor: 1200, fica: 'todo mês dia 5' }, '2026-11-01');
 assert.equal(h.parseRecorrencia('netflix 40 reais não mensalmente dia 10'), true, 'parseRecorrencia e dataDaFala usam a mesma negação');
 caso('mesma negação do núcleo em não mensalmente', 'netflix 40 reais não mensalmente dia 25', { data: '2026-11-18', valor: 40, fica: 'mensalmente dia 25' }, '2026-11-18');
+caso('todo dia N com recorrência negada revisa', 'netflix 40 reais todo dia 25 não é recorrente', { revisao: 'Confirme a data', proposta: null, valor: 40, sem: 'todo dia 25' }, '2026-11-18');
+caso('todo dia anterior com recorrência negada revisa', 'netflix 40 reais todo dia 10 não é recorrente', { revisao: 'Confirme a data', proposta: null, valor: 40, sem: 'todo dia 10' }, '2026-11-18');
+caso('todo dia N com parcelas revisa', 'netflix 40 reais no crédito C6 em 3 vezes todo dia 10', { revisao: 'Confirme a data', proposta: null, valor: 40, sem: 'todo dia 10' }, '2026-11-18');
+caso('todo dia futuro com parcelas revisa', 'netflix 40 reais no crédito C6 em 3 vezes todo dia 25', { revisao: 'Confirme a data', proposta: null, valor: 40, sem: 'todo dia 25' }, '2026-11-18');
 
 /* ── Mapa de extenso igual ao de parseDiaVencimento (AST) ──────────────── */
 {

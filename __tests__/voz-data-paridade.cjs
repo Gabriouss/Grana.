@@ -156,7 +156,7 @@ async function falar(fala, { captura = AGORA, extra = {} } = {}) {
     }, recibo);
     /* Desde 50bf909e a revisão mora no sino (app e widget): título e referência saem de lá. */
     for (const item of await carregar('lib/avisos-banco/caixa-voz.ts').listarRevisoesVoz('u-1')) {
-      if (item.requestId === requestId) publicados.push({ revisao: item.titulo, ref: item.referencia, valor: item.rascunho?.valor });
+      if (item.requestId === requestId) publicados.push({ revisao: item.titulo, ref: item.referencia, valor: item.rascunho?.valor, cartaoId: item.rascunho?.cartaoId, data: item.rascunho?.data });
     }
     r[source] = { gravacoes: gravacoes.slice(antes).map((g) => g.payload), publicados };
   }
@@ -278,8 +278,23 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
   checar.equal(r20i.gravacoes[0]?.card_id, 'c6', '20i: grava no cartão indicado');
   checar.equal(r20i.gravacoes[0]?.recurring, true, '20i: crédito também grava a série mensal');
   const r20j = await falar('netflix 40 reais em 2x no crédito C6 todo dia 10');
-  gravou(r20j, { data: '2026-09-30', valor: 40 }, '20j');
-  checar.equal(r20j.gravacoes[0]?.kind, 'installment', '20j: série fechada prevalece quando há parcelas');
+  revisou(r20j, 'Confirme a data', '20j: parcelas com todo dia N vão ao sino');
+  checar.equal(r20j.publicados[0]?.valor, 40, '20j: valor preservado no rascunho');
+  checar.equal(r20j.publicados[0]?.cartaoId, 'c6', '20j: cartão preservado no rascunho');
+  for (const [fala, cartaoId] of [
+    ['netflix 40 reais todo dia 25 não é recorrente', undefined],
+    ['netflix 40 reais todo dia 10 não é recorrente', undefined],
+    ['netflix 40 reais todo mês dia 25 não é recorrente', undefined],
+    ['netflix 40 reais no crédito C6 em 3 vezes todo dia 10', 'c6'],
+    ['netflix 40 reais no crédito C6 em 3 vezes todo dia 25', 'c6'],
+    ['netflix 40 reais no crédito C6 em 3 vezes todo dia 18', 'c6'],
+  ]) {
+    const r = await falar(fala, { captura: em(18) });
+    revisou(r, 'Confirme a data', fala);
+    checar.equal(r.publicados[0]?.valor, 40, `${fala}: valor no rascunho`);
+    checar.equal(r.publicados[0]?.cartaoId, cartaoId, `${fala}: cartão no rascunho`);
+    checar.equal(r.publicados[0]?.data, undefined, `${fala}: data fica em aberto para confirmação`);
+  }
   /* Recorrência negada ou parcelada não engole a data dita de compra avulsa (Watchtower r3, item 1). */
   gravou(await falar('netflix 40 reais não é recorrente dia 10', { captura: em(18) }), { data: '2026-09-10', valor: 40 }, '20k: recorrência negada preserva dia dito');
   gravou(await falar('netflix 40 reais não recorrente dia 10 de agosto', { captura: em(18) }), { data: '2026-08-10', valor: 40 }, '20l: recorrência negada preserva dia e mês ditos');
