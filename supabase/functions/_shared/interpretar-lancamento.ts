@@ -915,8 +915,15 @@ export function descricaoDoLancamento(text: string, type: TxType, card?: CartaoB
      "de crédito/débito" depois. Sobrou nada, vale o nome sem a limpeza. */
   const FORMA_PAGAMENTO_SOLTA =
     /(?<!(?:^|[\s,])(?:de|do|da|dos|das)\s+)(?:(?:(?:no|na|pelo|pela)\s+)?cart[aã]o\s+de\s+(?:cr[ée]dito|d[ée]bito)|(?:no|na|pelo|pela)\s+cart[aã]o|(?:(?:no|na|via|em|pelo|pela)\s+)?(?:pix|dinheiro|esp[ée]cie|d[ée]bito|cr[ée]dito))(?![\p{L}\d])(?!\s+(?:de|do|da|dos|das|para|pra|pro|no|na|em|autom[aá]tico)(?![\p{L}\d]))/giu;
+  /* T1 (28/11): hesitação solta da fala ("né", "tipo", "beleza") não é nome, em
+     qualquer posição. Fica depois de preposição ("salão de beleza") e antes de
+     "de" ("tipo de pão"), e o "é" de "não é" é verbo. Padrão local pelo mesmo
+     motivo dos de cima. */
+  const HESITACAO =
+    /(?<!(?:^|[\s,])(?:de|do|da|dos|das|para|pra|pro|no|na|em|com)\s+)(?<![\p{L}\d])(?<!n[ãa]o\s+)(?:né|tipo|ent[ãa]o|é|eh|aí|tá|hum|hmm|ahn?|beleza|blz|ok)(?![\p{L}\d])(?!\s+(?:de|do|da)(?![\p{L}\d]))[\s,]*/giu;
   const semCartao = card ? limparReferenciaCartao(text, card) : text;
-  const nome = guessDescFromText(semCartao.replace(HOJE, ' ').replace(FORMA_PAGAMENTO_INICIAL, ''), type);
+  const semHesitacao = semCartao.replace(HESITACAO, ' ').replace(/\s{2,}/g, ' ').trim() || semCartao;
+  const nome = guessDescFromText(semHesitacao.replace(HOJE, ' ').replace(FORMA_PAGAMENTO_INICIAL, ''), type);
   const limpo = nome.replace(FORMA_PAGAMENTO_SOLTA, ' ').replace(/\s*,(?:\s*,)+/g, ',')
     .replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
   return limpo ? limpo.charAt(0).toUpperCase() + limpo.slice(1) : nome;
