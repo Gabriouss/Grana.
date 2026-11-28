@@ -209,7 +209,7 @@ export function lerCentavosColadosVoz(texto: string): string {
   const n = nus[0][1];
   /* Decisão O (28/11): só vale para número que já veio em dígitos na transcrição.
      Extenso sem "reais" ("duzentos e cinquenta de aluguel") é valor cheio. */
-  if (!new RegExp(`(?<![\d.,])${n}(?![\d]|[.,]\d)`).test(texto)) return saida;
+  if (!new RegExp(`(?<![\\d.,])${n}(?![\\d]|[.,]\\d)`).test(texto)) return saida;
   const indice = nus[0].index ?? 0;
   const lido = n.endsWith('00') ? `${n},00` : `${n.slice(0, -2)},${n.slice(-2)}`;
   return `${saida.slice(0, indice)}${lido}${saida.slice(indice + n.length)}`;
