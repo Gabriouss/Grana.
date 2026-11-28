@@ -281,6 +281,12 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
   revisou(r20j, 'Confirme a data', '20j: parcelas com todo dia N vão ao sino');
   checar.equal(r20j.publicados[0]?.valor, 40, '20j: valor preservado no rascunho');
   checar.equal(r20j.publicados[0]?.cartaoId, 'c6', '20j: cartão preservado no rascunho');
+
+  const valorEData = await falar('tv 3000 reais em 10 vezes no crédito C6 todo dia 15 lazer');
+  revisou(valorEData, 'Confirme o valor que ouvi', '20j: valor incerto tem prioridade sobre data contraditória');
+  checar.equal(valorEData.publicados[0]?.valor, undefined, '20j: valor incerto fica em branco');
+  checar.equal(valorEData.publicados[0]?.data, undefined, '20j: data contraditória fica em branco');
+  checar.equal(valorEData.publicados[0]?.cartaoId, 'c6', '20j: preserva o cartão dito');
   for (const [fala, cartaoId] of [
     ['netflix 40 reais todo dia 25 não é recorrente', undefined],
     ['netflix 40 reais todo dia 10 não é recorrente', undefined],
