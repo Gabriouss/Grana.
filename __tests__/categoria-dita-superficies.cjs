@@ -322,6 +322,7 @@ function pelosAvisos(frase) {
 (async () => {
   const CASOS = [
     ['uber 35 reais pet', 'Pet'],
+    ['mercado 35 reais outros', 'Outros'],
     ['Petiscos da Lua 18,99 no débito', 'Petiscos da Lua'],
     ['compra Mercado Livre 120 reais lazer', 'Lazer'],
     ['consulta 120 reais saude pet', 'Saúde Pet'],
@@ -342,6 +343,10 @@ function pelosAvisos(frase) {
     assert.equal(granabo, esperada, `espelho do Granabô: "${frase}"`);
     total += 5;
   }
+
+  const semCategoria = 'compra Mercado Livre 35 reais';
+  assert.equal(libPaste('heuristics').categoriaReconhecida(semCategoria), null, 'Outros inferido continua sem categoria no Colar');
+  assert.equal(pelosAvisos(semCategoria), null, 'Outros inferido continua sem categoria no aviso');
 
   console.log(`categoria-dita-superficies: ${total}/${total} verificacoes OK nas 5 superficies`);
 })().catch((erro) => {
