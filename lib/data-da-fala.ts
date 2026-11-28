@@ -27,6 +27,7 @@ export type RevisaoDaDataDaFala = {
   /** A data que a fala indicou, quando existe e é válida; o campo NÃO a
       pré-seleciona se ela for futura ou vier de referência aproximada. */
   proposta: string | null;
+  contraditoria?: true;
 };
 
 export type DataDaFala = {
@@ -402,11 +403,12 @@ export function dataDaFala(texto: string, { referencia, aproximada = false }: Op
   }
   textoSemData = textoSemData.replace(/\s+([,.;!?])/g, '$1').replace(/^[\s,;]+|[\s,;]+$/g, '').replace(/\s{2,}/g, ' ').replace(/,\s*,/g, ',');
 
-  const revisar = (titulo: RevisaoDaDataDaFala['titulo'], dica: string | null, proposta: string | null): DataDaFala =>
+  const revisar = (titulo: RevisaoDaDataDaFala['titulo'], dica: string | null, proposta: string | null) =>
     ({ data: referencia, textoSemData, dita: true, revisao: { titulo, dica, proposta } });
 
   if (achados.every((x) => x.problema === 'contraditoria')) {
-    return revisar('Confirme a data', 'A data da fala não ficou clara. Escolha a data.', null);
+    const resultado = revisar('Confirme a data', 'A data da fala não ficou clara. Escolha a data.', null);
+    return { ...resultado, revisao: { ...resultado.revisao, contraditoria: true } };
   }
   const datas = new Set(achados.map((a) => a.data));
   if (achados.length > 1 && (datas.size > 1 || datas.has(null))) {

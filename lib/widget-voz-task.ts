@@ -857,6 +857,9 @@ async function processar(
     delete contexto.rascunho.valor;
     return revisar('Confirme o valor que ouvi');
   }
+  if (lida?.revisao?.contraditoria && !valorSeguro && Number.isFinite(valor) && valor > 0) {
+    return revisar('Confirme o valor que ouvi');
+  }
   if (lida?.revisao) return revisar(lida.revisao.titulo);
   if (mencionaCarteira && !carteiraMencionada) return revisar('Qual carteira?');
   if (!carteira) return revisar('Nenhuma carteira cadastrada');
