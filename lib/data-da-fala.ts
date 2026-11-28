@@ -145,22 +145,24 @@ const MARCADOR_MENSAL = '\\b(?:tod[oa]s?\\s+(?:(?:o|os)\\s+)?m[êe]s(?:es)?|cada
 const UNIDADES_DO_DIA = Object.keys(palavras).filter((nome) => palavras[nome] < 10).join('|');
 const DIA_NA_SERIE = `(?:\\d{1,4}|(?:vinte|trinta)\\s+e\\s+(?:${UNIDADES_DO_DIA})|${NUMERAIS})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM})`;
 const ALTERNATIVA_DE_DIA = `(?:\\s*(?:,|\\be\\b|\\bou\\b)\\s*(?:dia\\s+)?${DIA_NA_SERIE})`;
-const INICIO_DA_SERIE = '(?:(?:come[cç](?:a|ando|ar)|inici(?:a|ando|ar))\\s+(?:em|no|na|dia)|a\\s+partir\\s+(?:de|do|da))';
+const PAUSA_AGENDA = '[\\s,;:.-]+';
+const INICIO_DA_SERIE = `(?:(?:come[cç](?:a|ando|ar)|inici(?:a|ando|ar))${PAUSA_AGENDA}(?:em|no|na|dia)|a\\s+partir${PAUSA_AGENDA}(?:de|do|da))`;
 const MES_ATUAL_DA_SERIE = 'm[êe]s\\s+(?:atual|corrente)|neste\\s+m[êe]s|deste\\s+m[êe]s';
 const MES_RELATIVO_DA_SERIE = 'm[êe]s\\s+(?:que\\s+vem|seguinte|passado|anterior)|pr[óo]ximo\\s+m[êe]s';
-const MES_DA_SERIE = `(?:(?:m[êe]s\\s+de\\s+)?(?:${NOME_MES})(?:\\s+de\\s+\\d{4})?|${MES_ATUAL_DA_SERIE}|${MES_RELATIVO_DA_SERIE})${FIM}`;
-const MES_APOS_AGENDA = `(?:(?:${INICIO_DA_SERIE}|de|em|no|para)\\s+(?:o\\s+)?)?(${MES_DA_SERIE})`;
+const MES_DA_SERIE = `(?:(?:m[êe]s\\s+de\\s+)?(?:${NOME_MES})(?:${PAUSA_AGENDA}de\\s+\\d{4})?|${MES_ATUAL_DA_SERIE}|${MES_RELATIVO_DA_SERIE})${FIM}`;
+const MES_APOS_AGENDA = `(?:(?:${INICIO_DA_SERIE}|de|em|no|para)${PAUSA_AGENDA}(?:o\\s+)?)?(${MES_DA_SERIE})`;
 const DIA_DA_SERIE_MENSAL = new RegExp(
-  `(?:${MARCADOR_MENSAL}${FIM}|\\btod[oa]s?(?=\\s+(?:no\\s+)?dia\\s+${DIA_NA_SERIE}))` +
-    `(?:(?:\\s+(?:no\\s+)?dia\\s+)(${DIA_NA_SERIE})(${ALTERNATIVA_DE_DIA}*))?(?:\\s+${MES_APOS_AGENDA})?`,
+  `(?:${MARCADOR_MENSAL}${FIM}|\\btod[oa]s?(?=${PAUSA_AGENDA}(?:no\\s+)?dia\\s+${DIA_NA_SERIE}))` +
+    `(?:(?:${PAUSA_AGENDA}(?:no\\s+)?dia\\s+)(${DIA_NA_SERIE})(${ALTERNATIVA_DE_DIA}*))?(?:${PAUSA_AGENDA}${MES_APOS_AGENDA})?`,
   'giu',
 );
 
-const INICIO_EXPLICITO_DA_SERIE = new RegExp(`\\b${INICIO_DA_SERIE}${FIM}(?:\\s+(${MES_DA_SERIE}))?`, 'giu');
+const INICIO_EXPLICITO_DA_SERIE = new RegExp(`\\b${INICIO_DA_SERIE}${FIM}(?:${PAUSA_AGENDA}(${MES_DA_SERIE}))?`, 'giu');
 
 function inicioNoMesDaFala(inicio: string, referencia: string): boolean {
-  if (new RegExp(`^(?:${MES_ATUAL_DA_SERIE})$`, 'iu').test(inicio)) return true;
-  const mesDito = inicio.match(new RegExp(`^(?:m[êe]s\\s+de\\s+)?(${NOME_MES})(?:\\s+de\\s+(\\d{4}))?$`, 'iu'));
+  const limpo = inicio.replace(/[,;:.!?-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (new RegExp(`^(?:${MES_ATUAL_DA_SERIE})$`, 'iu').test(limpo)) return true;
+  const mesDito = limpo.match(new RegExp(`^(?:m[êe]s\\s+de\\s+)?(${NOME_MES})(?:\\s+de\\s+(\\d{4}))?$`, 'iu'));
   if (!mesDito) return false;
   const [ano, mes] = partes(referencia);
   return mesDoNome(mesDito[1]) === mes && (!mesDito[2] || Number(mesDito[2]) === ano);
@@ -185,7 +187,7 @@ export function diaDaSerieMensal(texto: string, referencia: string): number | 'a
 /** Dá à forma curta o mesmo significado antes da interpretação dos campos. */
 export function normalizarDiaDaSerieMensal(texto: string): string {
   return texto.replace(DIA_DA_SERIE_MENSAL, (trecho) => {
-    return trecho.replace(/^(tod[oa]s?\s+)(?=(?:no\s+)?dia\b)/iu, '$1mês ');
+    return trecho.replace(/^(tod[oa]s?)[\s,;:.-]+(?=(?:no\s+)?dia\b)/iu, '$1 mês ');
   });
 }
 
