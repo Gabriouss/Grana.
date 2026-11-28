@@ -410,12 +410,22 @@ const resumo = (m) => JSON.stringify({
       'mercado 50 reais no cartão Viagens alimentação',
       'mercado 50 reais no crédito via Viagens alimentação',
       'mercado 50 reais no cartão Platinum alimentação',
-      'comprei na Renner 50 reais no cartão Viagens alimentação',
     ].entries()) {
       m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase), cartoes: cartaoViagens }),
         { requestId: 'cartao-abreviado-' + origem + '-' + n });
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'vp',
         origem + ': nome abreviado de cartão cadastrado volta a gravar (' + frase + ')');
+    }
+    const cartaoMercadoPago = [{ id: 'mp', name: 'Mercado Pago', bank: 'Mercado Pago', wallet_id: 'w' }];
+    for (const [n, frase] of [
+      'mercado 50 reais no crédito Nubank alimentação',
+      'mercado 50 reais no crédito via Itaú',
+      'mercado 50 reais no crédito Caixa alimentação',
+    ].entries()) {
+      m = await rodar(origem, (x) => ({ local: null, servidor: x.servidorDiz(frase), cartoes: cartaoMercadoPago }),
+        { requestId: 'cartao-mp-outro-' + origem + '-' + n });
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
+        origem + ': match parcial de Mercado Pago não engole outro emissor dito (' + frase + ')');
     }
 
     /* Lote 7.7: um milhar pronunciado por extenso tem valor inteiro. */

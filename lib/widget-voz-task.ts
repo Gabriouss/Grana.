@@ -1023,7 +1023,8 @@ async function lancarNoCredito(args: {
       ].map(chave).filter(Boolean)
     : [];
   const falaChave = ` ${chave(textoDoCartao)} `;
-  if (!cartaoIdentificado && EMISSORES_INEQUIVOCOS.some((emissor) => falaChave.includes(` ${emissor} `))) {
+  if (EMISSORES_INEQUIVOCOS.some((emissor) => falaChave.includes(` ${emissor} `) &&
+    !nomesDoCartao.some((nome) => nome === emissor || nome.startsWith(emissor + ' ') || emissor.startsWith(nome + ' ')))) {
     return revisar('Qual cartão?');
   }
   for (const marcador of marcadores) {
@@ -1033,7 +1034,7 @@ async function lancarNoCredito(args: {
     if (!/^\p{L}/u.test(complemento) || metadado.test(complemento)) continue;
     const nomeDito = chave(complemento) + ' ';
     const formaExplicita = /^(?:cart|via\b|(?:em|no)\s+nome\b)/iu.test(marcador[1]) || /\b(?:via|nome)\b/iu.test(ligacao?.[0] ?? '');
-    const emissorDito = !cartaoIdentificado && EMISSORES_DE_CARTAO.some((emissor) => nomeDito.startsWith(emissor + ' '));
+    const emissorDito = EMISSORES_DE_CARTAO.some((emissor) => nomeDito.startsWith(emissor + ' '));
     if ((formaExplicita || emissorDito) && !nomesDoCartao.some((nome) => nomeDito.startsWith(nome + ' '))) {
       return revisar('Qual cartão?');
     }
