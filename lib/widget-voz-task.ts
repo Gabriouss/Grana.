@@ -826,12 +826,16 @@ async function processar(
     ? heuristics.limparReferenciaCartao(texto, cartaoMencionado) : texto;
   const { categoria, doApelido } = heuristics.decidirCategoria(textoDaCategoria, apelidos, extras);
   const categoriaFoiDita = !!categoria && heuristics.mencionaCategoria(textoDaCategoria, categoria.name);
-  const categoriaReconhecida = categoria &&
+  const categoriaDaFala = categoria &&
     (categoria.name !== 'Outros' || doApelido || heuristics.mencionaCategoriaOutros(textoDaCategoria));
   // "No débito" diz como o dinheiro foi movimentado, mesmo quando é entrada.
   const textoDoTipo = texto.replace(/\b(?:no|na|em|via|pelo|pela)\s+(?:cart[aã]o\s+de\s+)?d[ée]bito\b/giu, ' ');
   const tipoMencionado = heuristics.tipoMencionadoNaFala(textoDoTipo) ?? heuristics.tipoMencionadoNaFala(texto);
   const tipo = tipoMencionado ?? 'out';
+  /* K1 (28/11): a categoria só vale se serve ao tipo, pela regra do seletor do app
+     ("Salário" padrão não serve a gasto). Sem ela, a revisão pergunta a categoria. */
+  const categoriaReconhecida = categoriaDaFala && heuristics.categoriaServeAoTipo(
+    categoria.name, !extras.some((extra) => extra.name === categoria.name), tipo);
   const textoParaDescricao = confiabilidade.textoVozSemDicaDeCategoria(texto);
   // No boleto, tirar a categoria primeiro deixa o valor no fim do trecho do nome.
   const textoDoNome = boleto && categoriaFoiDita && categoria ? heuristics.semNomeDaCategoria(textoParaDescricao, categoria.name) : textoParaDescricao;
