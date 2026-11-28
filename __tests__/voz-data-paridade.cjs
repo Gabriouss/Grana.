@@ -287,6 +287,12 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
     checar.equal(r.publicados[0]?.valor, valor, `${fala}: os dias ficam fora do valor no sino`);
   }
   ok('dias ligados por e pedem confirmação com o valor inteiro no sino');
+  for (const fala of ['netflix 40 reais todo dia 25 todo dia 28', 'netflix 40 reais todo dia 25 começando em dezembro', 'netflix 40 reais todo mês dia 32']) {
+    const r = await falar(fala, { captura: em(18) });
+    revisou(r, 'Confirme a data', fala);
+    checar.equal(r.publicados[0]?.valor, 40, `${fala}: valor preservado na revisão de data`);
+  }
+  ok('dias conflitantes, início em outro mês e dia inválido pedem confirmação');
   revisou(await falar('netflix 40 reais todo mês ontem'), 'Confirme a data', '20b: recorrente com data diferente da fala');
   const r21 = await falar('boleto de luz 120 reais vence dia 10');
   checar.equal(r21.gravacoes[0]?.kind, 'bill', '21: conta');
