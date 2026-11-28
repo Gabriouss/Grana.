@@ -658,6 +658,17 @@ const casos = [
   ["REST","UM",null,"mercado 50 reais um cartão C6 alimentação",{"grava":true,"cartao":"c6"}],
   ["REST","UM",null,"paguei 50 reais do meu cartão alimentação",{"grava":true,"cartao":"c6"}],
   ["REST","UM",null,"passei o cartão no mercado 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6, digo, Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 digo Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 na verdade Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 ou seja Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 não, foi no Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 opa Nubank 50 reais",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 perdão Nubank 50 reais",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 errei Nubank 50 reais",{"sino":"Qual cartão?"}],
+  ["N","UM",null,"no crédito C6 lanche no Bradesco 50 reais",{"sino":"Qual cartão?"}],
+  ["N","DOIS",null,"mercado no crédito C6 lanche 50 reais alimentação",{"grava":true,"cartao":"c6"}],
+  ["N","DOIS",null,"mercado no crédito Nubank digo Nubank 50 reais alimentação",{"grava":true,"cartao":"nu"}],
 ];
 
 module.exports = { casos, cartoes };
