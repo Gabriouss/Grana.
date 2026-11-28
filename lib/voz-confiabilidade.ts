@@ -213,6 +213,24 @@ export function valorDaFalaVoz(texto: string): number {
   return guessAmountFromText(lerCentavosColadosVoz(texto));
 }
 
+const numeroComSeparadorMonetario = (numero: string) =>
+  /^\d+[.,]\d{1,2}$/.test(numero) || /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(numero);
+
+/** Duas quantias com unidade, símbolo ou separador monetário exigem escolha. */
+export function temMaisDeUmaQuantiaExplicitaVoz(texto: string): boolean {
+  const temDuas = (entrada: string) => {
+    const numeros = entrada.matchAll(/(?<![\p{L}\d.,])(r\$\s*)?(\d+(?:[.,]\d+)*)(?:\s*(reais?|pila|contos?)\b)?(?![\p{L}\d])/giu);
+    let quantias = 0;
+    for (const [, simbolo, numero, unidade] of numeros) {
+      if (simbolo || unidade || numeroComSeparadorMonetario(numero)) quantias += 1;
+      if (quantias === 2) return true;
+    }
+    return false;
+  };
+  // A forma original preserva as duas marcas em "R$ 40 e 30 reais".
+  return temDuas(texto) || temDuas(normalizarTexto(texto));
+}
+
 /** Único valor que as telas de revisão podem sugerir a partir de uma fala. */
 export function valorSeguroParaRevisaoVoz(texto: string): number | null {
   return precisaRevisarValorVoz(texto) ? null : valorDaFalaVoz(texto);
@@ -258,11 +276,9 @@ export function precisaRevisarValorVoz(texto: string): boolean {
   // Um decimal explícito mantém a informação dos centavos na transcrição.
   const numeros = t.match(/(?<![\p{L}\d])\d+(?:[.,]\d+)*/gu) ?? [];
   // Segunda compra com valor inteiro também é outro lançamento, não metadado.
-  const comMilhar = /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/;
-  const comSeparador = (n: string) => /^\d+[.,]\d{1,2}$/.test(n) || comMilhar.test(n);
   if (/(?:\d+[.,]\d{1,2}|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?)\s+e\s+[\p{L}][\p{L}\s]*?\s+\d+(?:[.,]\d+)?(?:\s|$)/iu.test(t)) return true;
   // Dois separadores decimais nunca provam um preço: 18,99,05 não é 1899,05.
-  if (numeros.some((n) => !/^\d+$/.test(n) && !comSeparador(n))) return true;
+  if (numeros.some((n) => !/^\d+$/.test(n) && !numeroComSeparadorMonetario(n))) return true;
   const valores = numeros.filter(n => guessAmountFromText(`R$ ${n}`) === valor);
   /* Inteiro seguido da palavra "reais"/"real" é valor cheio, e a palavra é a
      prova que faltava: ela só sobra quando NÃO há centavos ditos. Quem diz
@@ -300,12 +316,12 @@ export function precisaRevisarValorVoz(texto: string): boolean {
       (new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:reais|real)\\b`, 'iu').test(t) ||
         new RegExp(`R\\$\\s*${n}(?![\\p{L}\\d]|[.,]\\d)`, 'iu').test(t));
   };
-  if (!valores.some(n => comSeparador(n) || inteiroEmReaisCheios(n))) return true;
+  if (!valores.some(n => numeroComSeparadorMonetario(n) || inteiroEmReaisCheios(n))) return true;
   /* Duas quantias na mesma fala continuam ambíguas depois da saída acima:
      "carteira Reserva 2,50 mercado 18 reais" tem um decimal E um inteiro cheio,
      e escolher entre eles pelo "primeiro número" é palpite. Antes desta linha a
      contagem final só olhava decimais, então o par decimal+inteiro passava. */
-  const quantias = numeros.filter(n => comSeparador(n) || inteiroEmReaisCheios(n));
+  const quantias = numeros.filter(n => numeroComSeparadorMonetario(n) || inteiroEmReaisCheios(n));
   if (quantias.length > 1) return true;
   // Separador inválido, numeral partido ou dois valores na mesma fala não
   // podem cair no "primeiro número" e se tornar um lançamento confirmado.

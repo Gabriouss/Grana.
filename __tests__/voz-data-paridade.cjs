@@ -311,6 +311,28 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
     checar.equal(r.gravacoes[0]?.recurring, true, fala);
   }
   ok('dias conflitantes, início em outro mês e dia inválido pedem confirmação');
+  for (const [fala, valor] of [
+    ['netflix 40 reais todo dia 25 e 26 e 27', 40],
+    ['aluguel todo dia 25 e 26 e 27 1500 reais', 1500],
+    ['netflix 40 reais e 27 centavos todo dia 25, 26 ou 27', 40.27],
+  ]) {
+    const r = await falar(fala, { captura: em(18) });
+    revisou(r, 'Confirme a data', fala);
+    checar.equal(r.publicados[0]?.valor, valor, `${fala}: valor fora dos dias da série`);
+  }
+  for (const fala of [
+    'aluguel 1500 reais e 900 reais todo dia 25 e 26',
+    'aluguel 1500 reais e 90 reais todo dia 25 e 26 e 27',
+    'aluguel mil e quinhentos reais e novecentos reais todo dia 25 ou 26',
+    'aluguel R$ 40 e 30 reais todo dia 25, 26',
+    'aluguel R$ 1.500,00 e R$ 900,00 todo dia 25 em dezembro',
+    'aluguel 1500 reais e 900 reais amanhã',
+  ]) {
+    const r = await falar(fala, { captura: em(18) });
+    revisou(r, 'Confirme o valor que ouvi', fala);
+    checar.equal(r.publicados[0]?.valor, undefined, `${fala}: campo do valor fica vazio`);
+  }
+  ok('o valor fica separado da agenda e duas quantias pedem revisão primeiro');
   revisou(await falar('netflix 40 reais todo mês ontem'), 'Confirme a data', '20b: recorrente com data diferente da fala');
   const r21 = await falar('boleto de luz 120 reais vence dia 10');
   checar.equal(r21.gravacoes[0]?.kind, 'bill', '21: conta');
