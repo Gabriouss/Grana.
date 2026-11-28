@@ -238,8 +238,11 @@ function temMilharPorExtenso(texto: string): boolean {
   };
   /* Decisão do autor (achado C, 27/11/2026): "N mil <palavra>" sem reais, real, conto ou pila não comprova
      valor ("dois mil grau", "duas mil caixas", "três mil folhas"), por regra e não por lista de nomes. */
-  const proxima = depois.match(/^\p{L}+/u)?.[0];
-  if (proxima && !ehNumeral(proxima, 1) && !LIGACAO_DEPOIS_DO_MIL.has(semAcento(proxima))) return false;
+  // Para detectar um substantivo, a pausa após “mil” não muda a leitura.
+  const depoisDaPausa = depois.replace(/^[\p{P}\s]+/u, '').replace(/^e\s+/u, '');
+  const proxima = depoisDaPausa.match(/^\p{L}+/u)?.[0];
+  if (proxima && !/^(?:reais?|pila|contos?)$/u.test(proxima) &&
+    !ehNumeral(proxima, 1) && !LIGACAO_DEPOIS_DO_MIL.has(semAcento(proxima))) return false;
   return ehNumeral(antes.match(/\p{L}+$/u)?.[0], 2) || ehNumeral(depois.match(/^\p{L}+/u)?.[0], 1);
 }
 

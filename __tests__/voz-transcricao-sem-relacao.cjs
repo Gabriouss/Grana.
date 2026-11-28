@@ -401,7 +401,7 @@ const resumo = (m) => JSON.stringify({
         origem + ': mil sem numeral claro mantém a revisão (' + frase + ')');
     }
     /* Decisão do autor (achado C, 27/11): "N mil <palavra>" sem reais, real, conto ou pila vai ao sino, por regra. */
-    for (const [n, frase] of ['loja dois mil grau no pix', 'mercado duas mil caixas no pix', 'papelaria três mil folhas no pix', 'oficina cinco mil parafusos no pix'].entries()) {
+    for (const [n, frase] of ['loja dois mil grau no pix', 'mercado duas mil caixas no pix', 'papelaria três mil folhas no pix', 'oficina cinco mil parafusos no pix', 'comprei dois mil, caixas no pix outros', 'mercado mil, duzentos e noventa e dois no pix alimentação'].entries()) {
       m = await falar(frase, 'mil-palavra' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
         origem + ': mil seguido de palavra sem moeda vai ao sino (' + frase + ')');
