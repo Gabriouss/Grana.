@@ -613,6 +613,12 @@ const casos = [
   ["G","UM",null,"gastei 80 reais na loja de roupa no pix lazer",{"grava":true,"descricao":"Loja de roupa"}],
   ["G","UM",null,"lanche de maria 20 reais no pix",{"grava":true,"descricao":"Maria"}],
   ["G","UM",null,"paguei 40 reais pizza para maria no pix",{"grava":true,"descricao":"Maria"}],
+  ["H","UM",null,"gasolina 100 no pix transporte",{"grava":true,"valor":100}],
+  ["H","UM",null,"mercado 300 no pix alimentação",{"grava":true,"valor":300}],
+  ["H","UM",null,"mercado 590 no pix alimentação",{"grava":true,"valor":5.9}],
+  ["H","UM",null,"mercado 250 no pix alimentação",{"grava":true,"valor":2.5}],
+  ["H","UM",null,"mercado 2997 no pix alimentação",{"grava":true,"valor":29.97}],
+  ["H","UM",null,"mercado 1500 no pix alimentação",{"grava":true,"valor":1500}],
 ];
 
 module.exports = { casos, cartoes };

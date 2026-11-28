@@ -74,7 +74,7 @@ for (const [frase, valor, revisa, sugerido] of [
   ['mercado 2 mil', 2000, true, null],
   ['IPVA 2026 1500 reais', 1500, true, null],
   ['cartão final 1234 mercado 50 reais', 50, false, 50],
-  ['Gasolina 100', 1, false, 1],
+  ['Gasolina 100', 100, false, 100], // decisão H (28/11): era 1
   ['Notebook 2500', 2500, false, 2500],
 ]) {
   assert.equal(valorDaFalaVoz(frase), valor, 'valor da fala: ' + frase);

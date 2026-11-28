@@ -53,7 +53,8 @@ async function valoresEParidade() {
       const c = String(centavos).padStart(2, '0');
       for (const t of [`Cinema ${inteiro}${c}`, `Cinema ${inteiro} ${c}`]) {
         const centavosColados = /^Cinema [1-9]\d{2,3}$/.test(t);
-        const quatroDigitosRedondos = /^Cinema [1-9]\d00$/.test(t);
+        /* Decisão H (28/11): três dígitos terminados em 00 também (antes só quatro). */
+        const quatroDigitosRedondos = /^Cinema [1-9]\d?00$/.test(t);
         const valor = quatroDigitosRedondos ? Number(`${inteiro}${c}`) : Number(`${inteiro}.${c}`);
         check('valor inseguro não preenche revisão: ' + t, confianca.valorSeguroParaRevisaoVoz(t),
           centavosColados ? valor : null);
@@ -80,7 +81,8 @@ async function valoresEParidade() {
   for (let reais = 1; reais <= 50; reais++) {
     for (const c of ['00', '01', '09', '10', '54', '99']) {
       await caso(`Cinema ${reais},${c} no pix`, Number(`${reais}.${c}`));
-      const nu = reais >= 10 && c === '00' ? reais * 100 : Number(`${reais}.${c}`);
+      // Decisão H (28/11): 100 a 900 também são cheios (antes só reais >= 10).
+      const nu = c === '00' ? reais * 100 : Number(`${reais}.${c}`);
       await caso(`Cinema ${reais}${c}`, nu);
       await caso(`Cinema ${reais} ${c}`, null);
     }

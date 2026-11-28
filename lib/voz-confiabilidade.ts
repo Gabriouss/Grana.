@@ -180,7 +180,8 @@ export function transcricaoForaDeContexto(texto: string): boolean {
  * grava direto (2997 -> 29,97; 590 -> 5,90). "21 com 64" é a mesma fala com
  * outra ligação.
  * Em 27/11, quatro dígitos nus terminados em 00 passaram a ser valor cheio
- * (1500 -> R$ 1.500,00).
+ * (1500 -> R$ 1.500,00). Decisão H (28/11): três dígitos terminados em 00 também
+ * (100 -> R$ 100,00); o resto continua centavos (590 -> 5,90, 250 -> 2,50).
  *
  * Três dígitos entraram depois, também por decisão explícita do autor em
  * 17/10, sabendo do risco: "590" também pode ser "quinhentos e noventa", e
@@ -205,7 +206,7 @@ export function lerCentavosColadosVoz(texto: string): string {
   if (nus.length !== 1) return saida;
   const n = nus[0][1];
   const indice = nus[0].index ?? 0;
-  const lido = n.length === 4 && n.endsWith('00') ? `${n},00` : `${n.slice(0, -2)},${n.slice(-2)}`;
+  const lido = n.endsWith('00') ? `${n},00` : `${n.slice(0, -2)},${n.slice(-2)}`;
   return `${saida.slice(0, indice)}${lido}${saida.slice(indice + n.length)}`;
 }
 
