@@ -2,7 +2,7 @@ import { AppRegistry, Platform } from 'react-native';
 import { isLikelyNetworkError } from './offline-cache';
 import type { CreditCard } from './types';
 import type { DesfechoOperacaoVoz } from './voice-operations';
-import { dataDaFala, diaDaSerieMensal, referenciaDaFala, resumoDaDataDoLancamento, textoSemDiaDaSerie, type ReferenciaDaFala } from './data-da-fala';
+import { dataDaFala, diaDaSerieMensal, normalizarDiaDaSerieMensal, referenciaDaFala, resumoDaDataDoLancamento, textoSemDiaDaSerie, type ReferenciaDaFala } from './data-da-fala';
 import type { ControleRetomadaVoz } from './voz-retomada';
 import type { DestinoRevisaoVoz, RascunhoRevisaoVoz } from './avisos-banco/caixa-voz';
 
@@ -790,6 +790,7 @@ async function processar(
   const carteira = carteiraMencionada ?? carteiras.find((w) => w.is_default) ?? carteiras[0];
   const mencionaCarteira = heuristics.citaCarteira(texto);
   if (carteiraMencionada) texto = heuristics.limparReferenciaCarteira(texto, carteiraMencionada.name);
+  texto = normalizarDiaDaSerieMensal(texto);
   // A data pertence ao vencimento só quando há intenção de boleto fora do nome da carteira.
   const boleto = heuristics.ehIntencaoBoleto(texto);
   const lida = boleto ? null : dataDaFala(texto, referencia);

@@ -264,10 +264,23 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
   gravou(r20, { data: '2026-09-30', valor: 40 }, '20d');
   checar.equal(r20.gravacoes[0]?.recurring, true, '20d: recorrente, nasce no dia dito (hoje)');
   revisou(await falar('netflix 40 reais todo mês dia 31'), 'Confirme a data', '20e: dia que não existe neste mês');
-  /* "todo dia 10" sozinho: a data também não é lida. Que isso não vire
-     recorrência é o `parseRecorrencia` de sempre (função espelhada no
-     servidor, fora desta feature). */
-  gravou(await falar('netflix 40 reais todo dia 10'), { data: '2026-09-30', valor: 40 }, '20c');
+  /* Decisão do autor (27/11/2026): "todo dia N" sem "mês" é igual a "todo mês dia N". */
+  revisou(await falar('netflix 40 reais todo dia 10'), 'Confirme a data', '20c: todo dia 10, sem "mês", já passou neste mês');
+  const r20f = await falar('netflix 40 reais todo dia 30');
+  gravou(r20f, { data: '2026-09-30', valor: 40 }, '20f');
+  checar.equal(r20f.gravacoes[0]?.recurring, true, '20f: todo dia 30, sem "mês", é série que nasce no dia dito');
+  const r20g = await falar('aluguel 1500 todo dia vinte e cinco', { captura: em(15) });
+  gravou(r20g, { data: '2026-09-25', descricao: 'Aluguel', valor: 1500 }, '20g');
+  checar.equal(r20g.gravacoes[0]?.recurring, true, '20g: lança no dia dito após a captura, no mês da fala');
+  revisou(await falar('netflix 40 reais todo dia 31'), 'Confirme a data', '20h: o mês da fala não tem dia 31');
+  const r20i = await falar('netflix 40 reais no crédito C6 todo dia 30');
+  gravou(r20i, { data: '2026-09-30', descricao: 'Netflix', valor: 40 }, '20i');
+  checar.equal(r20i.gravacoes[0]?.card_id, 'c6', '20i: grava no cartão indicado');
+  checar.equal(r20i.gravacoes[0]?.recurring, true, '20i: crédito também grava a série mensal');
+  const r20j = await falar('netflix 40 reais em 2x no crédito C6 todo dia 10');
+  gravou(r20j, { data: '2026-09-30', valor: 40 }, '20j');
+  checar.equal(r20j.gravacoes[0]?.kind, 'installment', '20j: série fechada prevalece quando há parcelas');
+  ok('20c a 20j: forma curta usa a data da série no Caixa e no Crédito e preserva parcelamento');
   revisou(await falar('netflix 40 reais todo mês ontem'), 'Confirme a data', '20b: recorrente com data diferente da fala');
   const r21 = await falar('boleto de luz 120 reais vence dia 10');
   checar.equal(r21.gravacoes[0]?.kind, 'bill', '21: conta');
