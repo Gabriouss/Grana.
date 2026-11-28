@@ -360,7 +360,8 @@ export function precisaRevisarValorVoz(texto: string): boolean {
        Só a fala toda por extenso com um número só, que é o valor: a forma mista
        ("duzentos e 50"), "vinte e um com sessenta e quatro" e "em vinte e três
        parcelas" continuam na revisão de antes. */
-    if (n.length <= 3 && numeros.length === 1 && !/\d/.test(transcrito) &&
+    if (n.length <= 3 && numeros.length === 1 &&
+      !/(?<![\p{L}\d])\d+(?:[.,]\d+)*(?![\p{L}\d])/u.test(transcrito) &&
       guessAmountFromText(`R$ ${n}`) === valor &&
       !new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:x|vezes|parcelas?)(?![\\p{L}\\d])`, 'iu').test(t)) return true;
     return n.length <= 3 &&
