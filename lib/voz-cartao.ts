@@ -50,6 +50,31 @@ function iniciosDaReferencia(trecho: Token[], inicio = 0): number[] {
   return inicios;
 }
 
+type CartaoNormalizado = { cartao: CreditCard; nome: string[]; banco: string[] };
+
+function casarCartao(trecho: Token[], inicios: number[], cartoes: CartaoNormalizado[]) {
+  const fimDaLigacao = inicios[inicios.length - 1];
+  let melhor = 0;
+  let fimDoNome = 0;
+  const candidatos = new Map<string, CreditCard>();
+  for (const inicio of inicios) {
+    for (const { cartao, nome, banco } of cartoes) {
+      const cobreNome = tamanhoDoPrefixo(nome, trecho, inicio);
+      const cobreBanco = tamanhoDoPrefixo(banco, trecho, inicio) === banco.length ? banco.length : 0;
+      const tamanho = Math.max(cobreNome, cobreBanco);
+      if (inicio + tamanho <= fimDaLigacao || tamanho < melhor) continue;
+      if (tamanho > melhor) {
+        candidatos.clear();
+        fimDoNome = inicio + tamanho;
+      }
+      melhor = tamanho;
+      fimDoNome = Math.max(fimDoNome, inicio + tamanho);
+      candidatos.set(cartao.id, cartao);
+    }
+  }
+  return { candidatos, fimDoNome };
+}
+
 const perguntar = { cartao: null, titulo: 'Qual cartão?' } as const;
 
 export function decidirCartaoDaFala({
@@ -81,25 +106,7 @@ export function decidirCartaoDaFala({
     if (primeiro < 0) continue;
 
     const inicios = iniciosDaReferencia(trecho, primeiro);
-    let melhor = 0;
-    let fimDoNome = 0;
-    const candidatos = new Map<string, CreditCard>();
-    for (const inicio of inicios) {
-      for (const { cartao, nome, banco } of cartoes) {
-        const cobreNome = tamanhoDoPrefixo(nome, trecho, inicio);
-        const cobreBanco = tamanhoDoPrefixo(banco, trecho, inicio) === banco.length ? banco.length : 0;
-        const tamanho = Math.max(cobreNome, cobreBanco);
-        if (tamanho === 0 || tamanho < melhor) continue;
-        if (tamanho > melhor) {
-          candidatos.clear();
-          fimDoNome = inicio + tamanho;
-        }
-        melhor = tamanho;
-        fimDoNome = Math.max(fimDoNome, inicio + tamanho);
-        candidatos.set(cartao.id, cartao);
-      }
-    }
-
+    const { candidatos, fimDoNome } = casarCartao(trecho, inicios, cartoes);
     if (candidatos.size > 1) return perguntar;
     const candidato = candidatos.values().next().value;
     if (candidato) {
@@ -107,8 +114,12 @@ export function decidirCartaoDaFala({
       if (CONECTORES.has(trecho[fimDoNome]?.palavra)) {
         let segundo = fimDoNome;
         while (CONECTORES.has(trecho[segundo]?.palavra)) segundo++;
-        if (iniciosDaReferencia(trecho, segundo).some((inicio) =>
-          BANCOS.has(trecho[inicio]?.palavra) || comecaCom(emissores, trecho, inicio))) return perguntar;
+        const iniciosAlternativa = iniciosDaReferencia(trecho, segundo);
+        const alternativa = casarCartao(trecho, iniciosAlternativa, cartoes).candidatos;
+        const outroCadastrado = [...alternativa.keys()].some((id) => id !== candidato.id);
+        const outroEmissor = alternativa.size === 0 && iniciosAlternativa.some((inicio) =>
+          BANCOS.has(trecho[inicio]?.palavra) || comecaCom(emissores, trecho, inicio));
+        if (outroCadastrado || outroEmissor) return perguntar;
       }
       for (const t of trecho.slice(0, fimDoNome)) cobertos.add(t.inicio);
       escolhido = candidato;
