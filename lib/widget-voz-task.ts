@@ -850,10 +850,14 @@ async function processar(
     forma: entradaNoCredito ? undefined : credito ? 'credit' : formaPagamento ?? undefined,
   };
 
+  const serie = !boleto && heuristics.parseRecorrencia(texto);
+  if ((serie || lida?.revisao) && confiabilidade.temMaisDeUmaQuantiaExplicitaVoz(textoDoValor)) {
+    delete contexto.rascunho.valor;
+    return revisar('Confirme o valor que ouvi');
+  }
   if (lida?.revisao) return revisar(lida.revisao.titulo);
   if (mencionaCarteira && !carteiraMencionada) return revisar('Qual carteira?');
   if (!carteira) return revisar('Nenhuma carteira cadastrada');
-  const serie = !boleto && heuristics.parseRecorrencia(texto);
   const diaDaSerie = serie ? diaDaSerieMensal(texto, referencia.referencia) : null;
   if (diaDaSerie === 'ambigua') {
     // Conserva o valor cheio declarado no rascunho enquanto a data é conferida.
