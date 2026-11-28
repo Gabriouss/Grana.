@@ -1309,10 +1309,21 @@ export function descricaoDoLancamento(text: string, type: TxType, card?: CartaoB
      motivo dos de cima. */
   const HESITACAO =
     /(?<!(?:^|[\s,])(?:de|do|da|dos|das|para|pra|pro|no|na|em|com)\s+)(?<![\p{L}\d])(?<!n[ãa]o\s+)(?:né|tipo|ent[ãa]o|é|eh|aí|tá|hum|hmm|ahn?|beleza|blz|ok)(?![\p{L}\d])(?!\s+(?:de|do|da)(?![\p{L}\d]))[\s,]*/giu;
-  const semCartao = card ? limparReferenciaCartao(text, card) : text;
+  /* P3-4 (28/11): a ligação dita antes do cartão ("com o", "pelo", "pela", "um",
+     "do meu") sai junto com ele, na linha de T2. Só quando vem logo antes de
+     "no/na cartão" ou "no/na crédito", que é o que a voz deixa ali. Padrão local
+     pelo mesmo motivo dos de cima. */
+  const LIGACAO_DO_CARTAO =
+    /(?<![\p{L}\d])(?:(?:com|pelo|pela|por|um|uma|do|da|o|a|meu|minha|seu|sua)\s+)+(?=(?:no|na)\s+(?:cart[aã]o|cr[ée]dito)(?![\p{L}\d]))/giu;
+  const semCartao = (card ? limparReferenciaCartao(text, card) : text).replace(LIGACAO_DO_CARTAO, '');
   const semHesitacao = semCartao.replace(HESITACAO, ' ').replace(/\s{2,}/g, ' ').trim() || semCartao;
   const nome = guessDescFromText(semHesitacao.replace(HOJE, ' ').replace(FORMA_PAGAMENTO_INICIAL, ''), type);
-  const limpo = nome.replace(FORMA_PAGAMENTO_SOLTA, ' ').replace(/\s*,(?:\s*,)+/g, ',')
+  /* P3-4: "no cartão" no começo perde o "no" em `guessDescFromText` e sobrava
+     "Cartão" no nome ("paguei 50 reais do meu cartão"). */
+  const nomeSemCartao = /(?:^|\s)(?:no|na|pelo|pela)\s+cart[aã]o(?![\p{L}\d])/iu.test(semCartao)
+    ? nome.replace(/^\s*cart[aã]o(?![\p{L}\d])(?!\s+(?:de|do|da|dos|das|para|pra|pro|no|na|em)(?![\p{L}\d]))\s*/iu, '') || nome
+    : nome;
+  const limpo = nomeSemCartao.replace(FORMA_PAGAMENTO_SOLTA, ' ').replace(/\s*,(?:\s*,)+/g, ',')
     .replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
   return limpo ? limpo.charAt(0).toUpperCase() + limpo.slice(1) : nome;
 }
