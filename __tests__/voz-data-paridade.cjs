@@ -156,7 +156,7 @@ async function falar(fala, { captura = AGORA, extra = {} } = {}) {
     }, recibo);
     /* Desde 50bf909e a revisão mora no sino (app e widget): título e referência saem de lá. */
     for (const item of await carregar('lib/avisos-banco/caixa-voz.ts').listarRevisoesVoz('u-1')) {
-      if (item.requestId === requestId) publicados.push({ revisao: item.titulo, ref: item.referencia });
+      if (item.requestId === requestId) publicados.push({ revisao: item.titulo, ref: item.referencia, valor: item.rascunho?.valor });
     }
     r[source] = { gravacoes: gravacoes.slice(antes).map((g) => g.payload), publicados };
   }
@@ -281,6 +281,12 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
   gravou(r20j, { data: '2026-09-30', valor: 40 }, '20j');
   checar.equal(r20j.gravacoes[0]?.kind, 'installment', '20j: série fechada prevalece quando há parcelas');
   ok('20c a 20j: forma curta usa a data da série no Caixa e no Crédito e preserva parcelamento');
+  for (const [fala, valor] of [['netflix 40 reais todo dia 25 e 26', 40], ['aluguel 1500 reais todo dia 25 e 26', 1500]]) {
+    const r = await falar(fala, { captura: em(18) });
+    revisou(r, 'Confirme a data', fala);
+    checar.equal(r.publicados[0]?.valor, valor, `${fala}: os dias ficam fora do valor no sino`);
+  }
+  ok('dias ligados por e pedem confirmação com o valor inteiro no sino');
   revisou(await falar('netflix 40 reais todo mês ontem'), 'Confirme a data', '20b: recorrente com data diferente da fala');
   const r21 = await falar('boleto de luz 120 reais vence dia 10');
   checar.equal(r21.gravacoes[0]?.kind, 'bill', '21: conta');

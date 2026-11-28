@@ -853,6 +853,15 @@ async function processar(
   if (lida?.revisao) return revisar(lida.revisao.titulo);
   if (mencionaCarteira && !carteiraMencionada) return revisar('Qual carteira?');
   if (!carteira) return revisar('Nenhuma carteira cadastrada');
+  const serie = !boleto && heuristics.parseRecorrencia(texto);
+  const diaDaSerie = serie ? diaDaSerieMensal(texto) : null;
+  if (diaDaSerie === 'ambigua') {
+    // Conserva o valor cheio declarado no rascunho enquanto a data é conferida.
+    const declarado = textoDoValor.match(/(?<![\p{L}\d.,])([1-9]\d00)\s+reais?\b/iu);
+    if (declarado && Number(declarado[1]) === valor) contexto.rascunho.valor = valor;
+    delete contexto.rascunho.data;
+    return revisar('Confirme a data');
+  }
   if (!valorSeguro) return revisar(Number.isFinite(valor) && valor > 0 ? 'Confirme o valor que ouvi' : 'Não encontrei o valor');
   if (!Number.isFinite(valor) || valor <= 0) return revisar('Não encontrei o valor');
   if (transcricao.apenasRevisao || !confiabilidade.transcricaoPareceLancamentoVoz(original)) return revisar('Confira o lançamento');
@@ -893,14 +902,12 @@ async function processar(
 
   /* Série (recorrente ou parcelada) nasce da data: uma data errada se
      repete por N meses. Com data diferente da fala, a pessoa confirma. */
-  const serie = heuristics.parseRecorrencia(texto);
   if (serie && dataDoGasto !== referencia.referencia) {
     delete contexto.rascunho.data;
     return revisar('Confirme a data');
   }
   /* "todo mês dia N": a série nasce no dia N deste mês e se repete nele. Se o dia N já passou (ou não
      existe neste mês), a pessoa confirma de qual mês começa (decisão do autor, 27/11/2026). */
-  const diaDaSerie = serie ? diaDaSerieMensal(texto) : null;
   if (diaDaSerie !== null) {
     const [ano, mes, hoje] = referencia.referencia.split('-').map(Number);
     const ultimoDia = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
