@@ -138,22 +138,47 @@ function numero(s: string): number {
   return s.split(/\s+e\s+/).reduce((n, p) => n + (palavras[p] ?? NaN), 0);
 }
 
+const NOME_MES = MESES.join('|') + '|marco';
+const mesDoNome = (nome: string) => MESES.indexOf(nome.toLowerCase().replace('marco', 'março')) + 1;
+const MARCADOR_MENSAL = '\\b(?:tod[oa]s?\\s+(?:(?:o|os)\\s+)?m[êe]s(?:es)?|cada\\s+m[êe]s|mensalmente|recorrente|(?:se|que)\\s+repete)';
+const UNIDADES_DO_DIA = Object.keys(palavras).filter((nome) => palavras[nome] < 10).join('|');
+const DIA_NA_SERIE = `(?:\\d{1,4}|(?:vinte|trinta)\\s+e\\s+(?:${UNIDADES_DO_DIA})|${NUMERAIS})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM})`;
+const ALTERNATIVA_DE_DIA = `(?:\\s*(?:,|\\be\\b|\\bou\\b)\\s*(?:dia\\s+)?${DIA_NA_SERIE})`;
+const INICIO_DA_SERIE = '(?:(?:come[cç](?:a|ando|ar)|inici(?:a|ando|ar))\\s+(?:em|no|na|dia)|a\\s+partir\\s+(?:de|do|da))';
+const MES_ATUAL_DA_SERIE = 'm[êe]s\\s+(?:atual|corrente)|neste\\s+m[êe]s|deste\\s+m[êe]s';
+const MES_RELATIVO_DA_SERIE = 'm[êe]s\\s+(?:que\\s+vem|seguinte|passado|anterior)|pr[óo]ximo\\s+m[êe]s';
+const MES_DA_SERIE = `(?:(?:m[êe]s\\s+de\\s+)?(?:${NOME_MES})(?:\\s+de\\s+\\d{4})?|${MES_ATUAL_DA_SERIE}|${MES_RELATIVO_DA_SERIE})${FIM}`;
+const MES_APOS_AGENDA = `(?:(?:${INICIO_DA_SERIE}|de|em|no|para)\\s+(?:o\\s+)?)?(${MES_DA_SERIE})`;
 const DIA_DA_SERIE_MENSAL = new RegExp(
-  `\\btod[oa]s?\\s+(?:(?:o\\s+)?m[êe]s\\s+)?(?:no\\s+)?dia\\s+(${NUMERO})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM})(?:\\s+e\\s+(${NUMERO})${FIM}(?![.,]\\d|\\s*(?:reais?|pila|contos?)${FIM}))?`,
+  `(?:${MARCADOR_MENSAL}${FIM}|\\btod[oa]s?(?=\\s+(?:no\\s+)?dia\\s+${DIA_NA_SERIE}))` +
+    `(?:(?:\\s+(?:no\\s+)?dia\\s+)(${DIA_NA_SERIE})(${ALTERNATIVA_DE_DIA}*))?(?:\\s+${MES_APOS_AGENDA})?`,
   'giu',
 );
 
-const INICIO_EXPLICITO_DA_SERIE = /\b(?:(?:come[cç](?:a|ando|ar)|inici(?:a|ando|ar))\s+(?:em|no|na|dia)|a\s+partir\s+(?:de|do|da))\b/iu;
+const INICIO_EXPLICITO_DA_SERIE = new RegExp(`\\b${INICIO_DA_SERIE}${FIM}(?:\\s+(${MES_DA_SERIE}))?`, 'giu');
+
+function inicioNoMesDaFala(inicio: string, referencia: string): boolean {
+  if (new RegExp(`^(?:${MES_ATUAL_DA_SERIE})$`, 'iu').test(inicio)) return true;
+  const mesDito = inicio.match(new RegExp(`^(?:m[êe]s\\s+de\\s+)?(${NOME_MES})(?:\\s+de\\s+(\\d{4}))?$`, 'iu'));
+  if (!mesDito) return false;
+  const [ano, mes] = partes(referencia);
+  return mesDoNome(mesDito[1]) === mes && (!mesDito[2] || Number(mesDito[2]) === ano);
+}
 
 /** Dia da série ou indicação de que a data de início precisa ser confirmada. */
-export function diaDaSerieMensal(texto: string): number | 'ambigua' | null {
+export function diaDaSerieMensal(texto: string, referencia: string): number | 'ambigua' | null {
   let diaDaSerie: number | null = null;
   for (const m of texto.matchAll(DIA_DA_SERIE_MENSAL)) {
+    if (m[3] && !inicioNoMesDaFala(m[3], referencia)) return 'ambigua';
+    if (!m[1]) continue;
     const dia = numero(m[1].toLowerCase());
     if (m[2] || !(dia >= 1 && dia <= 31) || (diaDaSerie !== null && dia !== diaDaSerie)) return 'ambigua';
     diaDaSerie = dia;
   }
-  return diaDaSerie !== null && INICIO_EXPLICITO_DA_SERIE.test(texto) ? 'ambigua' : diaDaSerie;
+  for (const m of texto.matchAll(INICIO_EXPLICITO_DA_SERIE)) {
+    if (!m[1] || !inicioNoMesDaFala(m[1], referencia)) return 'ambigua';
+  }
+  return diaDaSerie;
 }
 
 /** Dá à forma curta o mesmo significado antes da interpretação dos campos. */
@@ -261,12 +286,14 @@ type Achado = {
 export function dataDaFala(texto: string, { referencia, aproximada = false }: OpcoesDataDaFala): DataDaFala {
   const t = texto.toLowerCase();
   const achados: Achado[] = [];
+  // O início e as alternativas da série pertencem ao agendamento, não à compra.
+  const agendas = [...t.matchAll(DIA_DA_SERIE_MENSAL)];
   const livre = (i: number, f: number) => !achados.some((a) => i < a.fim && f > a.inicio);
   const procurar = (re: RegExp, montar: (m: RegExpExecArray) => Omit<Achado, 'inicio' | 'fim'> | null) => {
     for (const m of t.matchAll(new RegExp(re.source, 'gu'))) {
       const inicio = m.index ?? 0;
       const fim = inicio + m[0].length;
-      if (!livre(inicio, fim)) continue;
+      if (!livre(inicio, fim) || agendas.some((a) => inicio >= a.index && fim <= a.index + a[0].length)) continue;
       const a = montar(m as RegExpExecArray);
       // O que foi dito, para a dica ("Você disse ontem. Entendi 29/09.").
       if (a) achados.push({ inicio, fim, ...a, dito: a.dito || m[0].trim() });
@@ -277,7 +304,6 @@ export function dataDaFala(texto: string, { referencia, aproximada = false }: Op
     if (!data) return { data: null, problema: 'impossivel', relativa: false, dito };
     return { data, problema: data > referencia ? 'futura' : null, relativa: false, dito };
   };
-  const mesDoNome = (nome: string) => MESES.indexOf(nome.replace('marco', 'março')) + 1;
 
   /* Recorrência ("todo dia 10", "todo mês dia 5") não é data do gasto: o
      trecho é reservado, para "dia 10" não ser lido abaixo, e fica no texto. */
@@ -290,7 +316,7 @@ export function dataDaFala(texto: string, { referencia, aproximada = false }: Op
   /* 1. "12 de setembro [de 2026]", "dia 12 de setembro" */
   /* O começo não pode estar colado a uma letra: sem isto, o "o" final de
      "mercado" era lido como "o 12/09" e o nome virava "mercad". */
-  procurar(new RegExp(`(?<![\\p{L}\\d])(?:n?o\\s+)?(?:dia\\s+)?(${NUMERO})\\s+de\\s+(${MESES.join('|')}|marco)(?:\\s+de\\s+(\\d{4}))?${FIM}`), (m) => {
+  procurar(new RegExp(`(?<![\\p{L}\\d])(?:n?o\\s+)?(?:dia\\s+)?(${NUMERO})\\s+de\\s+(${NOME_MES})(?:\\s+de\\s+(\\d{4}))?${FIM}`), (m) => {
     const ano = m[3] ? Number(m[3]) : partes(referencia)[0];
     return absoluta(ano, mesDoNome(m[2]), numero(m[1]), m[3] ? `${pad(numero(m[1]))}/${pad(mesDoNome(m[2]))}/${ano}` : `${pad(numero(m[1]))}/${pad(mesDoNome(m[2]))}`);
   });

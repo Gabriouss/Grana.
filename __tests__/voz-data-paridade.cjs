@@ -292,6 +292,24 @@ const em = (d, h = 12, m = 0) => new Date(2026, 8, d, h, m).getTime(); // setemb
     revisou(r, 'Confirme a data', fala);
     checar.equal(r.publicados[0]?.valor, 40, `${fala}: valor preservado na revisão de data`);
   }
+  for (const agenda of [
+    'todo dia 25 ou 26', 'todo dia 25, 26', 'todo dia 25 ou dia 26',
+    'todo dia 25 no mês que vem', 'todo dia 25 no próximo mês',
+    'todo dia 25 a partir de dezembro', 'todo dia 25 de agosto',
+    'todo dia 25 dezembro', 'todo mês em dezembro', 'mensalmente para o próximo mês',
+    'todos os meses dia cinco e seis', 'cada mês dia 25 ou 26', 'todo dia 25 em setembro de 2027',
+  ]) {
+    const fala = `netflix 40 reais ${agenda}`;
+    const r = await falar(fala, { captura: em(18) });
+    revisou(r, 'Confirme a data', fala);
+    checar.equal(r.publicados[0]?.valor, 40, `${fala}: valor preservado na revisão de data`);
+  }
+  for (const agenda of ['todo dia 25 de setembro', 'todo dia 25 a partir de setembro']) {
+    const fala = `netflix 40 reais ${agenda}`;
+    const r = await falar(fala, { captura: em(18) });
+    gravou(r, { data: '2026-09-25', valor: 40 }, fala);
+    checar.equal(r.gravacoes[0]?.recurring, true, fala);
+  }
   ok('dias conflitantes, início em outro mês e dia inválido pedem confirmação');
   revisou(await falar('netflix 40 reais todo mês ontem'), 'Confirme a data', '20b: recorrente com data diferente da fala');
   const r21 = await falar('boleto de luz 120 reais vence dia 10');
