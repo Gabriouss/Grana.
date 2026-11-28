@@ -152,7 +152,7 @@ async function localRecognition() {
 }
 (async () => {
   await widget('mercado 2 mil e 50 reais', { amount: 2050 });
-  await widget('mercado 18,99 no crédito Itaú', null);
+  await widget('mercado 18,99 no crédito via Itaú', null);
   await widget('mercado 18,99 no crédito no Itaú', null);
   await widget('mercado 18,99 no crédito do Itaú', null);
   await widget('mercado 18,99 no crédito de Itaú', null);

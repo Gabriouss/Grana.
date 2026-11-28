@@ -214,7 +214,7 @@ async function cicloLocal() {
     await widget('mercado 18,99 no crédito ' + name + ' e Nubank', null);
   }
   cards = [{ id: 'c6', name: 'C6', bank: 'C6', wallet_id: 'p' }];
-  for (const prep of ['no', 'de', 'do', 'da', 'na', '']) {
+  for (const prep of ['no', 'de', 'do', 'da', 'na', 'via']) {
     await widget('mercado 18,99 no crédito ' + prep + ' Itaú', null);
   }
   await cicloLocal();

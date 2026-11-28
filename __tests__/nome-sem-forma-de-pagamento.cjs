@@ -105,8 +105,8 @@ const NO_CREDITO = [
   /* Quando o núcleo pede confirmação, o botão do app e a notificação do widget
      levam a frase para `abrirNovaCompraDoTexto`, que abre o formulário já com
      o nome preenchido — quem só confere e toca em salvar grava esse nome.
-     "Crédito Almoço 20 reais" é o caso típico: sem nome de cartão, o núcleo não
-     sabe se "Almoço" é um cartão e pergunta qual, nas DUAS entradas. */
+     "Crédito Almoço 20 reais" usa o único cartão. A palavra solta após
+     crédito é a descrição, nas duas entradas. */
   for (const source of ['app', 'widget']) {
     const gravados = [];
     const { task, reg } = montarWidget({
@@ -118,8 +118,8 @@ const NO_CREDITO = [
       },
     });
     await task({ caminho: '/cache/a.m4a', requestId: 'r3', source });
-    igual(gravados.length, 0, `${source}: "Crédito Almoço 20 reais" não grava sem confirmar`);
-    igual(reg.notificacoes, [['revisao', 'Qual cartão?']], `${source}: "Crédito Almoço 20 reais" pede o cartão`);
+    igual(gravados.map((g) => [g.description, g.card_id]), [['Almoço', 'c6']], `${source}: usa o único cartão e mantém Almoço`);
+    igual(reg.notificacoes, [['sucesso']], `${source}: publica o recibo da gravação`);
   }
   /* A tela é React Native e não roda aqui; o que ela calcula é conferido em
      duas metades: o código dela chama exatamente esta composição, e a

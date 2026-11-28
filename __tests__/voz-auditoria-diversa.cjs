@@ -188,7 +188,7 @@ function appFunction(file, name, text) {
   check('app cartão', 'mercado 18,99 no crédito Nubank Black', appState.TxCardId, 'black');
   await widget('mercado 18,99 no crédito Nubank', null);
   cards = [{ id: 'c6', name: 'C6', bank: 'C6', wallet_id: 'p' }];
-  await widget('mercado 18,99 no crédito Itaú', null);
+  await widget('mercado 18,99 no crédito via Itaú', null);
   categories = [{ name: 'Petiscos da Lua', color: '#123456', is_default: false }];
   // Na voz, a categoria personalizada dita pelo nome prevalece.
   await widget('Petiscos da Lua 18,99 no débito', { amount: 18.99, category: 'Petiscos da Lua', payment_method: 'debit' });
