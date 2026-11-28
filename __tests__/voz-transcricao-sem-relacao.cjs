@@ -365,6 +365,12 @@ const resumo = (m) => JSON.stringify({
       'mercado 50 reais no crédito da Marisa alimentação', 'mercado 50 reais no crédito Americanas alimentação',
       'mercado 50 reais no crédito Assaí alimentação', 'mercado 50 reais no crédito via CartãoFictício alimentação',
       'mercado C6 50 reais no crédito via Itaú alimentação',
+      'mercado 50 reais no crédito em nome do Itaú alimentação',
+      'mercado 50 reais no crédito, via Itaú alimentação',
+      'comprei no crédito mercado 50 reais via Itaú alimentação',
+      'comprei no crédito mercado 50 reais via CartãoFictício alimentação',
+      'mercado 50 reais no crédito, Itaú alimentação',
+      'comprei no crédito mercado 50 reais no Itaú alimentação',
     ].entries()) {
       m = await falarComUmCartao(frase, 'nome-dito-' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
