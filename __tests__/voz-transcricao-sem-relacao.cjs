@@ -348,6 +348,10 @@ const resumo = (m) => JSON.stringify({
       'paguei no crédito na padaria 50 reais alimentação',
       'mercado 90 reais no crédito parcelado em 3 vezes alimentação',
       'paguei 84,76 no crédito pets né',
+      'caixa de cerveja 80 reais no crédito',
+      'caixa de som 150 reais no crédito lazer',
+      'tênis original 300 reais no crédito outros',
+      'passagem para Porto Seguro 800 reais no crédito',
     ].entries()) {
       m = await falarComUmCartao(frase, n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6' && m.e.salvos[0].payment_method === 'credit',
