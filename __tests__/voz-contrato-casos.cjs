@@ -649,6 +649,15 @@ const casos = [
   ["P3-5","UM",null,"tipo de pão 10 reais no pix alimentação",{"grava":true,"descricao":"Pão"}],
   ["P3-5","DMP",null,"mercado 50 reais no cartão C6 Bank alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
   ["P3-5","DMP",null,"mercado 50 reais no cartão do C6 alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
+  // Restauração de f57e4f3a, sem regra nova (P1-1 do Lynx, regressão de 97b59dd7).
+  ["REST","UM",null,"paguei 50 reais com o cartão alimentação",{"grava":true,"cartao":"c6"}],
+  ["REST","UM",null,"paguei 50 reais pelo cartão alimentação",{"grava":true,"cartao":"c6"}],
+  ["REST","UM",null,"mercado 50 reais com cartão alimentação",{"grava":true,"cartao":"c6"}],
+  ["REST","UM",null,"mercado 50 reais com o cartão C6 alimentação",{"grava":true,"cartao":"c6"}],
+  ["REST","UM",null,"mercado 50 reais pela cartão C6 alimentação",{"grava":true,"cartao":"c6"}],
+  ["REST","UM",null,"mercado 50 reais um cartão C6 alimentação",{"grava":true,"cartao":"c6"}],
+  ["REST","UM",null,"paguei 50 reais do meu cartão alimentação",{"grava":true,"cartao":"c6"}],
+  ["REST","UM",null,"passei o cartão no mercado 50 reais alimentação",{"sino":"Qual cartão?"}],
 ];
 
 module.exports = { casos, cartoes };
