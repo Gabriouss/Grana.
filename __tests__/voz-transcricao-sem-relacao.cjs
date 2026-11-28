@@ -344,6 +344,8 @@ const resumo = (m) => JSON.stringify({
       'comprei no crédito R$ 478,00 na loja do Zé alimentação',
       'mercado 18,99 no crédito categoria alimentação',
       'comprei no crédito mercado 50 reais alimentação',
+      'paguei no crédito na loja do Zé 478 reais alimentação',
+      'paguei no crédito na padaria 50 reais alimentação',
       'mercado 90 reais no crédito parcelado em 3 vezes alimentação',
       'paguei 84,76 no crédito pets né',
     ].entries()) {
@@ -352,14 +354,17 @@ const resumo = (m) => JSON.stringify({
         origem + ': cartão único escolhido para crédito genérico (' + frase + ')');
     }
 
-    /* Após crédito, a preposição indica um nome. Após cartão, também vale o nome direto. */
+    /* Lista de emissores, “via X” e “cartão X” indicam o cartão dito. */
     for (const [n, frase] of [
       'mercado 18,99 no crédito na Pernambucanas alimentação', 'mercado 18,99 no crédito via Itaú alimentação',
       'paguei 50 reais no cartão Atacadão alimentação', 'mercado 18,99 no crédito no Itaú',
       'mercado 18,99 no crédito na Caixa', 'mercado 18,99 no crédito do Bradesco', 'mercado 18,99 no crédito em Inter',
       'mercado 18,99 no crédito do Mercado Pago', 'mercado 18,99 no cartão do Carrefour',
       'mercado 18,99 no cartão Carrefour', 'mercado 18,99 no crédito pelo Santander',
-      'paguei no crédito na loja do Zé 478 reais alimentação',
+      'mercado 50 reais no crédito Bradesco alimentação', 'mercado 50 reais no crédito Magalu alimentação',
+      'mercado 50 reais no crédito da Marisa alimentação', 'mercado 50 reais no crédito Americanas alimentação',
+      'mercado 50 reais no crédito Assaí alimentação', 'mercado 50 reais no crédito via CartãoFictício alimentação',
+      'mercado C6 50 reais no crédito via Itaú alimentação',
     ].entries()) {
       m = await falarComUmCartao(frase, 'nome-dito-' + n);
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
@@ -385,9 +390,11 @@ const resumo = (m) => JSON.stringify({
     m = await falar('mercado 18,99 no crédito alimentação', 'cartoes-multiplos');
     ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
       origem + ': dois cartões exigem escolha');
-    m = await falarComUmCartao('mercado 18,99 no crédito Itaú', 'sem-preposicao');
-    ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6',
-      origem + ': palavra solta depois de crédito não impede usar o único cartão');
+    m = await falarComUmCartao('mercado 18,99 no crédito Itaú', 'desconhecido-sem-preposicao');
+    ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
+      origem + ': emissor conhecido sem preposição ainda pede o cartão cadastrado');
+    m = await falarComUmCartao('mercado 18,99 no crédito via C6', 'cadastrado-via');
+    ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'c6', origem + ': aceita o cartão cadastrado citado com via');
 
     /* Lote 7.7: um milhar pronunciado por extenso tem valor inteiro. */
     for (const [n, [frase, valor]] of [
