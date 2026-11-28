@@ -11,7 +11,9 @@ const EMISSORES_DE_CARTAO = [
 const MARCADOR_CARTAO_DITO = /(?<![\p{L}\d])(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via|(?:em|no)\s+nome\s+(?:do|da|de))(?![\p{L}\d])/giu;
 const LIGACOES = new Set('o a os as um uma no na nos nas do da dos das de em pelo pela pelos pelas com banco bancos'.split(' '));
 const BANCOS = new Set(['banco', 'bancos']);
-const CONECTORES = new Set(['e', 'ou', ',']);
+/* Decisão I (28/11): além de "e", "ou" e ",", as palavras de correção ("não", "aliás",
+   "quer dizer", "ou então", "ou talvez", "ou melhor") ligam o cartão dito a outro. */
+const CONECTORES = new Set(['e', 'ou', ',', 'nao', 'alias', 'quer', 'dizer', 'entao', 'talvez', 'melhor']);
 const METADADOS = [
   'pix', 'debito', 'credito', 'cartao', 'dinheiro', 'especie', 'a vista', 'pago a vista', 'r', 'boleto',
   'parcelado', 'parcelada', 'parcelar', 'parcelei', 'parcela', 'parcelas', 'vezes', 'categoria', 'carteira', 'conta',
