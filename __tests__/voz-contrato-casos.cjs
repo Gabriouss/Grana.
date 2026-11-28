@@ -527,7 +527,7 @@ const casos = [
   ["R2","VISAC6",null,"lanche 50 reais no cartão C6 Visa ou Nubank alimentação",{"sino":"Qual cartão?"}],
   ["R2","ABC",null,"mercado no crédito C6 ou Banco ABC 50 reais alimentação",{"sino":"Qual cartão?"}],
   ["R3","ABC",null,"mercado 50 reais no crédito via C6 ou via o Banco ABC alimentação",{"sino":"Qual cartão?"}],
-  ["R3","ABC",null,"mercado 50 reais no crédito via C6 ou ABC alimentação",{"grava":true,"cartao":"c6"}],
+  ["M","ABC",null,"mercado 50 reais no crédito via C6 ou ABC alimentação",{"sino":"Qual cartão?"}], // decisão M (28/11): gravava no c6 (R3)
   ["R3","UM",null,"mercado no crédito via o Banco do Itaú 50 reais alimentação",{"sino":"Qual cartão?"}],
   ["R3","UM",null,"mercado no crédito via o Banco do Brasil 50 reais alimentação",{"sino":"Qual cartão?"}],
   ["R3","UM",null,"mercado no crédito via os bancos Itaú e Bradesco 50 reais alimentação",{"sino":"Qual cartão?"}],
@@ -632,6 +632,9 @@ const casos = [
   ["I","UM",null,"mercado no crédito C6 ou então Itaú 50 reais alimentação",{"sino":"Qual cartão?"}],
   ["I","DOIS",null,"mercado 50 reais no crédito C6 ou então Nubank alimentação",{"sino":"Qual cartão?"}],
   ["I","DOIS",null,"mercado no crédito C6, aliás, alimentação 50 reais",{"grava":true,"cartao":"c6"}],
+  ["M","ABC",null,"mercado no crédito C6 ou ABC 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["M","ABC",null,"mercado 50 reais no crédito C6 ou ABC alimentação",{"sino":"Qual cartão?"}],
+  ["M","ABC",null,"mercado 50 reais no crédito C6 e alimentação",{"grava":true,"cartao":"c6"}],
 ];
 
 module.exports = { casos, cartoes };

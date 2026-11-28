@@ -129,7 +129,11 @@ export function decidirCartaoDaFala({
         const outroCadastrado = [...alternativa.keys()].some((id) => id !== candidato.id);
         const outroEmissor = alternativa.size === 0 && iniciosAlternativa.some((inicio) =>
           BANCOS.has(trecho[inicio]?.palavra) || comecaCom(emissores, trecho, inicio));
-        if (outroCadastrado || outroEmissor) return perguntar;
+        // Decisão M (28/11): qualquer palavra do nome de outro cartão, não só o começo ("C6 ou ABC").
+        const palavraAlternativa = trecho[iniciosAlternativa[iniciosAlternativa.length - 1]]?.palavra;
+        const outroPorPalavra = !!palavraAlternativa && !LIGACOES.has(palavraAlternativa) && cartoes.some(
+          ({ cartao, nome, banco }) => cartao.id !== candidato.id && [...nome, ...banco].includes(palavraAlternativa));
+        if (outroCadastrado || outroEmissor || outroPorPalavra) return perguntar;
       }
       for (const t of trecho.slice(0, fimDoNome)) cobertos.add(t.inicio);
       escolhido = candidato;
