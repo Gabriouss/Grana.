@@ -825,7 +825,7 @@ export function guessDescFromText(text: string, type: TxType): string {
   /* 2º) "<algo> de/para <Nome>" — "Pizza para Maria", "transferiu para
      Restaurante Sabor da Terra", "2000 reais de salário". O `(?!\d)` recusa
      números logo depois do conector, para nunca capturar o próprio valor. */
-  const nomeDepois = texto.match(/\b(?:de|para)\b\s+((?!\d)(?:(?!r\s*\$)[A-ZÀ-Úa-zà-ú0-9 .]){3,40})/i);
+  const nomeDepois = texto.match(/(?<![a-zà-ÿ\d])(?:de|para)(?![a-zà-ÿ\d])\s+((?!\d)(?:(?!r\s*\$)[A-ZÀ-Úa-zà-ú0-9 .]){3,40})/i);
   if (nomeDepois) {
     const nome = limparSobra(nomeDepois[1].replace(/\s+em\s+.*$/i, ''));
     if (nome.length >= 2) return capitalizar(nome);
@@ -857,10 +857,10 @@ export function guessDescFromText(text: string, type: TxType): string {
      deixava "TV 03/12" como "TV /". Barra ligada a letra ou escrita solta pela
      pessoa ("Mercado / Padaria") não muda. */
   const semValor = texto
-    .replace(/(?:\b(?:de|por)\s+)?r\$\s*[\d.,]+/gi, ' ')
-    .replace(new RegExp(`(?:\\b(?:de|por)\\s+)?[\\d.,]+\\s*(?:${MOEDA})\\b`, 'gi'), ' ')
-    .replace(/(?:\b(?:de|por)\s+)?(?<![a-zà-ÿ\d/])\d[\d.,]*(?:\/\d[\d.,]*)+(?![a-zà-ÿ\d/])/gi, ' ')
-    .replace(/(?:\b(?:de|por)\s+)?(?<![a-zà-ÿ\d])\d[\d.,]*(?![a-zà-ÿ\d])/gi, ' ');
+    .replace(/(?:(?<![a-zà-ÿ\d])(?:de|por)\s+)?r\$\s*[\d.,]+/gi, ' ')
+    .replace(new RegExp(`(?:(?<![a-zà-ÿ\\d])(?:de|por)\\s+)?[\\d.,]+\\s*(?:${MOEDA})\\b`, 'gi'), ' ')
+    .replace(/(?:(?<![a-zà-ÿ\d])(?:de|por)\s+)?(?<![a-zà-ÿ\d/])\d[\d.,]*(?:\/\d[\d.,]*)+(?![a-zà-ÿ\d/])/gi, ' ')
+    .replace(/(?:(?<![a-zà-ÿ\d])(?:de|por)\s+)?(?<![a-zà-ÿ\d])\d[\d.,]*(?![a-zà-ÿ\d])/gi, ' ');
   const sobra = limparSobra(semValor);
   /* "Você gastou R$ 32,50 no Mercado Modelo em Alimentação" (formato de
      notificação de banco, achado G3 de 26/09/2026): a categoria citada no fim

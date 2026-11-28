@@ -9,7 +9,7 @@ const carteiras = [
 ];
 
 // Cada commit entrega uma regra. --todas executa também as linhas dos próximos commits.
-const regrasEntregues = ['R', 'E', 'F', 'V1', 'V2', 'D1', 'K1'];
+const regrasEntregues = ['R', 'E', 'F', 'V1', 'V2', 'D1', 'K1', 'T3'];
 const todas = process.argv.includes('--todas');
 const inventario = process.argv.includes('--inventario');
 
