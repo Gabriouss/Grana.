@@ -54,6 +54,25 @@ function iniciosDaReferencia(trecho: Token[], inicio = 0): number[] {
 
 type CartaoNormalizado = { cartao: CreditCard; nome: string[]; banco: string[] };
 
+/* Decisão L (28/11): "da", "do" ou "de" no meio, seguido do resto do nome, conta
+   como o nome ("C6 da empresa" = "C6 Empresa"). Devolve as palavras do nome
+   casadas e os tokens da fala que elas ocupam. */
+const LIGACOES_DO_NOME = new Set(['da', 'do', 'de']);
+function casarNome(nome: string[], trecho: Token[], inicio: number): { palavras: number; tokens: number } {
+  let palavras = 0;
+  let tokens = 0;
+  while (palavras < nome.length) {
+    const palavra = trecho[inicio + tokens]?.palavra;
+    if (palavra === nome[palavras]) { palavras++; tokens++; continue; }
+    if (palavras > 0 && LIGACOES_DO_NOME.has(palavra) && trecho[inicio + tokens + 1]?.palavra === nome[palavras]) {
+      tokens++;
+      continue;
+    }
+    break;
+  }
+  return { palavras, tokens };
+}
+
 /**
  * Casamento mais longo vence; empate pergunta. Decisão F (28/11): no empate, vale o único
  * cartão cujo nome completo é exatamente o que foi dito ("C6" com "C6" e "C6 Empresa").
@@ -64,13 +83,14 @@ function casarCartao(trecho: Token[], inicios: number[], cartoes: CartaoNormaliz
   let candidatos = new Map<string, { cartao: CreditCard; fim: number; exato: boolean }>();
   for (const inicio of inicios) {
     for (const { cartao, nome, banco } of cartoes) {
-      const cobreNome = tamanhoDoPrefixo(nome, trecho, inicio);
+      const casado = casarNome(nome, trecho, inicio);
+      const cobreNome = casado.tokens;
       const cobreBanco = tamanhoDoPrefixo(banco, trecho, inicio) === banco.length ? banco.length : 0;
       const tamanho = Math.max(cobreNome, cobreBanco);
       if (inicio + tamanho <= fimDaLigacao || tamanho < melhor) continue;
       if (tamanho > melhor) candidatos = new Map();
       melhor = tamanho;
-      const exato = cobreNome === nome.length && tamanho === nome.length;
+      const exato = casado.palavras === nome.length && tamanho === cobreNome;
       const anterior = candidatos.get(cartao.id);
       candidatos.set(cartao.id, {
         cartao, fim: Math.max(anterior?.fim ?? 0, inicio + tamanho), exato: exato || !!anterior?.exato,

@@ -205,8 +205,10 @@ type CarteiraBusca = { id: string; name: string };
 export function limparReferenciaCartao(text: string, card: CartaoBusca): string {
   const original = text.normalize('NFC');
   const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  /* Decisão L (28/11): "da/do/de" entre as palavras do nome ("C6 da empresa") é o mesmo cartão. */
   const nomes = [card.name, card.bank].filter(Boolean).sort((a, b) => b.length - a.length)
-    .map(n => norm(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    .map(n => norm(n).trim().split(/\s+/).map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('\\s+(?:(?:da|do|de)\\s+)?')).join('|');
   const re = new RegExp(`\\b(?:credito|cartao)(?:\\s+(?:de|do|da|no|na))?\\s+(?:${nomes})(?![\\p{L}\\d])`, 'gu');
   let resultado = original;
   for (const m of [...norm(original).matchAll(re)].reverse()) {

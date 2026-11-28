@@ -635,6 +635,10 @@ const casos = [
   ["M","ABC",null,"mercado no crédito C6 ou ABC 50 reais alimentação",{"sino":"Qual cartão?"}],
   ["M","ABC",null,"mercado 50 reais no crédito C6 ou ABC alimentação",{"sino":"Qual cartão?"}],
   ["M","ABC",null,"mercado 50 reais no crédito C6 e alimentação",{"grava":true,"cartao":"c6"}],
+  ["L","C6_E_EMPRESA",null,"mercado 50 reais no crédito C6 da empresa alimentação",{"grava":true,"cartao":"ec6","descricao":"Mercado"}],
+  ["L","C6_E_EMPRESA",null,"mercado no crédito C6 da empresa 50 reais alimentação",{"grava":true,"cartao":"ec6","descricao":"Mercado"}],
+  ["L","C6_E_EMPRESA",null,"mercado 50 reais no crédito C6 da padaria alimentação",{"grava":true,"cartao":"c6"}],
+  ["L","BB2",null,"mercado 50 reais no crédito do Banco do Brasil alimentação",{"grava":true,"cartao":"bb"}],
 ];
 
 module.exports = { casos, cartoes };
