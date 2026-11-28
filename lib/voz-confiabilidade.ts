@@ -218,18 +218,28 @@ export function valorSeguroParaRevisaoVoz(texto: string): number | null {
   return precisaRevisarValorVoz(texto) ? null : valorDaFalaVoz(texto);
 }
 
+/** Palavras que podem vir logo depois de "mil" numa quantia: ligação, forma de pagamento e lugar. */
+const LIGACAO_DEPOIS_DO_MIL = new Set([
+  'no', 'na', 'nos', 'nas', 'em', 'de', 'do', 'da', 'dos', 'das', 'pro', 'pra', 'para', 'pelo', 'pela', 'via', 'com',
+  'por', 'ao', 'a', 'o', 'pix', 'debito', 'credito', 'cartao', 'dinheiro', 'boleto', 'hoje', 'ontem', 'categoria', 'carteira',
+]);
+
 function temMilharPorExtenso(texto: string): boolean {
   const partes = texto.toLowerCase().split(/\bmil\b/u);
   if (partes.length !== 2) return false;
   const antes = partes[0].trimEnd();
   const depois = partes[1].trimStart().replace(/^e\s+/u, '');
-  if (/\d$/.test(antes) || /^\d/.test(depois) || /^folhas\b/u.test(depois)) return false;
+  if (/\d$/.test(antes) || /^\d/.test(depois)) return false;
   if (/^(?:reais?|pila|contos?)\b/u.test(depois)) return true;
   const ehNumeral = (palavra: string | undefined, minimo = 1) => {
     if (!palavra) return false;
     const m = normalizarTexto(palavra + ' reais').match(/^(\d+)\s+reais$/u);
     return !!m && Number(m[1]) >= minimo;
   };
+  /* Decisão do autor (achado C, 27/11/2026): "N mil <palavra>" sem reais, real, conto ou pila não comprova
+     valor ("dois mil grau", "duas mil caixas", "três mil folhas"), por regra e não por lista de nomes. */
+  const proxima = depois.match(/^\p{L}+/u)?.[0];
+  if (proxima && !ehNumeral(proxima, 1) && !LIGACAO_DEPOIS_DO_MIL.has(semAcento(proxima))) return false;
   return ehNumeral(antes.match(/\p{L}+$/u)?.[0], 2) || ehNumeral(depois.match(/^\p{L}+/u)?.[0], 1);
 }
 
@@ -276,7 +286,7 @@ export function precisaRevisarValorVoz(texto: string): boolean {
      colagem de reais e centavos teria, e fecha o risco de 14/09 junto. */
   /* Um milhar inteiramente por extenso tem escala explícita. Na forma mista
      "45 mil", a revisão já existia e é mantida. A palavra mil solta em um
-     nome ("mil folhas") não comprova valor. */
+     nome ("mil folhas", "dois mil grau") não comprova valor. */
   const temMultiplicador = /\b(?:mil|milh(?:ão|ao|ões|oes))\b/i.test(texto);
   const milharPorExtenso = temMultiplicador && numeros.length === 1 && temMilharPorExtenso(texto);
   const inteiroEmReaisCheios = (n: string) => {

@@ -399,6 +399,17 @@ const resumo = (m) => JSON.stringify({
       ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
         origem + ': mil sem numeral claro mantém a revisão (' + frase + ')');
     }
+    /* Decisão do autor (achado C, 27/11): "N mil <palavra>" sem reais, real, conto ou pila vai ao sino, por regra. */
+    for (const [n, frase] of ['loja dois mil grau no pix', 'mercado duas mil caixas no pix', 'papelaria três mil folhas no pix', 'oficina cinco mil parafusos no pix'].entries()) {
+      m = await falar(frase, 'mil-palavra' + n);
+      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Confirme o valor que ouvi',
+        origem + ': mil seguido de palavra sem moeda vai ao sino (' + frase + ')');
+    }
+    for (const [n, [frase, valor]] of [['aluguel dois mil reais no pix', 2000], ['mercado seis mil novecentos e quinze no pix', 6915], ['mercado mil e duzentos no pix', 1200]].entries()) {
+      m = await falar(frase, 'mil-valor' + n);
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor,
+        origem + ': milhar por extenso continua gravando (' + frase + ' -> ' + JSON.stringify(m.e.salvos[0]?.amount ?? m.e.revisoes[0]?.titulo) + ')');
+    }
 
     /* Lote 7.8: três casas por grupo indicam milhar, duas casas indicam centavos. */
     for (const [n, [frase, valor]] of [
