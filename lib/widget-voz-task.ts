@@ -962,14 +962,21 @@ async function processar(
   return true;
 }
 
-const EMISSORES_DE_CARTAO = [
-  'itau', 'caixa', 'bradesco', 'santander', 'banco do brasil', 'bb', 'nubank', 'nu', 'inter', 'c6', 'mercado pago',
-  'picpay', 'neon', 'next', 'original', 'pan', 'will', 'will bank', 'xp', 'btg', 'sicredi', 'sicoob', 'carrefour',
-  'renner', 'riachuelo', 'porto', 'porto seguro', 'credicard', 'ourocard', 'digio', 'agibank', 'bmg', 'banrisul',
-  'safra', 'pagbank', 'pagseguro', 'havan', 'trigg', 'bv', 'brb', 'unicred', 'cresol', 'c&a', 'cea',
-  'elo', 'visa', 'master', 'mastercard', 'amex', 'american express', 'hipercard',
-  'pernambucanas', 'atacadao', 'assai', 'magalu', 'magazine luiza', 'americanas', 'marisa',
+const EMISSORES_INEQUIVOCOS = [
+  'itau', 'bradesco', 'santander', 'nubank', 'c6', 'mercado pago', 'picpay', 'banco do brasil',
+  'sicredi', 'sicoob', 'credicard', 'ourocard', 'digio', 'agibank', 'bmg', 'banrisul',
+  'pagbank', 'pagseguro', 'hipercard', 'mastercard', 'american express', 'amex',
+  'carrefour', 'renner', 'riachuelo', 'pernambucanas', 'atacadao', 'assai',
+  'magalu', 'magazine luiza', 'americanas', 'marisa', 'havan', 'c&a', 'cea',
 ];
+
+const EMISSORES_AMBIGUOS = [
+  'caixa', 'original', 'next', 'pan', 'will', 'will bank', 'porto', 'porto seguro',
+  'nu', 'elo', 'visa', 'master', 'bb', 'xp', 'inter', 'neon', 'bv', 'brb', 'btg',
+  'safra', 'trigg', 'unicred', 'cresol',
+];
+
+const EMISSORES_DE_CARTAO = [...EMISSORES_INEQUIVOCOS, ...EMISSORES_AMBIGUOS];
 
 async function lancarNoCredito(args: {
   requestId: string;
@@ -1003,14 +1010,14 @@ async function lancarNoCredito(args: {
 
   const cartaoIdentificado = heuristics.matchCardByText(texto, cartoes);
   const textoDoCartao = heuristics.normalizarTexto(texto);
-  const marcadores = textoDoCartao.matchAll(/\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via)(?![\p{L}\d])/giu);
+  const marcadores = textoDoCartao.matchAll(/\b(cart[aã]o(?:\s+de\s+cr[eé]dito)?|cr[eé]dito|via|(?:em|no)\s+nome\s+(?:do|da|de))(?![\p{L}\d])/giu);
   const ligacaoRe = /^(?:(?:(?:em|no)\s+nome\s+(?:do|da|de)|via|pelo|pela|no|na|do|da|de|em)(?![\p{L}\d])[\s,;:-]*)+/iu;
   const metadado = /^(?:pix|d[ée]bito|cr[ée]dito|cart[aã]o|dinheiro|esp[ée]cie|[àa]\s+vista|r\$|parcelad[oa]s?|parcelar|parcelei|parcelas?|vezes|categoria|carteira|conta|recorrente|tod[oa]s?|mensalmente|hoje|ontem|amanh[ãa]|dia)(?![\p{L}\d])/iu;
   const chave = (nome: string) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^\p{L}\d&]+/gu, ' ').trim();
   const nomesDoCartao = cartaoIdentificado ? [cartaoIdentificado.name, cartaoIdentificado.bank].map(chave).filter(Boolean) : [];
   const falaChave = ` ${chave(textoDoCartao)} `;
-  if (EMISSORES_DE_CARTAO.some((emissor) => falaChave.includes(` ${emissor} `) &&
+  if (EMISSORES_INEQUIVOCOS.some((emissor) => falaChave.includes(` ${emissor} `) &&
     !nomesDoCartao.some((nome) => nome === emissor || nome.startsWith(emissor + ' ') || emissor.startsWith(nome + ' ')))) {
     return revisar('Qual cartão?');
   }
@@ -1020,7 +1027,7 @@ async function lancarNoCredito(args: {
     const complemento = resto.slice(ligacao?.[0].length ?? 0);
     if (!/^\p{L}/u.test(complemento) || metadado.test(complemento)) continue;
     const nomeDito = chave(complemento) + ' ';
-    const formaExplicita = /^(?:cart|via\b)/iu.test(marcador[1]) || /\b(?:via|nome)\b/iu.test(ligacao?.[0] ?? '');
+    const formaExplicita = /^(?:cart|via\b|(?:em|no)\s+nome\b)/iu.test(marcador[1]) || /\b(?:via|nome)\b/iu.test(ligacao?.[0] ?? '');
     const emissorDito = EMISSORES_DE_CARTAO.some((emissor) => nomeDito.startsWith(emissor + ' '));
     if ((formaExplicita || emissorDito) && !nomesDoCartao.some((nome) => nomeDito.startsWith(nome + ' '))) {
       return revisar('Qual cartão?');
