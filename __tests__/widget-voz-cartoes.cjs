@@ -112,7 +112,7 @@ function carregar(arquivo) {
 }
 carregar('lib/widget-voz-task.ts');
 (async () => {
-  cards = [{ id: 'c6', name: 'QA C6', wallet_id: 'wallet' }, { id: 'nubank', name: 'QA Nubank', wallet_id: 'wallet' }];
+  cards = [{ id: 'c6', name: 'QA C6', bank: 'C6', wallet_id: 'wallet' }, { id: 'nubank', name: 'QA Nubank', bank: 'Nubank', wallet_id: 'wallet' }];
   await task({ caminho: '/qa.m4a', requestId: '1' });
   assert.equal(saved.length, 0); assert.deepEqual(revisions, ['Qual cartão?']);
   const caixa = carregar('lib/avisos-banco/caixa-voz.ts');
@@ -139,5 +139,11 @@ carregar('lib/widget-voz-task.ts');
   assert.deepEqual(pending.map((item) => item.requestId), ['4', 'app-sem-permissao', '5']);
   assert.equal(pending[pending.length - 1].userId, 'qa-user');
   assert.equal(cleaned, 3, 'áudio offline fica preservado para a fila');
+  /* Cliente antigo / cache sem `bank`: o comparador não estoura. */
+  deps['./voz'].transcreverAudio = async () => ({ ok: true, transcript: 'mercado 32 no crédito' });
+  cards = [{ id: 'legado', name: 'QA Legado', wallet_id: 'wallet' }];
+  matched = cards[0];
+  await task({ caminho: '/qa-legado.m4a', requestId: '6' });
+  assert.equal(saved[2].card_id, 'legado');
   console.log('OK tarefa real: cartão ambíguo vai à revisão; cartão citado é usado; único cartão funciona; sem notificação não grava; áudio offline fica na fila; erros não apagam o áudio pendente.');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
