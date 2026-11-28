@@ -625,7 +625,7 @@ if (require.main === module) (async () => {
       ['recebi 1500 de freela', 1500, 'in'],
       ['mercado 1000 no pix alimentação', 1000, 'out'],
       ['mercado 2997 no pix alimentação', 29.97, 'out'],
-      ['mercado 100 no pix alimentação', 1, 'out'],
+      ['mercado 100 no pix alimentação', 100, 'out'], // decisão H (28/11): era 1
     ].entries()) {
       m = await falar(frase, 'inteiro-redondo' + n);
       ok(m.e.salvos.length === 1 && m.e.salvos[0].amount === valor && m.e.salvos[0].type === tipo,
