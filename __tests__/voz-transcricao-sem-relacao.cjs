@@ -431,9 +431,10 @@ if (require.main === module) (async () => {
       'uber 30 reais via app no crédito Nubank',
       'comprei via site 100 reais no crédito Nubank lazer',
     ].entries()) {
+      /* Decisão E do autor (28/11): "via app"/"via site" não contradiz o cartão dito. */
       m = await falar(frase, 'marcador-forte-desconhecido-' + n);
-      ok(m.e.salvos.length === 0 && m.e.revisoes[0]?.titulo === 'Qual cartão?',
-        origem + ': outro marcador forte continua sem cartão confirmado (' + frase + ')');
+      ok(m.e.salvos.length === 1 && m.e.salvos[0].card_id === 'nu' && m.e.revisoes.length === 0,
+        origem + ': via comum não contradiz o cartão dito (' + frase + ')');
     }
     const cartoesCarrefourENubank = [
       { id: 'car', name: 'Carrefour', bank: 'Carrefour', wallet_id: 'w' },

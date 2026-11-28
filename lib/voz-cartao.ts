@@ -52,27 +52,33 @@ function iniciosDaReferencia(trecho: Token[], inicio = 0): number[] {
 
 type CartaoNormalizado = { cartao: CreditCard; nome: string[]; banco: string[] };
 
+/**
+ * Casamento mais longo vence; empate pergunta. Decisão F (28/11): no empate, vale o único
+ * cartão cujo nome completo é exatamente o que foi dito ("C6" com "C6" e "C6 Empresa").
+ */
 function casarCartao(trecho: Token[], inicios: number[], cartoes: CartaoNormalizado[]) {
   const fimDaLigacao = inicios[inicios.length - 1];
   let melhor = 0;
-  let fimDoNome = 0;
-  const candidatos = new Map<string, CreditCard>();
+  let candidatos = new Map<string, { cartao: CreditCard; fim: number; exato: boolean }>();
   for (const inicio of inicios) {
     for (const { cartao, nome, banco } of cartoes) {
       const cobreNome = tamanhoDoPrefixo(nome, trecho, inicio);
       const cobreBanco = tamanhoDoPrefixo(banco, trecho, inicio) === banco.length ? banco.length : 0;
       const tamanho = Math.max(cobreNome, cobreBanco);
       if (inicio + tamanho <= fimDaLigacao || tamanho < melhor) continue;
-      if (tamanho > melhor) {
-        candidatos.clear();
-        fimDoNome = inicio + tamanho;
-      }
+      if (tamanho > melhor) candidatos = new Map();
       melhor = tamanho;
-      fimDoNome = Math.max(fimDoNome, inicio + tamanho);
-      candidatos.set(cartao.id, cartao);
+      const exato = cobreNome === nome.length && tamanho === nome.length;
+      const anterior = candidatos.get(cartao.id);
+      candidatos.set(cartao.id, {
+        cartao, fim: Math.max(anterior?.fim ?? 0, inicio + tamanho), exato: exato || !!anterior?.exato,
+      });
     }
   }
-  return { candidatos, fimDoNome };
+  const exatos = [...candidatos.values()].filter((c) => c.exato);
+  if (candidatos.size > 1 && exatos.length === 1) candidatos = new Map([[exatos[0].cartao.id, exatos[0]]]);
+  const fimDoNome = Math.max(0, ...[...candidatos.values()].map((c) => c.fim));
+  return { candidatos: new Map([...candidatos].map(([id, c]) => [id, c.cartao])), fimDoNome };
 }
 
 const perguntar = { cartao: null, titulo: 'Qual cartão?' } as const;
@@ -96,6 +102,8 @@ export function decidirCartaoDaFala({
   const marcadores = [...texto.matchAll(MARCADOR_CARTAO_DITO)];
   const cobertos = new Set<number>();
   let escolhido: CreditCard | null = null;
+  // Decisão E (28/11): "via X" / "no nome de X" com X comum só contradiz se nenhum cartão foi dito.
+  let referenciaSemCartao = false;
 
   for (const [i, marcador] of marcadores.entries()) {
     const fimDoMarcador = marcador.index + marcador[0].length;
@@ -129,11 +137,16 @@ export function decidirCartaoDaFala({
     const temMetadado = inicios.some((inicio) => /^\d/u.test(trecho[inicio]?.palavra ?? '') ||
       comecaCom(termosDeMetadados, trecho, inicio));
     if (temMetadado) continue;
+    if (inicios.some((inicio) => BANCOS.has(trecho[inicio]?.palavra) || comecaCom(emissores, trecho, inicio))) {
+      return perguntar;
+    }
     const palavra = trecho[inicios[inicios.length - 1]]?.palavra;
-    const forte = semAcento(marcador[1]) !== 'credito';
-    if ((forte && palavra) || inicios.some((inicio) =>
-      BANCOS.has(trecho[inicio]?.palavra) || comecaCom(emissores, trecho, inicio))) return perguntar;
+    const tipo = semAcento(marcador[1]);
+    if (!palavra || tipo === 'credito') continue;
+    if (tipo === 'via' || tipo.includes('nome')) referenciaSemCartao = true;
+    else return perguntar;
   }
+  if (referenciaSemCartao && !escolhido) return perguntar;
 
   if (valor && tokens.some((token, i) => token.inicio >= valor.fim && !cobertos.has(token.inicio) &&
     comecaCom(emissores, tokens, i))) return perguntar;

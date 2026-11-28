@@ -1,5 +1,5 @@
 // Tabela [regra, cadastro, data da captura, fala, desfecho].
-const cartoes = {"DMP":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"mp","name":"Mercado Pago","bank":"Mercado Pago","wallet_id":"w"}],"NUBANK":[{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"BB2":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"bb","name":"Banco do Brasil","bank":"Banco do Brasil","wallet_id":"w"}],"VISAC6":[{"id":"vis","name":"C6 Visa Internacional","bank":"C6","wallet_id":"w"},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"RME":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"bb","name":"Ourocard","bank":"Banco do Brasil","wallet_id":"w"}],"NUVISA":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"num","name":"Nubank Mastercard","bank":"Nubank","wallet_id":"w"}],"ABC":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"abc","name":"Banco ABC","bank":"Banco ABC","wallet_id":"w"}],"DOIS":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"UM":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"}],"MP":[{"id":"mp","name":"Mercado Pago","bank":"Mercado Pago","wallet_id":"w"}],"VIAG":[{"id":"vp","name":"Viagens Platinum","bank":"C6","wallet_id":"w"}],"INTER":[{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"w"}],"BRAD":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"brad","name":"Bradesco","bank":"Bradesco","wallet_id":"w"}],"CARREF":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"carref","name":"Carrefour","bank":"Carrefour","wallet_id":"w"}],"CASA2":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"casa","name":"Casa","bank":"Itaú","wallet_id":"w"}],"VIAG2":[{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"},{"id":"vp","name":"Viagens Platinum","bank":"C6","wallet_id":"w"}],"CASA":[{"id":"casa","name":"Casa","bank":"Itaú","wallet_id":"w"}],"UM_INTER":[{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"w"}],"NENHUM":[],"OUTRA":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"casa"}],"50k":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w","closing_day":10},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w","closing_day":3},{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"casa","closing_day":25}],"PREFIXO_ALTERNATIVO":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"vp","name":"Viagens Platinum","bank":"Caixa","wallet_id":"w"}],"BANCO_ABC":[{"id":"abc","name":"Banco ABC","bank":"ABC","wallet_id":"w"}]};
+const cartoes = {"DMP":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"mp","name":"Mercado Pago","bank":"Mercado Pago","wallet_id":"w"}],"NUBANK":[{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"BB2":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"bb","name":"Banco do Brasil","bank":"Banco do Brasil","wallet_id":"w"}],"VISAC6":[{"id":"vis","name":"C6 Visa Internacional","bank":"C6","wallet_id":"w"},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"RME":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"bb","name":"Ourocard","bank":"Banco do Brasil","wallet_id":"w"}],"NUVISA":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"num","name":"Nubank Mastercard","bank":"Nubank","wallet_id":"w"}],"ABC":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"abc","name":"Banco ABC","bank":"Banco ABC","wallet_id":"w"}],"DOIS":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"UM":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"}],"MP":[{"id":"mp","name":"Mercado Pago","bank":"Mercado Pago","wallet_id":"w"}],"VIAG":[{"id":"vp","name":"Viagens Platinum","bank":"C6","wallet_id":"w"}],"INTER":[{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"w"}],"BRAD":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"brad","name":"Bradesco","bank":"Bradesco","wallet_id":"w"}],"CARREF":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"carref","name":"Carrefour","bank":"Carrefour","wallet_id":"w"}],"CASA2":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"casa","name":"Casa","bank":"Itaú","wallet_id":"w"}],"VIAG2":[{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"},{"id":"vp","name":"Viagens Platinum","bank":"C6","wallet_id":"w"}],"CASA":[{"id":"casa","name":"Casa","bank":"Itaú","wallet_id":"w"}],"UM_INTER":[{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"w"}],"NENHUM":[],"OUTRA":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"casa"}],"50k":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w","closing_day":10},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w","closing_day":3},{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"casa","closing_day":25}],"PREFIXO_ALTERNATIVO":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"vp","name":"Viagens Platinum","bank":"Caixa","wallet_id":"w"}],"BANCO_ABC":[{"id":"abc","name":"Banco ABC","bank":"ABC","wallet_id":"w"}],"C6_E_EMPRESA":[{"id":"c6","name":"C6","bank":"C6","wallet_id":"w"},{"id":"ec6","name":"C6 Empresa","bank":"C6","wallet_id":"w"}],"C6_PESSOAL_EMPRESA":[{"id":"pc6","name":"C6 Pessoal","bank":"C6","wallet_id":"w"},{"id":"ec6","name":"C6 Empresa","bank":"C6","wallet_id":"w"}]};
 
 const casos = [
   // lynx-original
@@ -192,7 +192,7 @@ const casos = [
   ["R8","DOIS",null,"mercado 50 reais no crédito Nubank alimentação",{"grava":true,"cartao":"nu"}],
   ["R6","DOIS",null,"compras no Carrefour 50 reais no crédito Nubank",{"grava":true,"cartao":"nu"}],
   ["R5","DOIS",null,"mercado 50 reais no crédito alimentação",{"sino":"Qual cartão?"}],
-  ["R3","DOIS",null,"uber 30 reais via app no crédito Nubank",{"sino":"Qual cartão?"}],
+  ["E","DOIS",null,"uber 30 reais via app no crédito Nubank",{"grava":true,"cartao":"nu"}],
   ["R8","UM",null,"caixa de som 150 reais no crédito lazer",{"grava":true,"cartao":"c6"}],
   ["R8","UM",null,"tênis original 300 reais no crédito lazer",{"grava":true,"cartao":"c6"}],
   ["R6","UM",null,"blusa na Renner 120 reais no crédito lazer",{"grava":true,"cartao":"c6"}],
@@ -208,7 +208,7 @@ const casos = [
   ["R6","DOIS",null,"compras no Carrefour 50 reais no crédito Nubank alimentação",{"grava":true,"cartao":"nu"}],
   ["R8","DOIS",null,"Riachuelo 100 reais no crédito Nubank lazer",{"grava":true,"cartao":"nu"}],
   ["R3","UM",null,"comprei via site 100 reais no crédito lazer",{"sino":"Qual cartão?"}],
-  ["R3","DOIS",null,"comprei via site 100 reais no crédito Nubank lazer",{"sino":"Qual cartão?"}],
+  ["E","DOIS",null,"comprei via site 100 reais no crédito Nubank lazer",{"grava":true,"cartao":"nu"}],
   ["R6","CASA",null,"material pra casa 80 reais no crédito lazer",{"grava":true,"cartao":"casa"}],
   ["R6","CASA",null,"material pra casa 80 reais no crédito Nubank lazer",{"sino":"Qual cartão?"}],
   ["R3","MP",null,"mercado 50 reais no crédito em nome do Itaú alimentação",{"sino":"Qual cartão?"}],
@@ -293,7 +293,7 @@ const casos = [
   ["R5","UM",null,"mercado 50 reais no crédito C6, Itaú alimentação",{"sino":"Qual cartão?"}],
   ["R6","DOIS",null,"compras no Carrefour 50 reais no crédito Nubank alimentação",{"grava":true,"cartao":"nu"}],
   ["R8","DOIS",null,"compras no Nubank 50 reais no crédito C6 alimentação",{"grava":true,"cartao":"c6"}],
-  ["R3","DOIS",null,"uber 30 reais via app no crédito Nubank transporte",{"sino":"Qual cartão?"}],
+  ["E","DOIS",null,"uber 30 reais via app no crédito Nubank transporte",{"grava":true,"cartao":"nu"}],
   ["R3","DOIS",null,"uber 30 reais via Nubank no crédito transporte",{"grava":true,"cartao":"nu"}],
   ["R3","DOIS",null,"mercado 50 reais no crédito via Nubank alimentação",{"grava":true,"cartao":"nu"}],
   ["R6","BRAD",null,"lanche no Bradesco 30 reais no crédito alimentação",{"sino":"Qual cartão?"}],
@@ -426,8 +426,8 @@ const casos = [
   ["D1","UM",null,"tv 3000 reais no crédito C6 em 10 parcelas todo dia 15 lazer",{"sino":"Confirme o valor que ouvi"}],
   ["R3","UM",null,"pagamento via o Itaú 50 reais no crédito alimentação",{"sino":"Qual cartão?"}],
   ["R3","UM",null,"pagamento em nome de a Caixa 50 reais no crédito alimentação",{"sino":"Qual cartão?"}],
-  ["R3","DOIS",null,"lanche 40 reais via iFood no crédito C6 alimentação",{"sino":"Qual cartão?"}],
-  ["R3","DOIS",null,"lanche 40 reais no crédito C6 via iFood alimentação",{"sino":"Qual cartão?"}],
+  ["E","DOIS",null,"lanche 40 reais via iFood no crédito C6 alimentação",{"grava":true,"cartao":"c6"}],
+  ["E","DOIS",null,"lanche 40 reais no crédito C6 via iFood alimentação",{"grava":true,"cartao":"c6"}],
   ["R3","VIAG2",null,"mercado 50 reais no cartão Viagens alimentação",{"grava":true,"cartao":"vp"}],
   ["R3","BB2",null,"mercado 50 reais no cartão do banco Banco do Brasil alimentação",{"grava":true,"cartao":"bb"}],
   ["R3","BB2",null,"mercado 50 reais no cartão Banco do Brasil alimentação",{"grava":true,"cartao":"bb"}],
@@ -604,6 +604,11 @@ const casos = [
   ["K1","UM",null,"ganhei 32 reais no pix salário",{"grava":true,"tipo":"in"}],
   ["R2","PREFIXO_ALTERNATIVO",null,"mercado 50 reais no crédito C6 ou Viagens alimentação",{"sino":"Qual cartão?"}],
   ["R4","BANCO_ABC",null,"mercado no crédito banco Itaú 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["E","UM",null,"presente 50 reais no crédito C6 no nome da Maria",{"grava":true,"cartao":"c6"}],
+  ["E","DOIS",null,"lanche 40 reais no crédito C6 via Nubank alimentação",{"sino":"Qual cartão?"}],
+  ["F","C6_E_EMPRESA",null,"mercado 50 reais no crédito C6 alimentação",{"grava":true,"cartao":"c6"}],
+  ["F","C6_E_EMPRESA",null,"mercado 50 reais no crédito C6 Empresa alimentação",{"grava":true,"cartao":"ec6"}],
+  ["F","C6_PESSOAL_EMPRESA",null,"mercado 50 reais no crédito C6 alimentação",{"sino":"Qual cartão?"}],
 ];
 
 module.exports = { casos, cartoes };
