@@ -771,7 +771,10 @@ async function processar(
   }
   contexto.transcricao = original;
   // A forma curta "cartão C6" preserva a intenção da heurística existente.
-  let texto = original.replace(/\bcart[aã]o\b/giu, 'no cartão');
+  /* P3-5 (28/11): só quando não há preposição antes; "no cartão C6" virava
+     "no no cartão C6", e a descrição ficava "Mercado no". */
+  let texto = original.replace(
+    /(?<!(?:^|[\s,])(?:no|na|pelo|pela|do|da|de|o|um|com|meu|seu)\s+)(?<![\p{L}\d])cart[aã]o(?![\p{L}\d])/giu, 'no cartão');
   // Em "estorno no Nubank", "no Nubank estorno" ou "estorno do Nubank", o cartão identifica crédito.
   /* Pelo radical, toda a família: estorno, estornou, estornaram, estornando, reembolsou, devolveu... (achado A
      do Lynx, 27/11). Com o cartão como sujeito ("Nubank me estornou 73"), também é dinheiro voltando ao cartão. */

@@ -642,6 +642,13 @@ const casos = [
   ["J","NU_DUAS_CARTEIRAS",null,"mercado 50 reais no crédito Nubank na carteira Casa alimentação",{"grava":true,"cartao":"nucasa","carteira":"casa"}],
   ["J","NU_DUAS_CARTEIRAS",null,"mercado 50 reais no crédito Nubank na carteira Pessoal alimentação",{"grava":true,"cartao":"nuw","carteira":"w"}],
   ["J","NU_DUAS_CARTEIRAS",null,"mercado 50 reais no crédito Nubank alimentação",{"sino":"Qual cartão?"}],
+  ["P3-2","NENHUM",null,"mercado 50 reais no crédito no Itaú alimentação",{"sino":"Nenhum cartão cadastrado"}],
+  ["P3-2","NENHUM",null,"mercado 50 reais no crédito Nubank alimentação",{"sino":"Nenhum cartão cadastrado"}],
+  ["P3-5","UM",null,"plano de saúde 300 reais no pix saúde",{"grava":true,"descricao":"Plano de saúde"}],
+  ["P3-5","UM",null,"pão de açúcar 80 reais no pix alimentação",{"grava":true,"descricao":"Açúcar"}],
+  ["P3-5","UM",null,"tipo de pão 10 reais no pix alimentação",{"grava":true,"descricao":"Pão"}],
+  ["P3-5","DMP",null,"mercado 50 reais no cartão C6 Bank alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
+  ["P3-5","DMP",null,"mercado 50 reais no cartão do C6 alimentação",{"grava":true,"cartao":"c6","descricao":"Mercado"}],
 ];
 
 module.exports = { casos, cartoes };
