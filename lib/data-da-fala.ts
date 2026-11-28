@@ -143,32 +143,29 @@ const DIA_DA_SERIE_MENSAL = new RegExp(
   'giu',
 );
 
-/** O dia N de "todo mês dia N" ou "todo dia N" (1 a 31), ou nulo: é o dia em que a série nasce e se repete
-    (decisão do autor, 27/11/2026). */
+const INICIO_EXPLICITO_DA_SERIE = /\b(?:(?:come[cç](?:a|ando|ar)|inici(?:a|ando|ar))\s+(?:em|no|na|dia)|a\s+partir\s+(?:de|do|da))\b/iu;
+
+/** Dia da série ou indicação de que a data de início precisa ser confirmada. */
 export function diaDaSerieMensal(texto: string): number | 'ambigua' | null {
+  let diaDaSerie: number | null = null;
   for (const m of texto.matchAll(DIA_DA_SERIE_MENSAL)) {
-    if (m[2]) return 'ambigua';
     const dia = numero(m[1].toLowerCase());
-    if (dia >= 1 && dia <= 31) return dia;
+    if (m[2] || !(dia >= 1 && dia <= 31) || (diaDaSerie !== null && dia !== diaDaSerie)) return 'ambigua';
+    diaDaSerie = dia;
   }
-  return null;
+  return diaDaSerie !== null && INICIO_EXPLICITO_DA_SERIE.test(texto) ? 'ambigua' : diaDaSerie;
 }
 
 /** Dá à forma curta o mesmo significado antes da interpretação dos campos. */
 export function normalizarDiaDaSerieMensal(texto: string): string {
-  return texto.replace(DIA_DA_SERIE_MENSAL, (trecho, dia: string) => {
-    const diaDoMes = numero(dia.toLowerCase());
-    if (!(diaDoMes >= 1 && diaDoMes <= 31)) return trecho;
+  return texto.replace(DIA_DA_SERIE_MENSAL, (trecho) => {
     return trecho.replace(/^(tod[oa]s?\s+)(?=(?:no\s+)?dia\b)/iu, '$1mês ');
   });
 }
 
 /** A data da série fica fora da leitura da quantia. */
 export function textoSemDiaDaSerie(texto: string): string {
-  return texto.replace(DIA_DA_SERIE_MENSAL, (trecho, dia: string) => {
-    const diaDoMes = numero(dia.toLowerCase());
-    return diaDoMes >= 1 && diaDoMes <= 31 ? ' ' : trecho;
-  });
+  return texto.replace(DIA_DA_SERIE_MENSAL, ' ');
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
