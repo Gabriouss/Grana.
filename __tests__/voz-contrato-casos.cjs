@@ -623,6 +623,15 @@ const casos = [
   ["V2b","UM",null,"zentos reais no pix alimentação",{"sino":"Não encontrei o valor"}],
   ["V2b","UM",null,"setecentos reais e noventa e três centavos alimentação no pix",{"grava":true,"valor":700.93}],
   ["V2b","UM",null,"dez reais no pix alimentação",{"grava":true,"valor":10}],
+  ["I","DOIS",null,"mercado no crédito C6, não, Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["I","DOIS",null,"mercado no crédito C6 não Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["I","DOIS",null,"mercado no crédito C6 ou então Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["I","DOIS",null,"mercado no crédito C6 ou talvez no Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["I","DOIS",null,"mercado no crédito C6 aliás Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["I","DOIS",null,"mercado no crédito C6 quer dizer Nubank 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["I","UM",null,"mercado no crédito C6 ou então Itaú 50 reais alimentação",{"sino":"Qual cartão?"}],
+  ["I","DOIS",null,"mercado 50 reais no crédito C6 ou então Nubank alimentação",{"sino":"Qual cartão?"}],
+  ["I","DOIS",null,"mercado no crédito C6, aliás, alimentação 50 reais",{"grava":true,"cartao":"c6"}],
 ];
 
 module.exports = { casos, cartoes };
