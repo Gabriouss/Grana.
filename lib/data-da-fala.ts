@@ -403,12 +403,14 @@ export function dataDaFala(texto: string, { referencia, aproximada = false }: Op
   }
   textoSemData = textoSemData.replace(/\s+([,.;!?])/g, '$1').replace(/^[\s,;]+|[\s,;]+$/g, '').replace(/\s{2,}/g, ' ').replace(/,\s*,/g, ',');
 
+  /* D1 (28/11): basta uma expressão contraditória para a revisão levar a marca,
+     e quem chama dá prioridade à dúvida de valor. O título da data não muda. */
+  const contraditoria = achados.some((x) => x.problema === 'contraditoria');
   const revisar = (titulo: RevisaoDaDataDaFala['titulo'], dica: string | null, proposta: string | null) =>
-    ({ data: referencia, textoSemData, dita: true, revisao: { titulo, dica, proposta } });
+    ({ data: referencia, textoSemData, dita: true, revisao: { titulo, dica, proposta, ...(contraditoria ? { contraditoria: true as const } : {}) } });
 
   if (achados.every((x) => x.problema === 'contraditoria')) {
-    const resultado = revisar('Confirme a data', 'A data da fala não ficou clara. Escolha a data.', null);
-    return { ...resultado, revisao: { ...resultado.revisao, contraditoria: true } };
+    return revisar('Confirme a data', 'A data da fala não ficou clara. Escolha a data.', null);
   }
   const datas = new Set(achados.map((a) => a.data));
   if (achados.length > 1 && (datas.size > 1 || datas.has(null))) {
