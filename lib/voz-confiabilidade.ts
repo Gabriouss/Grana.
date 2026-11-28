@@ -1,6 +1,7 @@
 import {
   CATEGORIES,
   CATEGORY_KEYWORDS,
+  NUMERO_POR_EXTENSO,
   descricaoDoLancamento,
   guessAmountFromText,
   guessCategoryFromText,
@@ -279,8 +280,20 @@ function temMilharPorExtenso(texto: string): boolean {
   return ehNumeral(antes.match(/\p{L}+$/u)?.[0], 2) || ehNumeral(depois.match(/^\p{L}+/u)?.[0], 1);
 }
 
+const numeraisPorExtenso = new Set(Object.keys(NUMERO_POR_EXTENSO).map(semAcento));
+
+function comecaComNumeralPartido(texto: string): boolean {
+  const inicio = texto.match(/^\s*(?:(e)|(\p{L}+)\s+e)\s+([\p{L}\d]+)(?![\p{L}\d])/iu);
+  if (!inicio || !(/^\d+$/u.test(inicio[3]) || numeraisPorExtenso.has(semAcento(inicio[3])))) return false;
+  if (inicio[1]) return true;
+  const pedaco = semAcento(inicio[2]);
+  return pedaco.length >= 2 && !numeraisPorExtenso.has(pedaco) &&
+    [...numeraisPorExtenso].some((numeral) => numeral.endsWith(pedaco));
+}
+
 /** Não repara dígitos por palpite: separador perdido exige confirmação. */
 export function precisaRevisarValorVoz(texto: string): boolean {
+  if (comecaComNumeralPartido(texto)) return true;
   if (/\bn[ãa]o\s+(?:(?:quero|deve|[ée]|para|pra|que|seja)\s+)*(?:lan[cç](?:ar|a|e)|registr(?:ar|a|e)|salv(?:ar|a|e))\b/i.test(texto)) return true;
   texto = lerCentavosColadosVoz(texto);
   const t = normalizarTexto(texto);

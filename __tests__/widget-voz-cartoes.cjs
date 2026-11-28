@@ -79,7 +79,7 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/voz-confiabilidade.ts
 }).outputText, {
   exports: confiabilidadeReal,
   require: (id) => id === './heuristics'
-    ? { ...deps['./heuristics'], CATEGORY_KEYWORDS: heuristicaReal.CATEGORY_KEYWORDS, guessAmountFromText: heuristicaReal.guessAmountFromText }
+    ? { ...deps['./heuristics'], CATEGORY_KEYWORDS: heuristicaReal.CATEGORY_KEYWORDS, NUMERO_POR_EXTENSO: heuristicaReal.NUMERO_POR_EXTENSO, guessAmountFromText: heuristicaReal.guessAmountFromText }
     : (() => { throw new Error(`import not stubbed in voice reliability: ${id}`); })(),
 });
 deps['./voz-confiabilidade'].transcricaoServeParaRevisaoVoz = confiabilidadeReal.transcricaoServeParaRevisaoVoz;
