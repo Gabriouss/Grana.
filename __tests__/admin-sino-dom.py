@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'tools/admin-local/web'
-OUT = Path('E:/Grana-temporarios/2026-10-16-qa-local-admin/forge')
+OUT = Path('E:/Grana/temporarios/2026-10-16-qa-local-admin/forge')
 OUT.mkdir(parents=True, exist_ok=True)
 
 with sync_playwright() as p:

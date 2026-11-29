@@ -34,7 +34,7 @@ do projeto discordarem, vale a regra, e esta skill é corrigida no mesmo commit.
 python -I .claude/skills/leis-de-ui/scripts/medir.py <url> [--larguras 390x844,360x640,768x1024,1440x900] [--saida <pasta>]
 ```
 
-Saída padrão: `E:\Grana-temporarios\leis-de-ui\<data-hora>-<alvo>\` com `medidas.json` e um print por altura de tela
+Saída padrão: `E:\Grana\temporarios\leis-de-ui\<data-hora>-<alvo>\` com `medidas.json` e um print por altura de tela
 (`<largura>-NN.png`, mais `<largura>-00-chegada.png` com o que a pessoa vê ao chegar). O resumo no terminal é uma linha
 por largura; o detalhe fica no JSON. O que ele mede:
 

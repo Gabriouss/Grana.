@@ -4,7 +4,7 @@ python render.py video [fps_captura] -> saida/video-sem-audio.mp4 (60 fps, mistu
 """
 import sys, subprocess, pathlib
 from playwright.sync_api import sync_playwright
-B = pathlib.Path(r'E:/Grana-temporarios/reels-fatura-v3')
+B = pathlib.Path(r'E:/Grana/temporarios/reels-fatura-v3')
 URL = 'http://127.0.0.1:8765/projeto/index.html'
 DUR = 19.75
 mode = sys.argv[1]

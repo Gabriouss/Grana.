@@ -35,7 +35,7 @@ código."
   anterior deixou a tela vazia (fundo petróleo, sem nada) até um
   `am force-stop` e novo `abrir dev`: registrado como contorno, não como
   achado do app.
-- **Prints** em `E:\Grana-temporarios\2026-09-22-QA\` (prefixo `q`), fora do
+- **Prints** em `E:\Grana\temporarios\2026-09-22-QA\` (prefixo `q`), fora do
   repositório e do vault.
 - **Gravidade.** P0 impede a tarefa. P1 dificulta muito ou quebra padrão da
   plataforma. P2 incomoda, com contorno. P3 acabamento.

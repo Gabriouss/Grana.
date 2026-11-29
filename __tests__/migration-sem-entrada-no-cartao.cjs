@@ -5,7 +5,7 @@
  *
  * A migration `20260926130000_transactions_sem_entrada_no_cartao.sql` foi
  * EXECUTADA num Postgres embutido fora do repositório
- * (E:\Grana-temporarios\credito-ciclo\pglite\teste-entrada-no-cartao.mjs,
+ * (E:\Grana\temporarios\credito-ciclo\pglite\teste-entrada-no-cartao.mjs,
  * 11/11): entrada com `card_id` ou `payment_method = 'credit'` é recusada
  * com 23514, compra no cartão e entrada comum continuam, e com dado inválido
  * já gravado a migration falha em vez de apagar. Aqui ficam as guardas de

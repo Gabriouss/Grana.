@@ -16,7 +16,7 @@ data: 2026-09-23
 
 > [!tip] Onde está cada coisa, vista da M2
 > - **Notas:** todas as deste consolidado estão no vault (Drive, `H:` na M2).
-> - **Prints e scripts da auditoria:** copiados em 23/09 para `<letra>:\Meu Drive\Grana - Auditorias (fora do vault)\` (`2026-09-22-QA`, 180 arquivos; `2026-09-22-assinatura`; `scripts-da-pausa`). As notas citam o caminho original `E:\Grana-temporarios\...` da M1: troque pelo desta pasta. Só dado AUDIT da conta de teste; conferido sem credencial.
+> - **Prints e scripts da auditoria:** copiados em 23/09 para `<letra>:\Meu Drive\Grana - Auditorias (fora do vault)\` (`2026-09-22-QA`, 180 arquivos; `2026-09-22-assinatura`; `scripts-da-pausa`). As notas citam o caminho original `E:\Grana\temporarios\...` da M1: troque pelo desta pasta. Só dado AUDIT da conta de teste; conferido sem credencial.
 > - **Código e `context.md`:** GitHub, `origin/main` em `96e6f08` (`git pull`).
 
 ## O pedido, como chegou
@@ -56,7 +56,7 @@ do canvas, que pela regra 19 só encaminha e coordena):
   deploy ou escrita em produção; evidência com arquivo:linha; comprovado
   separado de hipótese; nota própria por agente; skills da biblioteca como
   apoio ativo.
-- **Gatilho de 90%.** Scripts em `E:\Grana-temporarios\` (fora do repo):
+- **Gatilho de 90%.** Scripts em `E:\Grana\temporarios\` (fora do repo):
   `limites.sh` lê o `used_percent` da janela de 5 h nos logs do Codex
   (`~/.codex/sessions/.../*.jsonl`) e procura o aviso de limite nos terminais
   Claude; `vigia-90.sh` dispara `pausar-todos.sh` (ESC + instrução de salvar o

@@ -52,8 +52,8 @@ function desafios() {
 
 const O = { r: -1080, R: 430, s: 1, o: 1 };
 montar({
-  dur: 20.2, voz: 'E:/Grana-temporarios/2026-10-24-tino-videos/trabalho/narracoes/v3-narracao-final.wav',
-  trilha: { arquivo: 'E:/Grana-temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/v3-trilha.wav', inicio: .511 },
+  dur: 20.2, voz: 'E:/Grana/temporarios/2026-10-24-tino-videos/trabalho/narracoes/v3-narracao-final.wav',
+  trilha: { arquivo: 'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/v3-trilha.wav', inicio: .511 },
   G, FIM: { g4: 4.9, g7: 9.95, g9: 13.05, g11: 16.2 }, estilos: { vira },
   imp: [[.02, 12], [1.7, 10], [5.02, 16], [13.2, 14], [16.68, 16]],
   flash: [[0, .6, .3], [5.02, .45, .3], [13.24, .45, .3], [17.02, .35, .4]],

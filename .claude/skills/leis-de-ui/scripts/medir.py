@@ -213,7 +213,7 @@ def main():
     a = ap.parse_args()
 
     slug = urlparse(a.url).netloc.replace('.', '-') + urlparse(a.url).path.replace('/', '-').rstrip('-')
-    saida = a.saida or os.path.join('E:/Grana-temporarios/leis-de-ui', datetime.now().strftime('%Y-%m-%d-%H%M') + '-' + slug)
+    saida = a.saida or os.path.join('E:/Grana/temporarios/leis-de-ui', datetime.now().strftime('%Y-%m-%d-%H%M') + '-' + slug)
     os.makedirs(saida, exist_ok=True)
     resultado = {'url': a.url, 'quando': datetime.now().isoformat(timespec='seconds'), 'larguras': {}}
 

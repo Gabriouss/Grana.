@@ -9,5 +9,5 @@ with sync_playwright() as p:
     print(f"url={page.url}")
     print(f"title={page.title()}")
     print(page.locator("body").inner_text()[:3000])
-    page.screenshot(path="E:/Grana-temporarios/prints/web-probe.png", full_page=True)
+    page.screenshot(path="E:/Grana/temporarios/prints/web-probe.png", full_page=True)
     browser.close()

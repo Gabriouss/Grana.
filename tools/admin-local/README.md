@@ -192,7 +192,7 @@ Todo pedido leva `X-Grana-Admin: 1`, menos `/api/saude`.
 
 - Sessão: `GET /api/sessao`, `POST /api/parear`, `POST /api/login`, `POST /api/login/totp`,
   `POST /api/sessao/renovar`, `POST /api/sair`. Contrato detalhado com o front em
-  `E:/Grana-temporarios/2026-10-07-admin-panel/INTERFACE-login-anvil-keel.md`.
+  `E:/Grana/temporarios/2026-10-07-admin-panel/INTERFACE-login-anvil-keel.md`.
 - Leitura (login completo): `/api/visao-geral`, `/api/supabase/{resumo,contas,funcoes,migrations,app-release}`,
   `/api/vercel/{deployments,projeto}`, `/api/eas/builds`, `/api/github/releases`,
   `/api/cakto/resumo`, `/api/git/estado`, `/api/design-system`,

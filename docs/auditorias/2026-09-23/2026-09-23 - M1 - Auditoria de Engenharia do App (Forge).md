@@ -278,7 +278,7 @@ formulário com dado real.
 
 ## Limpeza
 
-`E:\Grana-temporarios\2026-09-23-forge-login.cjs` (script descartável de
+`E:\Grana\temporarios\2026-09-23-forge-login.cjs` (script descartável de
 login, sem credencial no conteúdo) apagado ao final desta sessão.
 
 ## PAUSA (limite de uso a 90%, pedido do autor)

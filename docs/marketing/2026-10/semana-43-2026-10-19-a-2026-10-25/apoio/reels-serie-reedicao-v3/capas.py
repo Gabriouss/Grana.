@@ -3,7 +3,7 @@ import sys, pathlib
 from playwright.sync_api import sync_playwright
 NOMES = {'f': 'Fatura e parcelas - reedicao v3', '1': 'Quanto pode gastar hoje - reedicao v3', '3': 'Metas e cofrinhos - reedicao v3',
          '4': 'Compra por impulso - reedicao v3', '5': 'Comprometimento futuro - reedicao v3'}
-out = pathlib.Path(r'E:/Grana-temporarios/reels-fatura-v3/saida/capas'); out.mkdir(parents=True, exist_ok=True)
+out = pathlib.Path(r'E:/Grana/temporarios/reels-fatura-v3/saida/capas'); out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1080, 'height': 1920})
     for n in (sys.argv[1:] or NOMES):

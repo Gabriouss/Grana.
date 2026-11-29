@@ -6,7 +6,7 @@
  * `transactions` e `bills` a chave `client_request_id`, única por usuário, e
  * faz `adicionar_compra_parcelada` devolver a série existente quando a mesma
  * chave chega de novo. A migration foi EXECUTADA num Postgres embutido fora do
- * repositório (E:\Grana-temporarios\credito-ciclo\pglite\teste-idempotencia.mjs,
+ * repositório (E:\Grana\temporarios\credito-ciclo\pglite\teste-idempotencia.mjs,
  * 20/20 checagens, partindo da função de produção). Aqui ficam as guardas de
  * texto que qualquer edição futura precisa respeitar, e a igualdade com o
  * `schema.sql`.

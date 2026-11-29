@@ -155,7 +155,7 @@ Tela, passos para reproduzir, o que se esperava, o que apareceu, gravidade e o
 caminho do print. Gravidade: **P0** impede a tarefa; **P1** dificulta muito ou
 quebra padrão da plataforma; **P2** incomoda, com contorno; **P3** acabamento.
 Registre na nota da sessão do vault (`00 - Sessões`) e nunca coloque credencial
-ali. Prints ficam em `E:\Grana-temporarios\prints`.
+ali. Prints ficam em `E:\Grana\temporarios\prints`.
 
 ## O que já foi corrigido e o que segue em aberto (19/09/2026)
 

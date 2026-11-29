@@ -1,8 +1,8 @@
 # Checklist dos pedidos do autor · 30/09/2026
 
-**Reconstruído por Beacon na P5.** O arquivo citado no README não foi localizado em `E:/Grana-temporarios/2026-09-30-marketing/` nem na busca nominal em `E:/Grana-temporarios/`. Este checklist registra o que se pode conferir no pacote existente; não recupera um original nem constitui novo aceite do autor. Nenhuma copy foi editada nesta retomada.
+**Reconstruído por Beacon na P5.** O arquivo citado no README não foi localizado em `E:/Grana/temporarios/2026-09-30-marketing/` nem na busca nominal em `E:/Grana/temporarios/`. Este checklist registra o que se pode conferir no pacote existente; não recupera um original nem constitui novo aceite do autor. Nenhuma copy foi editada nesta retomada.
 
-Fontes do pedido: `TICKET-MKT-PLATAFORMAS.md`, `p-flare-copys.txt`, `p-flare-r3.txt` e `copys-para-aprovacao.md`, todos na pasta temporária de marketing acima. As frases do autor são citadas conforme o repasse do maestro em `p-flare-r3.txt`, não como mensagem recebida diretamente nesta P5. Fontes do resultado: [COPYS-FINAIS.md](../../para-aprovacao/pecas/COPYS-FINAIS.md) e [README-MATERIAL-FINAL.md](../README-MATERIAL-FINAL.md). A retomada `E:/Grana-temporarios/2026-09-30-retomada/RETOMADA-30-09.md` e o `AGENTS.md` atual prevalecem sobre instruções antigas de produção.
+Fontes do pedido: `TICKET-MKT-PLATAFORMAS.md`, `p-flare-copys.txt`, `p-flare-r3.txt` e `copys-para-aprovacao.md`, todos na pasta temporária de marketing acima. As frases do autor são citadas conforme o repasse do maestro em `p-flare-r3.txt`, não como mensagem recebida diretamente nesta P5. Fontes do resultado: [COPYS-FINAIS.md](../../para-aprovacao/pecas/COPYS-FINAIS.md) e [README-MATERIAL-FINAL.md](../README-MATERIAL-FINAL.md). A retomada `E:/Grana/temporarios/2026-09-30-retomada/RETOMADA-30-09.md` e o `AGENTS.md` atual prevalecem sobre instruções antigas de produção.
 
 ## Atendimento editorial verificável
 
@@ -32,7 +32,7 @@ Fontes do pedido: `TICKET-MKT-PLATAFORMAS.md`, `p-flare-copys.txt`, `p-flare-r3.
 ## Portões que continuam abertos
 
 - [ ] Aprovação comercial do pacote pelo autor. Aceites literais de títulos não equivalem ao aceite de todas as peças.
-- [ ] Concluir o julgamento do parecer P4 do texto final, disponível em `E:/Grana-temporarios/2026-09-29-pre-build/relatorio-Lynx-copys-finais.md` (30/09/2026). O documento registra julgamento do par ainda não realizado e não libera publicação: C06 depende da decisão do autor sobre o risco apontado; categoria especial/serviço financeiro, download de APK e tratamento real de dados, inclusive Pixel, continuam sem confirmação. Q1 a Q5 permanecem abertos.
+- [ ] Concluir o julgamento do parecer P4 do texto final, disponível em `E:/Grana/temporarios/2026-09-29-pre-build/relatorio-Lynx-copys-finais.md` (30/09/2026). O documento registra julgamento do par ainda não realizado e não libera publicação: C06 depende da decisão do autor sobre o risco apontado; categoria especial/serviço financeiro, download de APK e tratamento real de dados, inclusive Pixel, continuam sem confirmação. Q1 a Q5 permanecem abertos.
 - [ ] Q1: Chrome real no computador, função da peça até o resultado persistido.
 - [ ] Q2: Safari em iPhone real e Chrome em Android real, inclusive CSV/OFX, checkout e comportamento do convite de APK.
 - [ ] Q3: APK 1.10.5 disponível e testado em Android físico, com widgets, voz, biometria, instalação e sincronização conforme a peça. Correções de 01 e 02/10 (foto da nota, fila offline, texto do Granabô, avisos do topo) estão no código, não na 1.10.5 instalada: testar a build que as contiver. A C10 promete a leitura do total, com conferência antes de salvar; a acurácia depende deste teste e da Q5.

@@ -11,7 +11,7 @@ G, logotipo em gradiente, RÁPIDO/FÁCIL/PRÁTICO), sem o fundo claro quadricula
 O título fica centrado, como na referência.
 
 Uso:  python -I gerar-capa-reels-fim-do-mes.py <pasta-dos-quadros> <saida.png>
-A pasta tem os quadros 1080x2388 das gravações do celular (conta de teste), em E:/Grana-temporarios:
+A pasta tem os quadros 1080x2388 das gravações do celular (conta de teste), em E:/Grana/temporarios:
   credito.png      credito.mp4 em 1,0 s
   inicio.png       lancar-por-voz.mp4 em 0,8 s
   lancamentos.png  lancamentos.mp4 em 0,5 s

@@ -81,7 +81,7 @@ Aprovada pelo autor ao fim de seis versões. Vale para os próximos vídeos de d
 
 ## Receita do R3 v4 (aprovado pelo autor em 24/10/2026)
 
-Modelo para os próximos Reels da série. Fonte: `E:/Grana-temporarios/2026-10-23-reels-ganchos/edicao-r3/` (`preparar.py`, `r3.template.html`, `gerar_cena.py`, `projeto/`). Peça aprovada: `reel-antes-de-parcelar-veja-a-fatura-v4.mp4`, commit `a0f17e22`.
+Modelo para os próximos Reels da série. Fonte: `E:/Grana/temporarios/2026-10-23-reels-ganchos/edicao-r3/` (`preparar.py`, `r3.template.html`, `gerar_cena.py`, `projeto/`). Peça aprovada: `reel-antes-de-parcelar-veja-a-fatura-v4.mp4`, commit `a0f17e22`.
 
 - **Abertura:** gancho em tipografia grande, com máscara palavra a palavra no instante da fala (88/106 px, tracking 0,05 em, até 3 linhas sem quebra automática) e destaque em menta sublinhado.
 - **Dor em motion:** a dor animada entra antes do celular.
@@ -95,7 +95,7 @@ Modelo para os próximos Reels da série. Fonte: `E:/Grana-temporarios/2026-10-2
 
 ## Receita do R5 v6 "Esse é um mês organizado" (aprovado pelo autor em 28/10/2026)
 
-Autor: "essa versão ficou ótima [...] a gente conseguiu juntar o dinamismo do vídeo e mostrar de uma forma explicativa para o público sem deixar o vídeo entediante." "É assim que eu quero seguir." Cena de referência: `E:/Grana-temporarios/2026-10-23-reels-ganchos/edicao-r5/serie/v11.js` (telas em `telas6.js`).
+Autor: "essa versão ficou ótima [...] a gente conseguiu juntar o dinamismo do vídeo e mostrar de uma forma explicativa para o público sem deixar o vídeo entediante." "É assim que eu quero seguir." Cena de referência: `E:/Grana/temporarios/2026-10-23-reels-ganchos/edicao-r5/serie/v11.js` (telas em `telas6.js`).
 
 - **Tela do Grana. recriada em código, a partir do componente atual.** Ler o `.tsx` da tela (títulos, rótulos, chips, ordem dos campos) e reproduzir em HTML; nada de gravação tocando dentro do celular, que deixava a tela "vazada".
 - **Cards e botões saltam para fora do celular**, com o resto escurecido, uma função por vez, mostrando a ação real (toque, colar, câmera, prévia da importação, botões do widget).

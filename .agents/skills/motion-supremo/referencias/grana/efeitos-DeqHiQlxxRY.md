@@ -11,7 +11,7 @@ HyperFrames da Editonny, SVG, canvas ou `ffmpeg`), sem ElevenLabs e sem custo.
 Medição: diferença entre quadros consecutivos (`tblend=difference` + `signalstats`) para achar cortes, e contagem de
 quadros a 30 fps (1 quadro = 33 ms) para curva e duração. Escala e ângulo foram estimados no quadro, com margem de
 uns 5%. O áudio não foi analisado. Os prints e o catálogo completo ficam fora do repositório, em
-`E:\Grana-temporarios\2026-10-24-referencias-edicao\` (`referencias-efeitos-DeqHiQlxxRY.md` e `quadros/`, só na M1).
+`E:\Grana\temporarios\2026-10-24-referencias-edicao\` (`referencias-efeitos-DeqHiQlxxRY.md` e `quadros/`, só na M1).
 
 ## Os 5 que mais valem, em ordem
 

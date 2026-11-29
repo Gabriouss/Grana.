@@ -226,7 +226,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
 10. **Duas linhas de trabalho, e só duas: `main` e `play-store`. Nenhuma outra branch, nenhum worktree, nenhum stash.** Decisão do autor em 27/11/2026, que substitui a "linha só" de 09/09/2026.
 
     - **`main`** é o app de quem usa hoje (APK distribuído pelas Releases). Recebe só correção para esses usuários.
-    - **`play-store`** é a versão que vai para a Google Play e se tornará a principal quando publicada. Nasceu da `main` em `53b7c1bd` e carrega a leitura de avisos do banco, que não funciona em APK instalado fora da loja porque o Android bloqueia a leitura de notificações. Trabalho de Play acontece nela, no clone `E:\Grana-temporarios\2026-10-30-teste-avisos\repo` (M1).
+    - **`play-store`** é a versão que vai para a Google Play e se tornará a principal quando publicada. Nasceu da `main` em `53b7c1bd` e carrega a leitura de avisos do banco, que não funciona em APK instalado fora da loja porque o Android bloqueia a leitura de notificações. Trabalho de Play acontece nela, no clone `E:\Grana\temporarios\2026-10-30-teste-avisos\repo` (M1).
     - **Nunca merge, em nenhum sentido.** Correção útil aos dois lados passa por `git cherry-pick` do commit específico, escolhido a dedo, e só se não depender da leitura de avisos nem mudar a instalação do APK. Quem leva diz no commit de destino de onde veio (`cherry-pick de <hash>`).
     - **Push das duas é do Orquestrador Supremo**, depois da varredura de segredos do intervalo inteiro, e só quando o autor pedir naquela vez; fora disso o trabalho fica commitado apenas neste PC. As travas de pushurl ficam nos dois repositórios. CI e publicação de APK só disparam na `main`; a `play-store` não gera build sozinha, e build continua só com pedido explícito (regras 4 e 22).
     - **`.env` nunca entra no git, e credencial nunca entra no código do app** (regra 15). O repositório é público, e as duas branches também.
@@ -782,7 +782,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     **Documentação é do Ledger** (Documentation/Vault): `context.md`, vault do
     Obsidian e notas de sessão. Os outros agentes não editam esses arquivos;
     mandam o relatório ao maestro, num arquivo da pasta de trabalho da rodada
-    (`E:\Grana-temporarios\<rodada>\relatorio-<agente>-<etapa>.md`),
+    (`E:\Grana\temporarios\<rodada>\relatorio-<agente>-<etapa>.md`),
     respondendo às seis perguntas da regra 12, e o maestro repassa ao Ledger.
     Quando o Ledger não estiver no canvas, o maestro delega o registro a outro
     agente, e não o escreve ele mesmo.
@@ -794,7 +794,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     dinheiro e ele está como (zero reais disponíveis para gastar) isso está me
     incomodando”. Ele escolheu contar a sobra do mês anterior, contar salário
     futuro desde o dia 1 e descontar fatura só ao pagar. A ordem e as escolhas
-    completas estão em `E:\Grana-temporarios\2026-11-07-play-fase1\ordem-keel-livre.md`.
+    completas estão em `E:\Grana\temporarios\2026-11-07-play-fase1\ordem-keel-livre.md`.
     Keel é o responsável pela implementação no `main`; esta regra registra a
     decisão, não comprova que a implementação já foi concluída ou publicada.
 

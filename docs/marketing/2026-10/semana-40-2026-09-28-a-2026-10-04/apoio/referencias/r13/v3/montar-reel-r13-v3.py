@@ -3,7 +3,7 @@ import json, math, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
-ROOT = Path(r'E:\\Grana-temporarios\\2026-10-04-marketing')
+ROOT = Path(r'E:\\Grana\\temporarios\\2026-10-04-marketing')
 FLARE = ROOT / 'flare'
 V3 = FLARE / 'v3'
 V3.mkdir(parents=True, exist_ok=True)

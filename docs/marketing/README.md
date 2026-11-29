@@ -49,6 +49,6 @@ As subpastas de apoio separam o tipo de material: briefings, pesquisas, relatori
 
 O acervo trazido pela M2 em 07 e 08/10/2026 (guia de produção, `arsenal/`, `identidade-sonora/`, `stories-estilo-referencias/`, `motion-desistiu/`, `r5-colar-pix/`, `material-video-2026-09-26/`, `reels-granabo/`, o roteiro do Reels do Granabô, `meta-configuracao-checklist.md` e três pastas novas de `funil-criativos-flat-2026-09/`) continua na raiz de docs/marketing. São ferramentas e guias sem semana própria, material com scripts de caminho relativo em produção na M2, ou peças sem data de produção nem aceite registrados. A classificação depende de decisão do autor; não mova por conta própria. `painel/` é ferramenta permanente e também fica na raiz.
 
-Esta migração organiza os 136 arquivos que já estavam em docs/marketing. Materiais fora do repositório, inclusive os que estão em E:/Grana-temporarios, não fazem parte desta árvore nem foram movidos.
+Esta migração organiza os 136 arquivos que já estavam em docs/marketing. Materiais fora do repositório, inclusive os que estão em E:/Grana/temporarios, não fazem parte desta árvore nem foram movidos.
 
 Os geradores que escrevem em docs/marketing usam scripts/destino-marketing.cjs para calcular a semana e o mês. Por padrão, o helper usa a data local de execução; defina GRANA_MARKETING_DATA=AAAA-MM-DD para uma data prevista de publicação ou para manter a mesma data-base entre etapas relacionadas. Os scripts devem continuar separando criativo, evidência, ferramenta e briefing nos destinos correspondentes.

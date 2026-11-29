@@ -4,7 +4,7 @@ import hashlib
 import json
 import shutil
 
-SRC = Path('E:/Grana-temporarios/2026-10-24-tino-videos/trabalho')
+SRC = Path('E:/Grana/temporarios/2026-10-24-tino-videos/trabalho')
 ROOT = Path(__file__).parent
 WORK = ROOT / 'trabalho'
 WORK.mkdir(parents=True, exist_ok=True)

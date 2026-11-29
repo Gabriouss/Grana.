@@ -87,7 +87,7 @@ Antes de editar qualquer Reels em código, leia `referencias/grana/presets-reels
 
 ### 1.3.2. Receita aprovada do R5 v6 (autor, 28/10/2026): é assim que se segue
 
-Para Reels de funcionalidade, o padrão é o R5 v6 "Esse é um mês organizado" (`E:/Grana-temporarios/2026-10-23-reels-ganchos/edicao-r5/serie/v11.js`, telas em `telas6.js`), detalhado em `docs/marketing/ajustes.md`, seção "Receita do R5 v6". Em resumo: toda tela do Grana. é recriada em HTML lendo o código ATUAL do componente (nunca gravação dentro do celular); cards e botões saltam do celular com o resto escurecido, uma função por vez e com a ação real; o ritmo é dinâmico, mas cada função fica na tela até ser entendida ("os vídeos anteriores eram bastante dopaminérgicos [...] como era tudo muito rápido, as coisas acabaram ficando um pouco confusas"). Pausa de narração só em silêncio entre frases.
+Para Reels de funcionalidade, o padrão é o R5 v6 "Esse é um mês organizado" (`E:/Grana/temporarios/2026-10-23-reels-ganchos/edicao-r5/serie/v11.js`, telas em `telas6.js`), detalhado em `docs/marketing/ajustes.md`, seção "Receita do R5 v6". Em resumo: toda tela do Grana. é recriada em HTML lendo o código ATUAL do componente (nunca gravação dentro do celular); cards e botões saltam do celular com o resto escurecido, uma função por vez e com a ação real; o ritmo é dinâmico, mas cada função fica na tela até ser entendida ("os vídeos anteriores eram bastante dopaminérgicos [...] como era tudo muito rápido, as coisas acabaram ficando um pouco confusas"). Pausa de narração só em silêncio entre frases.
 
 ### 1.4. Comandos do Motor Local Editonny (`C:\Users\user\.local\share\editonny`)
 

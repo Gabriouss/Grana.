@@ -2,7 +2,7 @@
 
 Medido em 25/10/2026 com a skill `sharingan`, a partir de **uma única peça**: o criativo estático "Organize no computador, acompanhe pelo celular", montado à mão pelo autor. Com uma referência só, todas as faixas abaixo são **provisórias**: valem como ponto de partida até existirem pelo menos três peças claras feitas ou aprovadas pelo autor.
 
-As medidas saíram da peça em 1080×1440 (prancha e JSON em `E:\Grana-temporarios\reels-fatura-v3\sharingan\`, fora do repositório) e foram convertidas para o quadro de Reels 1080×1920. Margem de erro: ±2 px nas posições, ±1 nível de cor por canal. Este guia descreve o estilo e **não é aceite do autor**. O pedido foi aplicá-lo em metade da série; o V1 (Quanto pode gastar hoje) e o V3 (Metas e cofrinhos) usam este tema, e o V4 e o V5 ficam no escuro.
+As medidas saíram da peça em 1080×1440 (prancha e JSON em `E:\Grana\temporarios\reels-fatura-v3\sharingan\`, fora do repositório) e foram convertidas para o quadro de Reels 1080×1920. Margem de erro: ±2 px nas posições, ±1 nível de cor por canal. Este guia descreve o estilo e **não é aceite do autor**. O pedido foi aplicá-lo em metade da série; o V1 (Quanto pode gastar hoje) e o V3 (Metas e cofrinhos) usam este tema, e o V4 e o V5 ficam no escuro.
 
 ## 0. Fixo e variável
 

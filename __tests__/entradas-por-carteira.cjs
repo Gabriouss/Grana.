@@ -6,7 +6,7 @@
  * de todo o período, por carteira. A migration
  * `20260925000000_entradas_por_carteira.sql` foi EXECUTADA num Postgres
  * embutido fora do repositório
- * (E:\Grana-temporarios\credito-ciclo\pglite\teste-entradas.mjs, 8/8). Aqui
+ * (E:\Grana\temporarios\credito-ciclo\pglite\teste-entradas.mjs, 8/8). Aqui
  * ficam as guardas de texto e a igualdade com o `schema.sql`.
  */
 const fs = require('node:fs');

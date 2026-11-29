@@ -2,7 +2,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const PASTA = process.env.LIMITE_PASTA || 'E:/Grana-temporarios/limite-claude';
+const PASTA = process.env.LIMITE_PASTA || 'E:/Grana/temporarios/limite-claude';
 const TETO = 75;
 const VOLTA_ANTES_MS = 15 * 60 * 1000;
 

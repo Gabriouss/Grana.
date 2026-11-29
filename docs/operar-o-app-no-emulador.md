@@ -73,7 +73,7 @@ ler a tela e tocar por texto. Rode a partir da raiz do repositório:
        node scripts/emulador.cjs voltar
        node scripts/emulador.cjs print nome-da-tela
 
-   Os prints vão para `E:\Grana-temporarios\prints`, fora do repositório. Abra
+   Os prints vão para `E:\Grana\temporarios\prints`, fora do repositório. Abra
    o arquivo para ver a tela de fato: `listar` mostra texto, não aparência.
 
 ## O que NÃO fazer

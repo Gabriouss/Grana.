@@ -2,7 +2,7 @@
 Cena: serie/v.html?n=<n> (função pura do tempo). Vídeo: captura 120 q/s misturada em pares -> 60 fps."""
 import sys, subprocess, json, pathlib
 from playwright.sync_api import sync_playwright
-B = pathlib.Path(r'E:/Grana-temporarios/reels-fatura-v3')
+B = pathlib.Path(r'E:/Grana/temporarios/reels-fatura-v3')
 FX = r'C:/Users/user/.local/share/editonny/engine/assets/sfx/'
 n, mode = sys.argv[1], sys.argv[2]
 OUT = B / 'saida' / f'v{n}'; OUT.mkdir(parents=True, exist_ok=True)

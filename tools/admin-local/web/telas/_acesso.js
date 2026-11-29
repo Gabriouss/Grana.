@@ -1,7 +1,7 @@
 // Acesso ao painel: pareamento (#par= do lançador), senha, código TOTP, aviso e saída por inatividade, Sair.
 // Quem decide é o servidor. Esta tela só mostra a etapa que ele indicar.
 // Senha e código vivem só no campo e na variável do envio: nunca em storage, URL ou console.
-// Contrato: E:/Grana-temporarios/2026-10-07-admin-panel/INTERFACE-login-anvil-keel.md
+// Contrato: E:/Grana/temporarios/2026-10-07-admin-panel/INTERFACE-login-anvil-keel.md
 
 export const ROTAS_SESSAO = {
   sessao: '/api/sessao',

@@ -62,7 +62,7 @@ Legenda: **I** implementado · **N** não implementado · **?** não confirmado 
 
 1. **Chrome no computador:** entrar, lançamento manual, Colar, Importar extrato, Granabô, valores ocultos, exportar dados e ida à assinatura sem pagar. Voz registrada à parte, só como diagnóstico.
 2. **Safari no iPhone:** os mesmos itens, mais adicionar à tela inicial (como abre e se a sessão continua) e se o convite do APK aparece.
-3. **APK 1.10.5:** o roteiro `E:/Grana-temporarios/2026-09-29-pre-build/roteiro-qa-aparelho-1.10.5.md` já cobre o Android.
+3. **APK 1.10.5:** o roteiro `E:/Grana/temporarios/2026-09-29-pre-build/roteiro-qa-aparelho-1.10.5.md` já cobre o Android.
 
 Cada item que passar vira V na célula. Só então entra na lista de promessas do `plano-3-publicos.md` do Flare.
 

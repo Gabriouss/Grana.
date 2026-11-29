@@ -31,7 +31,7 @@ foi criada, então não houve o que excluir.
 5. "Criar conta" → alerta vermelho "O servidor não respondeu agora. Tente de
    novo em instantes." e a tela fica no cadastro. Print `05-apos-criar.png`.
 
-Prints em `E:\Grana-temporarios\2026-09-22-assinatura\` (fora do vault e do
+Prints em `E:\Grana\temporarios\2026-09-22-assinatura\` (fora do vault e do
 repositório).
 
 ### Causa (comprovada até onde dá daqui)

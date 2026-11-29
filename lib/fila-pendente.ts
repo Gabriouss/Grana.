@@ -315,7 +315,7 @@ export async function entradasPendentesPorCarteira(): Promise<{ wallet_id: strin
    30 s (depois de uma queda do servidor, todos os aparelhos voltariam juntos, a
    cada 30 s, para sempre), a fila inteira de uma vez, erro permanente retentado
    sem fim e nenhum teto. Contrato completo em
-   E:\Grana-temporarios\2026-09-24-harbor\contrato-fila-offline.md. */
+   E:\Grana\temporarios\2026-09-24-harbor\contrato-fila-offline.md. */
 
 /** Primeira espera, e a espera depois de uma rodada sem falha. */
 export const ESPERA_BASE_MS = 30_000;

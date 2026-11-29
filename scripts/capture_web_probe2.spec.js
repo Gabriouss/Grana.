@@ -7,5 +7,5 @@ test('web probe', async ({ page }) => {
   console.log(`url=${page.url()}`);
   console.log(`title=${await page.title()}`);
   console.log((await page.locator('body').innerText()).slice(0, 3000));
-  await page.screenshot({ path: 'E:/Grana-temporarios/prints/web-probe.png', fullPage: true });
+  await page.screenshot({ path: 'E:/Grana/temporarios/prints/web-probe.png', fullPage: true });
 });

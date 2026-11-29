@@ -7,7 +7,7 @@ de teste). O mascote é o mesmo do app e da web (assets/granabo/granabo-feliz.pn
 que também aparece no vídeo.
 
 Uso:  python -I gerar-capa-reels-granabo.py <tela.png> <saida.png>
-A tela é um quadro de granachat-consulta.mp4 (1080x2388), em E:/Grana-temporarios.
+A tela é um quadro de granachat-consulta.mp4 (1080x2388), em E:/Grana/temporarios.
 """
 import importlib.util
 import os

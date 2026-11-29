@@ -7,7 +7,7 @@ Presets da rodada em que o autor aprovou o estilo novo ("o vídeo está excelent
 | `presets-reels-v3/serie/` | base da série (`base.js`, `base.css`, `v.html`), os quatro vídeos (`v1.js`, `v3.js`, `v4.js`, `v5.js`), `render.py` e as varreduras (`legendas.py`, `parado.py`, `checar.py`, `bordas.py`) |
 | `presets-reels-v3/fatura/` | o primeiro vídeo do estilo (`index.html`, `cena.js`, `render.py`, `mix.py`) |
 
-Para começar um vídeo novo: copie `serie/` para `E:\Grana-temporarios\<projeto>\serie\`, crie `assets/` com `gsap.min.js`, as Neue Machina Light, Regular e Ultrabold (a Ultrabold nunca vai para o repositório), `logotipo-gradiente.svg`, `logotipo-petroleo.svg`, os PNGs do Granabô e os ícones `ic-*.png` do arsenal na versão petróleo. Sirva a pasta-mãe com `python -m http.server 8765` e escreva `vN.js` chamando `montar(cfg, cena)`.
+Para começar um vídeo novo: copie `serie/` para `E:\Grana\temporarios\<projeto>\serie\`, crie `assets/` com `gsap.min.js`, as Neue Machina Light, Regular e Ultrabold (a Ultrabold nunca vai para o repositório), `logotipo-gradiente.svg`, `logotipo-petroleo.svg`, os PNGs do Granabô e os ícones `ic-*.png` do arsenal na versão petróleo. Sirva a pasta-mãe com `python -m http.server 8765` e escreva `vN.js` chamando `montar(cfg, cena)`.
 
 ## Regra da série
 

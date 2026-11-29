@@ -7,7 +7,7 @@ const slugs=new Set(['admin-publicacoes-reais','marketing-real-executor']);
 async function main(){
  const [acao,pasta,reciboFile]=process.argv.slice(2);
  if(!['preparar','executar'].includes(acao)||!pasta)throw new Error('uso: preparar|executar PASTA_BACKUPS [RECIBO_RAIZ]');
- const dir=path.resolve(pasta);if(!dir.toLowerCase().startsWith('e:\\grana-temporarios\\'))throw new Error('backup-deve-ser-local-externo');
+ const dir=path.resolve(pasta);if(!dir.toLowerCase().startsWith('e:\\Grana\\temporarios\\'))throw new Error('backup-deve-ser-local-externo');
  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'backup-manifesto.json'),'utf8'));
  if(manifest.stableAcrossDownload!==true||manifest.rawBackups.length!==2)throw new Error('backup-nao-estavel');
  const alvos=manifest.rawBackups.map(b=>{

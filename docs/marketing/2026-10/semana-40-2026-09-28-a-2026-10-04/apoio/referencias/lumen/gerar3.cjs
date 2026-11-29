@@ -2,7 +2,7 @@
 // Aplica a critica do Prism r1: logo 200 em x80 y72, titulo 72 a 84 px, corpo 42/56 #A6D9CE (max 3 linhas),
 // sem aneis nem halos, CTA em texto simples. Sem contador nem aviso de exemplo (decisao do autor). Uso: node gerar3.cjs [nome ...]
 const fs = require('fs'), cp = require('child_process');
-const R = 'E:/Grana-temporarios/2026-10-04-marketing', D = R + '/lumen';
+const R = 'E:/Grana/temporarios/2026-10-04-marketing', D = R + '/lumen';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const A = '../../assets';
 const SRC = process.env.RECORTES || R + '/lumen/final-crop';

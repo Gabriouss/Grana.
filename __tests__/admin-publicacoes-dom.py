@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'tools/admin-local/web'
-OUT = Path('E:/Grana-temporarios/2026-10-16-qa-local-admin/forge')
+OUT = Path('E:/Grana/temporarios/2026-10-16-qa-local-admin/forge')
 OUT.mkdir(parents=True, exist_ok=True)
 KEY = 'a' * 64
 ALVO = {'pecaId': 'b' * 16, 'rede': 'instagram', 'conta': '123', 'formato': 'feed', 'estrategia': 'executor-remoto', 'horario': '2027-01-01T15:00:00.000Z'}

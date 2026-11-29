@@ -1,6 +1,6 @@
 // Painel administrativo local do Grana. Casca, roteamento por hash e utilidades das telas.
 // Contrato de tela: cada módulo em ./telas/ exporta `montar(raiz, ctx)` e pode devolver uma
-// função de limpeza. Interface descrita em E:/Grana-temporarios/2026-10-07-admin-panel/INTERFACE-front-anvil-lumen.md.
+// função de limpeza. Interface descrita em E:/Grana/temporarios/2026-10-07-admin-panel/INTERFACE-front-anvil-lumen.md.
 //
 // Regra de segurança deste arquivo: texto que vem da API entra SEMPRE por textContent ou
 // atributo, nunca por innerHTML. Nenhuma credencial passa por aqui: o servidor local guarda

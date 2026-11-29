@@ -20,7 +20,7 @@ Escuta direta e OCR não realizados. Não afirmar ausência de mascaramento, qua
 
 ## Direção vigente e aceites
 
-Fonte atual: E:/Grana-temporarios/reels-fatura-v3/nota.md, itens13–16. Logo petróleo e Ultrabold explicitamente aprovados; laterais de alumínio/profundidade, menos azul no fundo claro, Granachat/Granabô3D e capas atuais adotados por direção posterior do autor. Não impor mockup fotográfico/Three.js ou autorizações antigas como gates. Livre R$719,81 é coerente nas ocorrências observadas; não impor716,73 do template cancelado. V1 voz dentroAPP e V5 total10.050,75 não são pendências antigas.
+Fonte atual: E:/Grana/temporarios/reels-fatura-v3/nota.md, itens13–16. Logo petróleo e Ultrabold explicitamente aprovados; laterais de alumínio/profundidade, menos azul no fundo claro, Granachat/Granabô3D e capas atuais adotados por direção posterior do autor. Não impor mockup fotográfico/Three.js ou autorizações antigas como gates. Livre R$719,81 é coerente nas ocorrências observadas; não impor716,73 do template cancelado. V1 voz dentroAPP e V5 total10.050,75 não são pendências antigas.
 
 V5 mantém aceite anterior de25/10/2026 às14:35:13−03:00 e promoção concluída; outros quatro em para-aprovacao sem novo aceite. SHA1 do MP4 V5 d58d332e1c2586db474da96762950067a7e5814d coincide com manifesto do aceite; versão a5abfba1268d7d786ce8bb004fbc3a5ce344e7ec é composta por vídeo+capa+legenda, não SHA1 isolado.
 
@@ -38,6 +38,6 @@ SHA256 informado pelo Sentinel, igual à saída Claude e preservado durante a ve
 
 ## Fontes
 
-Relatório corrigido: E:\Grana-temporarios\2026-10-25-reels-cinco-estilos-60fps\qa-retomada-serie-v3-sentinel.md; SHA256 8a8be2d4353ab711fe86a3e5342e92b76fb85c907c1957765f615f36876d940e. Estado/recibos: status-sentinel.json e qa/retomada-serie-v3/vN-decode-loudness.json na mesma rodada. Receitas anteriores: apoio/reels-fatura-reedicao-v3 e apoio/reels-serie-reedicao-v3. Aceite/promoçãoV5: recibos em E:/Grana-temporarios/painel-aprovacao-incompleta, sem nova operação.
+Relatório corrigido: E:\Grana\temporarios\2026-10-25-reels-cinco-estilos-60fps\qa-retomada-serie-v3-sentinel.md; SHA256 8a8be2d4353ab711fe86a3e5342e92b76fb85c907c1957765f615f36876d940e. Estado/recibos: status-sentinel.json e qa/retomada-serie-v3/vN-decode-loudness.json na mesma rodada. Receitas anteriores: apoio/reels-fatura-reedicao-v3 e apoio/reels-serie-reedicao-v3. Aceite/promoçãoV5: recibos em E:/Grana/temporarios/painel-aprovacao-incompleta, sem nova operação.
 
 Sentinel executou QA focal; Ledger leu e consolidou. Sem novo render, suites, Meta ou aceite. Sol6.1medium mantido.

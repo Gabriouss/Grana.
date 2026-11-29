@@ -359,11 +359,11 @@ def colar_celular_animado(frame, cel_rgba, cx, cy, escala_zoom=1.0, angulo=0.0, 
 # ==============================================================================
 def gerar_reel_r13_v4():
     print('Gerando Pedido 5: reel-r13-v4.mp4 ...', flush=True)
-    flare = r'E:\Grana-temporarios\2026-10-04-marketing\flare'
+    flare = r'E:\Grana\temporarios\2026-10-04-marketing\flare'
     clipe_cozinha = os.path.join(flare, 'clipe-cozinha-bruto.mp4')
     voz_mp3 = os.path.join(flare, 'locucao-r13.mp3')
     musica_wav = os.path.join(flare, 'v3', 'trilha-original-r13-v3.wav')
-    shots_dir = r'E:\Grana-temporarios\2026-10-04-marketing\prints-novos\celular'
+    shots_dir = r'E:\Grana\temporarios\2026-10-04-marketing\prints-novos\celular'
 
     dur = 19.5
     nframes = int(dur * FPS)
@@ -674,7 +674,7 @@ def extrair_tela_motion(im_1080x1920, t, base_home=None):
 
 def gerar_motion_desistiu_v2():
     print('Gerando Pedido 7: grana-motion-desistiu-foto-da-nota-narrado-v2.mp4 ...', flush=True)
-    painel_reels = r'E:\Grana-temporarios\2026-10-09-painel\reels'
+    painel_reels = r'E:\Grana\temporarios\2026-10-09-painel\reels'
     src_mp4 = os.path.join(painel_reels, 'grana-motion-desistiu-foto-da-nota.mp4')
     motion_mp3 = os.path.join(painel_reels, 'narracao', 'motion.mp3')
 
@@ -968,7 +968,7 @@ def desenhar_etiqueta_r5(frame, texto_esq, texto_bold, x_pos, y_pos, alpha, rot_
 
 def gerar_r5_colar_pix_v7():
     print('Gerando Pedido 8: grana-r5-colar-pix-v7.mp4 e grana-r5-colar-pix-v7-narrado.mp4 ...', flush=True)
-    painel_reels = r'E:\Grana-temporarios\2026-10-09-painel\reels'
+    painel_reels = r'E:\Grana\temporarios\2026-10-09-painel\reels'
     src_mp4 = os.path.join(painel_reels, 'grana-r5-colar-pix-v6.mp4')
     r5_mp3 = os.path.join(painel_reels, 'narracao', 'r5.mp3')
 

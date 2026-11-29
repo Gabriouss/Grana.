@@ -13,7 +13,7 @@ const own=[
  '__tests__/marketing-real-confiabilidade.cjs','__tests__/marketing-real-incidentes.cjs','__tests__/marketing-real-renovacao.cjs',
 ];
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-function externo(dir){const abs=path.resolve(dir||'');const allowed=path.resolve('E:/Grana-temporarios');
+function externo(dir){const abs=path.resolve(dir||'');const allowed=path.resolve('E:/Grana/temporarios');
  if(!abs.toLowerCase().startsWith((allowed+path.sep).toLowerCase()))throw new Error('destino-externo-obrigatorio');return abs;}
 function preparar(dir,backup,sqlBruto,shaBruto){const destino=externo(dir),pastaBackup=externo(backup);
  const meta=JSON.parse(fs.readFileSync(path.join(pastaBackup,'backup-manifesto.json'),'utf8'));

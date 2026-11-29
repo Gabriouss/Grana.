@@ -1,6 +1,6 @@
 /* V4 Cabe no meu mês. Tema escuro + assinatura "freada": tudo entra rápido de lado e trava com derrapagem,
    trocas por chicote horizontal entre dois aparelhos, balões do Granabô em 3D e débito/crédito separados. */
-const BC = 'E:/Grana-temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/sfx/';
+const BC = 'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/sfx/';
 $('#extra').textContent = `
 #cap{top:120px}
 .ccard{position:absolute;left:190px;top:860px;width:700px;height:440px;border-radius:40px;transform-style:preserve-3d;
@@ -64,8 +64,8 @@ function chat() {
 }
 
 montar({
-  dur: 20.6, voz: 'E:/Grana-temporarios/2026-10-24-tino-videos/trabalho/narracoes/v4-narracao-final.wav',
-  trilha: { arquivo: 'E:/Grana-temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/v4-trilha.wav', inicio: .894 },
+  dur: 20.6, voz: 'E:/Grana/temporarios/2026-10-24-tino-videos/trabalho/narracoes/v4-narracao-final.wav',
+  trilha: { arquivo: 'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/v4-trilha.wav', inicio: .894 },
   G, FIM: { g3: 3.95, g8: 9.4, g13: 16.85 }, estilos: { freio },
   imp: [[.32, 22], [2.95, 12], [4.14, 14], [7.56, 18], [9.58, 16], [12.88, 10], [17.34, 16]],
   flash: [[0, .45, .25], [7.56, .35, .3], [17.7, .35, .4]],

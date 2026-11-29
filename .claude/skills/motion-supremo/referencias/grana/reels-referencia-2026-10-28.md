@@ -3,7 +3,7 @@
 Pedido do autor, depois de reprovar o R5 v1: "assista, escute e aprenda tudo o que está nesses reels ai antes de
 voltar a editar o reels" e "Implemente o aprendizado nas skils meu editor de vídeo e motion supremo".
 
-Fonte medida em `E:\Grana-temporarios\2026-10-28-referencias-reels\` (vídeos baixados com `uvx yt-dlp`, folhas de
+Fonte medida em `E:\Grana\temporarios\2026-10-28-referencias-reels\` (vídeos baixados com `uvx yt-dlp`, folhas de
 1 quadro/s, cortes por `select='gt(scene,0.3)'`, loudness por `loudnorm`, transcrição local com `faster_whisper`
 small, palavra por palavra). São de terceiros: copiar a **estrutura** e a técnica, nunca o texto, e reescrever na voz
 do `TOM_DE_VOZ.md`.

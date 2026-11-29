@@ -84,7 +84,7 @@ reutiliza o Pix do R5, conforme o pedido versionado do autor de 26/09.
    verificado nesta sessão — use `listar` e `print` para achar).
 3. Exclua o lançamento de teste antes de encerrar, para não deixar dado
    fictício acumulando na conta de teste.
-4. Envie os arquivos de `E:\Grana-temporarios\prints` (ou o vídeo, se a
+4. Envie os arquivos de `E:\Grana\temporarios\prints` (ou o vídeo, se a
    captura for contínua) para a edição, junto com a cena gerada por IA (FUNIL
    17.2, R5) e a legenda "Recebeu um Pix e não quer digitar tudo?".
 

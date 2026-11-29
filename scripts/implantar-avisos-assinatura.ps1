@@ -7,7 +7,7 @@ param(
   [switch]$Aplicar,
   [switch]$AtivarCron,
   [switch]$PausarCron,
-  [string]$Recibos = ('E:\Grana-temporarios\2026-10-24-assinatura-vencida\implantacao-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  [string]$Recibos = ('E:\Grana\temporarios\2026-10-24-assinatura-vencida\implantacao-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 )
 $ErrorActionPreference = 'Stop'
 if ($AtivarCron -and -not $Aplicar) { throw 'AtivarCron exige Aplicar.' }

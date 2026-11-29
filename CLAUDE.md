@@ -45,4 +45,6 @@
 - Tester users migrate to the Play Store app as legacy users with lifetime annual plan access; users after the testers pay for plans.
 - Ask the user for explicit permission before triggering any app build.
 - Keep debit and credit category spending separate: show debit categories only on the debit tab and credit categories only on the credit tab.
+- In GranaPonto, auto-register audio-captured transactions without confirmation when parsed perfectly; otherwise route them to the notification bell for review.
+- Never commit the .env file to GitHub, and never print credentials in application code.
 <!-- end claude-reflect -->

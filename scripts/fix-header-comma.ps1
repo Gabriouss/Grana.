@@ -1,5 +1,5 @@
 Add-Type -AssemblyName System.Drawing
-$path = 'E:\Grana-temporarios\prints\publicitarios\01-home-publicitario-v2.png'
+$path = 'E:\Grana\temporarios\prints\publicitarios\01-home-publicitario-v2.png'
 $src = [System.Drawing.Bitmap]::new($path)
 $bg = $src.GetPixel(10,150)
 $g = [System.Drawing.Graphics]::FromImage($src)

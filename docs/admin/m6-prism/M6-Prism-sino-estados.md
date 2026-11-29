@@ -21,7 +21,7 @@ Cada publicação apresenta a versão autorizada e um recibo separado por destin
 - `tools/admin-local/web/index.html`: barra móvel, navegação e conteúdo global.
 - `tools/admin-local/web/app.js`: rotas e contexto de calendário, aprovações e fila.
 - `tools/admin-local/web/telas/calendario.js`: estado do cronograma, recibos e próximo passo.
-- `E:/Grana-temporarios/2026-10-15-tarde/plano-proxima-rodada-compass.md`: estados, sino, retenção e retomada.
+- `E:/Grana/temporarios/2026-10-15-tarde/plano-proxima-rodada-compass.md`: estados, sino, retenção e retomada.
 - Nota M2 de 15/10, “Plano de marketing e gestão no painel administrativo”: publicação, feedbacks e sino global. “Marcar todas como lidas” é requisito explícito.
 
 Os contratos de M3 precisam ser conferidos antes de ligar dados reais. Os nomes de campos e regras visuais desta especificação são uma proposta de integração, não endpoints existentes.
@@ -158,7 +158,7 @@ Pranchas estáticas não comprovam leitor de tela, foco, contraste calculado ou 
 
 1. **Pedido:** corrigir a especificação M6 segundo `revisao-Lumen-M6.md`, começando por R1, R2 e R3; depois os cinco pontos importantes e os seis menores.
 2. **Sintoma e causa:** os caracteres especiais foram substituídos por `?` literal nos arquivos; o cabeçalho móvel ficou atrás da barra; a captura de 320 px mostrou o restante da página sob um painel que deveria ocupar a tela. O revisor atribuiu a perda de caracteres à gravação em codificação não UTF-8.
-3. **Arquivos:** esta especificação, `M6-Prism-pranchas.html` e as capturas associadas. As mesmas fontes ficam em `E:/Grana-temporarios/2026-10-15-tarde/` para continuidade da rodada.
+3. **Arquivos:** esta especificação, `M6-Prism-pranchas.html` e as capturas associadas. As mesmas fontes ficam em `E:/Grana/temporarios/2026-10-15-tarde/` para continuidade da rodada.
 4. **Descartado:** popover pequeno, nova tipografia/paleta, um sucesso global para múltiplos destinos e implementação nesta etapa.
 5. **Problemas no caminho:** os acentos e símbolos não podem ser recuperados da sequência de `?`; o conteúdo foi reconstruído a partir da revisão e da própria especificação restante, sem mexer no produto.
 6. **Verificação:** conferir texto UTF-8 e renderizar as oito capturas; não há teste de produto, leitor de tela, navegador móvel real, integração, produção, build, deploy ou geração paga nesta etapa.

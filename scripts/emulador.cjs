@@ -12,7 +12,7 @@
  *   node scripts/emulador.cjs tocar "texto" [n] toca no n-ésimo elemento com esse texto
  *   node scripts/emulador.cjs digitar "texto"   digita no campo em foco
  *   node scripts/emulador.cjs voltar            tecla voltar do Android
- *   node scripts/emulador.cjs print nome        salva um print em E:\Grana-temporarios\prints
+ *   node scripts/emulador.cjs print nome        salva um print em E:\Grana\temporarios\prints
  *
  * POR QUE O `login` EXISTE: a conta de teste mora no `.env` (E2E_TEST_EMAIL e
  * E2E_TEST_PASSWORD), e agente nenhum deve ler o `.env`. Um agente sem acesso
@@ -27,7 +27,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const RAIZ = path.resolve(__dirname, '..');
-const PASTA_PRINTS = process.env.GRANA_PRINTS || 'E:/Grana-temporarios/prints';
+const PASTA_PRINTS = process.env.GRANA_PRINTS || 'E:/Grana/temporarios/prints';
 
 function achaAdb() {
   const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || path.join(os.homedir(), 'AppData/Local/Android/Sdk');

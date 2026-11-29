@@ -34,7 +34,7 @@ ALVOS=(Codex Compass Forge Prism Sentinel Harbor Beacon Ledger Watchtower)
 ORQUESTRADORES=(Codex Compass Forge Prism Sentinel Harbor Beacon Ledger Watchtower
   "Claude Code" "Orquestrador Supremo" "Claude Code #2")
 RETOMADA='O limite de uso foi redefinido. Continue a tarefa em que voce estava quando o limite chegou; nao refaca o que ja esta concluido.'
-LOG="${GUARDIAO_LOG:-/e/Grana-temporarios/guardiao-caixas.log}"
+LOG="${GUARDIAO_LOG:-/e/Grana/temporarios/guardiao-caixas.log}"
 INTERVALO="${GUARDIAO_INTERVALO:-15}"
 FOLGA=90          # segundos depois da hora anunciada
 REPETE=300        # se ainda estiver no limite, tenta de novo 5 min depois

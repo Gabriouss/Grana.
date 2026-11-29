@@ -8,8 +8,8 @@ AQ = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(AQ)
 EDIT = os.path.join(BASE, 'edit'); ASSETS = os.path.join(BASE, 'projeto', 'assets', 'granabo')
 os.makedirs(os.path.join(EDIT, 'transcripts'), exist_ok=True)
-CEL = r'E:\Grana-temporarios\2026-10-19-agendamento-meta\capturas-app\celular'
-FUNDO = r'E:\Grana-temporarios\2026-10-19-agendamento-meta\reels-granabo\v3\midia\fundo.png'
+CEL = r'E:\Grana\temporarios\2026-10-19-agendamento-meta\capturas-app\celular'
+FUNDO = r'E:\Grana\temporarios\2026-10-19-agendamento-meta\reels-granabo\v3\midia\fundo.png'
 PLIM = r'E:\GranaPonto\docs\marketing\identidade-sonora\plim-sucesso.wav'
 AUD = os.path.join(BASE, 'audio')
 NARR = os.path.join(AUD, 'narracao-v3.wav')     # v3 e v4: narração nova no eleven_v4 (take h3), pausas de até 0,3 s (montar-v3.py)

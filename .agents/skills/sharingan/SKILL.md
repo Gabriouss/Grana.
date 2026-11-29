@@ -45,7 +45,7 @@ do fundo nas quatro bordas, espessura de moldura, margens e faixas de conteúdo)
 **Abra todas as pranchas com Read.** O número orienta, o olho confirma: um ícone que atravessa a
 borda aparece como "moldura mais grossa", e isso é estilo, não erro.
 
-Pasta de saída: a temporária da sessão ou `E:\Grana-temporarios\` (fora do repositório e do vault).
+Pasta de saída: a temporária da sessão ou `E:\Grana\temporarios\` (fora do repositório e do vault).
 
 ## 3. Medição fina, elemento por elemento
 
