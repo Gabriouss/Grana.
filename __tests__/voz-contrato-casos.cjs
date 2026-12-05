@@ -9,6 +9,10 @@ cartoes.C250_COM_ESPACO = [
   { id: 'c250', name: 'C 250', bank: 'C 250', wallet_id: 'w' },
   ...cartoes.NUBANK,
 ];
+cartoes.C250_COM_PREFIXO = [
+  { id: 'c250-50', name: 'C 250 50', bank: 'C 250 50', wallet_id: 'w' },
+  cartoes.C250_COM_ESPACO[0],
+];
 cartoes.C250_ACENTO_DECOMPOSTO = [
   { id: 'c250', name: 'C\u0301250', bank: 'C\u0301250', wallet_id: 'w' },
   ...cartoes.NUBANK,
@@ -741,6 +745,11 @@ const casos = [
   ["O","C250_COM_ESPACO",null,"mercado no cartão C 250,50 alimentação",{"grava":true,"valor":250.5,"cartao":"c250"}],
   ["O","C250_COM_ESPACO",null,"mercado no cartão C, 250 reais alimentação",{"grava":true,"valor":250,"cartao":"c250"}],
   ["O","C250_COM_ESPACO",null,"mercado no cartão C 250 digo Nubank 250 reais alimentação",{"sino":"Qual cartão?"}],
+  ["O","C250_COM_PREFIXO",null,"mercado no cartão C 250 50 reais pedido 300 alimentação",{"grava":true,"valor":50,"cartao":"c250"}],
+  ["O","C250_COM_PREFIXO",null,"mercado no cartão C 250 50 reais pedido 590 alimentação",{"grava":true,"valor":50,"cartao":"c250"}],
+  ["O","C250_COM_PREFIXO",null,"mercado no cartão C 250 50 reais alimentação",{"grava":true,"valor":50,"cartao":"c250"}],
+  ["O","C250_COM_PREFIXO",null,"mercado no cartão C 250 50 70 reais alimentação",{"grava":true,"valor":70,"cartao":"c250-50"}],
+  ["O","C250_COM_PREFIXO",null,"mercado no cartão C 250 alimentação",{"sino":"Não encontrei o valor","semValorNoSino":true}],
   ["O","DOIS",null,"mercado duzentos e R$ 50 no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
   ["O","DOIS",null,"mercado duzentos e,R$50 no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
   ["O","DOIS",null,"mercado R$ 200 e cinquenta no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
