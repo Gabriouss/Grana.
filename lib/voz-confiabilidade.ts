@@ -288,6 +288,23 @@ function temMilharPorExtenso(texto: string): boolean {
 
 const numeraisPorExtenso = new Set(Object.keys(NUMERO_POR_EXTENSO).map(semAcento));
 
+const DIGITOS_NA_CONJUNCAO = String.raw`\d+(?:[.,]\d+)*`;
+const NUMERAIS_LIGADOS_POR_E = new RegExp(
+  String.raw`(?<![\p{L}\d.,])(?:${DIGITOS_NA_CONJUNCAO}\s+mil|(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))\s+e\s+` +
+  String.raw`(?=(?:(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))(?![\p{L}\d]|[.,]\d))`,
+  'giu',
+);
+
+function temNumeralMisto(texto: string): boolean {
+  // "2 mil" tem escala explícita. Olhar o lado direito sem consumi-lo
+  // deixa o próximo "e" visível mesmo numa sequência como "18 e 99 e cinquenta".
+  for (const [, digitosAntes, extensoAntes, digitosDepois, extensoDepois] of texto.matchAll(NUMERAIS_LIGADOS_POR_E)) {
+    if (digitosAntes && extensoDepois && numeraisPorExtenso.has(semAcento(extensoDepois))) return true;
+    if (digitosDepois && extensoAntes && numeraisPorExtenso.has(semAcento(extensoAntes))) return true;
+  }
+  return false;
+}
+
 function ehPedacoDeNumeral(palavra: string): boolean {
   const pedaco = semAcento(palavra);
   return pedaco.length >= 2 && !numeraisPorExtenso.has(pedaco) &&
@@ -310,11 +327,8 @@ export function precisaRevisarValorVoz(texto: string): boolean {
   if (comecaComNumeralPartido(texto)) return true;
   if (/\bn[ãa]o\s+(?:(?:quero|deve|[ée]|para|pra|que|seja)\s+)*(?:lan[cç](?:ar|a|e)|registr(?:ar|a|e)|salv(?:ar|a|e))\b/i.test(texto)) return true;
   const transcrito = texto;
-  /* Decisão O (28/11), forma mista invertida: dígitos seguidos de "e" e numeral por
-     extenso ("200 e cinquenta") é a mesma mistura que "duzentos e 50" e vai à
-     revisão. "18 e 99" e "dezoito e noventa e nove" não são mistura e ficam. */
-  const misto = transcrito.match(/(?<![\p{L}\d.,])\d+\s+e\s+(\p{L}+)(?![\p{L}\d])/iu);
-  if (misto && numeraisPorExtenso.has(semAcento(misto[1]))) return true;
+  // Decisão O (28/11): confira a mistura antes de a normalização apagar a sua origem.
+  if (temNumeralMisto(transcrito)) return true;
   texto = lerCentavosColadosVoz(texto);
   const t = normalizarTexto(texto);
   const valor = guessAmountFromText(t);

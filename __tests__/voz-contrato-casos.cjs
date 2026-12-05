@@ -698,6 +698,17 @@ const casos = [
   ["O","C250",null,"mercado 250 no crédito C250 alimentação",{"grava":true,"valor":2.5,"cartao":"c250"}],
   ["O","C250",null,"mercado no crédito C250 250 reais alimentação",{"grava":true,"valor":250,"cartao":"c250"}],
   ["O","C250",null,"mercado no crédito C250 alimentação",{"sino":"Não encontrei o valor"}],
+  ["O","DOIS",null,"mercado duzentos e 50 reais no cartão C6 alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado 200 e cinquenta reais no cartão C6 alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"Gastei 1.000 e cinquenta no mercado",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado 2 e mercado 200 e cinquenta no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado 18 e 99 e cinquenta no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado 2 mil e 50 reais no pix alimentação",{"grava":true,"valor":2050}],
+  ["O","DOIS",null,"mercado 2 mil e quinhentos reais no pix alimentação",{"grava":true,"valor":2500}],
+  ["O","DOIS",null,"mercado 2 mil e cinquenta centavos no pix alimentação",{"grava":true,"valor":2000.5}],
+  ["O","DOIS",null,"mercado 1.000,50 reais no pix alimentação",{"grava":true,"valor":1000.5}],
+  ["O","DOIS",null,"mercado dezoito reais e 99 centavos no pix alimentação",{"grava":true,"valor":18.99}],
+  ["O","DOIS",null,"mercado 18 reais e noventa e nove centavos no pix alimentação",{"grava":true,"valor":18.99}],
 ];
 
 module.exports = { casos, cartoes };
