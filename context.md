@@ -18861,3 +18861,18 @@ Forge recebeu etapas 1 a 3: contrato nas duas entradas, decisão única de cart�
 - **V2b:** numeral partido seguido de "reais"/"real" vai ao sino.
 - **Espelho do Granabô** alterado, **não publicado**.
 - **Não verificado:** nada testado no aparelho; revisão do Lynx e ajuste do oráculo do Vigil em andamento no momento deste registro. Detalhes no "Adendo 2" de `00-PLANO-voz-definitivo.md`.
+
+
+### 05/12 — retomada dos dois P1 de voz
+
+Gabriel autorizou a retomada com Forge como único editor de código e Sentinel para QA após freeze. No clone play-store, a base informada é `caf6ef98`. O recibo vivo relata P1-1: identificador de cartão com dígitos era interpretado como valor em centavos. No contrato real com entradas app e widget e fronteiras sintéticas, RED 1360/1362 e GREEN 1362/1362 após ajuste em `lerCentavosColadosVoz`; casos em `__tests__/voz-contrato-casos.cjs`. Fonte: `E:/Grana/temporarios/2026-11-28-voz-definitivo/recibo-forge-retomada-dois-p1.md`. P1-2 e freeze permanecem em andamento. QA Android no aparelho pendente. Este registro reproduz o recibo, sem executar testes.
+
+Atualização de leitura: o clone apresenta o commit 71a401f2 para o primeiro P1. O recibo ainda não informa o freeze dos dois P1; a sessão aguarda esse marco antes de commitar o registro. Android permanece pendente.
+
+O recibo do Forge acrescentou que test:voz e tsc passaram com exit 0 no primeiro P1, nos logs forge-dois-p1-1-gate.log e forge-dois-p1-1-tsc.log, e confirmou o commit local 71a401f28f3b660a5c42a0504e4b3fcae9b45d50. O freeze dos dois P1 ainda não foi informado. QA Android continua pendente.
+
+Atualização do recibo Forge: no P1-2, numerais mistos ligados por “e” gravavam valores incorretos. RED 1378/1384 em 71a401f2 e GREEN 1384/1384 nas duas origens, com revisão no sino e zero gravações nos casos novos; voice-fallback, voz-offline e voz-recibos-copy exit 0. Correção ainda em curso, sem commit ou freeze informado. O recibo independente Watchtower para o delta até caf6ef98 aponta 2 P1 e 3 P3, incluindo C250 e numerais mistos; suas sondas não são revisão do delta novo. Fontes: recibo-forge-retomada-dois-p1.md e recibo-Watchtower-delta-caf6ef98.md em E:/Grana/temporarios/2026-11-28-voz-definitivo. QA Android pendente.
+
+Atualização de 05/12, conforme recibos: `71a401f2` corrigiu dígitos ligados ao identificador C250; `fd947f2c` encaminhou numerais mistos ambíguos para revisão; `28bc2d31` complementou fronteiras de acento decomposto, vírgula e conjunções sobrepostas. Forge relata contrato 1408/1408, test:voz e tsc exit 0 no complemento; no primeiro freeze a cadeia parser passou 33/33 e sync-parser 83/83. Watchtower revalidou independentemente `28bc2d31`: RED sobre fonte anterior, GREEN 1408/1408, oito suítes focais e sondas com paridade entre app e widget. As variantes “C 250” sem quantia e “duzentos e R$ 50” ainda são corrigidas pelo Forge; não declarar fechamento. Android físico, microfone e interface do sino continuam pendentes. Fontes: `E:/Grana/temporarios/2026-11-28-voz-definitivo/recibo-forge-retomada-dois-p1.md`, `recibo-watchtower-dois-p1-fd947f2c.md` e `recibo-watchtower-28bc2d31.md`.
+
+Freeze local de produto 34677bd4: 89a8b8d9 tratou cartão C 250 e cifra em numeral misto, com contrato 1434/1434. Na revisão independente de 89a8b8d9, Watchtower encontrou P1 de nomes sobrepostos: C 250 e C 250 50 podiam ocultar quantia e escolher cartão longo. Forge corrigiu em 34677bd4; contrato 1444/1444, test:voz e tsc exit 0, conforme recibo-forge-retomada-dois-p1.md. Watchtower faz última validação independente em paralelo, ainda pendente neste ponto. Microfone e interface do sino em Android físico também pendentes. Fontes em E:/Grana/temporarios/2026-11-28-voz-definitivo, incluindo recibo-watchtower-89a8b8d9.md.
