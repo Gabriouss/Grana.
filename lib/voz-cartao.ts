@@ -52,6 +52,52 @@ function iniciosDaReferencia(trecho: Token[], inicio = 0): number[] {
   return inicios;
 }
 
+/** Oculta números que fazem parte do nome completo logo após um marcador de cartão. */
+export function separarDigitosDoNomeDoCartao(texto: string, cartoes: CreditCard[]) {
+  const nomes = cartoes.map(({ name }) => semAcento(name).trim().replace(/\s+/g, ' '))
+    .filter((nome) => /\p{L}/u.test(nome) && /(?:^| )\d+(?: |$)/u.test(nome))
+    .map((nome) => ({ nome, tokens: palavras(nome) }));
+  if (nomes.length === 0) return null;
+
+  const tokens = [...texto.matchAll(/[\p{L}\p{M}\d&]+|,/gu)]
+    .map((m) => ({ palavra: semAcento(m[0]), inicio: m.index, fim: m.index + m[0].length }));
+  const digitosDoNome = new Set<number>();
+  for (const marcador of texto.matchAll(MARCADOR_CARTAO_DITO)) {
+    const fimDoMarcador = marcador.index + marcador[0].length;
+    const primeiro = tokens.findIndex((t) => t.inicio >= fimDoMarcador && t.palavra !== ',');
+    if (primeiro < 0) continue;
+    for (const inicio of iniciosDaReferencia(tokens, primeiro)) {
+      for (const { nome, tokens: nomeEmTokens } of nomes) {
+        if (tamanhoDoPrefixo(nomeEmTokens, tokens, inicio) !== nomeEmTokens.length) continue;
+        const fimDoNome = inicio + nomeEmTokens.length;
+        const fim = tokens[fimDoNome - 1].fim;
+        const citado = semAcento(texto.slice(tokens[inicio].inicio, fim)).replace(/\s+/g, ' ');
+        // "C 250,50" não comprova que os dígitos pertencem ao cartão "C 250".
+        if (citado !== nome || /^[.,]\d/u.test(texto.slice(fim))) continue;
+        for (const t of tokens.slice(inicio, fimDoNome)) {
+          if (/^\d+$/u.test(t.palavra)) digitosDoNome.add(t.inicio);
+        }
+      }
+    }
+  }
+  if (digitosDoNome.size === 0) return null;
+
+  // O parser preserva "%". A troca mantém os índices da quantia no texto do cartão.
+  const caracteres: string[] = [];
+  const paraValor = texto.replace(/%|\d+/g, (trecho, indice: number) => {
+    if (trecho !== '%' && !digitosDoNome.has(indice)) return trecho;
+    caracteres.push(...trecho);
+    return '%'.repeat(trecho.length);
+  });
+  return {
+    texto: paraValor,
+    restaurar(normalizado: string): string {
+      let indice = 0;
+      return normalizado.replace(/%/g, () => caracteres[indice++] ?? '%');
+    },
+  };
+}
+
 type CartaoNormalizado = { cartao: CreditCard; nome: string[]; banco: string[] };
 
 /* Decisão L (28/11): "da", "do" ou "de" no meio, seguido do resto do nome, conta

@@ -810,22 +810,26 @@ async function processar(
   const vencimento = boleto ? heuristics.parseDiaVencimento(texto, false, (semVencimento) => {
     textoSemVencimento = semVencimento;
   }) : null;
-  const textoDoValor = textoSemDiaDaSerie(textoSemVencimento);
+  const textoSemDia = textoSemDiaDaSerie(textoSemVencimento);
+  const regraCartao = credito ? await import('./voz-cartao') : null;
+  const digitosDoCartao = regraCartao?.separarDigitosDoNomeDoCartao(textoSemDia, cartoesDisponiveis);
+  const textoDoValor = digitosDoCartao?.texto ?? textoSemDia;
   const valor = confiabilidade.valorDaFalaVoz(textoDoValor);
   const valorSeguro = !confiabilidade.precisaRevisarValorVoz(textoDoValor);
   const parcelas = heuristics.parseParcelas(texto);
   const parcelaInvalida = /\bparcel(?:as?|ado|ada|ei|ar)\b|\b\d+\s*(?:x|vezes)\b/i.test(texto) && parcelas === null;
   const cartoesDaCarteira = cartoesDisponiveis.filter((cartao) => !carteira || !cartao.wallet_id || cartao.wallet_id === carteira.id);
   const posicaoDoValor = credito ? confiabilidade.localizarValorVoz(textoDoValor, valor) : null;
-  const decisaoCartao = credito ? (await import('./voz-cartao')).decidirCartaoDaFala({
-    texto: posicaoDoValor?.texto ?? heuristics.normalizarTexto(textoDoValor),
+  const textoCartao = posicaoDoValor?.texto ?? (credito ? heuristics.normalizarTexto(textoDoValor) : textoDoValor);
+  const decisaoCartao = regraCartao?.decidirCartaoDaFala({
+    texto: digitosDoCartao?.restaurar(textoCartao) ?? textoCartao,
     valor: posicaoDoValor,
     cartoesDaCarteira,
     cartoesDisponiveis,
     metadados: [...heuristics.CATEGORIES, ...extras, ...carteiras].map((item) => item.name)
       .concat((apelidos ?? []).map((apelido) => apelido.chave)),
     carteiraDita: !!carteiraMencionada,
-  }) : null;
+  }) ?? null;
   const cartaoMencionado = decisaoCartao?.cartao;
   const textoDaCategoria = cartaoMencionado && !decisaoCartao?.titulo
     ? heuristics.limparReferenciaCartao(texto, cartaoMencionado) : texto;
