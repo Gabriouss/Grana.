@@ -18,6 +18,7 @@ function conferir(esperado, gravacoes, revisoes, falhas) {
   assert.equal(gravacoes.length, esperado.grava ? 1 : 0, 'chamadas de gravação');
   assert.equal(revisoes.length, esperado.sino ? 1 : 0, 'revisões no sino');
   if (esperado.sino) assert.equal(revisoes[0].titulo, esperado.sino, 'título');
+  if (esperado.semValorNoSino) assert.equal(revisoes[0].rascunho?.valor, undefined, 'valor ausente no rascunho');
   for (const [chave, campo] of Object.entries({ cartao: 'card_id', valor: 'amount', tipo: 'type', carteira: 'wallet_id' })) {
     if (chave in esperado) assert.equal(gravacoes[0]?.[campo], esperado[chave], campo);
   }
