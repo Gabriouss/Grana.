@@ -5,6 +5,14 @@ cartoes.C250 = [
   { id: 'c250', name: 'C250', bank: 'C250', wallet_id: 'w' },
   ...cartoes.NUBANK,
 ];
+cartoes.C250_ACENTO_DECOMPOSTO = [
+  { id: 'c250', name: 'C\u0301250', bank: 'C\u0301250', wallet_id: 'w' },
+  ...cartoes.NUBANK,
+];
+cartoes.C250_CEDILHA_DECOMPOSTA = [
+  { id: 'c250', name: 'C\u0327250', bank: 'C\u0327250', wallet_id: 'w' },
+  ...cartoes.NUBANK,
+];
 
 const casos = [
   // lynx-original
@@ -709,6 +717,18 @@ const casos = [
   ["O","DOIS",null,"mercado 1.000,50 reais no pix alimentação",{"grava":true,"valor":1000.5}],
   ["O","DOIS",null,"mercado dezoito reais e 99 centavos no pix alimentação",{"grava":true,"valor":18.99}],
   ["O","DOIS",null,"mercado 18 reais e noventa e nove centavos no pix alimentação",{"grava":true,"valor":18.99}],
+  ["O","C250_ACENTO_DECOMPOSTO",null,"mercado no cartão C\u0301250 duzentos e cinquenta alimentação",{"grava":true,"valor":250,"cartao":"c250"}],
+  ["O","C250_CEDILHA_DECOMPOSTA",null,"mercado no cartão C\u0327250 duzentos e cinquenta alimentação",{"grava":true,"valor":250,"cartao":"c250"}],
+  ["O","C250_ACENTO_DECOMPOSTO",null,"mercado 250 no crédito C\u0301250 alimentação",{"grava":true,"valor":2.5,"cartao":"c250"}],
+  ["O","C250_CEDILHA_DECOMPOSTA",null,"mercado no cartão C\u0327250 250 reais alimentação",{"grava":true,"valor":250,"cartao":"c250"}],
+  ["O","C250_CEDILHA_DECOMPOSTA",null,"mercado no cartão C\u0327250 alimentação",{"sino":"Não encontrei o valor"}],
+  ["O","DOIS",null,"mercado 200 e, cinquenta reais no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado duzentos e, 50 reais no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado duzentos, e 50 reais no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado 200, e cinquenta reais no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado 18 e,99 e cinquenta reais no pix alimentação",{"sino":"Confirme o valor que ouvi","semValorNoSino":true}],
+  ["O","DOIS",null,"mercado 18, e 99 no pix alimentação",{"grava":true,"valor":18.99}],
+  ["O","DOIS",null,"mercado dezoito, e noventa e nove no pix alimentação",{"grava":true,"valor":18.99}],
 ];
 
 module.exports = { casos, cartoes };
