@@ -1,6 +1,11 @@
 // Tabela [regra, cadastro, data da captura, fala, desfecho].
 const cartoes = {"DMP":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"mp","name":"Mercado Pago","bank":"Mercado Pago","wallet_id":"w"}],"NUBANK":[{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"BB2":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"bb","name":"Banco do Brasil","bank":"Banco do Brasil","wallet_id":"w"}],"VISAC6":[{"id":"vis","name":"C6 Visa Internacional","bank":"C6","wallet_id":"w"},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"RME":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"bb","name":"Ourocard","bank":"Banco do Brasil","wallet_id":"w"}],"NUVISA":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"num","name":"Nubank Mastercard","bank":"Nubank","wallet_id":"w"}],"ABC":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"abc","name":"Banco ABC","bank":"Banco ABC","wallet_id":"w"}],"DOIS":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"}],"UM":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"}],"MP":[{"id":"mp","name":"Mercado Pago","bank":"Mercado Pago","wallet_id":"w"}],"VIAG":[{"id":"vp","name":"Viagens Platinum","bank":"C6","wallet_id":"w"}],"INTER":[{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"w"}],"BRAD":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"brad","name":"Bradesco","bank":"Bradesco","wallet_id":"w"}],"CARREF":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"carref","name":"Carrefour","bank":"Carrefour","wallet_id":"w"}],"CASA2":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"casa","name":"Casa","bank":"Itaú","wallet_id":"w"}],"VIAG2":[{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w"},{"id":"vp","name":"Viagens Platinum","bank":"C6","wallet_id":"w"}],"CASA":[{"id":"casa","name":"Casa","bank":"Itaú","wallet_id":"w"}],"UM_INTER":[{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"w"}],"NENHUM":[],"OUTRA":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"casa"}],"50k":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w","closing_day":10},{"id":"nu","name":"Nubank","bank":"Nubank","wallet_id":"w","closing_day":3},{"id":"inter","name":"Inter","bank":"Inter","wallet_id":"casa","closing_day":25}],"PREFIXO_ALTERNATIVO":[{"id":"c6","name":"C6 Bank","bank":"C6","wallet_id":"w"},{"id":"vp","name":"Viagens Platinum","bank":"Caixa","wallet_id":"w"}],"BANCO_ABC":[{"id":"abc","name":"Banco ABC","bank":"ABC","wallet_id":"w"}],"C6_E_EMPRESA":[{"id":"c6","name":"C6","bank":"C6","wallet_id":"w"},{"id":"ec6","name":"C6 Empresa","bank":"C6","wallet_id":"w"}],"C6_PESSOAL_EMPRESA":[{"id":"pc6","name":"C6 Pessoal","bank":"C6","wallet_id":"w"},{"id":"ec6","name":"C6 Empresa","bank":"C6","wallet_id":"w"}],"NU_DUAS_CARTEIRAS":[{"id":"nuw","name":"Nubank","bank":"Nubank","wallet_id":"w"},{"id":"nucasa","name":"Nubank","bank":"Nubank","wallet_id":"casa"}]};
 
+cartoes.C250 = [
+  { id: 'c250', name: 'C250', bank: 'C250', wallet_id: 'w' },
+  ...cartoes.NUBANK,
+];
+
 const casos = [
   // lynx-original
   ["D1","DOIS",null,"aluguel 1500 todo mês dia 5",{"sino":"Confirme a data"}],
@@ -689,6 +694,10 @@ const casos = [
   ["O","UM",null,"mercado 18 e 99 no pix alimentação",{"grava":true,"valor":18.99}],
   ["O","UM",null,"mercado dezoito e noventa e nove no pix alimentação",{"grava":true,"valor":18.99}],
   ["O","UM",null,"mercado vinte e um e sessenta e quatro no pix alimentação",{"grava":true,"valor":21.64}],
+  ["O","C250",null,"mercado no crédito C250 duzentos e cinquenta alimentação",{"grava":true,"valor":250,"cartao":"c250"}],
+  ["O","C250",null,"mercado 250 no crédito C250 alimentação",{"grava":true,"valor":2.5,"cartao":"c250"}],
+  ["O","C250",null,"mercado no crédito C250 250 reais alimentação",{"grava":true,"valor":250,"cartao":"c250"}],
+  ["O","C250",null,"mercado no crédito C250 alimentação",{"sino":"Não encontrei o valor"}],
 ];
 
 module.exports = { casos, cartoes };
