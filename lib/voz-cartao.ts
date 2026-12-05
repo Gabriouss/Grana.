@@ -55,9 +55,13 @@ function iniciosDaReferencia(trecho: Token[], inicio = 0): number[] {
 /** Oculta números que fazem parte do nome completo logo após um marcador de cartão. */
 export function separarDigitosDoNomeDoCartao(texto: string, cartoes: CreditCard[]) {
   const nomes = cartoes.map(({ name }) => semAcento(name).trim().replace(/\s+/g, ' '))
-    .filter((nome) => /\p{L}/u.test(nome) && /(?:^| )\d+(?: |$)/u.test(nome))
-    .map((nome) => ({ nome, tokens: palavras(nome) }));
-  if (nomes.length === 0) return null;
+    .map((nome) => ({
+      nome,
+      tokens: palavras(nome),
+      temDigitosSoltos: /\p{L}/u.test(nome) && /(?:^| )\d+(?: |$)/u.test(nome),
+    }))
+    .sort((a, b) => a.tokens.length - b.tokens.length);
+  if (!nomes.some((cartao) => cartao.temDigitosSoltos)) return null;
 
   const tokens = [...texto.matchAll(/[\p{L}\p{M}\d&]+|,/gu)]
     .map((m) => ({ palavra: semAcento(m[0]), inicio: m.index, fim: m.index + m[0].length }));
@@ -67,16 +71,22 @@ export function separarDigitosDoNomeDoCartao(texto: string, cartoes: CreditCard[
     const primeiro = tokens.findIndex((t) => t.inicio >= fimDoMarcador && t.palavra !== ',');
     if (primeiro < 0) continue;
     for (const inicio of iniciosDaReferencia(tokens, primeiro)) {
-      for (const { nome, tokens: nomeEmTokens } of nomes) {
+      for (const { nome, tokens: nomeEmTokens, temDigitosSoltos } of nomes) {
+        if (nomeEmTokens.length === 0) continue;
         if (tamanhoDoPrefixo(nomeEmTokens, tokens, inicio) !== nomeEmTokens.length) continue;
         const fimDoNome = inicio + nomeEmTokens.length;
         const fim = tokens[fimDoNome - 1].fim;
         const citado = semAcento(texto.slice(tokens[inicio].inicio, fim)).replace(/\s+/g, ' ');
+        const depoisDoNome = texto.slice(fim);
         // "C 250,50" não comprova que os dígitos pertencem ao cartão "C 250".
-        if (citado !== nome || /^[.,]\d/u.test(texto.slice(fim))) continue;
-        for (const t of tokens.slice(inicio, fimDoNome)) {
-          if (/^\d+$/u.test(t.palavra)) digitosDoNome.add(t.inicio);
+        if (citado !== nome || /^[.,]\d/u.test(depoisDoNome)) continue;
+        if (temDigitosSoltos) {
+          for (const t of tokens.slice(inicio, fimDoNome)) {
+            if (/^\d+$/u.test(t.palavra)) digitosDoNome.add(t.inicio);
+          }
         }
+        // A quantia explícita depois de um nome completo delimita a referência.
+        if (/^\s+\d+(?:[.,]\d+)*\s*(?:reais?|contos?|pila|paus?|mangos?|centavos?)(?![\p{L}\p{M}\d])/iu.test(depoisDoNome)) break;
       }
     }
   }
