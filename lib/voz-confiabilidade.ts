@@ -208,8 +208,8 @@ export function lerCentavosColadosVoz(texto: string): string {
   if (nus.length !== 1) return saida;
   const n = nus[0][1];
   /* Decisão O (28/11): só vale para um número solto em dígitos na transcrição.
-     O 250 de C250 não comprova que "duzentos e cinquenta" veio em dígitos. */
-  if (!new RegExp(`(?<![\\p{L}\\d.,])${n}(?![\\p{L}\\d]|[.,]\\d)`, 'u').test(texto)) return saida;
+     Uma marca combinante faz parte do identificador, como em Ç250 decomposto. */
+  if (!new RegExp(`(?<![\\p{L}\\p{M}\\d.,])${n}(?![\\p{L}\\p{M}\\d]|[.,]\\d)`, 'u').test(texto)) return saida;
   const indice = nus[0].index ?? 0;
   const lido = n.endsWith('00') ? `${n},00` : `${n.slice(0, -2)},${n.slice(-2)}`;
   return `${saida.slice(0, indice)}${lido}${saida.slice(indice + n.length)}`;
@@ -289,15 +289,17 @@ function temMilharPorExtenso(texto: string): boolean {
 const numeraisPorExtenso = new Set(Object.keys(NUMERO_POR_EXTENSO).map(semAcento));
 
 const DIGITOS_NA_CONJUNCAO = String.raw`\d+(?:[.,]\d+)*`;
+const PAUSA_NA_CONJUNCAO = String.raw`(?:\s*,\s*|\s+)`;
 const NUMERAIS_LIGADOS_POR_E = new RegExp(
-  String.raw`(?<![\p{L}\d.,])(?:${DIGITOS_NA_CONJUNCAO}\s+mil|(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))\s+e\s+` +
+  String.raw`(?<![\p{L}\d.]|\d,)(?:${DIGITOS_NA_CONJUNCAO}\s+mil|(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))` +
+  `${PAUSA_NA_CONJUNCAO}e${PAUSA_NA_CONJUNCAO}` +
   String.raw`(?=(?:(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))(?![\p{L}\d]|[.,]\d))`,
   'giu',
 );
 
 function temNumeralMisto(texto: string): boolean {
-  // "2 mil" tem escala explícita. Olhar o lado direito sem consumi-lo
-  // deixa o próximo "e" visível mesmo numa sequência como "18 e 99 e cinquenta".
+  // "2 mil" tem escala explícita. O lookahead preserva o lado direito para o
+  // próximo "e", inclusive depois de uma vírgula de pausa em "18 e,99 e cinquenta".
   for (const [, digitosAntes, extensoAntes, digitosDepois, extensoDepois] of texto.matchAll(NUMERAIS_LIGADOS_POR_E)) {
     if (digitosAntes && extensoDepois && numeraisPorExtenso.has(semAcento(extensoDepois))) return true;
     if (digitosDepois && extensoAntes && numeraisPorExtenso.has(semAcento(extensoAntes))) return true;
@@ -380,7 +382,7 @@ export function precisaRevisarValorVoz(texto: string): boolean {
        ("duzentos e 50"), "vinte e um com sessenta e quatro" e "em vinte e três
        parcelas" continuam na revisão de antes. */
     if (n.length <= 3 && numeros.length === 1 &&
-      !/(?<![\p{L}\d])\d+(?:[.,]\d+)*(?![\p{L}\d])/u.test(transcrito) &&
+      !/(?<![\p{L}\p{M}\d])\d+(?:[.,]\d+)*(?![\p{L}\p{M}\d])/u.test(transcrito) &&
       guessAmountFromText(`R$ ${n}`) === valor &&
       !new RegExp(`(?<![\\p{L}\\d.,])${n}\\s*(?:x|vezes|parcelas?)(?![\\p{L}\\d])`, 'iu').test(t)) return true;
     return n.length <= 3 &&
