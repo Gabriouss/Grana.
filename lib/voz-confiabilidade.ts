@@ -293,7 +293,7 @@ const PAUSA_NA_CONJUNCAO = String.raw`(?:\s*,\s*|\s+)`;
 const NUMERAIS_LIGADOS_POR_E = new RegExp(
   String.raw`(?<![\p{L}\d.]|\d,)(?:${DIGITOS_NA_CONJUNCAO}\s+mil|(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))` +
   `${PAUSA_NA_CONJUNCAO}e${PAUSA_NA_CONJUNCAO}` +
-  String.raw`(?=(?:(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))(?![\p{L}\d]|[.,]\d))`,
+  String.raw`(?=(?:(?:r\$\s*)?(${DIGITOS_NA_CONJUNCAO})|(\p{L}+))(?![\p{L}\d]|[.,]\d))`,
   'giu',
 );
 
