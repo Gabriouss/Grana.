@@ -291,13 +291,13 @@ export default function VoiceEntryButton({
           const recibo = RECIBOS_VOZ.sucesso(dados.titulo, dados.texto);
           Alert.alert(recibo.titulo, recibo.texto, [
             { text: 'OK' },
-            { text: 'Desfazer', onPress: () => {
+            ...(dados.operationId ? [{ text: 'Desfazer', onPress: () => {
               if (!dados.operationId) return;
               void import('@/lib/voice-operations').then(async ({ desfazerOperacaoVoz }) => {
                 await desfazerOperacaoVoz(dados.operationId!);
                 onSaved?.();
               }).catch((erro) => { console.warn('[voz] desfazer falhou', erro); Alert.alert('Não foi possível desfazer', 'Tente novamente na lista de lançamentos.'); });
-            } },
+            } }] : []),
           ]);
         },
         notificarFalha: async (codigo) => {
@@ -338,9 +338,11 @@ export default function VoiceEntryButton({
     if (!podeSeguir(minha)) return;
     const fim = Date.now() + PRAZO_ABRIR_MICROFONE_MS;
     ocupado.current = true;
+    let jaConcedida = false;
 
     try {
       const atual = await noPrazoDoMicrofone(getRecordingPermissionsAsync(), fim);
+      jaConcedida = atual.granted === true;
       if (!podeSeguir(minha)) return;
       if (atual.status === 'undetermined') {
         Alert.alert(
@@ -362,7 +364,7 @@ export default function VoiceEntryButton({
     } finally {
       ocupado.current = false;
     }
-    if (podeSeguir(minha)) await iniciarGravacao(fim);
+    if (podeSeguir(minha)) await iniciarGravacao(fim, jaConcedida);
   }
 
   function podeSeguir(minha: number) {
@@ -375,7 +377,7 @@ export default function VoiceEntryButton({
     return true;
   }
 
-  async function iniciarGravacao(fim = Date.now() + PRAZO_ABRIR_MICROFONE_MS) {
+  async function iniciarGravacao(fim = Date.now() + PRAZO_ABRIR_MICROFONE_MS, jaConcedida = false) {
     if (ocupado.current || avisarSeGravadorPendente()) return;
     const minha = ++intencao.current;
     if (!podeSeguir(minha)) return;
@@ -386,9 +388,11 @@ export default function VoiceEntryButton({
     };
 
     try {
-      const permissao = await noPrazoDoMicrofone(requestRecordingPermissionsAsync(), fim);
+      // Android recria a Activity de permissão mesmo com o grant ativo e
+      // interrompe a abertura. Use a leitura já feita neste mesmo toque.
+      const concedida = jaConcedida || (await noPrazoDoMicrofone(requestRecordingPermissionsAsync(), fim)).granted;
       if (!podeSeguir(minha)) return abandonar();
-      if (!permissao.granted) {
+      if (!concedida) {
         ocupado.current = false;
         Alert.alert(
           'Permissão de microfone',
