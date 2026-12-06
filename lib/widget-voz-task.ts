@@ -838,7 +838,7 @@ async function processar(
   conferirExecucao(execucao);
   /* Só fatura de CARTÃO vai à rota de fatura. "Fatura da internet" volta ao fluxo
      de despesa, com as mesmas referências da base (P2 do Auditor, 06/12/2026). */
-  const ehPagamentoFatura = !!vozFatura && mencionaFatura && vozFatura.ehPagamentoDeFaturaDeCartao(texto, cartoesLidos);
+  const ehPagamentoFatura = !!vozFatura && mencionaFatura && vozFatura.ehPagamentoDeFaturaDeCartao(original, cartoesLidos);
   const cartoesDisponiveis = ehPagamentoFatura || precisaCartoes ? cartoesLidos : [];
 
   const carteiraMencionada = heuristics.matchWalletByText(texto, carteiras);
@@ -852,7 +852,7 @@ async function processar(
   if (ehPagamentoFatura && vozFatura) {
     const { interpretarPagamentoDaFatura, textoDoPagamentoDaFatura } = vozFatura;
     const pagamento = carteira && (!mencionaCarteira || carteiraMencionada) && !transcricao.apenasRevisao
-      ? interpretarPagamentoDaFatura(texto, cartoesDisponiveis, carteira.id, referencia)
+      ? interpretarPagamentoDaFatura(texto, cartoesDisponiveis, carteira.id, referencia, original)
       : null;
     if (!pagamento) {
       await notificacoes.notificarFalha('fatura_conferir');
