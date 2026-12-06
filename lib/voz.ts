@@ -41,6 +41,7 @@ export type CodigoErroVoz =
   | 'caixa_voz_sem_copia'
   | 'prazo_voz_guardada'
   | 'prazo_voz_sem_indice'
+  | 'fatura_conferir'
   | 'nao_entendi'
   | 'erro_interno'
   | 'sem_rede'
@@ -321,6 +322,8 @@ export function mensagemDeErroVoz(codigo: CodigoErroVoz): { titulo: string; text
     case 'prazo_voz_guardada':
     case 'prazo_voz_sem_indice':
       return RECIBOS_VOZ.prazoDaTarefa(codigo === 'prazo_voz_guardada');
+    case 'fatura_conferir':
+      return { titulo: 'Confira o pagamento da fatura', texto: 'Abra Crédito para conferir o cartão, o ciclo e o valor antes de registrar o pagamento.' };
     case 'nao_entendi':
       return {
         titulo: 'Não entendi',

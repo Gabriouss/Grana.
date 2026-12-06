@@ -43,7 +43,16 @@ type BaseFinanceira = {
   wallet_id: string;
 };
 
+export type FaturaPagaPorVoz = { year: number; month: number; balance: number };
+
 export type PayloadOperacaoVoz =
+  | (BaseFinanceira & {
+      kind: 'invoice_payment';
+      card_id: string;
+      occurred_on: string;
+      year?: number;
+      month?: number;
+    })
   | (BaseFinanceira & {
       kind: 'bill';
       due_date: string;
@@ -76,6 +85,7 @@ export type ResultadoOperacaoVoz = {
       OUTRO conteúdo, e ele não diz se ela está ativa ou foi desfeita. O
       recibo não pode afirmar nenhum dos dois (achado C3 do Lynx, 30/09/2026). */
   conflito?: boolean;
+  fatura?: FaturaPagaPorVoz;
 };
 
 /**
@@ -536,6 +546,25 @@ async function encaminharRecusaParaOSino(
   escopo: ReturnType<typeof caixa.escopoDaRevisaoVoz>,
 ): Promise<void> {
   const { payload } = item;
+  if (payload.kind === 'invoice_payment') {
+    // A revisão genérica salvaria uma despesa. A fatura se confere em Crédito.
+    const { reciboDaFilaNaTela } = await import('./voz-recibos-da-fila');
+    await escopo.conferirDono();
+    await reciboDaFilaNaTela(destino.dono, item.requestId).notificarFalha('fatura_conferir');
+    const avisos = await import('./widget-voz-notificacoes');
+    try {
+      if (await avisos.podeNotificar()) {
+        await escopo.conferirDono();
+        await avisos.notificarFalha('fatura_conferir', item.requestId);
+      }
+    } catch {
+      console.warn('[voz] aviso de fatura ficou nos recibos locais');
+    }
+    escopo.conferir();
+    await AsyncStorage.removeItem(chave);
+    notificarDadosDosWidgetsAlterados();
+    return;
+  }
   const credito = payload.kind === 'installment' || (payload.kind === 'transaction' && payload.payment_method === 'credit');
   /* Fila antiga sem transcrição: a revisão mostra a fala montada do payload, como antes de 50bf909e. */
   const transcricao = item.transcricao
@@ -618,7 +647,7 @@ async function enviarOperacaoVoz(requestId: string, source: 'app' | 'widget', pa
   }
   if (controle.signal.aborted) throw new Error('timeout ao sincronizar lançamento');
   execucao?.conferir();
-  const envio = supabase.rpc('registrar_operacao_voz', {
+  const envio = supabase.rpc(kind === 'invoice_payment' ? 'pagar_fatura_voz' : 'registrar_operacao_voz', {
     p_request_id: requestId,
     p_source: source,
     p_kind: kind,
@@ -646,6 +675,14 @@ async function enviarOperacaoVoz(requestId: string, source: 'app' | 'widget', pa
     ids,
     replayed: resposta?.replayed === true,
   };
+  if (kind === 'invoice_payment') {
+    const fatura = resposta?.fatura as FaturaPagaPorVoz | undefined;
+    if (!fatura || !Number.isInteger(fatura.year) || !Number.isInteger(fatura.month) ||
+        fatura.month < 0 || fatura.month > 11 || !Number.isFinite(fatura.balance) || fatura.balance < 0) {
+      throw new Error('Resposta inválida de pagamento de fatura por voz');
+    }
+    resultado.fatura = fatura;
+  }
   if (status === 'committed' && !resultado.replayed) notificarDadosDosWidgetsAlterados();
   return resultado;
   } finally { clearTimeout(prazo); execucao?.signal.removeEventListener('abort', cancelar); }

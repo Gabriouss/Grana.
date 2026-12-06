@@ -316,9 +316,10 @@ function ehPedacoDeNumeral(palavra: string): boolean {
 function comecaComNumeralPartido(texto: string): boolean {
   /* V2b (28/11): o pedaço seguido de "reais"/"real" também é corte ("tecentos
      reais e noventa e três centavos" gravava R$ 0,93). */
-  const comMoeda = texto.match(/^\s*(\p{L}+)\s+(?:reais|real)(?![\p{L}\d])/iu);
+  const fala = texto.normalize('NFC');
+  const comMoeda = fala.match(new RegExp(String.raw`^\s*(\p{L}+)${PAUSA_NA_CONJUNCAO}(?:reais|real)(?![\p{L}\d])`, 'iu'));
   if (comMoeda && ehPedacoDeNumeral(comMoeda[1])) return true;
-  const inicio = texto.match(/^\s*(?:(e)|(\p{L}+)\s+e)\s+([\p{L}\d]+)(?![\p{L}\d])/iu);
+  const inicio = fala.match(new RegExp(String.raw`^\s*(?:(e)|(\p{L}+)${PAUSA_NA_CONJUNCAO}e)${PAUSA_NA_CONJUNCAO}([\p{L}\d]+)(?![\p{L}\d])`, 'iu'));
   if (!inicio || !(/^\d+$/u.test(inicio[3]) || numeraisPorExtenso.has(semAcento(inicio[3])))) return false;
   if (inicio[1]) return true;
   return ehPedacoDeNumeral(inicio[2]);
