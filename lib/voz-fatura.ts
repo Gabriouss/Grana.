@@ -29,36 +29,91 @@ export function mencionaPagamentoDeFatura(fala: string): boolean {
   return /\bfaturas?\b/u.test(texto) && pagamentoDeFatura.test(texto);
 }
 
+/* Palavras que encerram a procura do dono: daqui em diante a fala diz COMO pagou
+   ("no pix do Nubank", "pelo Nubank", "na carteira Inter", "via C6"), nunca de quem
+   é a fatura. Pontuação também encerra. */
+const MEIO_DE_PAGAMENTO = new Set(['no', 'na', 'nos', 'nas', 'pelo', 'pela', 'pelos', 'pelas', 'via', 'com', 'pra', 'pro', 'para', 'usando', 'em']);
+const POSSESSIVOS = new Set(['meu', 'minha', 'meus', 'minhas', 'seu', 'sua', 'seus', 'suas', 'nosso', 'nossa', 'nossos', 'nossas']);
+const PERIODOS = new Set([...meses.map(semAcento), 'mes', 'meses', 'semana', 'ano', 'anos', 'dia', 'dias', 'hoje', 'ontem']);
+const PROPRIOS_DO_CARTAO = /^(?:cartao|cartoes|credito)$/u;
+const emissorNoInicio = new RegExp(`^(?:${emissores.source})`, 'u');
+
+export type DonoDaFatura =
+  /** Conta de serviço (internet, luz, escola): fluxo normal de despesa. */
+  | { tipo: 'servico'; trecho: string }
+  /** Fatura de cartão. `cartao` só sai do trecho do dono; sem ele, conferência. */
+  | { tipo: 'cartao'; trecho: string | null; cartao: CreditCard | null };
+
+/**
+ * Quem é o dono da fatura, lido só no trecho logo depois de "fatura" (P1 da
+ * re-auditoria de 8534a094, 06/12/2026: terceira reprovação na mesma área, então
+ * a regra é única e sem lista fechada).
+ *
+ * Percorre as palavras depois de "fatura" e pula o que não é dono (adjetivo,
+ * número, período), qualquer que seja: "atrasada", "vencida", "de novembro",
+ * "do mês passado", "dia 5 de dezembro", "11/2026". O primeiro "do/da/de X" que não
+ * é período dá o dono. A procura termina no meio de pagamento ("no", "pelo", "na
+ * carteira", "via"...) ou na pontuação. Nada depois disso escolhe o cartão: em
+ * "fatura do Inter no pix do Nubank" o Nubank é como pagou, não de quem é.
+ *
+ * - Dono cartão/crédito, emissor ou cartão cadastrado: fatura de cartão. O cartão
+ *   sai só do trecho do dono; emissor sem cartão cadastrado, "do cartão" sem nome
+ *   ou dois cartões no trecho dão `cartao: null` (conferência, nada gravado).
+ * - Qualquer outro dono (internet, luz, escola, Porto... só se não for emissor):
+ *   serviço, fluxo normal de despesa, como na base 9e6b7af9.
+ * - Sem dono dito ("paguei a fatura no pix"): fatura de cartão sem cartão
+ *   (conferência).
+ */
+export function lerDonoDaFatura(fala: string, cartoes: CreditCard[]): DonoDaFatura {
+  const texto = semAcento(fala)
+    // A tarefa escreve "cartão" como "no cartão" antes daqui ("fatura do no cartão C6").
+    .replace(/(^|[^\p{L}\d])n[oa]\s+(?=cart(?:ao|oes)(?![\p{L}\d]))/gu, '$1');
+  const inicio = /\bfaturas?\b/u.exec(texto);
+  const semDono: DonoDaFatura = { tipo: 'cartao', trecho: null, cartao: null };
+  if (!inicio) return semDono;
+  const palavras = texto.slice(inicio.index + inicio[0].length).match(/[\p{L}\d]+(?:\/[\p{L}\d]+)*|[,.;:!?]/gu) ?? [];
+  const parada = (palavra: string) => /^[,.;:!?]$/u.test(palavra) || MEIO_DE_PAGAMENTO.has(palavra);
+  const ehPeriodo = (palavra: string) => PERIODOS.has(palavra) || /^\d/u.test(palavra);
+
+  const classificar = (de: number): DonoDaFatura => {
+    let fim = de;
+    while (fim < palavras.length && !parada(palavras[fim])) fim++;
+    const trecho = palavras.slice(de, fim).join(' ');
+    const primeira = palavras[de];
+    const comecaCom = (nome?: string | null) => {
+      const limpo = semAcento(nome ?? '').trim();
+      return !!limpo && new RegExp(`^${limpo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u').test(trecho);
+    };
+    const deCartao = PROPRIOS_DO_CARTAO.test(primeira) || emissorNoInicio.test(trecho) ||
+      cartoes.some(({ name, bank }) => comecaCom(name) || comecaCom(bank));
+    if (!deCartao) return { tipo: 'servico', trecho };
+    return { tipo: 'cartao', trecho, cartao: (matchCardByText(trecho, cartoes) as CreditCard | null) ?? null };
+  };
+
+  for (let i = 0; i < palavras.length; i++) {
+    const palavra = palavras[i];
+    // "em atraso" e "em aberto" qualificam a fatura; não são meio de pagamento.
+    if (palavra === 'em' && /^(?:atraso|aberto)$/u.test(palavras[i + 1] ?? '')) { i++; continue; }
+    if (parada(palavra)) return semDono;
+    // "fatura cartão C6" sem preposição também nomeia o dono.
+    if (PROPRIOS_DO_CARTAO.test(palavra)) return classificar(i);
+    if (!/^d[aoe]s?$/u.test(palavra)) continue; // adjetivo, número ou parte de período: pula
+    let j = i + 1;
+    while (j < palavras.length && POSSESSIVOS.has(palavras[j])) j++;
+    if (j >= palavras.length || parada(palavras[j])) return semDono;
+    if (ehPeriodo(palavras[j])) { i = j; continue; } // "de novembro", "do mês", "de 11/2026": segue lendo
+    return classificar(j);
+  }
+  return semDono;
+}
+
 /**
  * Rota de fatura de CARTÃO. "Fatura" sozinha não basta: "fatura da internet",
- * "da escola" ou "da luz" é conta de serviço e segue o fluxo normal de despesa,
- * como antes do patch (P2 do Auditor, 06/12/2026).
- *
- * O DONO da fatura decide antes de qualquer banco no resto da fala (P1 da
- * re-auditoria, 06/12/2026): em "fatura da internet no pix do Nubank" ou "fatura da
- * luz na carteira Nubank", o banco é o meio de pagamento, não o dono. Fica na rota
- * de cartão a fatura cujo dono é cartão, crédito, um cartão cadastrado (nome ou
- * banco) ou um emissor ("fatura do Nubank", "do cartão C6"), a que nomeia só o
- * período ("fatura de novembro", "fatura 11/2026") e a que não diz de quem é
- * ("paguei a fatura no pix").
+ * "da escola" ou "da luz" é conta de serviço e segue o fluxo normal de despesa
+ * (P2 do Auditor). Quem decide é o dono, lido por `lerDonoDaFatura`.
  */
-export function ehPagamentoDeFaturaDeCartao(fala: string, cartoes: Pick<CreditCard, 'name' | 'bank'>[]): boolean {
-  if (!mencionaPagamentoDeFatura(fala)) return false;
-  const texto = semAcento(fala);
-  const depoisDaFatura = texto.match(
-    /\bfaturas?\s+(?:(?:atual|passada|anterior|vencida|aberta|fechada)\s+)?d[aoe]s?\s+(?:(?:meu|minha|seu|sua|nosso|nossa)\s+)?(?:mes\s+de\s+)?(.*)$/u);
-  if (!depoisDaFatura) return true;
-  // A tarefa escreve "cartão" como "no cartão" antes daqui: "fatura do no cartão C6".
-  const dono = depoisDaFatura[1].replace(/^n[oa]\s+(?=cart(?:ao|oes)(?![\p{L}\d]))/u, '');
-  const primeira = dono.match(/^[\p{L}\d]+/u)?.[0] ?? '';
-  const periodo = new Set([...meses.map(semAcento), 'mes', 'semana', 'ano', 'hoje', 'ontem', 'dia']);
-  if (!primeira || /^\d/u.test(primeira) || periodo.has(primeira)) return true;
-  const comecaCom = (nome?: string | null) => {
-    const limpo = semAcento(nome ?? '').trim();
-    return !!limpo && new RegExp(`^${limpo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u').test(dono);
-  };
-  if (/^(?:cartao|cartoes|credito)(?![\p{L}\d])/u.test(dono) || new RegExp(`^(?:${emissores.source})`, 'u').test(dono)) return true;
-  return cartoes.some(({ name, bank }) => comecaCom(name) || comecaCom(bank));
+export function ehPagamentoDeFaturaDeCartao(fala: string, cartoes: CreditCard[]): boolean {
+  return mencionaPagamentoDeFatura(fala) && lerDonoDaFatura(fala, cartoes).tipo === 'cartao';
 }
 
 /** Quantias soltas que sobraram depois de tirar data, período e dígitos do nome do cartão. */
@@ -109,7 +164,9 @@ export function interpretarPagamentoDaFatura(
   // Ano dito fora do período ("ano passado paguei...") não tem ciclo seguro: revisão.
   if (/\banos?\b/iu.test(semPeriodo)) return null;
   if (saldoRestante.test(semAcento(semPeriodo))) return null;
-  const cartao = matchCardByText(semPeriodo, cartoes);
+  // O cartão sai só do trecho do dono, nunca do meio de pagamento (P1 da re-auditoria).
+  const dono = lerDonoDaFatura(texto, cartoes);
+  const cartao = dono.tipo === 'cartao' ? dono.cartao : null;
   if (!cartao) return null;
   const data = dataDaFala(semPeriodo, referencia);
   if (data.revisao || data.data > referencia.referencia) return null;
