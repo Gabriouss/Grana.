@@ -1,0 +1,175 @@
+/*
+ * Regressão permanente dos achados P1/P2 de fala do Auditor Grana sobre o patch
+ * Pixel 8 na play-store (parecer de 06/12/2026, commits deb3255f + 492ca764).
+ * Paridade app x widget em todos os casos (regra 13): as duas origens chamam o
+ * mesmo `executarTarefa`, só muda `source`.
+ *
+ *   1. P1 voz-fatura: saldo restante ("faltam 200 reais") não vira valor pago;
+ *      duas quantias soltas vão para conferência sem gravar.
+ *   2. P1 voz-fatura: "de novembro do ano passado" resolve o ano dito; ano fora
+ *      do período não tem ciclo seguro e vai para conferência.
+ *   3. P1 widget-voz-task: "não me reembolsou/estornou" e "não reembolsei/estornei"
+ *      no Pix não gravam nada; pedem a direção.
+ *   4. P2 widget-voz-task: "fatura da internet" (conta de serviço) volta ao fluxo
+ *      normal de despesa; fatura de cartão segue na rota de fatura.
+ *   5. P2 widget-voz-task: RPC aceita e bandeja falhou deixa recibo guardado na
+ *      tela e o widget em atenção (fatura e lançamento comum).
+ *
+ *   node __tests__/voz-fatura-correcao-auditoria.cjs
+ *
+ * Módulos REAIS (voz.ts, voz-fatura.ts, voz-confiabilidade.ts, heuristics.ts,
+ * widget-voz-task.ts) pelo harness de `voz-transcricao-sem-relacao.cjs`; dublês
+ * só nas bordas (rede, disco, notificação, banco).
+ */
+require('./helpers/falha-com-duble-incompleto.cjs');
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { rodar } = require('./voz-transcricao-sem-relacao.cjs');
+
+const CARTEIRA_UNICA = [{ id: 'w', name: 'Pessoal', is_default: true }];
+const CARTOES = [
+  { id: 'nu', name: 'Nubank', bank: 'nubank', wallet_id: 'w', color: '#662255' },
+  { id: 'c250', name: 'C250', bank: 'C250', wallet_id: 'w', color: '#667755' },
+];
+const CAPTURA = { dataCaptura: '2026-12-06' };
+
+async function executar(source, fala, extra = {}) {
+  const { e, desfecho } = await rodar(source, (x) => ({
+    servidor: x.servidorDiz(fala), carteiras: CARTEIRA_UNICA, cartoes: CARTOES, reserva: true, ...extra,
+  }), CAPTURA);
+  return { e, desfecho };
+}
+
+function visto({ e, desfecho }) {
+  return JSON.parse(JSON.stringify({
+    salvos: e.salvos,
+    falhas: e.falhas,
+    // O requestId difere por origem (r-app / r-widget); o resto do recibo precisa ser igual.
+    recibos: e.recibos.map((r) => (typeof r === 'object' ? { ...r, id: '<requestId>' } : r)),
+    revisoes: e.revisoes.map(({ titulo, transcricao, rascunho }) => ({ titulo, transcricao, rascunho })),
+    guardada: desfecho.guardada,
+  }));
+}
+
+/** Roda nas duas origens, exige paridade e devolve o resultado do widget (e o do app). */
+async function nasDuasOrigens(fala, extra) {
+  const app = await executar('app', fala, extra);
+  const widget = await executar('widget', fala, extra);
+  assert.deepEqual(visto(app), visto(widget), `paridade app x widget em: ${fala}`);
+  return { app, widget };
+}
+
+test('1. P1 saldo restante e duas quantias não viram valor pago da fatura', async () => {
+  for (const fala of [
+    'paguei 150 da fatura do Nubank no pix, faltam 200 reais',
+    'paguei 150 reais da fatura do Nubank no pix, faltam 200',
+    'paguei 150 reais da fatura do Nubank no pix e ainda resta 200 reais',
+    'paguei 150 reais da fatura do Nubank no pix, sobrou 200 reais',
+    'paguei 150 reais e 200 da fatura do Nubank via pix',
+  ]) {
+    const { widget } = await nasDuasOrigens(fala);
+    assert.equal(widget.e.salvos.length, 0, `não grava: ${fala}`);
+    assert.deepEqual(widget.e.falhas, ['fatura_conferir'], `vai para conferência: ${fala}`);
+  }
+  // Controle: uma quantia só continua gravando o valor pago.
+  const { widget } = await nasDuasOrigens('Paguei parcialmente 150 reais da fatura do Nubank no pix outros');
+  assert.equal(widget.e.salvos.length, 1);
+  assert.equal(widget.e.salvos[0].kind, 'invoice_payment');
+  assert.equal(widget.e.salvos[0].amount, 150);
+});
+
+test('2. P1 ano dito junto do mês decide o ciclo; ano solto vai para conferência', async () => {
+  for (const [fala, year, month] of [
+    ['paguei 150 reais da fatura do Nubank de novembro do ano passado no pix', 2025, 10],
+    ['paguei 150 reais da fatura do Nubank de novembro deste ano no pix', 2026, 10],
+    ['paguei 150 reais da fatura do Nubank de novembro de 2025 no pix', 2025, 10],
+    ['paguei 150 reais da fatura do Nubank de dezembro no pix', 2026, 11],
+  ]) {
+    const { widget } = await nasDuasOrigens(fala);
+    assert.equal(widget.e.salvos.length, 1, `grava: ${fala}`);
+    assert.equal(widget.e.salvos[0].kind, 'invoice_payment');
+    assert.deepEqual([widget.e.salvos[0].year, widget.e.salvos[0].month], [year, month], `ciclo de: ${fala}`);
+  }
+  for (const fala of [
+    'ano passado paguei 150 reais da fatura do Nubank de novembro no pix',
+    'paguei 150 reais da fatura do Nubank do ano passado no pix',
+  ]) {
+    const { widget } = await nasDuasOrigens(fala);
+    assert.equal(widget.e.salvos.length, 0, `não grava: ${fala}`);
+    assert.deepEqual(widget.e.falhas, ['fatura_conferir']);
+  }
+});
+
+test('3. P1 negação de reembolso e estorno no Pix não grava nada', async () => {
+  for (const fala of [
+    'não me reembolsou 40 reais da compra no pix outros',
+    'não me estornou 40 reais da compra no pix outros',
+    'não reembolsei 40 reais da compra no pix outros',
+    'não estornei 40 reais da compra no pix outros',
+  ]) {
+    const { app, widget } = await nasDuasOrigens(fala);
+    for (const lado of [app, widget]) {
+      assert.equal(lado.e.salvos.length, 0, `não grava: ${fala}`);
+      assert.equal(lado.e.revisoes[0]?.titulo, 'Confirme se o Pix entrou ou saiu', `pede a direção: ${fala}`);
+      assert.equal(lado.e.revisoes[0]?.rascunho.tipo, undefined);
+    }
+  }
+  // Controles: a afirmação continua decidindo a direção.
+  const recebido = await nasDuasOrigens('a papelaria me reembolsou 40 reais no pix outros');
+  assert.equal(recebido.widget.e.salvos[0]?.type, 'in');
+  const enviado = await nasDuasOrigens('enviei devolução de 40 reais pra papelaria no pix outros');
+  assert.equal(enviado.widget.e.salvos[0]?.type, 'out');
+});
+
+test('4. P2 fatura de serviço segue o fluxo normal de despesa; fatura de cartão segue na rota de fatura', async () => {
+  for (const fala of [
+    'paguei 100 reais da fatura da internet no pix outros',
+    'paguei 100 reais da fatura da Escola no pix outros',
+  ]) {
+    const { widget } = await nasDuasOrigens(fala);
+    assert.deepEqual(widget.e.falhas, [], `não vai à conferência de cartão: ${fala}`);
+    assert.equal(widget.e.salvos.length, 1, `grava a despesa: ${fala}`);
+    assert.equal(widget.e.salvos[0].kind, 'transaction');
+    assert.equal(widget.e.salvos[0].type, 'out');
+    assert.equal(widget.e.salvos[0].amount, 100);
+    assert.equal(widget.e.salvos[0].payment_method, 'pix');
+  }
+  const cartao = await nasDuasOrigens('paguei 150 reais da fatura do Nubank no pix');
+  assert.equal(cartao.widget.e.salvos[0]?.kind, 'invoice_payment');
+  for (const fala of [
+    'Paguei parcialmente 150 reais da fatura no pix outros',
+    'paguei 150 reais da fatura do cartão no pix',
+    'paguei 150 reais da fatura de novembro no pix',
+  ]) {
+    const { widget } = await nasDuasOrigens(fala);
+    assert.equal(widget.e.salvos.length, 0, `fatura sem dono fica na rota de cartão: ${fala}`);
+    assert.deepEqual(widget.e.falhas, ['fatura_conferir']);
+  }
+});
+
+test('5. P2 RPC aceita e bandeja falhou: recibo guardado na tela e widget em atenção', async () => {
+  const fatura = await nasDuasOrigens('Paguei 150 reais da fatura do Nubank no Pix', { falhaSucesso: true });
+  for (const [origem, lado] of [['app', fatura.app], ['widget', fatura.widget]]) {
+    assert.equal(lado.e.salvos.length, 1, `${origem}: a RPC foi chamada uma vez`);
+    const recibo = lado.e.recibos.find((r) => typeof r === 'object');
+    assert.ok(recibo, `${origem}: há recibo persistente`);
+    assert.equal(recibo.tipo, 'sucesso');
+    assert.equal(recibo.id, 'r-' + origem);
+    assert.equal(recibo.dono, 'u1');
+    assert.match(recibo.titulo, /^Pagamento da fatura Nubank · R\$\s150,00$/);
+    assert.equal('operationId' in recibo, false, `${origem}: recibo da fatura sem Desfazer genérico`);
+  }
+  assert.equal(fatura.widget.e.estados.at(-1), 'atencao', 'widget não volta ao repouso calado');
+
+  const comum = await nasDuasOrigens('recebi devolução de 40 reais da compra no pix outros', { falhaSucesso: true });
+  const recibo = comum.widget.e.recibos.find((r) => typeof r === 'object');
+  assert.equal(comum.widget.e.salvos.length, 1);
+  assert.equal(recibo?.tipo, 'sucesso');
+  assert.equal(recibo?.operationId, 'op', 'lançamento comum mantém o Desfazer no recibo guardado');
+  assert.equal(comum.widget.e.estados.at(-1), 'atencao');
+
+  // Controle: bandeja funcionando não grava recibo extra e o widget volta ao repouso.
+  const normal = await nasDuasOrigens('Paguei 150 reais da fatura do Nubank no Pix');
+  assert.deepEqual(normal.widget.e.recibos, ['sucesso']);
+  assert.equal(normal.widget.e.estados.at(-1), 'ocioso');
+});

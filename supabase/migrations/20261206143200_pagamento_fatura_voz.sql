@@ -78,6 +78,23 @@ begin
   v_cartao_unico := not exists (
     select 1 from public.credit_cards where user_id = v_user and id <> v_card.id
   );
+  -- Uma nova captura do mesmo pagamento não pode baixar OUTRO ciclo depois que
+  -- o primeiro foi quitado. Antes de escolher o ciclo, procura a mesma saída
+  -- (valor e data) em todas as faturas deste cartão, inclusive as quitadas; na
+  -- dúvida, devolve para conferência. A trava por cartão serializa as capturas
+  -- por voz do mesmo cartão até o fim da transação.
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text || ':fatura-voz-cartao:' || v_card.id::text, 0));
+  if exists (
+    select 1 from public.credit_card_invoices i
+    join public.transactions t on t.user_id = v_user
+      and (t.id = i.paid_transaction_id or t.id = any(i.extra_transaction_ids))
+    where i.user_id = v_user and i.card_id = v_card.id
+      and t.amount = v_valor and t.occurred_on = v_data
+  ) then
+    raise exception 'Há um pagamento com este valor e data neste cartão'
+      using errcode = '22023', hint = 'conferir_fatura_voz';
+  end if;
+
   v_ciclo_aberto := date_trunc('month', v_data)::date;
   if extract(day from v_data) >= least(v_card.closing_day,
       extract(day from v_ciclo_aberto + interval '1 month - 1 day')::integer) then

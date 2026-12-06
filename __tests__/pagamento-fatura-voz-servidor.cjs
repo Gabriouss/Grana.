@@ -10,7 +10,8 @@
  * payload no mesmo request_id, isolamento entre usuários e RLS, valor acima do
  * saldo, nova captura com mesmo valor e data, ciclo ambíguo vs explícito, baixa
  * manual complementar em coexistência com voz, fechamento de fim de mês (29..31)
- * em compra parcelada e mutantes que provam que cada guarda falha quando quebrada.
+ * em compra parcelada, nova captura do mesmo pagamento depois de um ciclo quitado
+ * (achado P1 do Auditor, 06/12/2026) e mutantes que provam que cada guarda falha quando quebrada.
  * Nunca conecta à produção.
  */
 'use strict';
@@ -309,6 +310,41 @@ async function roteiroPrincipal(b) {
   assert.equal(quitaParcela2.fatura.balance, 0);
 }
 
+/*
+ * Achado P1 do Auditor (06/12/2026, sonda-ciclo-sql): novembro (R$ 150) e dezembro
+ * (R$ 500) em aberto; baixa novembro com ciclo explícito; uma NOVA captura do mesmo
+ * pagamento (mesmo cartão, valor e data, novo request_id, sem mês) baixava dezembro.
+ * Agora devolve para conferência sem efeito. Reenvio com o mesmo request_id segue
+ * idempotente e o controle com valor diferente continua baixando dezembro.
+ */
+async function roteiroCicloQuitado(b) {
+  const novo = (outros = {}, source = 'app') => ({
+    p_request_id: randomUUID(), p_source: source, p_kind: 'invoice_payment',
+    p_payload: { card_id: CARDS.nubank, wallet_id: WALLET_A, amount: 150, occurred_on: b.hojeISO, ...outros },
+  });
+  await b.db.query(
+    "insert into public.transactions (user_id, type, description, amount, category, card_id, payment_method, occurred_on, wallet_id) values ($1, 'out', 'Compra sintética anterior', 150, 'Outros', $2, 'credit', '2026-10-12', $3)",
+    [USERS.A, CARDS.nubank, WALLET_A],
+  );
+  const novembro = novo({ year: 2026, month: 10 });
+  const primeira = await b.pagar(USERS.A, novembro);
+  assert.deepEqual(JSON.parse(JSON.stringify(primeira.fatura)), { year: 2026, month: 10, balance: 0 });
+  const antes = await b.estado();
+  for (const source of ['app', 'widget']) {
+    await assert.rejects(
+      b.pagar(USERS.A, novo({}, source)),
+      { code: '22023', hint: 'conferir_fatura_voz', message: /pagamento com este valor e data/ },
+      `${source}: nova captura sem mês não pode baixar dezembro depois de novembro quitado`,
+    );
+    assert.deepEqual(await b.estado(), antes, `${source}: recusa sem efeito em caixa, faturas ou operações`);
+  }
+  // Mesmo request_id: replay idempotente, não recusa.
+  assert.deepEqual(await b.pagar(USERS.A, { ...novembro, p_source: 'widget' }), { ...primeira, replayed: true });
+  // Controle: outro valor, sem mês, baixa a única fatura com saldo (dezembro).
+  const dezembro = await b.pagar(USERS.A, novo({ amount: 100 }));
+  assert.deepEqual(JSON.parse(JSON.stringify(dezembro.fatura)), { year: 2026, month: 11, balance: 400 });
+}
+
 (async () => {
   const b = await preparar({ hojeISO: '2026-12-06' });
   try {
@@ -317,6 +353,28 @@ async function roteiroPrincipal(b) {
   } finally {
     await b.db.close();
   }
+
+  const quitado = await preparar({ hojeISO: '2026-12-06' });
+  try {
+    await roteiroCicloQuitado(quitado);
+    ok('nova captura do mesmo pagamento após ciclo quitado devolve para conferência (app e widget), replay segue idempotente');
+  } finally {
+    await quitado.db.close();
+  }
+  const semGuardaDoCartao = await preparar({
+    hojeISO: '2026-12-06',
+    trocas: [['where i.user_id = v_user and i.card_id = v_card.id\n      and t.amount = v_valor', 'where false and t.amount = v_valor']],
+  });
+  let pegou = false;
+  try {
+    await roteiroCicloQuitado(semGuardaDoCartao);
+  } catch {
+    pegou = true;
+  } finally {
+    await semGuardaDoCartao.db.close();
+  }
+  assert.equal(pegou, true, 'mutante deveria ter falhado: sem deduplicação entre ciclos do cartão');
+  ok('mutante pego: sem deduplicação entre ciclos do cartão');
 
   for (const [rotulo, trocas] of [
     ['sem trava de valor acima do saldo', [['if v_valor > v_total - v_pago_antes then', 'if false then']]],
