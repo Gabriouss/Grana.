@@ -189,7 +189,36 @@ type ReciboVoz = Pick<typeof import('./widget-voz-notificacoes'), 'podeNotificar
   notificarRevisao?: (titulo: string, transcricao: string, ref?: ReferenciaDaFala) => Promise<void>;
 };
 type PedirRevisao = (titulo: string) => Promise<false>;
-type ContextoDaFala = { transcricao?: string; rascunho: RascunhoRevisaoVoz };
+type ContextoDaFala = { transcricao?: string; rascunho: RascunhoRevisaoVoz; reciboNaoEntregue?: boolean };
+type DadosDoSucesso = Parameters<ReciboVoz['notificarSucesso']>[0];
+
+/** A RPC já confirmou a gravação: nada é refeito. Se a bandeja falhar, o recibo
+    fica guardado para a tela (`voz-recibos-da-fila`, o mesmo da fila) e o widget
+    vai a "atenção" em vez de voltar ao repouso calado (P2 do Auditor, 06/12/2026).
+    Vale para fatura, conta, transação e crédito, nas duas origens (regra 13). */
+async function entregarReciboDeSucesso(
+  notificacoes: ReciboVoz, dados: DadosDoSucesso, contexto: ContextoDaFala,
+  alvo: { requestId: string; dono?: string; conferirDono: () => Promise<void> },
+): Promise<void> {
+  try {
+    await notificacoes.notificarSucesso(dados);
+    return;
+  } catch (erro) {
+    console.warn('[voz] lançamento confirmado; falhou a entrega do recibo', mensagemTecnicaDaFalha(erro));
+  }
+  contexto.reciboNaoEntregue = true;
+  try {
+    if (!alvo.dono) throw new Error('fala sem dono');
+    const [{ guardarReciboDaFila }, { RECIBOS_VOZ }] = await Promise.all([import('./voz-recibos-da-fila'), import('./voz-recibos')]);
+    await alvo.conferirDono();
+    await guardarReciboDaFila({
+      id: alvo.requestId, dono: alvo.dono, tipo: 'sucesso', ...RECIBOS_VOZ.sucesso(dados.titulo, dados.texto),
+      ...(dados.operationId ? { operationId: dados.operationId } : null), destino: dados.tipo,
+    });
+  } catch (erro) {
+    console.error('[voz] lançamento confirmado sem recibo na bandeja nem na tela', mensagemTecnicaDaFalha(erro));
+  }
+}
 
 /** O erro da gravação visto pelo núcleo (`desfechoDoErroVoz`, a mesma
     decisão da revisão). Roda dentro do `catch` da tarefa: se a checagem
@@ -450,6 +479,7 @@ async function executarAteODesfecho(
       PRAZO_TOTAL_TAREFA_MS - (Date.now() - inicio),
       () => { execucao.encerrada = true; },
     );
+    if (salvou && contexto.reciboNaoEntregue) estadoFinal = 'atencao';
     if (salvou) await sincronizarResumoDepoisDaVoz(controle);
     else if (!entregouRevisao || avisoDaRevisaoFalhou || (!recibo && !podeEntregarRecibo)) estadoFinal = 'atencao';
   } catch (erro) {
@@ -688,7 +718,9 @@ function direcaoDeclaradaDoPix(texto: string, tipo: 'in' | 'out' | undefined, de
   const fala = texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const entrada = /\b(?:recebi|pix recebido|transferencia recebida|me (?:devolv(?:eu|eram)|reembols(?:ou|aram)|estorn(?:ou|aram)))\b/.test(fala);
   const saida = /\b(?:enviei|mandei|transferi|fiz um pix|pix enviado|paguei|devolvi|reembolsei|estornei)\b/.test(fala);
-  const negada = /\bnao\s+(?:recebi|enviei|mandei|transferi|devolvi|me devolv\w+)\b/.test(fala);
+  /* Toda forma que decide a direção também é negável: "não me reembolsou", "não estornei"
+     (P1 do Auditor, 06/12/2026). Negada, a fala nunca grava; vai à revisão. */
+  const negada = /\bnao\s+(?:(?:me|te|nos|lhe|lhes)\s+)?(?:recebi|enviei|mandei|transferi|fiz|paguei|devolv\w*|reembols\w*|estorn\w*)\b/.test(fala);
   if (negada || (entrada && saida) || (devolucao && !entrada && !saida && tipo === 'out')) return 'conferir';
   if (entrada) return 'in';
   if (saida && devolucao) return 'out';
@@ -707,6 +739,7 @@ async function processar(
   ]);
   conferirExecucao(execucao);
   await escopo.conferirDono();
+  const alvoDoRecibo = { requestId, dono: payload.userId, conferirDono: escopo.conferirDono };
   const voiceOperations: typeof operacoes = {
     ...operacoes,
     registrarOperacaoVoz: async (...args) => {
@@ -790,17 +823,23 @@ async function processar(
   /* Pelo radical, toda a família: estorno, estornou, estornaram, estornando, reembolsou, devolveu... (achado A
      do Lynx, 27/11). Com o cartão como sujeito ("Nubank me estornou 73"), também é dinheiro voltando ao cartão. */
   const estornoComForma = /(?<![\p{L}\d])(?:estorn|reembols|devolv|devolu[cç])\p{L}*/iu.test(texto);
-  const ehPagamentoFatura = /\bfaturas?\b/iu.test(texto) &&
-    /\b(?:pag(?:uei|amento|ando|ar|o|a)|quit(?:ei|a[cç][aã]o|ar|ada|ado)|abati)\b/iu.test(texto);
+  // O módulo de fatura só carrega quando a fala cita fatura, como antes do patch.
+  const vozFatura = /\bfaturas?\b/iu.test(texto) ? await import('./voz-fatura') : null;
+  const mencionaFatura = !!vozFatura?.mencionaPagamentoDeFatura(texto);
+  const precisaCartoes = heuristics.ehIntencaoCredito(texto) || estornoComForma;
   const { fetchWallets } = await import('./wallets');
   let prazoReferencias: ReturnType<typeof setTimeout> | undefined;
-  const [extras, carteiras, cartoesDisponiveis, apelidos] = await Promise.race([
-    Promise.all([categoriasDaPessoa(data), fetchWallets(), (ehPagamentoFatura || heuristics.ehIntencaoCredito(texto) || estornoComForma) ? data.fetchCreditCards() : Promise.resolve([]), apelidosDaPessoa(data)]),
+  const [extras, carteiras, cartoesLidos, apelidos] = await Promise.race([
+    Promise.all([categoriasDaPessoa(data), fetchWallets(), (mencionaFatura || precisaCartoes) ? data.fetchCreditCards() : Promise.resolve([]), apelidosDaPessoa(data)]),
     new Promise<never>((_, reject) => {
       prazoReferencias = setTimeout(() => reject(new VozPendenteOffline('timeout ao carregar referências', 'demorou')), 8_000);
     }),
   ]).finally(() => clearTimeout(prazoReferencias));
   conferirExecucao(execucao);
+  /* Só fatura de CARTÃO vai à rota de fatura. "Fatura da internet" volta ao fluxo
+     de despesa, com as mesmas referências da base (P2 do Auditor, 06/12/2026). */
+  const ehPagamentoFatura = !!vozFatura && mencionaFatura && vozFatura.ehPagamentoDeFaturaDeCartao(texto, cartoesLidos);
+  const cartoesDisponiveis = ehPagamentoFatura || precisaCartoes ? cartoesLidos : [];
 
   const carteiraMencionada = heuristics.matchWalletByText(texto, carteiras);
   const carteira = carteiraMencionada ?? carteiras.find((w) => w.is_default) ?? carteiras[0];
@@ -810,8 +849,8 @@ async function processar(
   // Só removemos o nome ancorado em "carteira"/"conta", deixando um boleto
   // efetivamente dito fora dessa referência entrar no fluxo de vencimento.
   else if (mencionaCarteira) texto = heuristics.limparReferenciaCarteira(texto, 'Boleto');
-  if (ehPagamentoFatura) {
-    const { interpretarPagamentoDaFatura, textoDoPagamentoDaFatura } = await import('./voz-fatura');
+  if (ehPagamentoFatura && vozFatura) {
+    const { interpretarPagamentoDaFatura, textoDoPagamentoDaFatura } = vozFatura;
     const pagamento = carteira && (!mencionaCarteira || carteiraMencionada) && !transcricao.apenasRevisao
       ? interpretarPagamentoDaFatura(texto, cartoesDisponiveis, carteira.id, referencia)
       : null;
@@ -828,16 +867,13 @@ async function processar(
       return false;
     }
     if (await reciboSemLancamentoNovo(voiceOperations.desfechoDaOperacaoVoz(resultado), notificacoes)) return true;
-    try {
-      await notificacoes.notificarSucesso({
-        titulo: `${pagamento.description} · ${formatarBRL(pagamento.amount)}`,
-        texto: textoDoPagamentoDaFatura(resultado.fatura),
-        tipo: 'transaction',
-        ids: resultado.ids,
-      });
-    } catch (erro) {
-      console.warn('[voz] pagamento de fatura confirmado; falhou a entrega do recibo', mensagemTecnicaDaFalha(erro));
-    }
+    // Sem operationId: a fatura não oferece o Desfazer genérico, nem no recibo guardado.
+    await entregarReciboDeSucesso(notificacoes, {
+      titulo: `${pagamento.description} · ${formatarBRL(pagamento.amount)}`,
+      texto: textoDoPagamentoDaFatura(resultado.fatura),
+      tipo: 'transaction',
+      ids: resultado.ids,
+    }, contexto, alvoDoRecibo);
     return true;
   }
   texto = normalizarDiaDaSerieMensal(texto);
@@ -963,18 +999,15 @@ async function processar(
       wallet_id: carteira.id,
     }, original);
     if (await reciboSemLancamentoNovo(voiceOperations.desfechoDaOperacaoVoz(resultado), notificacoes)) return true;
-    try {
-      await notificacoes.notificarSucesso({
-        titulo: `${descricao} · ${formatarBRL(valor)}`,
-        texto: `Conta a pagar · vence ${formatarData(dueDate)}`,
-        tipo: 'bill',
-        ids: resultado.ids,
-        operationId: resultado.operationId,
-      });
-    } catch {
-      /* A RPC já confirmou a gravação. Uma falha no recibo nunca deve fazer
-         parecer que o lançamento não existiu nem provocar nova tentativa. */
-    }
+    /* A RPC já confirmou a gravação. Uma falha no recibo nunca deve fazer
+       parecer que o lançamento não existiu nem provocar nova tentativa. */
+    await entregarReciboDeSucesso(notificacoes, {
+      titulo: `${descricao} · ${formatarBRL(valor)}`,
+      texto: `Conta a pagar · vence ${formatarData(dueDate)}`,
+      tipo: 'bill',
+      ids: resultado.ids,
+      operationId: resultado.operationId,
+    }, contexto, alvoDoRecibo);
     return true;
   }
 
@@ -1003,6 +1036,7 @@ async function processar(
       requestId, source: payload.source ?? 'widget', texto, valor, descricao, categoria, carteiraId: carteira.id,
       cartao: decisaoCartao.cartao, heuristics, notificacoes, voiceOperations,
       dataDoGasto, referencia: referencia.referencia, transcricao: original, revisar, rascunho: contexto.rascunho,
+      contexto, alvoDoRecibo,
     });
   }
 
@@ -1020,21 +1054,17 @@ async function processar(
   }, original);
   if (await reciboSemLancamentoNovo(voiceOperations.desfechoDaOperacaoVoz(resultado), notificacoes)) return true;
 
-  try {
-    await notificacoes.notificarSucesso({
-      titulo: `${descricao} · ${formatarBRL(valor)}`,
-      texto: [categoria.name, nomeDaForma(formaPagamento), serie ? 'todo mês' : null,
-        resumoDaDataDoLancamento({ dataISO: dataDoGasto, hojeISO: hojeISO(), destino: 'caixa' })]
-        .filter(Boolean)
-        .join(' · '),
-      tipo: 'transaction',
-      ids: resultado.ids,
-      operationId: resultado.operationId,
-    });
-  } catch {
-    /* O lançamento já foi confirmado no banco; o próximo refresh do app o
-       encontra mesmo que o recibo local não possa ser publicado. */
-  }
+  /* O lançamento já foi confirmado no banco; a falha da bandeja deixa o recibo na tela. */
+  await entregarReciboDeSucesso(notificacoes, {
+    titulo: `${descricao} · ${formatarBRL(valor)}`,
+    texto: [categoria.name, nomeDaForma(formaPagamento), serie ? 'todo mês' : null,
+      resumoDaDataDoLancamento({ dataISO: dataDoGasto, hojeISO: hojeISO(), destino: 'caixa' })]
+      .filter(Boolean)
+      .join(' · '),
+    tipo: 'transaction',
+    ids: resultado.ids,
+    operationId: resultado.operationId,
+  }, contexto, alvoDoRecibo);
   return true;
 }
 
@@ -1056,6 +1086,8 @@ async function lancarNoCredito(args: {
   transcricao: string;
   revisar: PedirRevisao;
   rascunho: RascunhoRevisaoVoz;
+  contexto: ContextoDaFala;
+  alvoDoRecibo: { requestId: string; dono?: string; conferirDono: () => Promise<void> };
 }): Promise<boolean> {
   const { requestId, texto, valor, descricao, categoria, carteiraId, cartao, heuristics, notificacoes, voiceOperations, dataDoGasto, referencia, revisar, rascunho } = args;
 
@@ -1110,17 +1142,14 @@ async function lancarNoCredito(args: {
     if (await reciboSemLancamentoNovo(voiceOperations.desfechoDaOperacaoVoz(resultado), notificacoes)) return true;
     const { checarLimiteCartao } = await import('./creditLimitAlert');
     checarLimiteCartao(cartao.id).catch(() => {});
-    try {
-      await notificacoes.notificarSucesso({
-        titulo: `${descricaoNoCartao} · ${formatarBRL(valor)}`,
-        texto: [`${parcelas}x no ${cartao.name}`, categoria.name, quando].filter(Boolean).join(' · '),
-        tipo: 'transaction',
-        ids: resultado.ids,
-        operationId: resultado.operationId,
-      });
-    } catch {
-      // A operação já está confirmada; não repetir para tentar publicar o recibo.
-    }
+    // A operação já está confirmada; não repetir para tentar publicar o recibo.
+    await entregarReciboDeSucesso(notificacoes, {
+      titulo: `${descricaoNoCartao} · ${formatarBRL(valor)}`,
+      texto: [`${parcelas}x no ${cartao.name}`, categoria.name, quando].filter(Boolean).join(' · '),
+      tipo: 'transaction',
+      ids: resultado.ids,
+      operationId: resultado.operationId,
+    }, args.contexto, args.alvoDoRecibo);
     return true;
   }
 
@@ -1140,17 +1169,14 @@ async function lancarNoCredito(args: {
   if (await reciboSemLancamentoNovo(voiceOperations.desfechoDaOperacaoVoz(resultado), notificacoes)) return true;
   const { checarLimiteCartao } = await import('./creditLimitAlert');
   checarLimiteCartao(cartao.id).catch(() => {});
-  try {
-    await notificacoes.notificarSucesso({
-      titulo: `${descricaoNoCartao} · ${formatarBRL(valor)}`,
-      texto: ['Crédito', cartao.name, categoria.name, quando].filter(Boolean).join(' · '),
-      tipo: 'transaction',
-      ids: resultado.ids,
-      operationId: resultado.operationId,
-    });
-  } catch {
-    // A operação já está confirmada; não repetir para tentar publicar o recibo.
-  }
+  // A operação já está confirmada; não repetir para tentar publicar o recibo.
+  await entregarReciboDeSucesso(notificacoes, {
+    titulo: `${descricaoNoCartao} · ${formatarBRL(valor)}`,
+    texto: ['Crédito', cartao.name, categoria.name, quando].filter(Boolean).join(' · '),
+    tipo: 'transaction',
+    ids: resultado.ids,
+    operationId: resultado.operationId,
+  }, args.contexto, args.alvoDoRecibo);
   return true;
 }
 

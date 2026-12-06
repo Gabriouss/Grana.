@@ -1,5 +1,5 @@
 import { dataDaFala, type ReferenciaDaFala } from './data-da-fala';
-import { matchCardByText } from './heuristics';
+import { matchCardByText, normalizarTexto } from './heuristics';
 import { separarDigitosDoNomeDoCartao } from './voz-cartao';
 import { precisaRevisarValorVoz, temMaisDeUmaQuantiaExplicitaVoz, valorDaFalaVoz } from './voz-confiabilidade';
 import type { CreditCard } from './types';
@@ -8,7 +8,54 @@ import type { FaturaPagaPorVoz, PayloadOperacaoVoz } from './voice-operations';
 const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
   'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const periodoNumerico = /(?<![\d/])(?:0?[1-9]|1[0-2])\/(20\d{2})(?![\d/])/gu;
-const periodoDito = new RegExp(`(?<![\\p{L}\\d])(?:de|do mês de)\\s+(${meses.join('|')})(?:\\s+(?:de\\s+)?(20\\d{2}))?(?![\\p{L}\\d])`, 'giu');
+/* O complemento do ano faz parte do período: "de novembro do ano passado" não
+   pode virar o novembro mais recente (P1 do Auditor, 06/12/2026). */
+const periodoDito = new RegExp(`(?<![\\p{L}\\d])(?:de|do mês de)\\s+(${meses.join('|')})` +
+  `(?:\\s+(?:de\\s+)?(20\\d{2})|\\s+(?:d[oe]\\s+)?(ano\\s+passado|ano\\s+retrasado|ano\\s+atual|(?:d?est|d?ess)[ea]\\s+ano))?(?![\\p{L}\\d])`, 'giu');
+const deslocamentoDoAno: Record<string, number> = { passado: 1, retrasado: 2 };
+/* Quantia de saldo que ainda falta não é valor pago (P1 do Auditor, 06/12/2026). */
+const saldoRestante = /\b(?:falt(?:a|am|ou|aram|ando)|rest(?:a|am|ou|aram|ando)|sobr(?:a|am|ou|aram|ando)|devendo|ainda\s+devo)\b/u;
+/* Emissores comuns: "fatura do Nubank" sem o cartão cadastrado continua sendo de cartão (conferir). */
+const emissores = /\b(?:nubank|nu|itau|bradesco|santander|inter|c6|caixa|bb|banco|btg|xp|picpay|neon|next|pan|original|sicredi|sicoob|porto|mercado\s+pago|will|visa|master(?:card)?|elo|amex|hipercard)\b/u;
+const pagamentoDeFatura = /\b(?:pag(?:uei|amento|ando|ar|o|a)|quit(?:ei|acao|ar|ada|ado)|abati)\b/u;
+
+function semAcento(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+function contemPalavra(alvo: string, nome?: string | null): boolean {
+  const limpo = semAcento(nome ?? '').trim();
+  return !!limpo && new RegExp(`(?<![\\p{L}\\d])${limpo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u').test(alvo);
+}
+
+/** A fala diz "fatura" e um verbo de pagamento. Decide só se vale buscar os cartões. */
+export function mencionaPagamentoDeFatura(fala: string): boolean {
+  const texto = semAcento(fala);
+  return /\bfaturas?\b/u.test(texto) && pagamentoDeFatura.test(texto);
+}
+
+/**
+ * Rota de fatura de CARTÃO. "Fatura" sozinha não basta: "fatura da internet",
+ * "da escola" ou "da luz" é conta de serviço e segue o fluxo normal de despesa,
+ * como antes do patch (P2 do Auditor, 06/12/2026). Fica na rota de cartão a fala
+ * que cita cartão ou crédito, um cartão cadastrado ou um emissor, ou que não diz
+ * de quem é a fatura ("paguei a fatura", "fatura de novembro", "fatura 11/2026").
+ */
+export function ehPagamentoDeFaturaDeCartao(fala: string, cartoes: Pick<CreditCard, 'name' | 'bank'>[]): boolean {
+  if (!mencionaPagamentoDeFatura(fala)) return false;
+  const texto = semAcento(fala);
+  if (/\b(?:cartao|cartoes|credito)\b/u.test(texto) || emissores.test(texto)) return true;
+  if (cartoes.some(({ name, bank }) => contemPalavra(texto, name) || contemPalavra(texto, bank))) return true;
+  const dono = texto.match(/\bfaturas?\s+(?:(?:atual|passada|anterior|vencida|aberta|fechada)\s+)?(?:d[aoe]s?)\s+(?:mes\s+de\s+)?(\p{L}+)/u);
+  if (!dono) return true;
+  const periodo = new Set([...meses.map(semAcento), 'mes', 'semana', 'ano', 'hoje', 'ontem', 'dia']);
+  return periodo.has(dono[1]);
+}
+
+/** Quantias soltas que sobraram depois de tirar data, período e dígitos do nome do cartão. */
+function quantiasNaFala(texto: string): number {
+  return normalizarTexto(texto).match(/(?<![\p{L}\d.,])\d+(?:[.,]\d+)*(?![\p{L}\d])/gu)?.length ?? 0;
+}
 
 export function interpretarPagamentoDaFatura(
   fala: string,
@@ -35,14 +82,24 @@ export function interpretarPagamentoDaFatura(
     } else {
       const [anoDaCaptura, mesDaCaptura] = referencia.referencia.split('-').map(Number);
       month = meses.indexOf(periodo[1].toLowerCase());
-      // Um mês sem ano aponta para o fechamento mais recente com esse nome.
-      year = periodo[2] ? Number(periodo[2]) : anoDaCaptura - (month >= mesDaCaptura ? 1 : 0);
+      if (periodo[2]) year = Number(periodo[2]);
+      else if (periodo[3]) {
+        // "do ano passado" / "retrasado" recuam; "deste ano" / "ano atual" ficam no ano da captura.
+        const relativo = semAcento(periodo[3]).replace(/^ano\s+/u, '');
+        year = anoDaCaptura - (deslocamentoDoAno[relativo] ?? 0);
+      } else {
+        // Um mês sem ano aponta para o fechamento mais recente com esse nome.
+        year = anoDaCaptura - (month >= mesDaCaptura ? 1 : 0);
+      }
     }
   } else if (/\b(?:mês|mes|passada|próxima|proxima|anterior|atual|vencida)\b/iu.test(texto)) {
     return null;
   }
 
   const semPeriodo = periodo ? texto.replace(periodo[0], ' ') : texto;
+  // Ano dito fora do período ("ano passado paguei...") não tem ciclo seguro: revisão.
+  if (/\banos?\b/iu.test(semPeriodo)) return null;
+  if (saldoRestante.test(semAcento(semPeriodo))) return null;
   const cartao = matchCardByText(semPeriodo, cartoes);
   if (!cartao) return null;
   const data = dataDaFala(semPeriodo, referencia);
@@ -53,7 +110,8 @@ export function interpretarPagamentoDaFatura(
   const comMarcador = data.textoSemData.replace(/\bfaturas?\s+(?:do|da|de)\s+/iu, 'cartão ');
   const semCartao = separarDigitosDoNomeDoCartao(comMarcador, cartoes)?.texto ?? comMarcador;
   if (!/r\$\s*\d|\b(?:reais?|pila|contos?)\b/iu.test(semCartao) ||
-      precisaRevisarValorVoz(semCartao) || temMaisDeUmaQuantiaExplicitaVoz(semCartao)) return null;
+      precisaRevisarValorVoz(semCartao) || temMaisDeUmaQuantiaExplicitaVoz(semCartao) ||
+      quantiasNaFala(semCartao) > 1) return null;
   const amount = valorDaFalaVoz(semCartao);
   if (!Number.isFinite(amount) || amount <= 0) return null;
 

@@ -61,7 +61,7 @@ function montar(origem) {
       },
       notificarFalha: async (codigo) => { e.falhas.push(codigo); },
       notificarPendenteOffline: async () => { e.recibos.push('offline'); },
-      notificarSucesso: async () => { e.recibos.push('sucesso'); },
+      notificarSucesso: async () => { if (e.falhaSucesso) throw new Error('bandeja indisponivel'); e.recibos.push('sucesso'); },
       notificarSalvoLocal: async () => {},
     },
     './widget-voz-pendentes': {
