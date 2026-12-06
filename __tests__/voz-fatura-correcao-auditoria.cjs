@@ -298,3 +298,95 @@ test('7. P1 re-auditoria de 8534a094: dono lido depois de adjetivo ou período; 
     if (mes !== undefined) assert.equal(widget.e.salvos[0].month, mes);
   }
 });
+/*
+ * 8. Re-auditoria de 61f3b70f (4ª reprovação): as 41 falas da sonda-variacoes.cjs do
+ * Auditor, com os mesmos cartões e carteiras. Regra: baixa automática só com exatamente
+ * um cartão cadastrado no dono, por nome exato (hífen preservado), sem outro banco fora
+ * do meio de pagamento marcado e sem cartão com nome de período citado; na dúvida,
+ * conferência sem gravar. App e widget precisam dar o mesmo resultado.
+ */
+test('8. P1/P2 re-auditoria de 61f3b70f: 41 falas da sonda do Auditor, baixa só sem dúvida', async () => {
+  const BASE = [
+    { id: 'nu', name: 'Nubank', bank: 'Nubank', wallet_id: 'w', color: '#662255' },
+    { id: 'c6', name: 'C6', bank: 'C6', wallet_id: 'w', color: '#333333' },
+  ];
+  const CARTEIRAS = [{ id: 'w', name: 'Pessoal', is_default: true }, { id: 'wi', name: 'Inter', is_default: false }];
+  const com = (id, name, bank) => [...BASE, { id, name, bank, wallet_id: 'w', color: '#113355' }];
+  const PARECIDOS = [
+    { id: 'nome-hifen', name: 'Nubank-Pessoal', bank: 'Nubank', wallet_id: 'w', color: '#662255' },
+    { id: 'nome-espaco', name: 'Nubank Pessoal', bank: 'Nubank', wallet_id: 'w', color: '#333333' },
+  ];
+  const NOVEMBRO = com('nov', 'Novembro', 'Itaú');
+  const cartoesDa = (fala) => {
+    if (/Nubank[- ]Pessoal/.test(fala)) return PARECIDOS;
+    if (/novembro/i.test(fala)) return NOVEMBRO;
+    if (/Banco do Brasil/.test(fala)) return com('bb-ouro', 'Ourocard', 'Banco do Brasil');
+    if (/Ourocard/.test(fala)) return com('bb-ouro', 'Ourocard Fácil', 'Banco do Brasil');
+    if (/Azul-Top/.test(fala)) return com('azul', 'Azul-Top', 'Itaú');
+    if (/Mercado Pago/.test(fala)) return com('mp', 'Mercado Pago', 'Mercado Pago');
+    return BASE;
+  };
+  const casos = [
+    ["paguei 100 reais da fatura do Nubank-Pessoal no pix", { kind: 'invoice_payment', card_id: 'nome-hifen' }],
+    ["paguei 100 reais da fatura do Nubank Pessoal no pix", { kind: 'invoice_payment', card_id: 'nome-espaco' }],
+    ["paguei 100 reais da fatura do cartão Inter por pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Inter por pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Inter através do pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Inter transferindo do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Inter no cartão Nubank", 'conferir'],
+    ["paguei 100 reais da fatura da Porto Seguro no cartão Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do cartão XPTO no cartão Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Inter em pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Inter, por pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura internet no pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura Nubank no pix", { kind: 'invoice_payment', card_id: 'nu' }],
+    ["paguei 100 reais da fatura cartão C6 no pix Nubank", { kind: 'invoice_payment', card_id: 'c6' }],
+    ["paguei 100 reais da fatura do cartão C6 no pix do Nubank", { kind: 'invoice_payment', card_id: 'c6' }],
+    ["paguei 100 reais da fatura do Nubank por pix do C6", { kind: 'invoice_payment', card_id: 'nu' }],
+    ["paguei 100 reais da fatura do Nubank de novembro no pix", 'conferir'],
+    ["paguei 100 reais da fatura do Inter de novembro no pix", 'conferir'],
+    ["paguei 100 reais da fatura do cartão Inter de novembro no pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do cartão XPTO de novembro no pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura de novembro do Inter no pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura da internet no cartão Nubank", { kind: 'transaction', card_id: 'nu' }],
+    ["paguei 100 reais da fatura do meu cartão C6, no pix do Nubank", { kind: 'invoice_payment', card_id: 'c6' }],
+    ["paguei 100 reais da fatura, do Nubank, no pix", { kind: 'invoice_payment', card_id: 'nu' }],
+    ["paguei 100 reais da fatura do mês passado da luz no pix do Nubank", { revisao: 'Qual foi a data?' }],
+    ["paguei 100 reais da fatura de outubro da luz no pix do Nubank", { kind: 'transaction', card_id: undefined }],
+    ["paguei 100 reais da fatura do Inter, no pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Banco do Brasil no pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do Meu Ourocard fácil no pix do Nubank", { kind: 'invoice_payment', card_id: 'bb-ouro' }],
+    ["paguei 100 reais da fatura do Azul-Top no pix do Nubank", { kind: 'invoice_payment', card_id: 'azul' }],
+    ["paguei 100 reais da fatura do Azul-Top no pix", { kind: 'invoice_payment', card_id: 'azul' }],
+    ["paguei 100 reais da fatura do Mercado Pago no pix do Nubank", { kind: 'invoice_payment', card_id: 'mp' }],
+    ["paguei 100 reais da fatura do cartão XPTO no pix do Nubank", 'conferir'],
+    ["paguei 100 reais da fatura do cartão Inter e do Nubank no pix", 'conferir'],
+    ["paguei 100 reais da fatura do C6 e do Nubank no pix", 'conferir'],
+    ["paguei 100 reais da fatura das mensalidades da internet no pix do Nubank", { kind: 'transaction', card_id: undefined }],
+    ["paguei 100 reais da fatura em aberto do Nubank no pix do C6", { kind: 'invoice_payment', card_id: 'nu' }],
+    ["paguei 100 reais da fatura no cartão Nubank", 'conferir'],
+    ["paguei 100 reais da fatura, internet no pix do Nubank", 'conferir'],
+    ["no pix do Nubank paguei 100 reais da fatura da internet", { kind: 'transaction', card_id: undefined }],
+    ["no pix do Nubank paguei 100 reais da fatura do C6", 'conferir'],
+  ];
+  assert.equal(casos.length, 41, 'as 41 falas da sonda do Auditor');
+  for (const [fala, esperado] of casos) {
+    const { app, widget } = await nasDuasOrigens(fala, { cartoes: cartoesDa(fala), carteiras: CARTEIRAS });
+    for (const [origem, lado] of [['app', app], ['widget', widget]]) {
+      const salvos = lado.e.salvos;
+      if (esperado === 'conferir') {
+        assert.equal(salvos.length, 0, origem + ': não grava: ' + fala);
+        assert.deepEqual(lado.e.falhas, ['fatura_conferir'], origem + ': conferência: ' + fala);
+      } else if (esperado.revisao) {
+        assert.equal(salvos.length, 0, origem + ': não grava: ' + fala);
+        assert.equal(lado.e.revisoes[0]?.titulo, esperado.revisao, origem + ': revisão: ' + fala);
+      } else {
+        assert.equal(salvos.length, 1, origem + ': grava um: ' + fala);
+        assert.equal(salvos[0].kind, esperado.kind, origem + ': tipo: ' + fala);
+        assert.equal(salvos[0].card_id, esperado.card_id, origem + ': cartão: ' + fala);
+      }
+      // Nunca baixa um cartão que não é o do dono.
+      if (salvos[0]?.kind === 'invoice_payment') assert.equal(salvos[0].card_id, esperado.card_id);
+    }
+  }
+});
