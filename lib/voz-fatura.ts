@@ -23,11 +23,6 @@ function semAcento(texto: string): string {
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
-function contemPalavra(alvo: string, nome?: string | null): boolean {
-  const limpo = semAcento(nome ?? '').trim();
-  return !!limpo && new RegExp(`(?<![\\p{L}\\d])${limpo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u').test(alvo);
-}
-
 /** A fala diz "fatura" e um verbo de pagamento. Decide só se vale buscar os cartões. */
 export function mencionaPagamentoDeFatura(fala: string): boolean {
   const texto = semAcento(fala);
@@ -37,19 +32,33 @@ export function mencionaPagamentoDeFatura(fala: string): boolean {
 /**
  * Rota de fatura de CARTÃO. "Fatura" sozinha não basta: "fatura da internet",
  * "da escola" ou "da luz" é conta de serviço e segue o fluxo normal de despesa,
- * como antes do patch (P2 do Auditor, 06/12/2026). Fica na rota de cartão a fala
- * que cita cartão ou crédito, um cartão cadastrado ou um emissor, ou que não diz
- * de quem é a fatura ("paguei a fatura", "fatura de novembro", "fatura 11/2026").
+ * como antes do patch (P2 do Auditor, 06/12/2026).
+ *
+ * O DONO da fatura decide antes de qualquer banco no resto da fala (P1 da
+ * re-auditoria, 06/12/2026): em "fatura da internet no pix do Nubank" ou "fatura da
+ * luz na carteira Nubank", o banco é o meio de pagamento, não o dono. Fica na rota
+ * de cartão a fatura cujo dono é cartão, crédito, um cartão cadastrado (nome ou
+ * banco) ou um emissor ("fatura do Nubank", "do cartão C6"), a que nomeia só o
+ * período ("fatura de novembro", "fatura 11/2026") e a que não diz de quem é
+ * ("paguei a fatura no pix").
  */
 export function ehPagamentoDeFaturaDeCartao(fala: string, cartoes: Pick<CreditCard, 'name' | 'bank'>[]): boolean {
   if (!mencionaPagamentoDeFatura(fala)) return false;
   const texto = semAcento(fala);
-  if (/\b(?:cartao|cartoes|credito)\b/u.test(texto) || emissores.test(texto)) return true;
-  if (cartoes.some(({ name, bank }) => contemPalavra(texto, name) || contemPalavra(texto, bank))) return true;
-  const dono = texto.match(/\bfaturas?\s+(?:(?:atual|passada|anterior|vencida|aberta|fechada)\s+)?(?:d[aoe]s?)\s+(?:mes\s+de\s+)?(\p{L}+)/u);
-  if (!dono) return true;
+  const depoisDaFatura = texto.match(
+    /\bfaturas?\s+(?:(?:atual|passada|anterior|vencida|aberta|fechada)\s+)?d[aoe]s?\s+(?:(?:meu|minha|seu|sua|nosso|nossa)\s+)?(?:mes\s+de\s+)?(.*)$/u);
+  if (!depoisDaFatura) return true;
+  // A tarefa escreve "cartão" como "no cartão" antes daqui: "fatura do no cartão C6".
+  const dono = depoisDaFatura[1].replace(/^n[oa]\s+(?=cart(?:ao|oes)(?![\p{L}\d]))/u, '');
+  const primeira = dono.match(/^[\p{L}\d]+/u)?.[0] ?? '';
   const periodo = new Set([...meses.map(semAcento), 'mes', 'semana', 'ano', 'hoje', 'ontem', 'dia']);
-  return periodo.has(dono[1]);
+  if (!primeira || /^\d/u.test(primeira) || periodo.has(primeira)) return true;
+  const comecaCom = (nome?: string | null) => {
+    const limpo = semAcento(nome ?? '').trim();
+    return !!limpo && new RegExp(`^${limpo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u').test(dono);
+  };
+  if (/^(?:cartao|cartoes|credito)(?![\p{L}\d])/u.test(dono) || new RegExp(`^(?:${emissores.source})`, 'u').test(dono)) return true;
+  return cartoes.some(({ name, bank }) => comecaCom(name) || comecaCom(bank));
 }
 
 /** Quantias soltas que sobraram depois de tirar data, período e dígitos do nome do cartão. */
