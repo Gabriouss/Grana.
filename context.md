@@ -93,6 +93,31 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-06 - M1 - Fechamento da auditoria dos dois P1 de voz
+
+Fontes: relatório do Auditor Grana (`E:\Grana\temporarios\2026-12-06-voz-p1\relatorio-auditor-conferencia.md`) e recibo de fechamento da Gerência (`C:\Users\user\OpenBot\Shared\Grana\recibos\recibo-2026-12-06-voz-p1-fechamento.md`).
+
+1. **Pedido como chegou:** conferência em modo somente leitura (caminho A, decisão do Gabriel) no clone `play-store` (`9e6b7af9`) dos dois P1 apontados pelo Watchtower em 05/12 no delta `278d26b2..caf6ef98` (P1-a: cartão "C250" lido como R$2,50; P1-b: forma mista "duzentos e 50" / "1.000 e cinquenta" gravando sem revisão), acionando o `Back-end Grana` somente se algum P1 persistisse.
+2. **Sintoma e causa (ambos ausentes no HEAD `9e6b7af9`):**
+   - **P1-a:** em `caf6ef98` (`lib/voz-confiabilidade.ts:212`), a checagem aceitava `250` precedido de letra em `C250`, habilitando centavos e gravando R$2,50 sem revisão. No HEAD `9e6b7af9` (`lib/voz-confiabilidade.ts:206` a `:215`, `lib/voz-cartao.ts:56` a `:100`, `lib/widget-voz-task.ts:813` a `:818`), a leitura exige inteiro solto e separa dígitos do nome do cartão; "mercado no crédito C250 duzentos e cinquenta alimentação" grava R$250,00 no C250, e "C250" ou "C 250" sozinhos pedem valor sem gravar.
+   - **P1-b:** em `caf6ef98` (`lib/voz-confiabilidade.ts:316`), a checagem cobria só uma direção da mistura e perdia ponto de milhar, gravando R$50,00 ("duzentos e 50 reais") e R$1.000,50 ("1.000 e cinquenta") sem revisão. No HEAD `9e6b7af9` (`lib/voz-confiabilidade.ts:291` a `:305` e `:328` a `:334`, `lib/widget-voz-task.ts:893`), a detecção percorre ambos os sentidos com pontos e vírgulas e encaminha para revisão ("Confirme o valor que ouvi") sem gravar.
+3. **Arquivos, commits, agente e suítes conferidas:**
+   - **Clone auditado (preservado sem alteração):** `E:\Grana\temporarios\2026-10-30-teste-avisos\repo`, branch `play-store`, HEAD `9e6b7af958185a9466c92769a8a4da7b93489686`, `origin/play-store` em `6c6b409a2cc7591fb2225376a276d099e803a535` (`108` commits à frente, `0` atrás; `git status` limpo).
+   - **Commits de correção dos P1 na `play-store`:** `71a401f2`, `fd947f2c`, `28bc2d31`, `89a8b8d9` e `34677bd4` (delta de `34677bd4` ao HEAD muda apenas `context.md`).
+   - **Pontos adicionais:** `components/VoiceEntryButton.tsx:281`, `lib/widget-voz-task.ts:1288`, `__tests__/voz-contrato.cjs:18` a `:53`, `__tests__/voz-contrato-casos.cjs:713` a `:719` e `:740` a `:757`.
+   - **Suítes verdes em `9e6b7af9`:** `npm.cmd run test:voz` (`26/26` arquivos; `81.267` verificações nos 23 com contagem e 3 com confirmação textual); paridade app/widget (`voz-contrato.cjs` `1.444/1.444`, `voz-captura-paridade.cjs` `18/18`, `voz-recibos-paridade.cjs` `12/12`, `voz-data-paridade.cjs` `22/22`, `voz-paridade-nucleo-efeitos.cjs` `77/77`, `voz-desfecho-paridade.cjs` `6/6`, `voz-apelidos-paridade.cjs` `85/85`); sondas P1 em `auditor-sondas-p1.cjs` (`24/24` no HEAD em 12 pares app/widget iguais; `8/8` em `caf6ef98` reproduzindo os P1); `voz-revisao-sem-duplicata.cjs` (`14/14`), `voz-abertura-abandonada.cjs` (`16/16`), `voz-recibos-copy.cjs` (`51` campos), `voz-offline.cjs` e `voice-fallback.cjs`; `tsc --noEmit --incremental false` (exit 0); testes nativos JVM `test:voz-nativo` (`536/536`), `test:voz-concorrencia-nativa` (`7/7` em sequência), `voz-widget-receiver-falhas.cjs` (`72/72`), `voz-retry-sem-metadados-nativo.cjs` (`43/43` em sequência) e `voz-captura-servico-nativo.cjs` (`193/193` isolado).
+   - **Time OpenBot (`C:\Users\user\OpenBot\Shared\Grana\REGRAS-GRANA.md`):** `Auditor Grana` recriado com acesso `full` (`agent-0fc79044-c7df-4eba-ad6c-50664e6ce808`, substituindo `agent-74585ac1-d9dc-4c00-8cb2-e5604f086e79` que travava no sandbox `workspace`), com `AGENTS.md` conferido por SHA-256 e 609 arquivos em `.agents/skills` e `.claude/skills`.
+4. **O que foi descartado e por quê:** acionar o `Back-end Grana` (P1-a e P1-b já resolvidos em `9e6b7af9`); divergência app/widget nos casos testados (descartada pela paridade e pelas 12 sondas pareadas); relação do delta P1 com a falha inicial no teste JVM de captura (diff `caf6ef98..HEAD` não toca teste, fixtures ou módulos nativos de voz).
+5. **O que deu errado e ressalvas registradas:**
+   - Intermitência inicial em 3 asserções de renomeação do JSON final em `__tests__/native/capture-service/VoiceCaptureServiceTest.kt:258` a `:267` (passou `193/193` isolado, sem alteração desde `caf6ef98`; causa raiz não apurada).
+   - Falha inicial por memória livre em paralelo (`test:voz-concorrencia-nativa` retornou `75` com `1,148 GiB` livres e `voz-retry-sem-metadados-nativo.cjs` parou pelo piso de `1,5 GiB`), resolvida em execução sequencial.
+   - Substituição do Auditor anterior por travamento no sandbox `workspace`; busca inicial no PowerShell com curinga no `rg` refeita por caminhos explícitos; `FUNIL.md` ausente no clone.
+6. **O que ficou sem verificação:**
+   - **Android físico pendente:** microfone, áudio real, captura nativa pelo widget e exibição da revisão no sino.
+   - Corpus completo de `test:parser` e `test:ci` integral (fora do escopo desta conferência de voz).
+   - Chamadas reais ao Supabase (transcrições sintéticas e gravação simulada).
+   - Causa raiz da intermitência em `VoiceCaptureServiceTest.kt:258` a `:267`.
+
 # 2026-11-29 - M1 - Caminhos após a organização do HD2
 
 - **Fato:** em 28/11/2026 o OpenBot moveu tudo do Grana. que não é código para `E:\Grana\` (`arquivos`, `marketing`, `temporarios`, `ferramentas`), explicado em `E:\Grana\LEIA-ME.md`. Nada foi apagado. `E:\GranaPonto` e o clone da `play-store` (`E:\Grana\temporarios\2026-10-30-teste-avisos\repo`) ficaram intactos.
