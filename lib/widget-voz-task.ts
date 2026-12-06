@@ -684,6 +684,16 @@ async function apagarArquivo(caminho: string) {
   }
 }
 
+function direcaoDeclaradaDoPix(texto: string, tipo: 'in' | 'out' | undefined, devolucao: boolean) {
+  const fala = texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const entrada = /\b(?:recebi|pix recebido|transferencia recebida|me (?:devolv(?:eu|eram)|reembols(?:ou|aram)|estorn(?:ou|aram)))\b/.test(fala);
+  const saida = /\b(?:enviei|mandei|transferi|fiz um pix|pix enviado|paguei|devolvi|reembolsei|estornei)\b/.test(fala);
+  const negada = /\bnao\s+(?:recebi|enviei|mandei|transferi|devolvi|me devolv\w+)\b/.test(fala);
+  if (negada || (entrada && saida) || (devolucao && !entrada && !saida && tipo === 'out')) return 'conferir';
+  if (entrada) return 'in';
+  if (saida && devolucao) return 'out';
+}
+
 async function processar(
   caminho: string, requestId: string, contexto: ContextoDaFala, payload: Payload, notificacoes: ReciboVoz,
   referencia: ReferenciaDaFala, execucao: ExecucaoDaFala, revisar: PedirRevisao, podeEntregarRecibo: boolean,
@@ -780,10 +790,12 @@ async function processar(
   /* Pelo radical, toda a família: estorno, estornou, estornaram, estornando, reembolsou, devolveu... (achado A
      do Lynx, 27/11). Com o cartão como sujeito ("Nubank me estornou 73"), também é dinheiro voltando ao cartão. */
   const estornoComForma = /(?<![\p{L}\d])(?:estorn|reembols|devolv|devolu[cç])\p{L}*/iu.test(texto);
+  const ehPagamentoFatura = /\bfaturas?\b/iu.test(texto) &&
+    /\b(?:pag(?:uei|amento|ando|ar|o|a)|quit(?:ei|a[cç][aã]o|ar|ada|ado)|abati)\b/iu.test(texto);
   const { fetchWallets } = await import('./wallets');
   let prazoReferencias: ReturnType<typeof setTimeout> | undefined;
   const [extras, carteiras, cartoesDisponiveis, apelidos] = await Promise.race([
-    Promise.all([categoriasDaPessoa(data), fetchWallets(), (heuristics.ehIntencaoCredito(texto) || estornoComForma) ? data.fetchCreditCards() : Promise.resolve([]), apelidosDaPessoa(data)]),
+    Promise.all([categoriasDaPessoa(data), fetchWallets(), (ehPagamentoFatura || heuristics.ehIntencaoCredito(texto) || estornoComForma) ? data.fetchCreditCards() : Promise.resolve([]), apelidosDaPessoa(data)]),
     new Promise<never>((_, reject) => {
       prazoReferencias = setTimeout(() => reject(new VozPendenteOffline('timeout ao carregar referências', 'demorou')), 8_000);
     }),
@@ -794,6 +806,40 @@ async function processar(
   const carteira = carteiraMencionada ?? carteiras.find((w) => w.is_default) ?? carteiras[0];
   const mencionaCarteira = heuristics.citaCarteira(texto);
   if (carteiraMencionada) texto = heuristics.limparReferenciaCarteira(texto, carteiraMencionada.name);
+  // O nome citado continua sendo uma carteira mesmo quando ela não existe.
+  // Só removemos o nome ancorado em "carteira"/"conta", deixando um boleto
+  // efetivamente dito fora dessa referência entrar no fluxo de vencimento.
+  else if (mencionaCarteira) texto = heuristics.limparReferenciaCarteira(texto, 'Boleto');
+  if (ehPagamentoFatura) {
+    const { interpretarPagamentoDaFatura, textoDoPagamentoDaFatura } = await import('./voz-fatura');
+    const pagamento = carteira && (!mencionaCarteira || carteiraMencionada) && !transcricao.apenasRevisao
+      ? interpretarPagamentoDaFatura(texto, cartoesDisponiveis, carteira.id, referencia)
+      : null;
+    if (!pagamento) {
+      await notificacoes.notificarFalha('fatura_conferir');
+      return false;
+    }
+    let resultado;
+    try {
+      resultado = await voiceOperations.registrarOperacaoVoz(requestId, payload.source ?? 'widget', pagamento, original);
+    } catch (erro) {
+      if ((erro as { hint?: string })?.hint !== 'conferir_fatura_voz') throw erro;
+      await notificacoes.notificarFalha('fatura_conferir');
+      return false;
+    }
+    if (await reciboSemLancamentoNovo(voiceOperations.desfechoDaOperacaoVoz(resultado), notificacoes)) return true;
+    try {
+      await notificacoes.notificarSucesso({
+        titulo: `${pagamento.description} · ${formatarBRL(pagamento.amount)}`,
+        texto: textoDoPagamentoDaFatura(resultado.fatura),
+        tipo: 'transaction',
+        ids: resultado.ids,
+      });
+    } catch (erro) {
+      console.warn('[voz] pagamento de fatura confirmado; falhou a entrega do recibo', mensagemTecnicaDaFalha(erro));
+    }
+    return true;
+  }
   texto = normalizarDiaDaSerieMensal(texto);
   // A data pertence ao vencimento só quando há intenção de boleto fora do nome da carteira.
   const boleto = heuristics.ehIntencaoBoleto(texto);
@@ -839,7 +885,10 @@ async function processar(
     (categoria.name !== 'Outros' || doApelido || heuristics.mencionaCategoriaOutros(textoDaCategoria));
   // "No débito" diz como o dinheiro foi movimentado, mesmo quando é entrada.
   const textoDoTipo = texto.replace(/\b(?:no|na|em|via|pelo|pela)\s+(?:cart[aã]o\s+de\s+)?d[ée]bito\b/giu, ' ');
-  const tipoMencionado = heuristics.tipoMencionadoNaFala(textoDoTipo) ?? heuristics.tipoMencionadoNaFala(texto);
+  const tipoDaHeuristica = heuristics.tipoMencionadoNaFala(textoDoTipo) ?? heuristics.tipoMencionadoNaFala(texto);
+  const tipoDoPix = formaPagamento === 'pix' && !boleto && !credito
+    ? direcaoDeclaradaDoPix(textoDoTipo, tipoDaHeuristica, estornoComForma) : undefined;
+  const tipoMencionado = tipoDoPix === 'conferir' ? undefined : tipoDoPix ?? tipoDaHeuristica;
   const tipo = tipoMencionado ?? 'out';
   /* K1 (28/11): a categoria só vale se serve ao tipo, pela regra do seletor do app
      ("Salário" padrão não serve a gasto). Sem ela, a revisão pergunta a categoria. */
@@ -893,6 +942,7 @@ async function processar(
   if (!valorSeguro) return revisar(Number.isFinite(valor) && valor > 0 ? 'Confirme o valor que ouvi' : 'Não encontrei o valor');
   if (!Number.isFinite(valor) || valor <= 0) return revisar('Não encontrei o valor');
   if (transcricao.apenasRevisao || !confiabilidade.transcricaoPareceLancamentoVoz(original)) return revisar('Confira o lançamento');
+  if (tipoDoPix === 'conferir') return revisar('Confirme se o Pix entrou ou saiu');
   if (entradaNoCredito) return revisar('Não consegui salvar');
   if (!categoriaReconhecida) return revisar('Qual categoria?');
   if (parcelaInvalida) return revisar('Confirme o parcelamento');
@@ -1326,10 +1376,15 @@ export async function confirmarOperacaoVozSincronizada(
   await conferirDono();
   const { desfechoDaOperacaoVoz } = await import('./voice-operations');
   const desfecho = desfechoDaOperacaoVoz(gravada);
-  if (desfecho === 'nova') await recibo.notificarSucesso({
-    titulo: `${dados.description} · ${formatarBRL(dados.amount)}`, texto: dados.category,
-    tipo: dados.kind === 'bill' ? 'bill' : 'transaction', ids: gravada.ids, operationId: gravada.operationId,
-  });
+  if (desfecho === 'nova') {
+    const texto = dados.kind === 'invoice_payment'
+      ? (await import('./voz-fatura')).textoDoPagamentoDaFatura(gravada.fatura) : dados.category;
+    await recibo.notificarSucesso({
+      titulo: `${dados.description} · ${formatarBRL(dados.amount)}`, texto,
+      tipo: dados.kind === 'bill' ? 'bill' : 'transaction', ids: gravada.ids,
+      ...(dados.kind === 'invoice_payment' ? {} : { operationId: gravada.operationId }),
+    });
+  }
   else if (desfecho === 'pendente') await recibo.notificarSalvoLocal();
   else await recibo.notificarFalha(desfecho);
   await conferirDono();

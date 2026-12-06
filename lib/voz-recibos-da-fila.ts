@@ -86,7 +86,7 @@ export function reciboDaFilaNaTela(dono: string, requestId: string) {
     notificarRevisao: async (titulo: string, transcricao: string, ref?: ReferenciaDaFala) => {
       await guardar({ tipo: 'revisao', ...RECIBOS_VOZ.revisao(titulo, transcricao), transcricao, ...(ref ? { referencia: ref.referencia, aproximada: ref.aproximada } : null) });
     },
-    notificarSucesso: async (dados: { titulo: string; texto: string; tipo: 'transaction' | 'bill'; ids: string[]; operationId: string }) => {
+    notificarSucesso: async (dados: { titulo: string; texto: string; tipo: 'transaction' | 'bill'; ids: string[]; operationId?: string }) => {
       await guardar({ tipo: 'sucesso', ...RECIBOS_VOZ.sucesso(dados.titulo, dados.texto), operationId: dados.operationId, destino: dados.tipo });
     },
     notificarFalha: async (codigo: CodigoErroVoz) => {

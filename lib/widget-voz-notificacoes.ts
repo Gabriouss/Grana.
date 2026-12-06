@@ -50,7 +50,7 @@ export type DadosNotifVoz =
       resultado: 'salvo';
       tipo: 'transaction' | 'bill';
       ids: string[];
-      /** Ausente apenas em notificacoes antigas, anteriores ao undo atomico. */
+      /** Pagamentos de fatura são desfeitos em Crédito. */
       operationId?: string;
     }
   /** `referencia`/`aproximada`: a data da captura da fala, para a revisão
@@ -149,7 +149,7 @@ export async function notificarSucesso(args: {
   texto: string;
   tipo: 'transaction' | 'bill';
   ids: string[];
-  operationId: string;
+  operationId?: string;
 }, requestId?: string) {
   const recibo = RECIBOS_VOZ.sucesso(args.titulo, args.texto);
   await publicar(
@@ -157,9 +157,9 @@ export async function notificarSucesso(args: {
     recibo.texto,
     {
       origem: 'voz', resultado: 'salvo', tipo: args.tipo,
-      ids: args.ids, operationId: args.operationId,
+      ids: args.ids, ...(args.operationId ? { operationId: args.operationId } : {}),
     },
-    CATEGORIA_SUCESSO,
+    args.operationId ? CATEGORIA_SUCESSO : undefined,
     requestId
   );
 }
