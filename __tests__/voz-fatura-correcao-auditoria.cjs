@@ -173,3 +173,59 @@ test('5. P2 RPC aceita e bandeja falhou: recibo guardado na tela e widget em ate
   assert.deepEqual(normal.widget.e.recibos, ['sucesso']);
   assert.equal(normal.widget.e.estados.at(-1), 'ocioso');
 });
+
+test('6. P1 re-auditoria: o dono da fatura decide antes do banco no resto da fala (igual à base 9e6b7af9)', async () => {
+  const CARTOES_NU_C6 = [
+    { id: 'nu', name: 'Nubank', bank: 'nubank', wallet_id: 'w', color: '#662255' },
+    { id: 'c6', name: 'C6', bank: 'C6', wallet_id: 'w', color: '#333333' },
+  ];
+  const COM_CARTEIRAS = [...CARTEIRA_UNICA, { id: 'inter', name: 'Inter', is_default: false }, { id: 'wnu', name: 'Nubank', is_default: false }];
+  const comBanco = { cartoes: CARTOES_NU_C6 };
+  const comCarteiras = { cartoes: CARTOES_NU_C6, carteiras: COM_CARTEIRAS };
+
+  // Banco ou carteira é meio de pagamento quando o dono é internet, luz ou escola: grava despesa como a base.
+  for (const [fala, extra, carteira, forma] of [
+    ['paguei 100 reais da fatura da internet no pix do Nubank', comBanco, 'w', 'pix'],
+    ['paguei 100 reais da fatura da luz pelo Nubank', comBanco, 'w', undefined],
+    ['paguei 100 reais da fatura da internet no pix do Inter', comCarteiras, 'w', 'pix'],
+    ['paguei 100 reais da fatura da luz na carteira Nubank', comCarteiras, 'wnu', undefined],
+  ]) {
+    const { widget } = await nasDuasOrigens(fala, extra);
+    assert.deepEqual(widget.e.falhas, [], `não vai à conferência de fatura: ${fala}`);
+    assert.equal(widget.e.salvos.length, 1, `grava a despesa: ${fala}`);
+    const [salvo] = widget.e.salvos;
+    assert.equal(salvo.kind, 'transaction', `não baixa fatura de cartão: ${fala}`);
+    assert.equal(salvo.type, 'out');
+    assert.equal(salvo.amount, 100);
+    assert.equal(salvo.card_id, undefined);
+    assert.equal(salvo.wallet_id, carteira);
+    assert.equal(salvo.payment_method, forma);
+  }
+  // Como na base, "escola" sem categoria reconhecida pede a categoria e não grava.
+  const escola = await nasDuasOrigens('paguei 100 reais da fatura da escola no pix do C6', comBanco);
+  assert.equal(escola.widget.e.salvos.length, 0);
+  assert.deepEqual(escola.widget.e.falhas, []);
+  assert.equal(escola.widget.e.revisoes[0]?.titulo, 'Qual categoria?');
+
+  // Controles: o dono é cartão, banco ou período, ou não foi dito: segue na rota de fatura de cartão.
+  for (const [fala, extra, cartao] of [
+    ['paguei 150 reais da fatura do Nubank no pix', comBanco, 'nu'],
+    ['paguei 150 reais da fatura do C6 no pix', comBanco, 'c6'],
+    ['paguei 150 reais da fatura do meu Nubank no pix', comBanco, 'nu'],
+    ['paguei 150 reais da fatura de novembro do Nubank no pix', comBanco, 'nu'],
+    ['paguei 150 reais da fatura do Nubank na carteira Inter', comCarteiras, 'nu'],
+  ]) {
+    const { widget } = await nasDuasOrigens(fala, extra);
+    assert.equal(widget.e.salvos[0]?.kind, 'invoice_payment', `fatura de cartão: ${fala}`);
+    assert.equal(widget.e.salvos[0]?.card_id, cartao);
+  }
+  for (const fala of [
+    'paguei 150 reais da fatura do cartão no pix',
+    'paguei 150 reais da fatura do cartão C6 no pix do Nubank',
+    'paguei 150 reais da fatura no pix outros',
+  ]) {
+    const { widget } = await nasDuasOrigens(fala, comBanco);
+    assert.equal(widget.e.salvos.length, 0, `fica na rota de cartão sem gravar: ${fala}`);
+    assert.deepEqual(widget.e.falhas, ['fatura_conferir']);
+  }
+});
