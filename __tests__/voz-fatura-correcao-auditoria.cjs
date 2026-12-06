@@ -214,6 +214,9 @@ test('6. P1 re-auditoria: o dono da fatura decide antes do banco no resto da fal
     ['paguei 150 reais da fatura do meu Nubank no pix', comBanco, 'nu'],
     ['paguei 150 reais da fatura de novembro do Nubank no pix', comBanco, 'nu'],
     ['paguei 150 reais da fatura do Nubank na carteira Inter', comCarteiras, 'nu'],
+    /* Desde a re-auditoria de 8534a094 o cartão sai só do dono: "do cartão C6" paga o C6
+       mesmo pago "no pix do Nubank" (antes ia à conferência por ver dois bancos na fala). */
+    ['paguei 150 reais da fatura do cartão C6 no pix do Nubank', comBanco, 'c6'],
   ]) {
     const { widget } = await nasDuasOrigens(fala, extra);
     assert.equal(widget.e.salvos[0]?.kind, 'invoice_payment', `fatura de cartão: ${fala}`);
@@ -221,11 +224,77 @@ test('6. P1 re-auditoria: o dono da fatura decide antes do banco no resto da fal
   }
   for (const fala of [
     'paguei 150 reais da fatura do cartão no pix',
-    'paguei 150 reais da fatura do cartão C6 no pix do Nubank',
     'paguei 150 reais da fatura no pix outros',
   ]) {
     const { widget } = await nasDuasOrigens(fala, comBanco);
     assert.equal(widget.e.salvos.length, 0, `fica na rota de cartão sem gravar: ${fala}`);
     assert.deepEqual(widget.e.falhas, ['fatura_conferir']);
+  }
+});
+test('7. P1 re-auditoria de 8534a094: dono lido depois de adjetivo ou período; cartão só do trecho do dono', async () => {
+  const CARTOES_NU_C6 = [
+    { id: 'nu', name: 'Nubank', bank: 'nubank', wallet_id: 'w', color: '#662255' },
+    { id: 'c6', name: 'C6', bank: 'C6', wallet_id: 'w', color: '#333333' },
+  ];
+  const comBanco = { cartoes: CARTOES_NU_C6 };
+  const naoBaixaCartao = (lado, fala) => {
+    assert.equal(lado.e.salvos.some((s) => s.kind === 'invoice_payment'), false, `não baixa fatura de cartão: ${fala}`);
+    assert.equal(lado.e.salvos.some((s) => s.card_id), false, `nenhum cartão recebe o lançamento: ${fala}`);
+  };
+
+  // P1-A: adjetivo (sem lista fechada) ou período antes do prestador; o banco é só o meio de pagamento.
+  for (const fala of [
+    'paguei 100 reais da fatura atrasada da internet no pix do Nubank',
+    'paguei 100 reais da fatura vencida da internet no pix do Nubank',
+    'paguei 100 reais da fatura em atraso da internet no pix do Nubank',
+    'paguei 100 reais da fatura de novembro da internet no pix do Nubank',
+    'paguei 100 reais da fatura de outubro da luz pelo Nubank',
+    'paguei 100 reais da fatura da minha internet no pix do Nubank',
+  ]) {
+    const { app, widget } = await nasDuasOrigens(fala, comBanco);
+    for (const lado of [app, widget]) {
+      naoBaixaCartao(lado, fala);
+      assert.deepEqual(lado.e.falhas, [], `serviço não vai à conferência de fatura: ${fala}`);
+      assert.equal(lado.e.salvos.length, 1, `grava a despesa: ${fala}`);
+      assert.equal(lado.e.salvos[0].kind, 'transaction');
+      assert.equal(lado.e.salvos[0].amount, 100);
+    }
+  }
+  // "do mês passado" antes do prestador: nunca baixa o cartão (a data pode pedir revisão).
+  const mesPassado = await nasDuasOrigens('paguei 100 reais da fatura do mês passado da internet no pix do Nubank', comBanco);
+  naoBaixaCartao(mesPassado.widget, 'mês passado');
+  assert.deepEqual(mesPassado.widget.e.falhas, []);
+
+  // P1-B: emissor ou cartão não cadastrado como dono, outro banco no pagamento: conferência sem gravar.
+  for (const fala of [
+    'paguei 100 reais da fatura do Inter no pix do Nubank',
+    'paguei 100 reais da fatura do cartão Inter no pix do Nubank',
+    'paguei 100 reais da fatura da Porto Seguro no pix do Nubank',
+    'paguei 100 reais da fatura do Itaú pelo Nubank',
+    'paguei 100 reais da fatura atrasada do Bradesco no pix do C6',
+    'paguei 100 reais da fatura do cartão XPTO no pix do Nubank',
+  ]) {
+    const { app, widget } = await nasDuasOrigens(fala, comBanco);
+    for (const lado of [app, widget]) {
+      assert.equal(lado.e.salvos.length, 0, `não grava: ${fala}`);
+      assert.deepEqual(lado.e.falhas, ['fatura_conferir'], `vai à conferência: ${fala}`);
+    }
+  }
+
+  // Controles: o dono decide o cartão, mesmo com outro banco no meio de pagamento.
+  for (const [fala, cartao, mes] of [
+    ['paguei 100 reais da fatura atrasada do Nubank no pix', 'nu'],
+    ['paguei 100 reais da fatura do Nubank no pix do C6', 'nu'],
+    ['paguei 100 reais da fatura do Nubank no pix do Inter', 'nu'],
+    ['paguei 100 reais da fatura do cartão Nubank no pix do C6', 'nu'],
+    ['paguei 100 reais da fatura do meu cartão Nubank no pix', 'nu'],
+    ['paguei 100 reais da fatura do C6 pelo Nubank', 'c6'],
+    ['paguei 100 reais da fatura de novembro do Nubank no pix', 'nu', 10],
+  ]) {
+    const { widget } = await nasDuasOrigens(fala, comBanco);
+    assert.equal(widget.e.salvos.length, 1, `grava: ${fala}`);
+    assert.equal(widget.e.salvos[0].kind, 'invoice_payment');
+    assert.equal(widget.e.salvos[0].card_id, cartao, `cartão do dono: ${fala}`);
+    if (mes !== undefined) assert.equal(widget.e.salvos[0].month, mes);
   }
 });
