@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaConteudo, useBreakpoint, useReguas } from '@/lib/breakpoints';
+import { useBreakpoint, useReguas } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   fetchBills,
@@ -244,8 +244,8 @@ export default function DesafiosScreen() {
             </>
           }
         />
-        <FaixaOffline estilo={[colunaConteudo, { marginTop: spacing.sm }]} />
-        <View style={[styles.loadingCardWrap, colunaConteudo]}>
+        <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
+        <View style={[styles.loadingCardWrap, reguas.conteudo]}>
           <View style={styles.loadingCard}>
             {loading && <ActivityIndicator color={theme.ink} />}
             <Text style={styles.loadingTitle}>{loadError ?? 'Carregando seus desafios…'}</Text>
@@ -299,7 +299,7 @@ export default function DesafiosScreen() {
           </>
         }
       />
-      <FaixaOffline estilo={[colunaConteudo, { marginTop: spacing.sm }]} />
+      <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
 
 
 

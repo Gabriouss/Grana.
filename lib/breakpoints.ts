@@ -29,8 +29,13 @@ export const CORTES = { medio: 768, amplo: 1280 } as const;
  * Teto de largura do conteúdo. Sem isso, num monitor ultrawide os cards
  * esticariam até 2500px e a linha de texto passaria muito do confortável
  * para leitura; o excedente vira margem dos dois lados.
+ *
+ * Vale igual na web e no nativo: a landing pública (`app/index.tsx`,
+ * `TrustMarquee`) tem quebras de linha medidas a 1440. As abas do app logado
+ * na web larga usam a régua de 1200 por `useReguas()`, nunca por esta
+ * constante (auditoria I1, 07/12/2026).
  */
-export const LARGURA_MAXIMA_CONTEUDO = Platform.OS === 'web' ? 1200 : 1440;
+export const LARGURA_MAXIMA_CONTEUDO = 1440;
 
 /**
  * Régua única da web larga (fase 2 da web desktop, 07/12/2026). Antes, cada
