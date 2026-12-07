@@ -40,6 +40,7 @@ function ambiente({ hidden }) {
     'expo-blur': { BlurView: 'BlurView' },
     '@/lib/theme': { theme: COR, radius: {}, spacing: { xs: 4, sm: 8, md: 12, lg: 20 }, type: { legenda: 11, nota: 12, apoio: 13, corpo: 14, titulo: 18 }, fonts: { light: 'L', regular: 'R' }, graficoLinha: LINHA },
     '@/lib/privacy-context': { usePrivacy: () => ({ hidden }) },
+    '@/lib/breakpoints': { useBreakpoint: () => ({ ehCompacto: true }) },
     '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },
     '@/lib/format': { formatMoney: n => Number(n).toFixed(2).replace('.', ','), todayISO: () => '2026-11-11' },
     '@/lib/chart-labels': { visibleChartLabels: n => Array.from({ length: n }, (_, i) => i) },
