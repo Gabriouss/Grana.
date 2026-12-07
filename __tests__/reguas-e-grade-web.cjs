@@ -1,0 +1,145 @@
+// Web larga (polimento de 07/12/2026): réguas centralizadas e grade CSS da
+// Início. Testa os MÓDULOS REAIS (lib/breakpoints.ts e
+// components/WidgetGrid.tsx), transpilados em memória.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const ts = require('typescript');
+
+function carregar(arquivo, mocks) {
+  const exports = {};
+  const codigo = ts.transpileModule(fs.readFileSync(arquivo, 'utf8'), { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2022,
+  } }).outputText;
+  vm.runInNewContext(codigo, { exports, Math, Object, Number, require(nome) {
+    if (nome in mocks) return mocks[nome];
+    throw new Error('import inesperado: ' + nome);
+  } });
+  return exports;
+}
+// Objetos nascem noutro contexto do vm; a cópia por JSON compara só os valores.
+const copia = (x) => JSON.parse(JSON.stringify(x));
+
+const RECUO = 16;
+const bp = carregar('lib/breakpoints.ts', {
+  './theme': { radius: { xl: 20 }, spacing: { md: 12, lg: RECUO } },
+  react: { useCallback: (fn) => fn, useState: (v) => [v, () => {}] },
+  'react-native': { Platform: { OS: 'web' }, useWindowDimensions: () => ({}) },
+  './teclado': { useKeyboardHeight: () => 0 },
+  './janela-hidratavel': { useJanela: () => ({}) },
+  'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+});
+
+// 1. Réguas: centralizadas, sem recuo extra de um lado só.
+const ativa = copia(bp.reguasPara(true));
+for (const nome of ['cabecalho', 'cabecalhoLista', 'conteudo', 'lista', 'leitura']) {
+  const r = ativa[nome];
+  assert.equal(r.alignSelf, 'center', `${nome} centralizada`);
+  assert.equal(r.width, '100%', `${nome} ocupa a largura até o teto`);
+  for (const lado of ['paddingLeft', 'paddingRight', 'marginLeft', 'marginRight']) {
+    assert.equal(r[lado], undefined, `${nome} sem ${lado} (nada de ancorar à esquerda)`);
+  }
+}
+assert.equal(ativa.conteudo.maxWidth, 1200);
+assert.equal(ativa.cabecalho.maxWidth, 1200 - 2 * RECUO);
+assert.equal(ativa.lista.maxWidth, 900);
+assert.equal(ativa.leitura.maxWidth, 900);
+assert.equal(ativa.cabecalhoLista.maxWidth, 900 - 2 * RECUO);
+
+// Simetria e alinhamento cabeçalho x corpo, na largura útil de 1280, 1440 e
+// 1920 (janela menos o trilho de 232). O corpo tem o recuo de 16 POR DENTRO;
+// o cabeçalho, por fora. A borda do texto tem de coincidir, e as margens
+// esquerda e direita da caixa têm de ser iguais.
+const caixa = (largura, teto) => {
+  const w = Math.min(largura, teto);
+  return { esquerda: (largura - w) / 2, direita: largura - (largura - w) / 2 - w };
+};
+for (const janela of [1280, 1440, 1920]) {
+  const util = janela - 232;
+  for (const [corpo, cabeca] of [['conteudo', 'cabecalho'], ['lista', 'cabecalhoLista'], ['leitura', 'cabecalhoLista']]) {
+    const c = caixa(util, ativa[corpo].maxWidth);
+    const h = caixa(util - 2 * RECUO, ativa[cabeca].maxWidth);
+    assert.ok(Math.abs(c.esquerda - c.direita) <= 0.5, `${corpo} simétrico a ${janela}`);
+    assert.ok(Math.abs(h.esquerda - h.direita) <= 0.5, `${cabeca} simétrico a ${janela}`);
+    assert.equal(RECUO + h.esquerda, c.esquerda + RECUO, `título e corpo de ${corpo} na mesma borda a ${janela}`);
+  }
+}
+
+// Fora da web larga, as colunas de sempre.
+const inativa = copia(bp.reguasPara(false));
+assert.equal(inativa.ativa, false);
+assert.deepEqual(inativa.conteudo, copia(bp.colunaConteudo));
+assert.deepEqual(inativa.lista, copia(bp.colunaLista));
+assert.deepEqual(inativa.leitura, copia(bp.colunaConteudo));
+assert.equal(bp.LARGURA_MAXIMA_CONTEUDO, 1440);
+
+// 2. Grade da Início: só 4, 8 e 12 colunas, e a ordem padrão fecha linhas de 12.
+const jsx = { jsx: (type, props, key) => ({ type, props, key }), jsxs: (type, props, key) => ({ type, props, key }), Fragment: 'Fragment' };
+let colunas = 3;
+const estados = [];
+let iEstado = 0;
+const grade = carregar('components/WidgetGrid.tsx', {
+  'react/jsx-runtime': jsx,
+  react: {
+    useRef: (v) => ({ current: v ?? null }),
+    useState: (v) => { const k = iEstado++; if (!(k in estados)) estados[k] = v; return [estados[k], (n) => { estados[k] = typeof n === 'function' ? n(estados[k]) : n; }]; },
+    useEffect: () => {},
+  },
+  'react-native': {
+    Platform: { OS: 'web' },
+    PanResponder: { create: () => ({ panHandlers: {} }) },
+    StyleSheet: { create: (x) => x },
+    View: 'View',
+  },
+  '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
+  '@/lib/theme': { screenRhythm: { gap: 16 }, theme: {}, radius: {}, spacing: { lg: 16, sm: 8 } },
+  '@/lib/breakpoints': { useBreakpoint: () => ({ colunas }) },
+});
+const ordemPadrao = ['saldo', 'cofrinhos', 'atalhos', 'fluxo', 'categoria', 'orcamento', 'credito', 'boletos', 'timeline', 'lancamentos'];
+const pesos = ordemPadrao.map(grade.pesoNaGrade);
+for (const [i, p] of pesos.entries()) assert.ok([4, 8, 12].includes(p), `${ordemPadrao[i]} em 4, 8 ou 12 (é ${p})`);
+assert.equal(grade.pesoNaGrade('saldo'), 4);
+assert.equal(grade.pesoNaGrade('cofrinhos'), 8);
+// As divisões verticais caem sempre em múltiplos de 4, e a base da grade
+// (Comprometimento futuro e Últimos lançamentos) ocupa a largura toda.
+let soma = 0;
+for (const p of pesos) { soma += p; assert.ok(soma % 4 === 0); }
+assert.equal(grade.pesoNaGrade('timeline'), 12);
+assert.equal(grade.pesoNaGrade('lancamentos'), 12);
+
+// Linhas de 1 px por bloco: altura real + respiro, arredondada para cima.
+assert.equal(grade.linhasDaCelula(300, 16), 316);
+assert.equal(grade.linhasDaCelula(300.2, 16), 317);
+assert.equal(grade.linhasDaCelula(null, 16), 256, 'antes da medida, altura provisória');
+assert.equal(grade.linhasDaCelula(0, 0), 1, 'nunca zero linhas');
+
+// A grade é CSS grid de 12 colunas, empacotada (dense), sem respiro de linha.
+const widgets = ordemPadrao.map((chave) => ({ chave, conteudo: chave }));
+const arvore = grade.default({ widgets, onReordenar: () => {} });
+const estilo = copia(arvore.props.style);
+assert.equal(estilo.display, 'grid');
+assert.equal(estilo.gridTemplateColumns, 'repeat(12, minmax(0, 1fr))');
+assert.equal(estilo.gridAutoFlow, 'dense');
+assert.equal(estilo.gridAutoRows, '1px');
+assert.equal(estilo.rowGap, 0);
+assert.equal(estilo.columnGap, 16);
+assert.equal(arvore.props.children.length, ordemPadrao.length, 'uma célula por bloco, na ordem da pessoa');
+assert.deepEqual(arvore.props.children.map((c) => c.key), ordemPadrao);
+// A célula reserva as colunas do peso e as linhas da altura medida.
+const celula = arvore.props.children[1];
+const desenho = celula.type({ ...celula.props });
+const estiloCelula = copia(desenho.props.style).reduce((a, b) => ({ ...a, ...b }), {});
+assert.equal(estiloCelula.gridColumn, 'span 8', 'cofrinhos ocupa 8 colunas');
+assert.equal(estiloCelula.gridRowEnd, 'span 256', 'antes da medida, altura provisória');
+assert.equal(estiloCelula.width, '100%');
+assert.equal(estiloCelula.flexGrow, undefined, 'sem flexGrow na célula da grade');
+
+// Celular e janela média não usam a grade CSS.
+colunas = 1;
+const pilha = grade.default({ widgets, onReordenar: () => {} });
+assert.notEqual(copia(pilha.props.style ?? {}).display, 'grid');
+colunas = 2;
+const duas = grade.default({ widgets, onReordenar: () => {} });
+assert.notEqual(copia([duas.props.style].flat().reduce((a, b) => ({ ...a, ...b }), {})).display, 'grid');
+
+console.log('reguas-e-grade-web: réguas centralizadas (1200 e 900), cabeçalho alinhado, grade CSS de 12 colunas e pesos 4/8/12 passaram.');
