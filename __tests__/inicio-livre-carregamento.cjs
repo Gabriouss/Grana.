@@ -74,6 +74,8 @@ function scenario(failCore = { on: false }) {
   function render() {
     const scope = { ...states, SafeToSpendCard, safeToSpend: data, arquetipoSugerido: null, carregandoSobra: false, erroSobra: false, sobraForaDaLista: null, entradasNoCabecalho: false,
       View: 'View', Text: 'Text', styles: {}, comprometimentoFuturo: [{ total: 10 }],
+      /* Densidade compacta (07/12/2026): estilos que a Início escolhe pela web larga; aqui, celular. */
+      blocosEmCard: false, estiloCard: {}, estiloRotulo: {},
       FutureTimelineChart: () => jsx('Text', { children: 'PROJECAO 10' }), spacing: token };
     const cardTree = compile(`exports.tree = ${card.getText(ast)};`, 'card-use.tsx', scope).tree;
     const timelineTree = compile(`exports.render = ${timeline.getText(ast)};`, 'timeline.tsx', scope).render();
