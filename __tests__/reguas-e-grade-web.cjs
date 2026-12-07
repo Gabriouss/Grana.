@@ -115,7 +115,9 @@ assert.equal(grade.linhasDaCelula(0, 0), 1, 'nunca zero linhas');
 
 // A grade é CSS grid de 12 colunas, empacotada (dense), sem respiro de linha.
 const widgets = ordemPadrao.map((chave) => ({ chave, conteudo: chave }));
-const arvore = grade.default({ widgets, onReordenar: () => {} });
+const raiz = grade.default({ widgets, onReordenar: () => {} });
+assert.equal(raiz.props.widgets.length, ordemPadrao.length);
+const arvore = raiz.type({ ...raiz.props });
 const estilo = copia(arvore.props.style);
 assert.equal(estilo.display, 'grid');
 assert.equal(estilo.gridTemplateColumns, 'repeat(12, minmax(0, 1fr))');
@@ -127,12 +129,36 @@ assert.equal(arvore.props.children.length, ordemPadrao.length, 'uma célula por 
 assert.deepEqual(arvore.props.children.map((c) => c.key), ordemPadrao);
 // A célula reserva as colunas do peso e as linhas da altura medida.
 const celula = arvore.props.children[1];
-const desenho = celula.type({ ...celula.props });
-const estiloCelula = copia(desenho.props.style).reduce((a, b) => ({ ...a, ...b }), {});
+const estiloCelula = copia(celula.props.style).reduce((a, b) => ({ ...a, ...b }), {});
 assert.equal(estiloCelula.gridColumn, 'span 8', 'cofrinhos ocupa 8 colunas');
 assert.equal(estiloCelula.gridRowEnd, 'span 256', 'antes da medida, altura provisória');
 assert.equal(estiloCelula.width, '100%');
 assert.equal(estiloCelula.flexGrow, undefined, 'sem flexGrow na célula da grade');
+
+// Esticar fecha o vão embaixo de um card curto (polimento de 07/12/2026).
+// Duas colunas: à esquerda 0..100 (4 col), à direita 0..300 (8 col), e um
+// bloco largo (12 col) começando em 316. O da esquerda estica até 316-16.
+const caixas = [
+  { esquerda: 0, direita: 400, topo: 0, base: 100 },
+  { esquerda: 412, direita: 1200, topo: 0, base: 300 },
+  { esquerda: 0, direita: 1200, topo: 316, base: 600 },
+];
+assert.deepEqual(copia(grade.sobrasParaEsticar(caixas, 16)), [200, 0, 0], 'só o curto estica, até o respiro do bloco de baixo');
+// Sem bloco embaixo, a base da grade fica reta: o curto vai até o mais baixo.
+assert.deepEqual(copia(grade.sobrasParaEsticar(caixas.slice(0, 2), 16)), [200, 0]);
+// Um bloco ao lado (colunas diferentes) não conta como "embaixo".
+assert.deepEqual(copia(grade.sobrasParaEsticar([
+  { esquerda: 0, direita: 400, topo: 0, base: 100 },
+  { esquerda: 0, direita: 400, topo: 116, base: 200 },
+  { esquerda: 412, direita: 1200, topo: 0, base: 200 },
+], 16)), [0, 0, 0], 'blocos empilhados no respiro certo não esticam');
+// Bloco oculto por flag (altura zero) não recebe esticamento nem trava o de cima.
+assert.deepEqual(copia(grade.sobrasParaEsticar([
+  { esquerda: 0, direita: 400, topo: 0, base: 100 },
+  { esquerda: 0, direita: 400, topo: 100, base: 100 },
+  { esquerda: 412, direita: 1200, topo: 0, base: 200 },
+], 16)), [100, 0, 0]);
+assert.deepEqual(copia(grade.sobrasParaEsticar([], 16)), []);
 
 // Celular e janela média não usam a grade CSS.
 colunas = 1;
@@ -142,4 +168,4 @@ colunas = 2;
 const duas = grade.default({ widgets, onReordenar: () => {} });
 assert.notEqual(copia([duas.props.style].flat().reduce((a, b) => ({ ...a, ...b }), {})).display, 'grid');
 
-console.log('reguas-e-grade-web: réguas centralizadas (1200 e 900), cabeçalho alinhado, grade CSS de 12 colunas e pesos 4/8/12 passaram.');
+console.log('reguas-e-grade-web: réguas centralizadas (1200 e 900), cabeçalho alinhado, grade CSS de 12 colunas, pesos 4/8/12 e esticamento sem vão passaram.');
