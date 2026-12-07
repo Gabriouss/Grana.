@@ -850,13 +850,16 @@ async function processar(
   // efetivamente dito fora dessa referência entrar no fluxo de vencimento.
   else if (mencionaCarteira) texto = heuristics.limparReferenciaCarteira(texto, 'Boleto');
   if (ehPagamentoFatura && vozFatura) {
-    const { interpretarPagamentoDaFatura, textoDoPagamentoDaFatura } = vozFatura;
-    /* "Pela conta do Inter" é a carteira Inter dita como meio (spec do dono da fatura, item 3). */
-    const carteiraDaFatura = carteiraMencionada ?? (mencionaCarteira
-      ? heuristics.matchWalletByText(texto.replace(/\b(conta|carteira)\s+d[oa]\s+/giu, '$1 '), carteiras) : null);
+    const { interpretarPagamentoDaFatura, textoDoPagamentoDaFatura, carteirasDitasNaFatura, semCarteirasNaFala } = vozFatura;
+    /* Na fatura, toda menção "conta/carteira (do/da/de) Nome" conta ("saiu da conta do Inter",
+       "débito em conta do Inter"); duas carteiras diferentes pedem conferência, e o nome da
+       carteira sai das falas antes de ler valor, ciclo e data (spec do dono da fatura, item 3). */
+    const ditas = carteirasDitasNaFatura(original, carteiras).carteiras;
+    const carteiraDaFatura = ditas.length === 1 ? ditas[0] : ditas.length ? null : carteiraMencionada;
     const carteiraDoPagamento = carteiraDaFatura ?? carteira;
-    const pagamento = carteiraDoPagamento && (!mencionaCarteira || carteiraDaFatura) && !transcricao.apenasRevisao
-      ? interpretarPagamentoDaFatura(texto, cartoesDisponiveis, carteiraDoPagamento.id, referencia, original)
+    const pagamento = ditas.length <= 1 && carteiraDoPagamento && (!mencionaCarteira || carteiraDaFatura) && !transcricao.apenasRevisao
+      ? interpretarPagamentoDaFatura(semCarteirasNaFala(texto, carteiras), cartoesDisponiveis, carteiraDoPagamento.id, referencia,
+        semCarteirasNaFala(original, carteiras))
       : null;
     if (!pagamento) {
       await notificacoes.notificarFalha('fatura_conferir');
