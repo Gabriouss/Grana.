@@ -93,6 +93,47 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-07 - M1 - Auditoria e ajustes pós-auditoria da web desktop (fases 2 e 3)
+
+Fontes: `auditoria-web-desktop.md` (Auditor Grana, somente leitura, `575a233e..646d5846`) e `recibo-pos-auditoria.md` (Front-end Grana). Ambos em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador-pos-auditoria.md`, na mesma pasta.
+
+**Veredito da auditoria:** aprovado com ressalvas. Bloqueador 0, Importante 1, Melhoria 6. Voz, fórmulas financeiras, celular nativo e 24 valores do `.env` aprovados (0 achados). Cherry-pick direto para a `main` não é limpo: é porte manual.
+
+**Resultado dos ajustes:** 3 commits locais na `play-store`, de `646d5846` até `8ff16a30`. Árvore limpa. Sem push, sem build, sem Supabase, sem mudança na voz nem no nativo. Conferido agora: HEAD `8ff16a30`, 138 commits à frente de `origin/play-store`.
+
+1. **Pedido como chegou:** a Gerência pediu a revisão única final do delta, somente leitura, com atenção ao React #418, à largura, à guarda do SSR, ao `botaoDeVoz`, às fórmulas, aos atalhos, ao design system e às falhas do `test:ci`. Depois, a passada cirúrgica dos achados: I1, M1, M2 a M6a. M6b ficou de fora, por ser da voz.
+2. **Sintoma e causa, por achado:**
+   - **I1 (importante):** a landing pública ficou em 1200 px. Causa: `LARGURA_MAXIMA_CONTEUDO` era 1200 na web inteira, em `lib/breakpoints.ts:33`.
+   - **M1 (React #418):** `MODO_TESTE` era `false` no servidor e `true` no cliente já na primeira renderização. Causa confirmada. O erro vem de `2244e190` (21/10) e está igual na `main`; o SSR apenas o revelou.
+   - **M2:** a transição de 150 ms do `AppPressable` valia também no celular web e na faixa média.
+   - **M3:** no seletor, o segundo Enter escolhia o mês, porque o foco dependia do ano.
+   - **M4:** `Ctrl K` abria o Granachat por cima de outra janela.
+   - **M5:** o ponto "tem lançamentos" ignorava a carteira ativa.
+   - **M6a:** o texto "Toque" aparecia no mouse.
+3. **Commits e arquivos:**
+   - `b43594b1` (I1): constante de 1440 de volta, com abas logadas em `reguas.conteudo`. Gráficos, Início, Crédito e Desafios.
+   - `c37cb6cd` (M1): `MODO_TESTE` aplicado depois da hidratação, com `useSyncExternalStore` em `lib/auth-context.tsx`.
+   - `8ff16a30` (M2 a M6a): transição só na web larga; foco de ano preservado no `SeletorMesCompacto`; `Ctrl K` ignorado com outra janela aberta (`haJanelaModalAberta` em `lib/modal-accessibility.ts`); ponto do seletor pela carteira ativa; dica "Clique de novo" no Crédito.
+   - Testes novos: `seletor-mes-compacto.cjs` e casos de `Ctrl K` em `granabo-flutuante-web.cjs`. Os dois falhavam antes da correção.
+4. **Descartado e por quê:**
+   - Constante própria de 1440 só para a landing: a ordem pediu a régua pelo `useReguas()`.
+   - `reguas.leitura` nos avisos do Crédito e dos Desafios: o recuo interno do cartão de aviso mudaria. Usado `reguas.conteudo`.
+   - Bundle Android e build: proibidos pela ordem.
+   - `git merge-tree` para simular o cherry-pick: grava objetos no repositório. Usada comparação de arquivos com a `main`.
+5. **O que deu errado no caminho:**
+   - Um teste novo quebrou (`fase4-categorias`, `corpus-parcelas-estorno`) por mock de breakpoints sem `useWebLarga`. Corrigido antes do commit.
+   - Um script gravou CRLF num arquivo LF. Normalizado antes do commit.
+   - A prévia da porta 8081 estava fora do ar durante a sondagem da auditoria. Subida em 8091 só para isso, e encerrada depois.
+   - A prévia voltou em 8081 com PID 8844. O PID 15036 já não existia.
+6. **O que ficou sem verificação:**
+   - **Verificado e relatado pelo Front-end:** `tsc` saída 0; corpus 2112/2112; `test:ci` com 3 das 4 falhas antigas (`test:admin`, `paridade-entrada-cartao-granabo-voz`, `voz-desfecho-paridade`). `publicar-apk-dados` passou nesta execução, sem investigação da causa da mudança. Testes pedidos na ordem com saída 0.
+   - **Verificado no navegador (Chromium, modo teste):** landing com caixas de 1440; `#418` zerado em `/experimentar`, `/credito` e `/`; dois Enter no seletor; ponto Total e Casamento; `Ctrl K` com janela aberta e controle sem janela; régua das abas a 1440; transições a 390, 1024 e 1440.
+   - **Conferido lendo o código:** o nativo não muda; a voz não foi tocada.
+   - **Não verificado:** largura visual da landing antes e depois (a prova é o HTML exportado); faixa média e celular web em movimento; Safari e Firefox; leitor de tela real; `#418` em produção; emulador e aparelho; efeito de redimensionar a janela durante gravação de voz.
+   - **Ressalva deixada de fora:** M6b. Cruzar 1280 px durante uma gravação de voz desmonta o `VoiceEntryButton`, e a gravação em andamento se perde. Não gravado errado. Respeitado o gate de não mexer na voz.
+   - **Prévia ativa:** `127.0.0.1:8081`, PID 8844, para validação do autor. Encerrar depois.
+   - **Pendências:** validação final do autor na prévia; decisão entre porte manual para `main` ou push da `play-store`; contas atrasadas em "Vence esta semana"; M6b (voz) em rodada própria, se o autor quiser.
+
 # 2026-12-07 - M1 - Fase 3 da interface web da play-store (acabamento e prévia local)
 
 Fontes: `recibo-fase3.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador-fase3.md`, na mesma pasta.
