@@ -17,13 +17,19 @@ export default function SafeToSpendCard({
   sugestaoArquetipo,
   indisponivel = false,
   carregando = false,
+  destaque = false,
 }: {
   data: SafeToSpend;
   sugestaoArquetipo?: Arquetipo | null;
   indisponivel?: boolean;
   carregando?: boolean;
+  /** Web larga: quem decide é a Início (`entradasNoCabecalho`). */
+  destaque?: boolean;
 }) {
   const { livrePorDia, livreTotal, saldoAtual, sobraConfirmada, entradasPrevistas, reservadoEmMetas, diasRestantes, semSaldo } = data;
+  /* Web larga (fase 2, 07/12/2026): o número que importa ganha a hierarquia
+     da tela, no degrau "valor" em Light, com o "por dia" numa linha própria;
+     antes ele dividia peso com outros dez tamanhos de fonte. */
 
   return (
     <View style={styles.card}>
@@ -48,9 +54,11 @@ export default function SafeToSpendCard({
         <Text style={styles.zeroText}>{'Sem saldo disponível este mês\u00a0ainda.'}</Text>
       ) : (
         <PrivacyValue>
-          <Text style={styles.headline}>
+          <Text style={[styles.headline, destaque && styles.headlineDestaque]}>
             {`R$ ${formatMoney(livrePorDia)}`}
-            <Text style={styles.headlineSuffix}>{`/dia até o fim do mês`}</Text>
+            <Text style={[styles.headlineSuffix, destaque && styles.headlineSuffixDestaque]}>
+              {destaque ? '\npor dia até o fim do mês' : `/dia até o fim do mês`}
+            </Text>
           </Text>
         </PrivacyValue>
       )}
@@ -89,7 +97,7 @@ export default function SafeToSpendCard({
           <PrivacyValue><Text style={styles.rowVal}>{formatBRLSubtraido(reservadoEmMetas)}</Text></PrivacyValue>
         </View>
         <View style={styles.row}>
-          <Text style={styles.rowKey}>{`Livre no total · ${rotuloDiasRestantes(diasRestantes)}`}</Text>
+          <Text style={styles.rowKey}>{`Livre no total · ${destaque ? rotuloDiasRestantes(diasRestantes).replace(/ (\S+)$/, '\u00a0$1') : rotuloDiasRestantes(diasRestantes)}`}</Text>
           <PrivacyValue><Text style={[styles.rowVal, styles.rowValStrong]}>{`R$ ${formatMoney(livreTotal)}`}</Text></PrivacyValue>
         </View>
       </View>
@@ -120,6 +128,8 @@ const styles = StyleSheet.create({
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
   headline: { color: theme.ink, fontSize: type.cabecalho, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
+  headlineDestaque: { fontSize: type.valor, lineHeight: lh(type.valor, 'apoio'), fontFamily: fonts.light, letterSpacing: -0.5 },
+  headlineSuffixDestaque: { fontSize: type.apoio, letterSpacing: 0 },
   zeroText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   breakdown: { gap: 4, marginTop: 2 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
