@@ -105,8 +105,8 @@ function FutureTimelineChart({ meses, compacto = false }: { meses: MesProjetado[
         {/* Espaço inseparável entre "R$" e o valor: a frase quebra em duas
             linhas em tela estreita, e a quebra caía justamente ali, deixando
             "R$" sozinho no fim de uma linha e o número na outra (achado W4). */}
-        <Text style={[styles.totalText, compacto && styles.totalTextCompacto]}>
-          {`Total comprometido nos próximos ${meses.length} meses: R$ ${formatMoney(meses.reduce((s, m) => s + m.total, 0))}`}
+        <Text style={[styles.totalText, compacto && styles.totalTextCompacto]} numberOfLines={compacto ? 1 : undefined}>
+          {`${compacto ? 'Próximos' : 'Total comprometido nos próximos'} ${meses.length} meses: R$ ${formatMoney(meses.reduce((s, m) => s + m.total, 0))}`}
         </Text>
       </PrivacyValue>
     </Animated.View>
@@ -119,12 +119,12 @@ const styles = StyleSheet.create({
   col: { alignItems: 'center', flex: 1, gap: 6 },
   colCompacta: { gap: 4 },
   track: { height: TRACK_HEIGHT, justifyContent: 'flex-end', width: 22 },
-  trackCompacta: { height: TRACK_HEIGHT_COMPACTO, width: 18 },
+  trackCompacta: { height: TRACK_HEIGHT_COMPACTO, width: 14 },
   bar: { width: '100%', borderRadius: radius.sm, overflow: 'hidden' },
   segment: { width: '100%' },
   monthLabel: { color: theme.inkFaint, fontSize: type.micro, fontFamily: fonts.light },
   legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, rowGap: 2, justifyContent: 'center' },
-  legendRowCompacta: { gap: spacing.sm },
+  legendRowCompacta: { gap: spacing.sm, flexWrap: 'nowrap' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendDot: { width: 7, height: 7, borderRadius: 3.5 },
   legendDotCompacto: { width: 6, height: 6, borderRadius: 3 },
