@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, lh, touchTarget } from '@/lib/theme';
 import { formatMonthYear } from '@/lib/format';
 import AppPressable from './AppPressable';
+import SeletorMesCompacto from './SeletorMesCompacto';
+import { useBreakpoint } from '@/lib/breakpoints';
 
 type MonthSelectorProps = {
   year: number;
@@ -19,9 +21,13 @@ type MonthSelectorProps = {
   mode?: 'month' | 'invoice';
   anteriorDesabilitado?: boolean;
   proximoDesabilitado?: boolean;
+  /** Meses (`AAAA-MM`) que já têm lançamento no estado da tela; só a web
+      larga usa, para um ponto discreto na grade. Nunca dispara consulta. */
+  mesesComLancamento?: ReadonlySet<string>;
 };
 
-export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false }: MonthSelectorProps) {
+export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento }: MonthSelectorProps) {
+  const { ehAmplo } = useBreakpoint();
   const now = new Date();
   const anoAtual = currentYear ?? now.getFullYear();
   const mesAtual = currentMonth ?? now.getMonth();
@@ -31,6 +37,18 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
     : formatMonthYear(year, month);
   const anteriorLabel = mode === 'invoice' ? 'Fatura anterior' : 'Mês anterior';
   const proximoLabel = mode === 'invoice' ? 'Próxima fatura' : 'Próximo mês';
+
+  /* Web larga (fase 3, 07/12/2026): botão compacto com a grade dos 12 meses.
+     Celular e nativo seguem com as setas abaixo. */
+  if (ehAmplo && Platform.OS === 'web') {
+    return (
+      <SeletorMesCompacto
+        year={year} month={month} onChange={onChange} anoAtual={anoAtual} mesAtual={mesAtual}
+        rotulo={periodoLabel} mode={mode} anteriorDesabilitado={anteriorDesabilitado}
+        proximoDesabilitado={proximoDesabilitado} mesesComLancamento={mesesComLancamento}
+      />
+    );
+  }
 
   function handlePrev() {
     if (month === 0) {
