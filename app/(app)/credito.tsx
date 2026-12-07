@@ -36,7 +36,7 @@ import { confirmarExclusaoDeLancamento } from '@/lib/excluir-lancamento';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
+import { REGUA_WEB, useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   addCreditCard,
@@ -118,13 +118,13 @@ export default function CreditoScreen() {
   const campoBuscaY = useRef(0);
   const campoFocado = useRef(false);
   const { ehCompacto } = useBreakpoint();
-  /* Web larga: corpo em coluna de leitura na régua única, cartões em grade de
-     três (antes, dois cartões de 240 px e 690 px vazios ao lado). */
+  /* Web larga: corpo na régua larga de 1200, centralizada como o cabeçalho, e
+     cartões em grade de três (antes, dois cartões de 240 px e 690 px vazios ao lado). */
   const reguas = useReguas();
   const gradeCartoes = reguas.ativa;
   /* Mouse e teclado: a dica do leitor de tela diz "clique", não "toque" (auditoria M6a). */
   const webLarga = useWebLarga();
-  const larguraCartao = gradeCartoes ? Math.floor((900 - 2 * spacing.lg - 2 * spacing.md) / 3) : 240;
+  const larguraCartao = gradeCartoes ? Math.floor((REGUA_WEB - 2 * spacing.lg - 2 * spacing.md) / 3) : 240;
   const router = useRouter();
   const { novaCompra, texto, falaGuardada, referencia, aproximada, editarCompra, compraData, modo, categoria, inicio, fim } = useLocalSearchParams<{ novaCompra?: string; texto?: string; falaGuardada?: string; referencia?: string; aproximada?: string; editarCompra?: string; compraData?: string; modo?: string; categoria?: string; inicio?: string; fim?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
@@ -1478,7 +1478,7 @@ export default function CreditoScreen() {
           </View>
         ) : null}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudoComFab + (tecladoAberto ? alturaTeclado : 0) }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: paddingConteudoComFab + (tecladoAberto ? alturaTeclado : 0) }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

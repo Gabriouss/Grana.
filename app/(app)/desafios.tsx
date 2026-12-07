@@ -231,6 +231,7 @@ export default function DesafiosScreen() {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
         <ScreenHeader
+          largura="lista"
           eyebrow="Todas as carteiras"
           title="Desafios"
           right={
@@ -244,8 +245,8 @@ export default function DesafiosScreen() {
             </>
           }
         />
-        <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
-        <View style={[styles.loadingCardWrap, reguas.conteudo]}>
+        <FaixaOffline estilo={[reguas.leitura, { marginTop: spacing.sm }]} />
+        <View style={[styles.loadingCardWrap, reguas.leitura]}>
           <View style={styles.loadingCard}>
             {loading && <ActivityIndicator color={theme.ink} />}
             <Text style={styles.loadingTitle}>{loadError ?? 'Carregando seus desafios…'}</Text>
@@ -286,6 +287,7 @@ export default function DesafiosScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScreenHeader
+        largura="lista"
         eyebrow="Todas as carteiras"
         title="Desafios"
         right={
@@ -299,7 +301,7 @@ export default function DesafiosScreen() {
           </>
         }
       />
-      <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
+      <FaixaOffline estilo={[reguas.leitura, { marginTop: spacing.sm }]} />
 
 
 
