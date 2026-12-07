@@ -19,7 +19,7 @@ import {
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaLista } from '@/lib/breakpoints';
+import { colunaLista, useReguas } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from '@/components/AppPressable';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
@@ -461,6 +461,8 @@ export default function ContasScreen() {
     [monthBills]
   );
 
+  const reguas = useReguas();
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScreenHeader
@@ -481,11 +483,11 @@ export default function ContasScreen() {
           </>
         }
       />
-      <FaixaOffline estilo={[colunaLista, { marginTop: spacing.sm }]} />
+      <FaixaOffline estilo={[reguas.lista, { marginTop: spacing.sm }]} />
 
       {/* Resumo e seletor de mês ficam ABAIXO da borda do cabeçalho, não
           dentro dele — mesmo arranjo de Crédito, que é o padrão das telas. */}
-      <View style={[styles.filtrosWrap, colunaLista]}>
+      <View style={[styles.filtrosWrap, reguas.lista]}>
         <View style={styles.subtitleRow}>
           <PrivacyValue>
             <Text style={styles.subtitle}>{`R$ ${formatMoney(openTotal)}`}</Text>
@@ -512,7 +514,7 @@ export default function ContasScreen() {
           initialNumToRender={12}
           maxToRenderPerBatch={12}
           windowSize={7}
-          contentContainerStyle={[styles.listContent, colunaLista, { paddingBottom: paddingConteudoComFab }]}
+          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: paddingConteudoComFab }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.ink} />}
           ListEmptyComponent={<Text style={styles.emptyText}>Nenhuma conta vencendo neste mês. Toque no botão "+" para registrar.</Text>}
           renderItem={({ item }) => {

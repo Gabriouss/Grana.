@@ -30,7 +30,62 @@ export const CORTES = { medio: 768, amplo: 1280 } as const;
  * esticariam até 2500px e a linha de texto passaria muito do confortável
  * para leitura; o excedente vira margem dos dois lados.
  */
-export const LARGURA_MAXIMA_CONTEUDO = 1440;
+export const LARGURA_MAXIMA_CONTEUDO = Platform.OS === 'web' ? 1200 : 1440;
+
+/**
+ * Régua única da web larga (fase 2 da web desktop, 07/12/2026). Antes, cada
+ * aba tinha a sua (900 px nas listas, até 1440 px nas grades) e o título do
+ * cabeçalho pulava de x=248 para x=386 ao trocar de aba. Agora a borda
+ * esquerda do texto é a mesma em todas as abas: a caixa do corpo tem até
+ * 1200 px CONTANDO o recuo de 16 px dos dois lados, e o miolo do cabeçalho,
+ * que recebe o recuo por fora, tem 1200 − 32.
+ *
+ * Só vale na web `amplo`. No celular e no tablet nativo nada muda (o teto
+ * nativo segue 1440, e nenhum aparelho em pé chega perto dele).
+ */
+export const REGUA_WEB = 1200;
+/** Largura do trilho lateral com rótulos (components/SideNav.tsx, `amplo`). */
+const LARGURA_LATERAL_AMPLA = 232;
+
+export type Reguas = {
+  /** `true` só na web `amplo`; fora dela, as colunas de sempre. */
+  ativa: boolean;
+  /** Miolo do cabeçalho (o recuo de 16 px fica no ScreenHeader, por fora). */
+  cabecalho: object;
+  /** Caixa do corpo das abas de grade: Início, Gráficos. */
+  conteudo: object;
+  /** Corpo de lista cronológica (extrato, boletos): na régua, ancorado à esquerda, até 900 px. */
+  lista: object;
+  /** Corpo de leitura (Perfil, Crédito, Desafios): na régua, ancorado à esquerda, até 900 px. */
+  leitura: object;
+};
+
+/** Pura, para testar fora do React. `largura` é a da janela. */
+export function reguasPara(ativa: boolean, largura: number): Reguas {
+  if (!ativa) {
+    return { ativa: false, cabecalho: colunaConteudo, conteudo: colunaConteudo, lista: colunaLista, leitura: colunaConteudo };
+  }
+  const recuo = spacing.lg;
+  const caixa = Math.max(0, Math.min(REGUA_WEB, largura - LARGURA_LATERAL_AMPLA));
+  /* Ancorado à esquerda DENTRO da régua: a sobra vai para o recuo da direita,
+     então o texto começa no mesmo x que o título e que as grades. */
+  const ancorada = (maximo: number) => ({
+    width: '100%', maxWidth: REGUA_WEB, alignSelf: 'center',
+    paddingRight: recuo + Math.max(0, caixa - maximo),
+  }) as const;
+  return {
+    ativa: true,
+    cabecalho: { width: '100%', maxWidth: REGUA_WEB - 2 * recuo, alignSelf: 'center' },
+    conteudo: { width: '100%', maxWidth: REGUA_WEB, alignSelf: 'center' },
+    lista: ancorada(900),
+    leitura: ancorada(900),
+  };
+}
+
+export function useReguas(): Reguas {
+  const { ehAmplo, largura } = useBreakpoint();
+  return reguasPara(Platform.OS === 'web' && ehAmplo, largura);
+}
 
 /**
  * Colunas de largura limitada, para usar em array de estilo:

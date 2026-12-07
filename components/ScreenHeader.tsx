@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { fonts, spacing, theme, type, textStyles } from '@/lib/theme';
-import { colunaConteudo } from '@/lib/breakpoints';
+import { colunaConteudo, useReguas } from '@/lib/breakpoints';
 import { useFaixaTopoVisivel } from '@/lib/faixa-topo';
 
 /**
@@ -47,9 +47,12 @@ export default function ScreenHeader({
      ("Credit"/"o"). Nesse caso as ações descem para uma segunda linha. */
   const { fontScale } = useWindowDimensions();
   const quebraAcoes = fontScale >= FONTE_GRANDE;
+  /* Na web larga todas as abas dividem uma régua só (lib/breakpoints.ts,
+     REGUA_WEB): o `coluna` de cada tela vale só fora dela. */
+  const reguas = useReguas();
   return (
     <View style={[styles.header, faixaTopoVisivel && styles.headerComFaixa]}>
-      <View style={[styles.interno, coluna]}>
+      <View style={[styles.interno, reguas.ativa ? reguas.cabecalho : coluna]}>
         <View style={[styles.row, quebraAcoes && styles.rowQuebra]}>
           <View style={[styles.leftCol, saudacaoCompacta && styles.leftColCompacta]}>
             {left}

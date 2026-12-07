@@ -23,7 +23,7 @@ import {
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaLista, useBreakpoint } from '@/lib/breakpoints';
+import { colunaLista, useBreakpoint, useReguas } from '@/lib/breakpoints';
 import { textoDaFaixaOffline, useModoOffline, useMotivoOffline, useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from '@/components/AppPressable';
@@ -147,6 +147,7 @@ export default function LancamentosScreen() {
   const voltarAoInicioDepoisDeSalvar = useRef(false);
   const { paddingConteudoComFab } = useTabBarInset();
   const { ehCompacto } = useBreakpoint();
+  const reguas = useReguas();
   const { isDemoMode } = useDemo();
   const { activeWalletId, activeWallet, activeWalletName, wallets } = useWallet();
   /* Sobra confirmada do mês anterior: a MESMA fonte do Livre na Início (autor,
@@ -767,7 +768,7 @@ export default function LancamentosScreen() {
       {/* Filtros, resumo e seletor de mês ficam ABAIXO da borda do cabeçalho,
           não dentro dele. O cabeçalho é só eyebrow + título + ações — mesmo
           arranjo de Crédito, que é o padrão das telas. */}
-      <View style={[styles.filtrosWrap, colunaLista]}>
+      <View style={[styles.filtrosWrap, reguas.lista]}>
         {(offline || avisoDaSobra || pendingCount > 0) && (
           <View style={styles.offlineBanner}>
             <Ionicons name="cloud-offline-outline" size={13} color={theme.inkFaint} />
@@ -867,7 +868,7 @@ export default function LancamentosScreen() {
         <FlatList
           data={visible}
           keyExtractor={(t) => t.id}
-          contentContainerStyle={[styles.listContent, colunaLista, { paddingBottom: paddingConteudoComFab }]}
+          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: paddingConteudoComFab }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); void consultaCategoria.carregar(); }} tintColor={theme.ink} />}
           ListEmptyComponent={
             <Text style={styles.emptyText}>
