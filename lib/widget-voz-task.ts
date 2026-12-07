@@ -851,8 +851,12 @@ async function processar(
   else if (mencionaCarteira) texto = heuristics.limparReferenciaCarteira(texto, 'Boleto');
   if (ehPagamentoFatura && vozFatura) {
     const { interpretarPagamentoDaFatura, textoDoPagamentoDaFatura } = vozFatura;
-    const pagamento = carteira && (!mencionaCarteira || carteiraMencionada) && !transcricao.apenasRevisao
-      ? interpretarPagamentoDaFatura(texto, cartoesDisponiveis, carteira.id, referencia, original)
+    /* "Pela conta do Inter" é a carteira Inter dita como meio (spec do dono da fatura, item 3). */
+    const carteiraDaFatura = carteiraMencionada ?? (mencionaCarteira
+      ? heuristics.matchWalletByText(texto.replace(/\b(conta|carteira)\s+d[oa]\s+/giu, '$1 '), carteiras) : null);
+    const carteiraDoPagamento = carteiraDaFatura ?? carteira;
+    const pagamento = carteiraDoPagamento && (!mencionaCarteira || carteiraDaFatura) && !transcricao.apenasRevisao
+      ? interpretarPagamentoDaFatura(texto, cartoesDisponiveis, carteiraDoPagamento.id, referencia, original)
       : null;
     if (!pagamento) {
       await notificacoes.notificarFalha('fatura_conferir');
