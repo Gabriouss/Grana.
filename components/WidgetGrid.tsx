@@ -196,17 +196,11 @@ export default function WidgetGrid({
      seu bloco mais alto, então um card curto ao lado de um alto deixava um
      vão até a linha seguinte. Aqui cada bloco ocupa 4, 8 ou 12 colunas e
      tantas linhas de 1 px quanto a altura real dele mais o respiro; o
-     `dense` encaixa o próximo bloco no primeiro vão que couber. */
+     `dense` encaixa o próximo bloco no primeiro vão que couber, e o vão que
+     sobrar embaixo de um card (antes de um bloco largo) é preenchido
+     esticando a moldura dele. Ver `GradeCss`. */
   if (Platform.OS === 'web' && colunas === 3) {
-    return (
-      <View style={styles.gradeCss}>
-        {widgets.map((w) => (
-          <CelulaDaGrade key={w.chave} peso={pesoNaGrade(w.chave)}>
-            {envolver(w)}
-          </CelulaDaGrade>
-        ))}
-      </View>
-    );
+    return <GradeCss widgets={widgets} envolver={envolver} />;
   }
 
   const baldes: Widget[][] = Array.from({ length: colunas }, () => []);
@@ -246,26 +240,126 @@ export function linhasDaCelula(altura: number | null, respiro: number = screenRh
   return Math.max(1, Math.ceil((altura ?? ALTURA_ANTES_DA_MEDIDA) + respiro));
 }
 
-/** Uma célula da grade CSS: mede a altura do miolo com ResizeObserver e
-    reserva só as linhas que ele usa. */
-function CelulaDaGrade({ peso, children }: { peso: number; children: ReactNode }) {
-  const mioloRef = useRef<View>(null);
-  const [altura, setAltura] = useState<number | null>(null);
+export type CaixaNaGrade = { esquerda: number; direita: number; topo: number; base: number };
+
+/** Quanto esticar cada bloco para fechar o vão embaixo dele: até o topo do
+    bloco de baixo que divide alguma coluna com ele, menos o respiro; sem
+    bloco embaixo, até a base da grade (a base fica reta). `base` é a altura
+    NATURAL, sem esticar. Blocos de altura zero (ocultos por flag) não contam.
+    Pura, para testar. */
+export function sobrasParaEsticar(caixas: CaixaNaGrade[], respiro: number): number[] {
+  const visiveis = caixas.filter((c) => c.base > c.topo);
+  if (!visiveis.length) return caixas.map(() => 0);
+  const fundo = Math.max(...visiveis.map((c) => c.base));
+  return caixas.map((c, i) => {
+    if (c.base <= c.topo) return 0;
+    const abaixo = caixas.filter(
+      (o, j) => j !== i && o.base > o.topo && o.topo >= c.base - 1 && o.esquerda < c.direita - 1 && c.esquerda < o.direita - 1
+    );
+    const alvo = abaixo.length ? Math.min(...abaixo.map((o) => o.topo)) - respiro : fundo;
+    return Math.max(0, Math.floor(alvo - c.base));
+  });
+}
+
+/** A moldura visível do bloco: o primeiro descendente (pela linha dos
+    primeiros filhos) com borda. Todos os blocos da Início na web larga têm
+    o card padrão (styles.card ou equivalente). */
+function molduraDe(miolo: HTMLElement | null): HTMLElement | null {
+  let no = miolo?.firstElementChild as HTMLElement | null;
+  for (let nivel = 0; no && nivel < 6; nivel++) {
+    if (getComputedStyle(no).borderTopWidth === '1px') return no;
+    no = no.firstElementChild as HTMLElement | null;
+  }
+  return null;
+}
+
+function alturaNatural(no: HTMLElement | null): number {
+  if (!no) return 0;
+  return Math.max(no.offsetHeight ?? 0, Math.ceil(no.getBoundingClientRect().height));
+}
+
+/**
+ * A grade CSS da web larga. Uma passada só, síncrona, faz tudo sem laço:
+ * 1. tira o esticamento anterior das molduras;
+ * 2. mede a altura natural de cada miolo (vira o `span` de linhas de 1 px);
+ * 3. mede onde cada bloco caiu e estica a moldura até o vizinho de baixo.
+ * Como o `span` sai da altura natural (passo 2) e não da esticada, esticar
+ * não muda o lugar de ninguém. O ResizeObserver e o MutationObserver (sem
+ * `attributes`, para ignorar hover e o próprio `minHeight`) rodam a passada
+ * quando o conteúdo muda; depois de uma passada os tamanhos finais são os
+ * mesmos, então o observador estabiliza sem disparar outra.
+ */
+function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widget) => ReactNode }) {
+  const gradeRef = useRef<View>(null);
+  const [alturas, setAlturas] = useState<Record<string, number>>({});
+  const chaves = widgets.map((w) => w.chave).join('|');
+  const passada = useRef<() => void>(() => {});
+  passada.current = () => {
+    const grade = gradeRef.current as unknown as HTMLElement | null;
+    if (!grade || typeof grade.getBoundingClientRect !== 'function') return;
+    const miolos = Array.from(grade.children).map((celula) => celula.firstElementChild as HTMLElement | null);
+    const molduras = miolos.map(molduraDe);
+    for (const m of molduras) if (m) m.style.minHeight = '';
+    const naturais = miolos.map(alturaNatural);
+    const alturasMoldura = molduras.map(alturaNatural);
+    const novas: Record<string, number> = {};
+    widgets.forEach((w, i) => { if (miolos[i]) novas[w.chave] = naturais[i]; });
+    setAlturas((atuais) => (widgets.every((w) => atuais[w.chave] === novas[w.chave]) ? atuais : novas));
+    const caixas = miolos.map((m, i) => {
+      const b = m ? m.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
+      return { esquerda: b.left, direita: b.right, topo: b.top, base: b.top + naturais[i] };
+    });
+    sobrasParaEsticar(caixas, screenRhythm.gap).forEach((sobra, i) => {
+      const moldura = molduras[i];
+      if (moldura && sobra > 0) moldura.style.minHeight = `${alturasMoldura[i] + sobra}px`;
+    });
+  };
   useEffect(() => {
-    const no = mioloRef.current as unknown as HTMLElement | null;
-    if (!no || typeof no.getBoundingClientRect !== 'function' || typeof ResizeObserver === 'undefined') return;
-    const medir = () => {
-      const h = Math.ceil(no.getBoundingClientRect().height);
-      setAltura((anterior) => (anterior === h ? anterior : h));
+    const grade = gradeRef.current as unknown as HTMLElement | null;
+    if (!grade || typeof ResizeObserver === 'undefined') return;
+    let quadro = 0;
+    const agendar = () => {
+      if (quadro || typeof requestAnimationFrame === 'undefined') return;
+      quadro = requestAnimationFrame(() => {
+        quadro = 0;
+        passada.current();
+      });
     };
-    medir();
-    const observador = new ResizeObserver(medir);
-    observador.observe(no);
-    return () => observador.disconnect();
-  }, []);
+    const observador = new ResizeObserver(() => passada.current());
+    observador.observe(grade);
+    Array.from(grade.children).forEach((celula) => { if (celula.firstElementChild) observador.observe(celula.firstElementChild); });
+    const mutacoes = typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(agendar)
+      : null;
+    mutacoes?.observe(grade, { childList: true, subtree: true, characterData: true });
+    passada.current();
+    return () => {
+      if (quadro && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(quadro);
+      mutacoes?.disconnect();
+      observador.disconnect();
+    };
+  }, [chaves]);
+  /* Depois que os `span` mudam, os blocos trocam de lugar sem mudar de
+     tamanho: o observador não vê, então a passada roda de novo aqui. */
+  useEffect(() => { passada.current(); }, [alturas]);
   return (
-    <View style={[styles.celulaCss, { gridColumn: `span ${peso}`, gridRowEnd: `span ${linhasDaCelula(altura)}` } as any]}>
-      <View ref={mioloRef}>{children}</View>
+    <View ref={gradeRef} style={styles.gradeCss}>
+      {widgets.map((w) => {
+        const altura = alturas[w.chave];
+        return (
+          <View
+            key={w.chave}
+            style={[
+              styles.celulaCss,
+              altura === 0
+                ? ({ display: 'none' } as any)
+                : ({ gridColumn: `span ${pesoNaGrade(w.chave)}`, gridRowEnd: `span ${linhasDaCelula(altura ?? null)}` } as any),
+            ]}
+          >
+            <View>{envolver(w)}</View>
+          </View>
+        );
+      })}
     </View>
   );
 }
