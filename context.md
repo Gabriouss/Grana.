@@ -93,6 +93,42 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-07 - M1 - Fase 2 da interface web da play-store (implementação e pendências)
+
+Fontes: `recibo-fase2.md` (Front-end Grana) e `recibo-backend-conta-teste.md` (Back-end Grana), em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador.md`, na mesma pasta.
+
+**Resultado:** 12 commits locais na `play-store`, um por item da ordem, a partir de `575a233e`. Sem push, sem build, sem escrita no Supabase. O lançamento por voz não mudou de comportamento. Na conferência, HEAD `09194898`, 129 commits à frente de `origin/play-store`, árvore limpa.
+
+1. **Pedido como chegou:** ordem do autor para aprimorar a web desktop. Direção A (grade alinhada) só na web larga, celular sem mudança, Granabô flutuante. O item 13 (trilho fixo do Granachat) ficou de fora. Menu lateral e seletor de mês: manter funcionando dentro da régua de 1200 px e entregar três mockups, sem fechar o estilo no código.
+2. **Sintoma e causa (resumo por commit):**
+   - `15098c6c`: campo da sobra do mês estourava a janela (linha de RN-web sem `minWidth: 0`).
+   - `62c01a6c`: Escape não fechava o Granachat com foco em campo. O `TextInput` do react-native-web chama `stopPropagation()` em todo keydown.
+   - `0f587149`: resumo do mês ocupava a tela inteira na web larga e dizia "toque".
+   - `2cd3f737`: cabeçalho e listas desalinhados entre abas. Criada a régua única de 1200 px (`lib/breakpoints.ts`).
+   - `29cd8132`: Granabô cobria conteúdo. Ganhou pouso fora da coluna e Ctrl K.
+   - `84cd1f2f`, `82a7249b`, `6218fac8`, `6b8c3e32`, `a8f2c1d1`, `6432e7b1`, `09194898`: grade da Início, colunas de leitura, menu "Novo lançamento", hierarquia do número, copy sem "toque", transições de 150 ms e NumberFlow no Livre e no saldo.
+3. **Arquivos e identificadores:** lista por commit no recibo do Front-end. Destaques: `components/GranaboFlutuante.web.tsx`, `components/MenuNovoLancamento.tsx` (novo), `@number-flow/react` 0.6.2 em `package.json` e `package-lock.json`, testes `__tests__/granabo-flutuante-web.cjs` e casos novos em `__tests__/modais-regressao.cjs`. Capturas antes e depois em 1440, 1280 e 390x844, em `capturas\fase2\` (fora do vault). Mockups em `capturas\mockup-nav-seletor-1.png`, `-2` e `-3`.
+4. **Descartado e por quê:** item 13 (decisão do autor). Cards de KPI separados na Início (mudariam o cálculo; fica para decisão). Barras dos gráficos crescendo (há decisão gravada no código contra). Altura igual nas linhas da grade (esticaria cards curtos).
+5. **O que deu errado no caminho:** o servidor web da `play-store` quebra no render estático porque `localStorage` não existe no servidor. Contornado só no processo de captura, sem mudar código. Uma conferência de Escape nas capturas "antes" deu falso positivo, corrigida com sondagem separada. Os testes que mockavam módulos novos foram atualizados.
+6. **O que ficou sem verificação:**
+   - Verificação relatada pelo Front-end, não reexecutada aqui: `tsc` com saída 0, `corpus-design-system` 2105/2105 e sete testes ligados aos arquivos mexidos verdes.
+   - Testado no navegador (Playwright, modo teste e conta de teste com bloqueio de escrita): abas em 1440, 1280 e 390, Escape, menu com 7 itens, Ctrl K, NumberFlow presente e sem erro no console.
+   - Conta de teste (Back-end, somente leitura em transação com ROLLBACK): dados, perfil, Storage, metadados e assinatura intactos. A única escrita do dia foi o registro normal de login (12 sessões no GoTrue e `last_sign_in_at`). Não reconferido pelo Documentador.
+   - Aparelho físico e emulador: não usados nesta rodada.
+
+**Pendências, comprovadas:**
+- **Defeito visual** (achado da inspeção da Gerência): na captura `depois-conta-1440-aviso-1.png`, o cartão do Resumo do mês (`components/MonthlyWrappedModal.tsx`, commit `0f587149`) colapsou para uma faixa fina sobreposta ao aviso da sobra. Não corrigido. Próxima passada do Front-end.
+- **SSR:** `lib/supabase.ts:96` lê `globalThis.localStorage` na web. Quebra o render estático da web da `play-store` sem a flag do Node. A `main` não tem esse arquivo. Tratar antes de publicar a web da `play-store`. (`lib/controle-sessao-local.ts`, citado pela Gerência, não tem a chamada no HEAD: não confirmado.)
+- **Visto e não mexido:** data do cofrinho "Viagem de fim de ano" cortada no cartão da Início. Já existia antes.
+
+**Em aberto:**
+- Escolhas do autor: estilo do menu lateral e do seletor de mês (entre os três mockups); se os três cards de KPI separados entram na Início; se contas vencidas de meses anteriores devem aparecer em "Vence esta semana" (hoje aparecem na conta de teste).
+- Suíte completa `test:ci` não rodada.
+- Rolagem do NumberFlow na troca de mês com valor diferente não observada (no modo teste, o Livre é igual nos dois meses).
+- Faixa de tela média (768 a 1279 px) não capturada.
+- Auditoria única do Auditor Grana ao fim da rodada: pendente.
+- Cherry-pick para a `main`, build e push: só com ok do Gabriel.
+
 # 2026-12-07 - M1 - Faixa "1 lançamento guardado no aparelho" depois da voz pelo botão
 
 Fontes: recibo do Front-end Grana (`E:\Grana\temporarios\2026-12-07-voz-sync-pendente\recibo-frontend.md`) e ordem da Gerência (`ordem-frontend.md`, com print `print-1000210090.png`). Registro do Documentador em `recibo-documentador.md`, na mesma pasta.
