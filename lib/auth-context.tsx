@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useCallback, useEffect, useRef, useState, useSyncExternalStore, type PropsWithChildren } from 'react';
 import { Platform } from 'react-native';
 import { Alert } from './alerta';
 import * as Linking from 'expo-linking';
@@ -54,13 +54,22 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Nada muda depois de montar: só serve para saber se já hidratou. */
+const SEM_ASSINATURA = () => () => {};
+
 export function useSession() {
   const value = use(AuthContext);
   if (!value) {
     throw new Error('useSession precisa estar dentro de um <SessionProvider />');
   }
-  // Modo teste da landing: sessão fictícia, sem token (lib/modo-teste.ts).
-  if (MODO_TESTE) return { ...value, session: SESSAO_TESTE, isLoading: false, emRecuperacao: false, sessaoNaoConfirmada: false, erroInicializacao: null };
+  /* Modo teste da landing: sessão fictícia, sem token (lib/modo-teste.ts).
+     `MODO_TESTE` é false no export estático (sem `window`) e true no
+     navegador; aplicado já na primeira renderização, o cliente desenhava o
+     roteador onde o HTML do servidor tinha o indicador de carregamento, e o
+     React acusava #418. Antes de hidratar, devolve o mesmo que o servidor
+     (auditoria M1, 07/12/2026). */
+  const hidratado = useSyncExternalStore(SEM_ASSINATURA, () => true, () => false);
+  if (MODO_TESTE && hidratado) return { ...value, session: SESSAO_TESTE, isLoading: false, emRecuperacao: false, sessaoNaoConfirmada: false, erroInicializacao: null };
   return value;
 }
 
