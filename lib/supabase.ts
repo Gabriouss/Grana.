@@ -92,8 +92,24 @@ if (!supabaseUrl || !supabaseAnonKey) {
    cliente do Supabase escreve. Sem rede e com o token de acesso vencido,
    `getSession()` devolve `null` mesmo com a sessão intacta no disco — ler o
    registro direto é a única forma de o app continuar de pé. */
+/* Na renderização estática da web (`expo export`, `"output": "static"`) este
+   módulo roda no Node, onde não existe `localStorage`, e a leitura da sessão
+   quebrava com "getItem de undefined" (fase 3, 07/12/2026). Lá a gaveta é
+   vazia e descartável: a página estática sai sem sessão, e o navegador lê a
+   gaveta de verdade ao hidratar. No navegador e no nativo nada muda. */
+function gavetaVaziaDoServidor() {
+  const itens = new Map<string, string>();
+  return {
+    getItem: (chave: string) => itens.get(chave) ?? null,
+    setItem: (chave: string, valor: string) => { itens.set(chave, valor); },
+    removeItem: (chave: string) => { itens.delete(chave); },
+  };
+}
+const localStorageDisponivel = typeof globalThis.localStorage?.getItem === 'function';
 const armazenamentoFisicoSessao =
-  Platform.OS === 'web' ? globalThis.localStorage : new LargeSecureStore();
+  Platform.OS === 'web'
+    ? (localStorageDisponivel ? globalThis.localStorage : gavetaVaziaDoServidor())
+    : new LargeSecureStore();
 
 /* A mesma chave que o `supabase-js` montaria sozinho: `sb-<primeiro rótulo do
    host>-auth-token`. Passada explicitamente para deixar de ser detalhe interno
