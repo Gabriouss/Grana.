@@ -93,6 +93,41 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-07 - M1 - Faixa "1 lançamento guardado no aparelho" depois da voz pelo botão
+
+Fontes: recibo do Front-end Grana (`E:\Grana\temporarios\2026-12-07-voz-sync-pendente\recibo-frontend.md`) e ordem da Gerência (`ordem-frontend.md`, com print `print-1000210090.png`). Registro do Documentador em `recibo-documentador.md`, na mesma pasta.
+
+**Resultado:** a correção está na `play-store` no commit local `575a233e` (acima de `6a369675`). Só a fila local e o contador da faixa foram alterados. Parser, decisão, gravação e sininho não foram tocados, como pediu o adendo do Gabriel. Sem push, sem build, sem escrita no Supabase. A correção ainda não está no aparelho e a `main` ainda tem o defeito.
+
+1. **Pedido como chegou:** o Gabriel relatou que o lançamento por voz pelo botão do app salvava ("Salvo no Grana."), mas a faixa do topo mostrava "1 lançamento guardado no aparelho" com "Tentar sincronizar". Adendo: evitar mexer no lançamento por voz, porque funciona bem.
+2. **Sintoma e causa:** o problema estava na fila e no aviso, não na voz.
+   - A fala nova fica reservada na fila de áudios (`grana:queue:widget-voz-pendente-v1`, campo `emAndamentoDesde`) enquanto a tarefa processa.
+   - O contador da faixa (`contarFalasAguardandoConexao`) contava a reserva. A lista que a retomada e o botão processam (`listarVozesPendentes`) a ignorava. A faixa anunciava uma pendência que o botão não processava.
+   - O envio avisava a faixa com a reserva ainda na fila, então a faixa lia 1.
+   - A reserva saía no `finally` da tarefa, sem aviso. A faixa ficava parada nesse estado até o app voltar ao primeiro plano ou a próxima retomada.
+   - O widget tinha a mesma fila e o mesmo contador. A correção vale para os dois.
+3. **Arquivos e hash:** commit `575a233e` (3 arquivos, `+344`/`-4`):
+   - `lib/voz-pendente-na-lista.ts`: `contarFalasAguardandoConexao` ignora reserva válida (`reservaVale`). Reserva vencida, de tarefa morta, volta a contar.
+   - `lib/widget-voz-pendentes.ts`: `reservaVale` passa a ser exportada. Nova função `avisarFaixa()`, chamada depois de `liberarFalaEmAndamento` e de `adicionarVozPendente`.
+   - `__tests__/voz-faixa-sem-pendencia-fantasma.cjs` (novo, permanente).
+   - Pergunta da ordem, "tentar sincronizar duplica?": não. Nesse estado não há nada para enviar, e o toque não chama o servidor (0 chamadas no teste). No pior caso, a fala volta à fila com a reserva vencida e é reenviada com o mesmo `request_id`. O servidor devolve a operação existente, sem linha nova.
+4. **Descartado e por quê:**
+   - Item enfileirado e não removido no sucesso: `guardarEEnviar` remove a intenção logo após a resposta, e o teste confirma 0 operações locais.
+   - Gravação dupla com chave diferente: o `request_id` é o mesmo e o servidor é idempotente.
+   - Mexer em `widget-voz-task.ts` para avisar a faixa no `finally`: o adendo proibiu. A correção ficou na fila e no contador.
+   - Esconder a intenção durante o envio: mexeria na gravação. Efeito aceito: durante o envio a faixa pode mostrar a pendência por alguns segundos, o que é verdade naquele instante.
+5. **Erros no caminho:** o primeiro commit feito com mensagem em here-string do PowerShell partiu a mensagem e não commitou; refeito com arquivo de mensagem. O primeiro `git apply --check` falhou pela codificação do arquivo de patch; refeito com `git format-patch`. A busca no Supabase por "Merenda" não achou a linha.
+6. **O que ficou sem verificação:**
+   - Aparelho e emulador: não reinstalados (build proibido). Não havia mais linhas `[voz` no `adb logcat` do Moto G75.
+   - Testes que rodaram: teste novo RED em `6a369675` (1) e GREEN depois (6/6, saída 0). Mutação sem `avisarFaixa` deu RED (saída 1). `npx tsc --noEmit` (0), `test:voz` (0), `test:voz-nativo` (0), `test:parser` (0), `corpus-design-system.ts` (2084/2084) e 57 suítes de fila, contador, faixa, tarefa e gravação (55 ok).
+   - Duas suítes falharam, com saída 1: `paridade-entrada-cartao-granabo-voz.cjs` e `voz-desfecho-paridade.cjs`. Elas também falham em `6a369675`, sem a correção, porque checam texto de `widget-voz-task.ts`, que não mudou. Não foram causadas por este commit.
+
+**Pendências desta rodada:**
+- [ ] A correção ainda não está no aparelho. Precisa de build com ok do Gabriel.
+- [ ] Cherry-pick de `575a233e` para a `main` ainda não feito. Checado com `git apply --check`. Há conflito pequeno em `lib/widget-voz-pendentes.ts`: manter a assinatura de `liberarFalaEmAndamento` da `main` e acrescentar `await avisarFaixa()`. Nenhum merge foi feito.
+- [ ] Lançamento "Merenda · R$ 54,87" (crédito C6, Alimentação, 01:00 de Brasília, 07/12): a operação de voz `source=app`, `status=committed` existe em `voice_operations`, mas a linha gerada (`result_ids`) não existe hoje em `transactions`, e não há linha de R$54,87 desde 06/12. A operação não está `undone`, então não foi o botão Desfazer. Causa não verificada, aguardando o Gabriel.
+- [ ] Suítes `paridade-entrada-cartao-granabo-voz.cjs` e `voz-desfecho-paridade.cjs` já falhavam em `6a369675`. Corrigir ou aceitar fica para decisão da Gerência.
+
 # 2026-12-07 - M1 - Verificações pré-build da play-store e aplicações no Supabase
 
 Fontes: `E:\Grana\temporarios\2026-12-06-pre-build-supabase\auditoria-pre-build.md` (Auditor Grana) e `relatorio-backend-supabase.md` (Back-end Grana). Ordem: `ordem-documentador.md` (Gerente Claude).
