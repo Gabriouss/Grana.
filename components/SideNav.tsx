@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, spacing, radius, type, fonts } from '@/lib/theme';
@@ -6,6 +7,7 @@ import { useBreakpoint } from '@/lib/breakpoints';
 import BrandLogotype from './BrandLogotype';
 import AppPressable from './AppPressable';
 import Granabo3D from './Granabo3D';
+import { UI_OUT, useReducedMotion } from '@/lib/motion';
 
 export type ItemNav = {
   /** Nome da rota no expo-router (o mesmo usado em <Tabs.Screen name=...>). */
@@ -44,6 +46,11 @@ export default function SideNav({
 }) {
   const { ehAmplo } = useBreakpoint();
   const mostrarRotulos = ehAmplo;
+  /* Web larga (fase 3, 07/12/2026, Opção 1 aprovada pelo Gabriel): trilho no
+     fundo da página, sem caixa atrás do item ativo; só ícone e texto, ativo em
+     menta viva com um fio de 2 px. Tablet nativo e trilho de 76 px seguem
+     como estavam. */
+  const limpo = Platform.OS === 'web' && ehAmplo;
   /* Vale em janela larga de qualquer plataforma — web e, desde a remoção das
      Native Tabs, também tablet nativo (ver `temBarraLateral` em
      lib/breakpoints.ts). Os insets importam nos dois casos: a web
@@ -58,6 +65,7 @@ export default function SideNav({
       nativeID="barra-lateral"
       style={[
         styles.barra,
+        limpo && styles.barraLimpa,
         {
           width: (mostrarRotulos ? 232 : 76) + insets.left,
           paddingLeft: spacing.md + insets.left,
@@ -81,6 +89,7 @@ export default function SideNav({
             item={item}
             ativo={item.rota === 'assistente' ? assistenteAtivo : rotaAtiva === item.rota}
             mostrarRotulo={mostrarRotulos}
+            limpo={limpo}
             onPress={() => onNavegar(item.rota)}
           />
         ))}
@@ -94,6 +103,7 @@ export default function SideNav({
               item={item}
               ativo={rotaAtiva === item.rota}
               mostrarRotulo={mostrarRotulos}
+              limpo={limpo}
               onPress={() => onNavegar(item.rota)}
             />
           ))}
@@ -107,14 +117,24 @@ function ItemBarra({
   item,
   ativo,
   mostrarRotulo,
+  limpo = false,
   onPress,
 }: {
   item: ItemNav;
   ativo: boolean;
   mostrarRotulo: boolean;
+  limpo?: boolean;
   onPress: () => void;
 }) {
   const cor = ativo ? theme.accent2 : theme.inkFaint;
+  const reduzirMovimento = useReducedMotion();
+  /* Só a cor do texto e do ícone muda no hover; com movimento reduzido, a
+     troca é imediata. */
+  const transicaoCor = limpo && !reduzirMovimento
+    ? ({ transitionProperty: 'color', transitionDuration: '150ms', transitionTimingFunction: `cubic-bezier(${UI_OUT.join(', ')})` } as object)
+    : null;
+  const [sobre, setSobre] = useState(false);
+  const corVisivel = limpo && sobre && !ativo ? theme.ink : cor;
 
   return (
     <AppPressable
@@ -144,20 +164,23 @@ function ItemBarra({
       accessibilityLabel={item.rotulo}
       href={item.rota === 'assistente' ? undefined : item.rota === 'index' ? '/' : `/${item.rota}`}
       scaleOnPress={false}
+      onHoverIn={limpo ? () => setSobre(true) : undefined}
+      onHoverOut={limpo ? () => setSobre(false) : undefined}
       style={({ hovered }) => [
         styles.item,
         !mostrarRotulo && styles.itemCompacto,
-        hovered && !ativo && styles.itemHover,
-        ativo && styles.itemAtivo,
+        !limpo && hovered && !ativo && styles.itemHover,
+        !limpo && ativo && styles.itemAtivo,
       ]}
     >
+      {limpo && ativo && <View style={styles.fioAtivo} />}
       {item.rota === 'assistente' ? (
         <Granabo3D tamanho={24} variante="nav" estado={ativo ? 'feliz' : 'repouso'} />
       ) : (
-        <Ionicons name={item.icone} size={20} color={cor} />
+        <Ionicons name={item.icone} size={20} color={corVisivel} style={transicaoCor} />
       )}
       {mostrarRotulo && (
-        <Text style={[styles.rotulo, { color: cor }, ativo && styles.rotuloAtivo]} numberOfLines={1}>
+        <Text style={[styles.rotulo, { color: corVisivel }, ativo && styles.rotuloAtivo, transicaoCor]} numberOfLines={1}>
           {item.rotulo}
         </Text>
       )}
@@ -196,6 +219,14 @@ const styles = StyleSheet.create({
   itemCompacto: { justifyContent: 'center', paddingHorizontal: 0 },
   itemHover: { backgroundColor: theme.hover },
   itemAtivo: { backgroundColor: 'rgba(174,255,227,0.16)' },
+  /* Web larga: o trilho fica no fundo da página, separado do conteúdo só pelo
+     fio da direita. */
+  barraLimpa: { backgroundColor: theme.paper },
+  /* Fio de 2 px do item ativo, colado à borda esquerda do item. */
+  fioAtivo: {
+    position: 'absolute', left: 0, top: 10, bottom: 10, width: 2,
+    borderRadius: 1, backgroundColor: theme.accent,
+  },
   rotulo: { fontSize: type.corpo, fontFamily: fonts.regular, flexShrink: 1 },
   rotuloAtivo: {},
 });
