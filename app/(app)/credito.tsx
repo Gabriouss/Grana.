@@ -1555,6 +1555,8 @@ export default function CreditoScreen() {
             keyExtractor={(card) => card.id}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={[styles.cardsRow, gradeCartoes && styles.cardsGrade]}
+            style={gradeCartoes ? styles.cardsGradeLista : undefined}
+            scrollEnabled={!gradeCartoes}
             initialNumToRender={4}
             windowSize={5}
             renderItem={({ item: card }) => {
@@ -2197,6 +2199,10 @@ const styles = StyleSheet.create({
   /* Em grade, o FlatList não é rolagem horizontal e a folga de baixo some
      entre a moldura do cartão e o total: devolve os 12 px. */
   cardsGrade: { paddingBottom: spacing.xl },
+  /* A lista em grade não rola (a página já rola) e não pode ficar mais baixa
+     que o conteúdo: sem isso a folga de baixo era cortada e os cartões
+     encostavam no total (visto nas capturas da fase 2, 07/12/2026). */
+  cardsGradeLista: { flexGrow: 0, flexShrink: 0, marginBottom: spacing.md },
   creditCard: {
     width: 240,
     borderRadius: radius.lg,
