@@ -93,6 +93,38 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-06 - M1 - Integração e auditoria do patch Pixel 8 na play-store
+
+Fontes: recibos e pareceres da rodada em `E:\Grana\temporarios\2026-12-06-patch-pixel8-playstore\` (`relatorio-backend-patch.md`, `relatorio-frontend-patch.md`, `auditoria-patch-pixel8.md`, `auditoria-correcao-pixel8.md`, `relatorio-backend-matriz-completa.md`, `auditoria-matriz-completa.md`, `relatorio-backend-sonda-fechada.md` e `auditoria-sonda-fechada.md`) e ordem da Gerência (`ordem-documentador.md`).
+
+**Veredito final:** APROVADO pelo Auditor Grana (P0 0, P1 0, P2 0, P3 0) no commit local `6a369675` (`6a3696759c1c892a04fa0e0b712429d400c0062b`) da branch `play-store`. Nenhum push, build, escrita no Supabase ou cherry-pick para a `main`.
+
+1. **Pedido como chegou:** a Gerência mandou integrar o patch do Pixel 8 na branch `play-store` do clone `E:\Grana\temporarios\2026-10-30-teste-avisos\repo`, com auditoria independente até o veredito. O Gerente Claude registrou a aprovação e a ordem ao Documentador.
+2. **Sintoma e causa (cadeia de reprovações até a aprovação):**
+   - Parecer 1 (`auditoria-patch-pixel8.md`, sobre o patch integrado pelo Back-end e pelo Front-end): REPROVADO com P0 0, P1 4, P2 3 e P3 1. O patch podia lançar Pix negado e baixar fatura com valor ou ciclo errado. `test:parser` terminava com código 1. A tabela `voice_invoice_payments` e a função `pagar_fatura_voz` existiam no catálogo, mas ainda não no Supabase real.
+   - Parecer 2 (`auditoria-correcao-pixel8.md`, sobre `28ba5396`): oito achados do parecer 1 corrigidos e reproduzidos nas duas origens. Um P1 já existia em `492ca764` e o parecer 1 não pegou: fatura de serviço paga com meio e cartão cadastrado na fala baixava a fatura do cartão em vez de lançar a despesa. Na base `9e6b7af9` a mesma fala gravava despesa.
+   - Parecer 3 (`auditoria-matriz-completa.md`, sobre `744c93f6`): REPROVADO com P0 0, P1 6, P2 1 e P3 0. A matriz de combinações passou com 0 divergências. A sondagem livre achou seis causas que ainda podiam gerar baixa indevida, duas introduzidas no commit auditado.
+   - Parecer 4 (`auditoria-sonda-fechada.md`, sobre `6a369675`): APROVADO. Os 6 P1 e o P2 da sondagem foram corrigidos e a paridade app/widget se manteve.
+3. **Arquivos, commits e números conferidos:**
+   - Commits locais na `play-store`, sobre `9e6b7af9` (`9e6b7af958185a9466c92769a8a4da7b93489686`): `deb3255f`, `492ca764`, `28ba5396`, `8534a094`, `61f3b70f`, `e13480ef`, `744c93f6` e `6a369675`. A branch está com `116` commits à frente e `0` atrás de `origin/play-store`.
+   - Delta total `9e6b7af9..6a369675`: 16 arquivos, `+2.754` e `-77`. Testes em `__tests__/` (`corpus-voz-idempotencia.ts`, `pagamento-fatura-voz-servidor.cjs`, `voz-botao-permissao-desfazer.cjs`, `voz-fatura-correcao-auditoria.cjs`, `voz-fatura-pix-numeral-boleto.cjs`, `voz-transcricao-sem-relacao.cjs`); código em `components/VoiceEntryButton.tsx`, `lib/voice-operations.ts`, `lib/voz-confiabilidade.ts`, `lib/voz-fatura.ts`, `lib/voz-recibos-da-fila.ts`, `lib/voz.ts`, `lib/widget-voz-notificacoes.ts` e `lib/widget-voz-task.ts`; `package.json`; migration `supabase/migrations/20261206143200_pagamento_fatura_voz.sql` (191 linhas).
+   - Matriz oficial do dono da fatura (`matriz-dono-da-fatura.cjs`): `26.559/26.559` conformes (`13.236` + `13.323`), 0 divergências, 0 diferenças app/widget, 0 erros, saída 0. A contagem anterior de `27.015` (em `744c93f6`, com uma divergência, a #10763) veio de chave de comparação que tratava duplicata como caso distinto. Após a normalização, o caso virou #10000 e a contradição deixou de existir.
+   - Sonda livre (`sonda-livre-final.cjs`): `76/76` falas com paridade app/widget. 33 mudaram, todas as que a ordem pediu, e 43 controles foram preservados.
+   - Bateria sequencial (5 passos, todos com saída 0): `npx tsc --noEmit`; `voz-fatura-correcao-auditoria.cjs` `11/11`; `npm run test:voz` (inclui `pagamento-fatura-voz-servidor` `7/7` e permissão e Desfazer do botão `6/6`); `npm run test:parser` (idempotência `12/12` e `sync-parser` `83/83`); `npm run test:assistente-fatura` `4/4`.
+4. **Descartado e por quê:**
+   - Abrir uma sondagem nova com falas inéditas: fora do escopo fechado decidido pelo Gabriel.
+   - Tratar `fatura Pix` e `fatura dinheiro` como regressão: cartões chamados literalmente "Pix" ou "Dinheiro" já baixavam em `744c93f6`. Não eram um dos 7 itens e não são regressão do delta. Ficaram no backlog.
+   - Trocar a chave da matriz para encobrir a divergência #10763: a correção foi de normalização, com a especificação intacta (mesmo SHA-256 antes e depois).
+5. **O que deu errado no caminho:**
+   - Três pareceres de reprovação seguidos. Cada correção fechou o achado listado, mas a sondagem seguinte achou outro caso, inclusive um que já existia antes do patch.
+   - Matriz com uma divergência na rodada `744c93f6`, deixando a rodada parcial até a decisão da chave de comparação.
+   - Backlog registrado pelo Auditor, fora do escopo fechado: (a) `pix-nome-x-fonte` e `dinheiro-nome-x-fonte`, com cartões chamados "Pix" ou "Dinheiro" baixando a fatura quando dito "fatura Pix" ou "fatura dinheiro"; (b) menções "conta do <Banco>" sem carteira cadastrada mantêm a heurística anterior; (c) serviços fora da lista explícita `SERVICOS` ditos após "fatura" caem em `fatura_conferir` sem gravar.
+6. **O que ficou sem verificação:**
+   - **Aparelho:** nenhum teste em Pixel 8, emulador Android ou com áudio real após `6a369675`. Nenhuma build EAS nem APK.
+   - **Produção:** a migration `20261206143200_pagamento_fatura_voz.sql` segue sem aplicação no Supabase real. Sem ela, `pagar_fatura_voz` retorna `PGRST202` em produção e pagamentos de fatura por voz ficam pendentes na fila com aviso.
+   - **Git:** nenhum push. Nenhum cherry-pick para a `main`. A `main` tem só o registro local.
+   - **Conferido lendo o código, sem teste de UI:** diff completo `9e6b7af9..6a369675` nos arquivos de fatura e no widget.
+
 # 2026-12-06 - M1 - Fechamento da auditoria dos dois P1 de voz
 
 Fontes: relatório do Auditor Grana (`E:\Grana\temporarios\2026-12-06-voz-p1\relatorio-auditor-conferencia.md`) e recibo de fechamento da Gerência (`C:\Users\user\OpenBot\Shared\Grana\recibos\recibo-2026-12-06-voz-p1-fechamento.md`).
