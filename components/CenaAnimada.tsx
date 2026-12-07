@@ -1,8 +1,9 @@
 import { useEffect, useRef, type PropsWithChildren } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
 import { theme } from '@/lib/theme';
+import { useBreakpoint } from '@/lib/breakpoints';
 
 /**
  * Entrada direcional curta da cena ao trocar de aba.
@@ -31,6 +32,9 @@ import { theme } from '@/lib/theme';
 const DESLOCAMENTO = 8;
 const DURACAO = 180;
 const CURVA = Easing.bezier(...UI_OUT);
+/* Web larga: a navegação é vertical (trilho lateral), então deslizar de lado
+   não diz de onde a tela veio. Ali a troca é só um fade de 150 ms. */
+const DURACAO_FADE_WEB = 150;
 
 /* Última aba visitada, compartilhada entre as instâncias do wrapper (uma por
    tela). É o que permite saber a DIREÇÃO: sem comparar com a anterior, a cena
@@ -42,6 +46,8 @@ export default function CenaAnimada({ indice, children }: PropsWithChildren<{ in
   const reduzirMovimento = useReducedMotion();
   const progresso = useRef(new Animated.Value(1)).current;
   const deslocamento = useRef(new Animated.Value(0)).current;
+  const { ehAmplo } = useBreakpoint();
+  const soFade = Platform.OS === 'web' && ehAmplo;
 
   useEffect(() => {
     if (!focada) return;
@@ -66,13 +72,20 @@ export default function CenaAnimada({ indice, children }: PropsWithChildren<{ in
       return;
     }
 
+    if (soFade) {
+      deslocamento.setValue(0);
+      progresso.setValue(0);
+      Animated.timing(progresso, { toValue: 1, duration: DURACAO_FADE_WEB, easing: CURVA, useNativeDriver: true }).start();
+      return;
+    }
+
     progresso.setValue(0);
     deslocamento.setValue(veioDaEsquerda ? DESLOCAMENTO : -DESLOCAMENTO);
     Animated.parallel([
       Animated.timing(progresso, { toValue: 1, duration: DURACAO, easing: CURVA, useNativeDriver: true }),
       Animated.timing(deslocamento, { toValue: 0, duration: DURACAO, easing: CURVA, useNativeDriver: true }),
     ]).start();
-  }, [focada, indice, progresso, deslocamento, reduzirMovimento]);
+  }, [focada, indice, progresso, deslocamento, reduzirMovimento, soFade]);
 
   return (
     // Fundo sólido fora da parte animada de propósito: as telas não pintam
