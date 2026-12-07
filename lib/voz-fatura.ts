@@ -73,14 +73,27 @@ const MEIO_DE_PAGAMENTO = new Set(['no', 'na', 'nos', 'nas', 'pelo', 'pela', 'pe
 /* Meio dito sem preposição logo depois do dono ("fatura do Nubank Pix do Inter"). */
 const NOMES_DE_MEIO = ['pix', 'app', 'aplicativo', 'conta', 'carteira', 'transferencia', 'ted', 'doc', 'boleto', 'dinheiro', 'debito'];
 /* Contas de serviço: seguem o fluxo normal de despesa, nunca a baixa de fatura (spec item 5). */
-const SERVICOS = new Set(['internet', 'luz', 'energia', 'agua', 'gas', 'telefone', 'celular', 'tv', 'escola', 'faculdade', 'colegio',
-  'creche', 'curso', 'aluguel', 'condominio', 'academia', 'mensalidade', 'mensalidades', 'plano', 'seguro', 'iptu', 'ipva']);
+/* Contas de serviço comuns no Brasil, pela primeira palavra do dono: "banda larga",
+   "assinatura de streaming", "companhia de água", "taxa de coleta de lixo", "transporte
+   escolar", prestadoras e streaming. "Do cartão Streaming" continua sendo cartão. */
+const SERVICOS = new Set(['internet', 'luz', 'energia', 'eletricidade', 'agua', 'gas', 'esgoto', 'saneamento', 'telefone', 'telefonia',
+  'celular', 'tv', 'escola', 'faculdade', 'colegio', 'creche', 'curso', 'aluguel', 'condominio', 'academia', 'mensalidade',
+  'mensalidades', 'plano', 'seguro', 'iptu', 'ipva', 'banda', 'fibra', 'provedor', 'streaming', 'assinatura', 'assinaturas',
+  'netflix', 'spotify', 'disney', 'globoplay', 'youtube', 'deezer', 'hbo', 'paramount', 'crunchyroll', 'assistencia',
+  'companhia', 'vivo', 'claro', 'tim', 'oi', 'net', 'sky', 'vigilancia', 'monitoramento', 'taxa', 'coleta', 'lixo',
+  'transporte', 'van', 'pedagio', 'estacionamento', 'consorcio', 'financiamento', 'clube', 'natacao', 'ingles', 'pensao',
+  'dentista', 'terapia', 'psicologo', 'veterinario', 'diarista', 'faxina', 'sabesp', 'cedae', 'copasa', 'sanepar', 'embasa',
+  'compesa', 'cemig', 'enel', 'light', 'cpfl', 'copel', 'celesc', 'coelba', 'comgas', 'neoenergia', 'equatorial']);
 /* Verbos que dizem de onde saiu o dinheiro: o que vem depois é origem, não dono. */
 const VERBOS_DE_ORIGEM = new Set(['saiu', 'sai', 'saindo', 'transferi', 'transferido', 'transferida', 'mandei', 'enviei', 'usei',
   'debitei', 'debitado', 'debitada', 'debitou', 'descontado', 'descontada', 'tirei']);
 const PERIODOS = new Set([...mesesNormalizados, 'mes', 'meses', 'semana', 'ano', 'anos', 'dia', 'dias', 'hoje', 'ontem']);
 const ADJETIVOS_DA_FATURA = new Set(['atrasada', 'atrasado', 'vencida', 'vencido', 'aberta', 'aberto', 'fechada', 'fechado',
   'atual', 'passada', 'passado', 'anterior', 'proxima', 'proximo', 'ultima', 'ultimo', 'retrasada', 'parcial']);
+/* Cláusula que desfaz o pagamento dito (texto sem acento). */
+const CLAUSULA_QUE_DESFAZ = /(?<![\p{L}\d])(?:falh\w*|estorn\w*|voltou|voltaram|devolv\w*|devoluc\w*|recus\w*|cancel\w*|negad[oa]s?|negou|rejeit\w*|sera\s+que|na\s+verdade|alias)(?![\p{L}\d])/u;
+/* Ciclo relativo que sobra fora do período explícito (texto sem acento). */
+const CICLO_RELATIVO = /(?<![\p{L}\d])(?:mes|meses|passad[ao]|proxim[ao]|anterior|atual|seguinte|retrasad[ao])(?![\p{L}\d])/u;
 const PALAVRA = /[\p{L}\d]+(?:[-/][\p{L}\d]+)*|[,.;:!?]/gu;
 const PREPOSICAO_DO_DONO = /^d[aoe]s?$/u;
 const emissoresNaFala = new RegExp(emissores.source, 'gu');
@@ -202,11 +215,14 @@ export function lerDonoDaFatura(fala: string, cartoes: CreditCard[]): DonoDaFatu
   const palavras = [...texto.slice(base).matchAll(PALAVRA)].map((m) => ({ p: m[0], i: base + (m.index ?? 0) }));
   const pontuacao = (p?: string) => !!p && /^[,.;:!?]$/u.test(p);
 
-  // Qualificadores e período da própria fatura antes do dono.
+  // Qualificadores e período da própria fatura antes do dono, também entre vírgulas
+  // ("fatura, atrasada, do Nubank").
   let k = 0;
+  let depoisDaPontuacao = false;
   for (;;) {
     const atual = palavras[k];
     if (!atual) return semDono;
+    if (pontuacao(atual.p)) { depoisDaPontuacao = true; k++; continue; }
     if (ADJETIVOS_DA_FATURA.has(atual.p)) { k++; continue; }
     if (atual.p === 'em' && /^(?:atraso|aberto)$/u.test(palavras[k + 1]?.p ?? '')) { k += 2; continue; }
     const fimPeriodo = fimDoPeriodo(texto, atual.i);
@@ -215,14 +231,14 @@ export function lerDonoDaFatura(fala: string, cartoes: CreditCard[]): DonoDaFatu
   }
   // Regra c: depois de pontuação, só "do/da/de X" ou um serviço ainda são dono;
   // "fatura, Pix do Nubank" e "fatura, saiu do Nubank" não têm dono.
-  if (pontuacao(palavras[k].p)) {
-    while (pontuacao(palavras[k]?.p)) k++;
-    if (!palavras[k]) return semDono;
-    if (!PREPOSICAO_DO_DONO.test(palavras[k].p)) return servicoEm(texto, palavras[k].i) ? { tipo: 'servico' } : semDono;
-  }
-  if (PREPOSICAO_DO_DONO.test(palavras[k].p)) k++;
+  const comPreposicao = PREPOSICAO_DO_DONO.test(palavras[k].p);
+  if (depoisDaPontuacao && !comPreposicao) return servicoEm(texto, palavras[k].i) ? { tipo: 'servico' } : semDono;
+  if (comPreposicao) k++;
   const dono = palavras[k];
   if (!dono || pontuacao(dono.p)) return semDono;
+  // Sem "do/da/de", meio de pagamento ou verbo de origem nunca é dono: "fatura no Pix"
+  // e "fatura em dinheiro" não baixam cartões chamados "No Pix" ou "Em Dinheiro".
+  if (!comPreposicao && (MEIO_DE_PAGAMENTO.has(dono.p) || VERBOS_DE_ORIGEM.has(dono.p))) return semDono;
 
   // Serviço (internet, luz, escola, aluguel) vem antes do cartão: um cartão chamado
   // "Internet" não transforma a conta de internet em fatura de cartão (spec item 5).
@@ -301,6 +317,50 @@ export function ehPagamentoDeFaturaDeCartao(fala: string, cartoes: CreditCard[])
   return mencionaPagamentoDeFatura(fala) && lerDonoDaFatura(fala, cartoes).tipo === 'cartao';
 }
 
+/*
+ * CARTEIRA NA FALA DE FATURA (P1 da sonda livre, 06/12/2026). Só para o ramo de
+ * fatura; `lib/heuristics.ts` (despesas e Granabô) não muda. Toda menção
+ * "carteira/conta (corrente) (do/da/de) Nome" conta, inclusive "saiu da conta do
+ * Inter", "débito em conta do Inter" e "via conta do Inter". O trecho inteiro sai da
+ * fala antes de ler valor, ciclo e data: "Reserva de 100 reais", "Reserva de
+ * Novembro" e "Dia 5" são nomes de carteira, não quantia, ciclo nem data.
+ */
+type CarteiraDita = { id: string; name: string };
+const MENCAO_DE_CARTEIRA = /(?:(?<![\p{L}\d])(?:na|no|da|do|de|em|pela|pelo|via|para|pra|pro)\s+)?(?<![\p{L}\d])(?:carteira|conta)(?![\p{L}\d])(?:\s+(?:corrente|poupanca|digital)(?![\p{L}\d]))?(?:\s+d[aoe]s?(?![\p{L}\d]))?\s+/gu;
+
+/** Carteiras cadastradas ditas na fala (sem repetição) e os trechos, em posições do texto NFC. */
+export function carteirasDitasNaFatura<T extends CarteiraDita>(fala: string, carteiras: T[]): { carteiras: T[]; trechos: Array<[number, number]> } {
+  const texto = normalizarParaDono(fala);
+  const achadas = new Map<string, T>();
+  const trechos: Array<[number, number]> = [];
+  for (const mencao of texto.matchAll(MENCAO_DE_CARTEIRA)) {
+    const posicao = (mencao.index ?? 0) + mencao[0].length;
+    let melhor: { carteira: T; fim: number } | null = null;
+    for (const carteira of carteiras) {
+      const nome = nomeNormalizado(carteira.name);
+      if (!nome) continue;
+      const padrao = padraoDoNome(nome, 'uy');
+      padrao.lastIndex = posicao;
+      const casou = padrao.exec(texto);
+      if (!casou || /[\p{L}\d]/u.test(texto[posicao + casou[0].length] ?? '')) continue;
+      if (!melhor || posicao + casou[0].length > melhor.fim) melhor = { carteira, fim: posicao + casou[0].length };
+    }
+    if (melhor) {
+      achadas.set(melhor.carteira.id, melhor.carteira);
+      trechos.push([mencao.index ?? 0, melhor.fim]);
+    }
+  }
+  return { carteiras: [...achadas.values()], trechos };
+}
+
+/** A fala com cada menção de carteira cadastrada trocada por espaços (mesmo tamanho). */
+export function semCarteirasNaFala(fala: string, carteiras: CarteiraDita[]): string {
+  let saida = fala.normalize('NFC');
+  for (const [inicio, fim] of carteirasDitasNaFatura(saida, carteiras).trechos) {
+    saida = saida.slice(0, inicio) + ' '.repeat(fim - inicio) + saida.slice(fim);
+  }
+  return saida;
+}
 /** Quantias soltas que sobraram depois de tirar data, período e dígitos do nome do cartão. */
 function quantiasNaFala(texto: string): number {
   return normalizarTexto(texto).match(/(?<![\p{L}\d.,])\d+(?:[.,]\d+)*(?![\p{L}\d])/gu)?.length ?? 0;
@@ -318,7 +378,9 @@ export function interpretarPagamentoDaFatura(
   // O verbo abre a fala, ou vem logo depois do meio de pagamento ("no Pix do Inter,
   // paguei...", spec item 3): a posição do meio não muda o dono.
   if (!/^(?:(?:no|na|pelo|pela|via|por|atrav[ée]s|transferindo|saiu|pix|transfer[êe]ncia|usando)\b(?:(?!fatura)[^.;!?])*?\s+)?(?:já\s+|eu\s+|eu já\s+)?(?:paguei|quitei|abati)\b/iu.test(texto.trim().replace(/^[,;:\s]+/u, '')) ||
-      /\?|\b(?:não|nao|ou|talvez|acho|corrigindo|quer dizer|digo)\b/iu.test(texto)) return null;
+      /\?|\b(?:não|nao|ou|talvez|acho|corrigindo|quer dizer|digo)\b/iu.test(texto) ||
+      // Falha, estorno, devolução, cancelamento, recusa ou dúvida desfazem o "paguei".
+      CLAUSULA_QUE_DESFAZ.test(semAcento(texto))) return null;
 
   // Regra b: o nome do cartão é fixado ANTES de separar o período. O dono é lido na
   // fala original; o nome dito sai das duas falas e só então o ciclo é procurado.
@@ -363,10 +425,10 @@ export function interpretarPagamentoDaFatura(
     month = mesDaCaptura - 1;
   }
   const textoDoCiclo = mesCorrente ? semDono.replace(mesCorrente[0], ' ') : semDono;
-  // "Vencida", "atrasada" e "em aberto" qualificam a fatura; mês relativo sem número, não.
-  if (!periodo && !mesCorrente && /\b(?:mês|mes|passada|próxima|proxima|anterior|atual)\b/iu.test(textoDoCiclo)) return null;
-
   const semPeriodo = periodo ? textoDoCiclo.replace(periodo[0], ' ') : textoDoCiclo;
+  // "Vencida", "atrasada" e "em aberto" qualificam a fatura. Ciclo relativo ("anterior à
+  // de outubro", "a do mês passado") não tem ciclo seguro, com ou sem mês explícito.
+  if (CICLO_RELATIVO.test(semAcento(semPeriodo))) return null;
   // Ano dito fora do período ("ano passado paguei...") não tem ciclo seguro: revisão.
   if (/\banos?\b/iu.test(semPeriodo)) return null;
   if (saldoRestante.test(semAcento(semPeriodo))) return null;

@@ -581,3 +581,115 @@ test('10. Gerado: só baixa o cartão cujo nome completo foi dito como dono', as
   console.log(`# teste gerado: ${combinacoes} combinações (${resumo.baixa} baixas, ${resumo.conferir} conferências), app e widget`);
   assert.ok(combinacoes > 1000, 'a combinação cobre mais de mil falas');
 });
+
+/*
+ * 11. Sonda livre fechada sobre 744c93f6 (6 P1 e 1 P2, decisão do Gabriel), com os
+ * mesmos cadastros de sonda-livre-final.cjs. App e widget precisam dar o mesmo efeito.
+ *   1. o nome da carteira sai da fala antes de ler valor, ciclo e data;
+ *   2. sem "do/da/de", meio de pagamento não é dono ("fatura no Pix");
+ *   3. "saiu da conta do", "via conta do", "débito em/da conta do" e duas carteiras;
+ *   4. ciclo relativo junto de mês explícito;
+ *   5. falha, estorno, devolução, recusa e dúvida desfazem o "paguei";
+ *   6. serviços comuns no Brasil seguem despesa, mesmo com cartão homônimo;
+ *   7. qualificador entre vírgulas antes do dono.
+ */
+test('11. Sonda livre fechada: carteira, meio, ciclo relativo, cláusulas, serviços e vírgulas', async () => {
+  const cartao = (id, name, bank) => ({ id, name, bank, wallet_id: 'w', color: '#123456' });
+  const comuns = [cartao('nu', 'Nubank', 'nubank'), cartao('c6', 'C6', 'c6')];
+  const com = (id, name) => [...comuns, cartao(id, name, 'outro')];
+  const carteiras = [
+    { id: 'w', name: 'Pessoal', is_default: true }, { id: 'wi', name: 'Inter', is_default: false },
+    { id: 'wn', name: 'Nubank', is_default: false }, { id: 'wc', name: 'Casa', is_default: false },
+    { id: 'wd', name: 'Dia 5', is_default: false }, { id: 'wm', name: 'Reserva de Novembro', is_default: false },
+    { id: 'wv', name: 'Reserva de 100 reais', is_default: false },
+  ];
+  const baixa = (card, wallet, extra = {}) => ({ card, wallet, data: '2026-12-06', ...extra });
+  const casos = [
+    // 1. Nome da carteira não é quantia, ciclo nem data.
+    ['paguei a fatura do C6 pela conta da Reserva de 100 reais', comuns, 'conferir'],
+    ['paguei a fatura do C6 na carteira Reserva de 100 reais', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do C6 pela conta da Reserva de Novembro', comuns, baixa('c6', 'wm')],
+    ['paguei 100 reais da fatura do C6 na carteira Reserva de Novembro', comuns, baixa('c6', 'wm')],
+    ['paguei 100 reais da fatura do C6 de outubro pela conta da Reserva de Novembro', comuns, baixa('c6', 'wm', { year: 2026, month: 9 })],
+    ['paguei 100 reais da fatura do C6 pela conta do Dia 5', comuns, baixa('c6', 'wd')],
+    ['paguei 100 reais da fatura do C6 pela conta Dia 5', comuns, baixa('c6', 'wd')],
+    // 2. Meio sem preposição do dono não casa cartão; "do cartão Pix" continua.
+    ['paguei 100 reais da fatura no Pix', com('no-pix', 'No Pix'), 'conferir'],
+    ['paguei 100 reais da fatura em dinheiro', com('em-dinheiro', 'Em Dinheiro'), 'conferir'],
+    ['paguei 100 reais da fatura do cartão Pix no Pix do Inter', com('pix', 'Pix'), baixa('pix', 'w')],
+    // 3. Conta e carteira no ramo de fatura.
+    ['paguei 100 reais da fatura do C6, saiu da conta do Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6 com débito da conta do Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6 com débito em conta do Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6 via conta do Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6 na carteira Casa e saiu da conta do Inter', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do C6 pela conta do Inter e na carteira Casa', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do C6 pela carteira do Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6 pela conta do Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6 pela conta Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6, saiu da carteira do Inter', comuns, baixa('c6', 'wi')],
+    ['paguei 100 reais da fatura do C6 pela conta do Santander', comuns, 'conferir'],
+    // 4. Ciclo relativo ou corrigido junto de mês explícito.
+    ['paguei 100 reais da fatura do Nubank anterior à de outubro no Pix', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank anterior à fatura de outubro no Pix', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank de outubro, na verdade a fatura anterior, no Pix', comuns, 'conferir'],
+    ['paguei ontem 100 reais da fatura do Nubank de novembro', comuns, baixa('nu', 'w', { data: '2026-12-05', year: 2026, month: 10 })],
+    ['paguei 100 reais da fatura do Nubank de novembro do ano passado no Pix', comuns, baixa('nu', 'w', { year: 2025, month: 10 })],
+    ['paguei 100 reais da fatura do Nubank deste mês no Pix', comuns, baixa('nu', 'w', { year: 2026, month: 11 })],
+    ['paguei 100 reais da fatura vencida do Nubank no Pix', comuns, baixa('nu', 'w')],
+    ['paguei 100 reais da fatura em aberto do Nubank no Pix', comuns, baixa('nu', 'w')],
+    // 5. Cláusula que desfaz o pagamento.
+    ['paguei 100 reais da fatura do Nubank no Pix mas o pagamento falhou', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix mas o Pix foi estornado', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix mas o Pix voltou', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix será que foi', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix mas foi devolvido', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix mas foi recusado', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix mas cancelaram', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix mas o pagamento não passou', comuns, 'conferir'],
+    // 6. Serviços comuns no Brasil seguem despesa; "do cartão Streaming" é cartão.
+    ...['do saneamento', 'da banda larga', 'da assinatura de streaming', 'da Netflix', 'da assistência médica',
+      'da companhia de água', 'da Vivo Internet', 'da Claro', 'da vigilância', 'da taxa de coleta de lixo',
+      'do transporte escolar', 'da água', 'do plano de saúde'].map((dono) =>
+      [`paguei 100 reais da fatura ${dono} no Pix do Nubank`, comuns, 'servico']),
+    ['paguei 100 reais da fatura do streaming no Pix do Nubank', com('stream', 'Streaming'), 'servico'],
+    ['paguei 100 reais da fatura da banda larga no Pix do Nubank', com('band', 'Banda Larga'), 'servico'],
+    ['paguei 100 reais da fatura do cartão Streaming no Pix do Nubank', com('stream', 'Streaming'), baixa('stream', 'w')],
+    ['paguei 100 reais da fatura do Cartão Salário no Pix', [...comuns, cartao('sal', 'Cartão Salário', 'outro')], baixa('sal', 'w')],
+    ['paguei 100 reais da fatura do Roxinho no Pix', [cartao('rox', 'Roxinho', 'nubank')], baixa('rox', 'w')],
+    // 7. Qualificador entre vírgulas; a regra c continua.
+    ['paguei 100 reais da fatura, atrasada, do Nubank no Pix', comuns, baixa('nu', 'w')],
+    ['paguei 100 reais da fatura, atrasada, Pix do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, Pix do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, saiu do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, do Nubank, no Pix', comuns, baixa('nu', 'w')],
+    ['paguei 100 reais da fatura, internet no Pix do Nubank', comuns, 'servico'],
+  ];
+  for (const [fala, cartoes, esperado] of casos) {
+    const { app, widget } = await nasDuasOrigens(fala, { cartoes, carteiras });
+    for (const [origem, lado] of [['app', app], ['widget', widget]]) {
+      const salvos = lado.e.salvos;
+      if (esperado === 'conferir') {
+        assert.equal(salvos.length, 0, `${origem}: não grava: ${fala}`);
+        assert.deepEqual(lado.e.falhas, ['fatura_conferir'], `${origem}: conferência: ${fala}`);
+      } else if (esperado === 'servico') {
+        assert.ok(!salvos.some((s) => s.kind === 'invoice_payment'), `${origem}: nunca baixa fatura: ${fala}`);
+        assert.ok(!lado.e.falhas.includes('fatura_conferir'), `${origem}: fluxo de despesa: ${fala}`);
+        assert.ok(salvos.length === 1 || lado.e.revisoes.length > 0, `${origem}: grava a despesa ou pede revisão: ${fala}`);
+      } else {
+        assert.equal(salvos.length, 1, `${origem}: grava um: ${fala}`);
+        const [s] = salvos;
+        assert.deepEqual(
+          { kind: s.kind, card: s.card_id, wallet: s.wallet_id, amount: s.amount, data: s.occurred_on, year: s.year, month: s.month },
+          { kind: 'invoice_payment', card: esperado.card, wallet: esperado.wallet, amount: 100, data: esperado.data, year: esperado.year, month: esperado.month },
+          `${origem}: ${fala}`);
+      }
+    }
+  }
+  // Despesas comuns com conta e carteira seguem a heurística compartilhada, sem mudança.
+  const despesa = async (fala) => (await nasDuasOrigens(fala, { cartoes: comuns, carteiras })).widget.e;
+  assert.deepEqual((await despesa('mercado 100 reais pela conta do Inter')).revisoes.map((r) => r.titulo), ['Qual carteira?']);
+  assert.deepEqual((await despesa('mercado 100 reais pela conta Inter')).salvos.map((s) => s.wallet_id), ['wi']);
+  assert.deepEqual((await despesa('paguei 100 reais da fatura da internet pela conta do Inter')).revisoes.map((r) => r.titulo), ['Qual carteira?']);
+  assert.deepEqual((await despesa('paguei 100 reais da fatura da internet pela conta Inter')).salvos.map((s) => s.wallet_id), ['wi']);
+});
