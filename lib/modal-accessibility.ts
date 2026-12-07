@@ -38,6 +38,14 @@ const isolados = new WeakMap<HTMLElement, Registro>();
  */
 const paineisAtivos = new Set<HTMLElement>();
 
+/** Há algum diálogo do app aberto agora (registrado por `useModalAccessibility`)?
+ *  Usado pelos atalhos globais, como o Ctrl K do Granabô, para não empilhar
+ *  uma janela por cima de outra (auditoria M4, 07/12/2026). */
+export function haJanelaModalAberta(): boolean {
+  for (const painel of paineisAtivos) if (painel.isConnected) return true;
+  return false;
+}
+
 function contemPainelAtivo(elemento: HTMLElement): boolean {
   if (paineisAtivos.has(elemento)) return true;
   for (const painel of paineisAtivos) {

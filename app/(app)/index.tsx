@@ -158,13 +158,6 @@ export default function InicioScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  /* Ponto discreto no seletor de mês da web larga: meses que já têm lançamento
-     no histórico que a Início carrega inteiro (ver `fetchTransactions()` sem
-     `sinceDays` abaixo). Só lê o estado; nenhuma consulta nova. */
-  const mesesComLancamento = useMemo(() => {
-    if (!entradasNoCabecalho) return undefined;
-    return new Set(transactions.map((t) => (t.occurred_on ?? '').slice(0, 7)).filter((chave) => chave.length === 7));
-  }, [entradasNoCabecalho, transactions]);
   /* Teste da landing: o que se lança ou edita aqui vale também nas outras telas
      (lib/lancamentos-teste.ts). Fora do teste, isto não guarda nada. */
   useEffect(() => {
@@ -750,6 +743,14 @@ export default function InicioScreen() {
     () => (activeWalletId === 'total' ? transactions : transactions.filter((t) => (t.wallet_id ?? carteiraPrincipalId) === activeWalletId)),
     [activeWalletId, transactions, carteiraPrincipalId]
   );
+  /* Ponto discreto no seletor de mês da web larga: meses que já têm lançamento
+     no histórico que a Início carrega inteiro (ver `fetchTransactions()` sem
+     `sinceDays` acima), na carteira ativa, como o resto da tela (auditoria M5).
+     Só lê o estado; nenhuma consulta nova. */
+  const mesesComLancamento = useMemo(() => {
+    if (!entradasNoCabecalho) return undefined;
+    return new Set(walletTransactions.map((t) => (t.occurred_on ?? '').slice(0, 7)).filter((chave) => chave.length === 7));
+  }, [entradasNoCabecalho, walletTransactions]);
   const walletBills = useMemo(
     () => (activeWalletId === 'total' ? bills : bills.filter((b) => (b.wallet_id ?? carteiraPrincipalId) === activeWalletId)),
     [activeWalletId, bills, carteiraPrincipalId]

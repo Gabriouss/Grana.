@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Granabo3D from './Granabo3D';
 import { theme } from '@/lib/theme';
+import { haJanelaModalAberta } from '@/lib/modal-accessibility';
 
 type Ponto = { x: number; y: number };
 type Retangulo = { left: number; top: number; right: number; bottom: number };
@@ -57,6 +58,14 @@ function obstaculosDaWebLarga(): Retangulo[] {
   return [{ left, top: 0, right: left + coluna, bottom: window.innerHeight }, ...itens];
 }
 
+/** Outra janela aberta (folha, seletor de mês, confirmação): o registro do
+ *  hook de acessibilidade ou qualquer `role="dialog"` visível no documento. */
+function outraJanelaAberta(): boolean {
+  if (haJanelaModalAberta()) return true;
+  return Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"]'))
+    .some(el => el.getClientRects().length > 0);
+}
+
 export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; onPress: () => void }) {
   const [posicao, setPosicao] = useState<Ponto | null>(null);
   const [arrastando, setArrastando] = useState(false);
@@ -108,7 +117,9 @@ export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; o
     };
   }, []);
 
-  /* Ctrl K (⌘ K no Mac) abre a conversa: atalho extra, o robô continua na tela. */
+  /* Ctrl K (⌘ K no Mac) abre a conversa: atalho extra, o robô continua na tela.
+     Com outra janela aberta, o atalho não faz nada (nem o do navegador): o
+     Granachat não abre por cima de uma folha ou do seletor de mês (auditoria M4). */
   const abrirRef = useRef(onPress);
   abrirRef.current = onPress;
   const ativoRef = useRef(ativo);
@@ -117,7 +128,7 @@ export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; o
     const aoTeclar = (e: KeyboardEvent) => {
       if (e.key?.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.defaultPrevented) return;
       e.preventDefault();
-      if (!ativoRef.current) abrirRef.current();
+      if (!ativoRef.current && !outraJanelaAberta()) abrirRef.current();
     };
     document.addEventListener('keydown', aoTeclar, true);
     return () => document.removeEventListener('keydown', aoTeclar, true);

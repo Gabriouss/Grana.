@@ -6,12 +6,12 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function carregar(arquivo, mocks) {
+function carregar(arquivo, mocks, globais = {}) {
   const exports = {};
   const codigo = ts.transpileModule(fs.readFileSync(arquivo, 'utf8'), { compilerOptions: {
     module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2022,
   } }).outputText;
-  vm.runInNewContext(codigo, { exports, Set, Date, require(nome) {
+  vm.runInNewContext(codigo, { ...globais, exports, Set, Date, require(nome) {
     if (nome in mocks) return mocks[nome];
     return { __esModule: true, default: nome };
   } });
@@ -74,6 +74,85 @@ for (const [os, amplo] of [['web', false], ['android', true], ['ios', false]]) {
   assert.notEqual(r.type, 'SeletorMesCompacto', `${os} ${amplo ? 'amplo' : 'estreito'} segue com setas`);
   const setas = nos(r).filter((n) => n.type === 'AppPressable' && /Fatura anterior|Próxima fatura/.test(n.props.accessibilityLabel ?? ''));
   assert.equal(setas.length, 2);
+}
+
+// Trocar o ano pelos botões do topo não leva o foco para a grade (auditoria
+// M3): dois Enter em "Próximo ano" avançam dois anos, sem escolher mês nem
+// fechar. Mini-runtime de hooks: estado entre renderizações e efeitos que só
+// rodam quando as dependências mudam, como no React.
+{
+  const estado = [];
+  const efeitos = [];
+  const focos = [];
+  const ouvintes = new Set();
+  const temporizadores = [];
+  const painel = {
+    measureInWindow: (cb) => cb(100, 100, 180, 40),
+    querySelector: (sel) => ({ focus: () => focos.push(sel) }),
+  };
+  let iEstado = 0;
+  let iEfeito = 0;
+  let pendentes = [];
+  const react = {
+    useState: (v) => {
+      const k = iEstado++;
+      if (!(k in estado)) estado[k] = v;
+      return [estado[k], (n) => { estado[k] = typeof n === 'function' ? n(estado[k]) : n; }];
+    },
+    useRef: () => ({ current: painel }),
+    useEffect: (fn, deps) => {
+      const k = iEfeito++;
+      const ant = efeitos[k];
+      const mudou = !ant || !deps || deps.length !== ant.deps.length || deps.some((d, j) => !Object.is(d, ant.deps[j]));
+      if (mudou) pendentes.push({ k, fn, deps });
+    },
+  };
+  const Seletor = carregar('components/SeletorMesCompacto.tsx', {
+    ...comuns, react, 'react-native': rn('web'),
+  }, {
+    document: { addEventListener: (_t, f) => ouvintes.add(f), removeEventListener: (_t, f) => ouvintes.delete(f) },
+    setTimeout: (f) => { temporizadores.push(f); return temporizadores.length; },
+    clearTimeout: (id) => { temporizadores[id - 1] = null; },
+  }).default;
+  const escolhas = [];
+  const props = { year: 2026, month: 11, onChange: (a, m) => escolhas.push([a, m]), anoAtual: 2026, mesAtual: 11, rotulo: 'Dezembro 2026', mode: 'month', anteriorDesabilitado: false, proximoDesabilitado: false };
+  let arvore;
+  const renderizar = () => {
+    iEstado = 0; iEfeito = 0; pendentes = [];
+    arvore = Seletor(props);
+    for (const { k, fn, deps } of pendentes) {
+      efeitos[k]?.limpar?.();
+      efeitos[k] = { deps: deps ?? [], limpar: fn() };
+    }
+    temporizadores.splice(0).forEach((f) => f && f());
+  };
+  const no = (rotulo) => nos(arvore).find((n) => n.props?.accessibilityLabel === rotulo);
+  const anoNoTopo = () => nos(arvore).find((n) => n.props?.accessibilityRole === 'header').props.children;
+
+  renderizar();
+  no('Dezembro 2026. Escolher mês').props.onPress();
+  renderizar();
+  assert.equal(estado[0], true, 'o painel abre');
+  assert.deepEqual(focos, ['[data-mes="11"]'], 'ao abrir, o foco vai para o mês escolhido');
+
+  // Enter num botão do react-native-web chama onPress; o alvo do teclado é o
+  // próprio botão (sem data-mes), que o ouvinte da grade ignora.
+  const botaoProximo = { getAttribute: () => null };
+  for (let i = 0; i < 2; i++) {
+    for (const f of ouvintes) f({ key: 'Enter', target: botaoProximo, preventDefault() {} });
+    no('Próximo ano').props.onPress();
+    renderizar();
+  }
+  assert.equal(anoNoTopo(), 2028, 'dois Enter em "Próximo ano" avançam dois anos');
+  assert.deepEqual(focos, ['[data-mes="11"]'], 'trocar o ano não move o foco para a grade');
+  assert.equal(estado[0], true, 'o painel continua aberto');
+  assert.equal(escolhas.length, 0, 'nenhum mês foi escolhido');
+
+  // As setas da grade continuam levando o foco, inclusive ao atravessar o ano.
+  for (const f of ouvintes) f({ key: 'ArrowRight', target: { getAttribute: () => '11' }, preventDefault() {} });
+  renderizar();
+  assert.equal(anoNoTopo(), 2029);
+  assert.deepEqual(focos, ['[data-mes="11"]', '[data-mes="0"]'], 'a seta leva o foco para Jan do ano seguinte');
 }
 
 console.log('seletor-mes-compacto: grade por teclado, chave do mês, gatilho e escolha do seletor por plataforma passaram.');

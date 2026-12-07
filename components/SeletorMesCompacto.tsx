@@ -82,7 +82,11 @@ export default function SeletorMesCompacto({
   }
 
   /* O hook de acessibilidade põe o foco no primeiro controle do painel; aqui
-     ele vai para o mês escolhido (ou para onde as setas levaram). */
+     ele vai para o mês escolhido (ou para onde as setas levaram). Só ao abrir
+     e quando as setas mudam o mês: trocar o ano pelos botões do topo deixa o
+     foco no botão, para um segundo Enter avançar mais um ano em vez de
+     escolher o mês (auditoria M3). Toda seta muda o mês, inclusive ao
+     atravessar o ano, então o ano não precisa estar nas dependências. */
   useEffect(() => {
     if (!aberto || focoMes === null || typeof document === 'undefined') return;
     const t = setTimeout(() => {
@@ -90,7 +94,7 @@ export default function SeletorMesCompacto({
       painel?.querySelector<HTMLElement>(`[data-mes="${focoMes}"]`)?.focus({ preventScroll: true });
     }, 30);
     return () => clearTimeout(t);
-  }, [aberto, focoMes, anoVisivel]);
+  }, [aberto, focoMes]);
 
   useEffect(() => {
     if (!aberto || typeof document === 'undefined') return;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import { useWebLarga } from '@/lib/breakpoints';
 
 type HoverState = { pressed: boolean; hovered: boolean };
 
@@ -110,6 +111,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
   })();
   const reduzirMovimento = useReducedMotion();
   const animarPressao = scaleOnPress && !reduzirMovimento;
+  const webLarga = useWebLarga();
   const papel = accessibilityRole ?? (rest.href ? 'link' : rest.onPress ? 'button' : undefined);
 
   useEffect(() => {
@@ -186,16 +188,26 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
       : undefined;
     /* Hover e pressão com transição curta (fase 2 da web desktop, 07/12/2026):
        o fundo e a borda do hover trocavam num corte seco. 150 ms na curva
-       UI_OUT de lib/motion.ts; com movimento reduzido, nada transita. Em toque
-       não há hover, então o celular não percebe diferença. */
+       UI_OUT de lib/motion.ts; com movimento reduzido, nada transita. Só na
+       web larga (auditoria M2): no celular web e na faixa média o pressionado
+       e o desabilitado seguem trocando de uma vez, e só a escala transita. */
     const webTransition: any = reduzirMovimento
       ? null
-      : {
-          ...(animarPressao ? { transform: [{ scale: pressed ? 0.96 : 1 }] } : null),
-          transitionProperty: animarPressao ? 'transform, background-color, border-color, opacity' : 'background-color, border-color, opacity',
-          transitionDuration: '150ms',
-          transitionTimingFunction: `cubic-bezier(${UI_OUT.join(', ')})`,
-        };
+      : webLarga
+        ? {
+            ...(animarPressao ? { transform: [{ scale: pressed ? 0.96 : 1 }] } : null),
+            transitionProperty: animarPressao ? 'transform, background-color, border-color, opacity' : 'background-color, border-color, opacity',
+            transitionDuration: '150ms',
+            transitionTimingFunction: `cubic-bezier(${UI_OUT.join(', ')})`,
+          }
+        : animarPressao
+          ? {
+              transform: [{ scale: pressed ? 0.96 : 1 }],
+              transitionProperty: 'transform',
+              transitionDuration: '150ms',
+              transitionTimingFunction: 'ease-out',
+            }
+          : null;
     return (
       <Pressable
         {...rest}

@@ -9,14 +9,15 @@ let listeners={},cleanup=[],warnings=0;
 const windowMock={innerWidth:1024,innerHeight:768,addEventListener:(k,f)=>listeners[k]=f,removeEventListener:k=>delete listeners[k],localStorage:{getItem(){if(storageFails)throw Error('blocked');return stored;},setItem(k,v){if(storageFails)throw Error('blocked');writes.push([k,v]);}}};
 const exportsMock={};
 class Observer{observe(){}disconnect(){cleanup.push(true);}}
-let barraLateral=null,docListeners=[];
-const documentMock={body:{},querySelectorAll:()=>[],getElementById:id=>id==='barra-lateral'?barraLateral:null,
+let barraLateral=null,docListeners=[],janelaRegistrada=false,dialogos=[];
+const documentMock={body:{},querySelectorAll:sel=>/role="dialog"/.test(sel)?dialogos:[],getElementById:id=>id==='barra-lateral'?barraLateral:null,
  addEventListener:(k,f)=>docListeners.push(f),removeEventListener:(k,f)=>{docListeners=docListeners.filter(g=>g!==f);}};
 vm.runInNewContext(js, {exports:exportsMock,window:windowMock,document:documentMock,MutationObserver:Observer,ResizeObserver:Observer,requestAnimationFrame:f=>{f();return 1;},cancelAnimationFrame:()=>{},console:{warn:()=>warnings++},require(id){
  if(id==='react')return {useState(init){const n=cursor++;if(!(n in hooks))hooks[n]=init;return [hooks[n],v=>hooks[n]=typeof v==='function'?v(hooks[n]):v];},useRef(init){const n=cursor++;return hooks[n]??(hooks[n]={current:init});},useEffect(f){effects.push(f);}};
  if(id==='react/jsx-runtime')return {jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
  if(id==='./Granabo3D')return {default:'Granabo3D'};
  if(id==='@/lib/theme')return {theme:{accent2:'mint'}};
+ if(id==='@/lib/modal-accessibility')return {haJanelaModalAberta:()=>janelaRegistrada};
  throw Error(id);
 }});
 function render(){cursor=0;effects=[];return exportsMock.default({ativo:false,onPress:()=>opens++}).props;}
@@ -66,6 +67,16 @@ hooks=[];docListeners=[];props=render();effects.forEach(f=>f());const antesK=ope
 const tecla=(key,extra={})=>({key,ctrlKey:true,metaKey:false,altKey:false,shiftKey:false,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},...extra});
 docListeners.forEach(f=>f(tecla('k')));assert.equal(opens,antesK+1,'Ctrl K abre o Granachat');
 docListeners.forEach(f=>f(tecla('j')));assert.equal(opens,antesK+1,'outra tecla não abre');
+// Com outra janela aberta, Ctrl K não empilha o Granachat por cima (auditoria
+// M4): nem pelo registro do hook de acessibilidade, nem por um role="dialog"
+// visível. O atalho do navegador continua bloqueado. Dialogo oculto não conta.
+janelaRegistrada=true;let k=tecla('k');docListeners.forEach(f=>f(k));
+assert.equal(opens,antesK+1,'com folha/seletor registrado, Ctrl K não abre');assert.equal(k.defaultPrevented,true,'e não cai no atalho do navegador');
+janelaRegistrada=false;dialogos=[{getClientRects:()=>[{}]}];docListeners.forEach(f=>f(tecla('k')));
+assert.equal(opens,antesK+1,'com role="dialog" visível, Ctrl K não abre');
+dialogos=[{getClientRects:()=>[]}];docListeners.forEach(f=>f(tecla('k')));
+assert.equal(opens,antesK+2,'diálogo oculto não bloqueia o atalho');
+dialogos=[];
 barraLateral=null;
 const layout=fs.readFileSync('app/(app)/_layout.tsx','utf8');
 assert.match(layout,/posicao === 3 \? \(\s*<BotaoGranabo/,'barra inferior mantém botão central no Android e na web compacta');
