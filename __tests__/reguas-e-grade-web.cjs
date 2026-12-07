@@ -100,20 +100,20 @@ const pesos = ordemPadrao.map(grade.pesoNaGrade);
 for (const [i, p] of pesos.entries()) assert.ok([4, 8, 12].includes(p), `${ordemPadrao[i]} em 4, 8 ou 12 (é ${p})`);
 assert.equal(grade.pesoNaGrade('saldo'), 4);
 assert.equal(grade.pesoNaGrade('cofrinhos'), 8);
-// As divisões verticais caem sempre em múltiplos de 4, e a base da grade
-// (Comprometimento futuro e Últimos lançamentos) ocupa a largura toda.
+// Densidade compacta (07/12/2026): Categorias rápidas é faixa de largura toda,
+// e Comprometimento futuro (4) divide a última faixa com Últimos lançamentos (8).
+assert.equal(grade.pesoNaGrade('atalhos'), 12);
+assert.equal(grade.pesoNaGrade('timeline'), 4);
+assert.equal(grade.pesoNaGrade('lancamentos'), 8);
+// Na ordem padrão cada faixa fecha em 12 colunas exatas, sem sobra.
 let soma = 0;
-for (const p of pesos) { soma += p; assert.ok(soma % 4 === 0); }
-assert.equal(grade.pesoNaGrade('timeline'), 12);
-assert.equal(grade.pesoNaGrade('lancamentos'), 12);
+const fechamentos = [];
+for (const [i, p] of pesos.entries()) { soma += p; assert.ok(soma % 4 === 0); if (soma % 12 === 0) fechamentos.push(ordemPadrao[i]); }
+assert.deepEqual(fechamentos, ['cofrinhos', 'atalhos', 'categoria', 'boletos', 'lancamentos'], 'cinco faixas de 12 colunas');
 
-// Linhas de 1 px por bloco: altura real + respiro, arredondada para cima.
-assert.equal(grade.linhasDaCelula(300, 16), 316);
-assert.equal(grade.linhasDaCelula(300.2, 16), 317);
-assert.equal(grade.linhasDaCelula(null, 16), 256, 'antes da medida, altura provisória');
-assert.equal(grade.linhasDaCelula(0, 0), 1, 'nunca zero linhas');
-
-// A grade é CSS grid de 12 colunas, empacotada (dense), sem respiro de linha.
+// A grade é CSS grid de 12 colunas, empacotada (dense), em faixas: cada linha
+// tem a altura do bloco mais alto dela, com o respiro padrão entre faixas.
+assert.equal(grade.linhasDaCelula, undefined, 'sem linhas de 1 px (alvenaria) desde a densidade compacta');
 const widgets = ordemPadrao.map((chave) => ({ chave, conteudo: chave }));
 const raiz = grade.default({ widgets, onReordenar: () => {} });
 assert.equal(raiz.props.widgets.length, ordemPadrao.length);
@@ -122,16 +122,16 @@ const estilo = copia(arvore.props.style);
 assert.equal(estilo.display, 'grid');
 assert.equal(estilo.gridTemplateColumns, 'repeat(12, minmax(0, 1fr))');
 assert.equal(estilo.gridAutoFlow, 'dense');
-assert.equal(estilo.gridAutoRows, '1px');
-assert.equal(estilo.rowGap, 0);
+assert.equal(estilo.gridAutoRows, undefined, 'linhas automáticas: altura da faixa');
+assert.equal(estilo.rowGap, 16);
 assert.equal(estilo.columnGap, 16);
 assert.equal(arvore.props.children.length, ordemPadrao.length, 'uma célula por bloco, na ordem da pessoa');
 assert.deepEqual(arvore.props.children.map((c) => c.key), ordemPadrao);
-// A célula reserva as colunas do peso e as linhas da altura medida.
+// A célula reserva só as colunas do peso; a linha é a da faixa.
 const celula = arvore.props.children[1];
 const estiloCelula = copia(celula.props.style).reduce((a, b) => ({ ...a, ...b }), {});
 assert.equal(estiloCelula.gridColumn, 'span 8', 'cofrinhos ocupa 8 colunas');
-assert.equal(estiloCelula.gridRowEnd, 'span 256', 'antes da medida, altura provisória');
+assert.equal(estiloCelula.gridRowEnd, undefined, 'sem span de linhas medido');
 assert.equal(estiloCelula.width, '100%');
 assert.equal(estiloCelula.flexGrow, undefined, 'sem flexGrow na célula da grade');
 
