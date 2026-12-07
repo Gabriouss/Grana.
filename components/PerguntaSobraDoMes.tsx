@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.icone,
   },
   amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.regular },
-  amountInput: { color: theme.ink, fontSize: type.marca, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  amountInput: { color: theme.ink, fontSize: type.marca, flex: 1, minWidth: 0, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   erro: { color: theme.danger, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
   acoes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm },
   secundario: { paddingVertical: 13, paddingHorizontal: spacing.sm },
