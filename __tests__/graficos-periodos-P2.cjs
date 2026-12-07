@@ -39,7 +39,7 @@ function ambiente(opts = {}) {
     '@/lib/wallet-context': { useWallet: () => ({ activeWalletId: wallet, activeWalletName: wallet }) },
     '@/lib/demo-context': { useDemo: () => ({ isDemoMode: demo }) },
     '@/lib/tab-bar': { useTabBarInset: () => ({ paddingConteudo: 40 }) },
-    '@/lib/breakpoints': { colunaConteudo: {}, controleCompacto: {}, LARGURA_MAXIMA_CONTEUDO: 1200, useBreakpoint: () => ({ ehCompacto: true, largura: 400 }) },
+    '@/lib/breakpoints': { controleCompacto: {}, LARGURA_MAXIMA_CONTEUDO: 1440, REGUA_WEB: 1200, useBreakpoint: () => ({ ehCompacto: true, largura: 400 }), useReguas: () => ({ ativa: false, conteudo: {} }) },
     '@/lib/use-categorias': { useCategorias: () => ({ resultado: null, carregar() {} }), useVisaoCategorias: () => ({ visao: 'tudo', mudar() {} }) },
     '@/lib/categorias-cliente': { categoriasDaVisao: () => [] }, '@/lib/abrir-categoria': { abrirCategoria() {} },
     '@/lib/demo-data': { DEMO_TRANSACTIONS: [] }, '@/lib/lancamentos-teste': { lancamentosDeExemplo: () => opts.demoRows ?? [] },

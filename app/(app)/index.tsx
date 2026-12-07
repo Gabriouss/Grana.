@@ -81,7 +81,7 @@ import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
 import WidgetGrid, { ESPACO_ALCA } from '@/components/WidgetGrid';
 import { useFlags } from '@/lib/feature-flags';
-import { colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
+import { useBreakpoint, useReguas } from '@/lib/breakpoints';
 import { destinoDaFala } from '@/lib/destino-da-fala';
 import PasteReceiptModal from '@/components/PasteReceiptModal';
 import { referenciaDosParametros, referenciaParaParametros, type ReferenciaDaFala } from '@/lib/data-da-fala';
@@ -144,6 +144,8 @@ export default function InicioScreen() {
      ações de sempre. Celular, tablet e janela média seguem iguais. */
   const { ehAmplo } = useBreakpoint();
   const entradasNoCabecalho = Platform.OS === 'web' && ehAmplo;
+  /* Corpo na régua de 1200 da web larga; fora dela, o teto de sempre (auditoria I1). */
+  const reguas = useReguas();
   const { paddingConteudoComFab } = useTabBarInset();
   const router = useRouter();
   const { hidden, toggle } = usePrivacy();
@@ -1828,12 +1830,12 @@ export default function InicioScreen() {
           </>
         }
       />
-      <FaixaOffline estilo={[colunaConteudo, { marginTop: spacing.sm }]} />
+      <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
       {!isDemoMode && session?.user.id && <AvisosAConferir key={session.user.id} dono={session.user.id}
         nomeDoPerfil={nomeExibicao} bloqueado={tourOpen} emFoco={inicioEmFoco}
         destinoVoz={destinoVoz} aoConsumirDestinoVoz={consumirDestinoVoz} />}
       <LancamentosEmRevisao
-        estilo={[colunaConteudo, { marginTop: spacing.sm }]}
+        estilo={[reguas.conteudo, { marginTop: spacing.sm }]}
         aberta={revisaoAberta}
         onAbrir={() => setRevisaoAberta(true)}
         onFechar={() => setRevisaoAberta(false)}
@@ -1843,7 +1845,7 @@ export default function InicioScreen() {
 
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, colunaConteudo, { paddingBottom: paddingConteudoComFab }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: paddingConteudoComFab }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}
       >
         <FaixaAssinatura />

@@ -9,7 +9,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaConteudo, controleCompacto, useBreakpoint, LARGURA_MAXIMA_CONTEUDO } from '@/lib/breakpoints';
+import { controleCompacto, useBreakpoint, useReguas, LARGURA_MAXIMA_CONTEUDO, REGUA_WEB } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ScreenHeader from '@/components/ScreenHeader';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
@@ -83,7 +83,10 @@ export default function GraficosScreen() {
      card muito mais largo. Mesmo padrão do `tamanhoDonut` acima: a tela já
      sabe a largura disponível, então calcula e passa pronta. */
   const sidebarLargura = ehAmplo ? 232 : ehMedio ? 76 : 0;
-  const larguraConteudo = Math.min(largura - sidebarLargura, LARGURA_MAXIMA_CONTEUDO);
+  /* Na web larga a caixa do corpo segue a régua de 1200 das outras abas
+     (useReguas); fora dela, o teto de sempre (auditoria I1, 07/12/2026). */
+  const reguas = useReguas();
+  const larguraConteudo = Math.min(largura - sidebarLargura, reguas.ativa ? REGUA_WEB : LARGURA_MAXIMA_CONTEUDO);
   const larguraGrafico = larguraConteudo - screenRhythm.padding * 2 - spacing.lg * 2;
   const { hidden, toggle: togglePrivacy } = usePrivacy();
   const { isDemoMode } = useDemo();
@@ -309,10 +312,10 @@ export default function GraficosScreen() {
           </>
         }
       />
-      <FaixaOffline estilo={[colunaConteudo, { marginTop: spacing.sm }]} />
+      <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
 
       <ScrollView
-        contentContainerStyle={[styles.content, colunaConteudo, { paddingBottom: paddingConteudo }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: paddingConteudo }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {/* Em telas médias/amplas (web) as duas fileiras de filtro cabem numa

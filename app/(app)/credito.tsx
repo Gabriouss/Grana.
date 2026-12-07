@@ -36,7 +36,7 @@ import { confirmarExclusaoDeLancamento } from '@/lib/excluir-lancamento';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaConteudo, useBreakpoint, useReguas } from '@/lib/breakpoints';
+import { useBreakpoint, useReguas } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   addCreditCard,
@@ -1420,13 +1420,13 @@ export default function CreditoScreen() {
           </>
         }
       />
-      <FaixaOffline estilo={[colunaConteudo, { marginTop: spacing.sm }]} />
+      <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
 
       {/* A faixa acima diz "estou mostrando dado salvo"; esta diz outra coisa,
           mais grave: parte do dado NÃO existe no aparelho, e o total na tela é
           menor que o de verdade. Duas frases, porque são dois fatos. */}
       {!intervaloCategoria && parcelaIncerta && (
-        <View style={[styles.avisoIncompleto, colunaConteudo]} accessibilityRole="alert">
+        <View style={[styles.avisoIncompleto, reguas.conteudo]} accessibilityRole="alert">
           <Ionicons name="alert-circle-outline" size={16} color={theme.danger} aria-hidden />
           <Text style={styles.avisoIncompletoTexto}>
             Não achei a compra original de uma parcela desta fatura, então o total pode estar
@@ -1435,7 +1435,7 @@ export default function CreditoScreen() {
         </View>
       )}
       {!intervaloCategoria && faturaIncompleta && (
-        <View style={[styles.avisoIncompleto, colunaConteudo]} accessibilityRole="alert">
+        <View style={[styles.avisoIncompleto, reguas.conteudo]} accessibilityRole="alert">
           <Ionicons name="alert-circle-outline" size={16} color={theme.danger} aria-hidden />
           <Text style={styles.avisoIncompletoTexto}>
             Falta um mês que nunca foi aberto com internet, então o total pode estar menor que o
