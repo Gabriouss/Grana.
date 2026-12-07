@@ -20,6 +20,7 @@ export default function CreditSummaryCard({
   onPress,
   cartoesNaConta,
   pagamentos,
+  verbo = 'Toque',
 }: {
   cards: CreditCard[];
   transactions: Transaction[];
@@ -34,6 +35,8 @@ export default function CreditSummaryCard({
       filtrado pela carteira ativa; sem este número, uma carteira sem cartão
       afirmava "Nenhum cartão cadastrado ainda" a quem tem cartão em outra. */
   cartoesNaConta?: number;
+  /** Web larga passa "Clique": lá é mouse, não dedo. */
+  verbo?: 'Toque' | 'Clique';
 }) {
   /* Fatura não é mês civil: cada cartão pode fechar em um dia diferente, e a
      tela de Crédito abre na fatura ATUAL. Este resumo seguia o mês do
@@ -76,7 +79,7 @@ export default function CreditSummaryCard({
         <Text style={styles.emptyText}>
           {(cartoesNaConta ?? 0) > 0
             ? 'Nenhum cartão nesta carteira.'
-            : 'Nenhum cartão cadastrado ainda. Toque para adicionar.'}
+            : `Nenhum cartão cadastrado ainda. ${verbo} para adicionar.`}
         </Text>
       ) : (
         <>
