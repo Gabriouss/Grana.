@@ -93,6 +93,54 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-07 - M1 - Polimento e densidade dos blocos da web desktop (Início)
+
+Fontes: `ordem-densidade-blocos.md` (Gerente de Operações) e `recibo-densidade-blocos.md` (Front-end Grana), em `C:\Users\user\OpenBot\Shared\Transfers\13c01b27-4272-4893-bfbd-7411df519ea3\`. Recibo do Documentador: `recibo-documentador-densidade.md`, em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`.
+
+**Resultado:** 12 commits locais na `play-store`, de `a2e0acbc` a `1b06d937`: 5 de polimento (já conferidos pelo Gerente) e 7 de densidade. Árvore limpa. Sem push, sem build, sem Supabase, sem mudança na voz nem no nativo. Conferido agora: HEAD `1b06d937`, 150 commits à frente de `origin/play-store`, 0 atrás.
+
+1. **Pedido como chegou:** ordem sobre `1adf13b3`, com a fala do Gabriel: "Estou achando os blocos exageradamente grandes... Não está cabendo tudo na tela". Meta: grade da Início em 1440x900 com no máximo 1120 px, só na web larga. Adendos: Categorias rápidas em faixa de uma linha; Comprometimento futuro com no máximo 240 px; Últimos lançamentos com no máximo 265 px; eixo Y sem reticências; grade que se refaz quando blocos são desligados.
+2. **Sintoma e causa:**
+   - **Blocos grandes:** moldura de 16 px com gap de 12, rótulos de 16 px, filtros empilhados, rosca de 216 px com legenda embaixo e gap do card somando entre as linhas das listas.
+   - **Faixas desalinhadas:** com alturas de 1 px e `dense`, um bloco mais alto empurrava a faixa de baixo para outra coluna.
+   - **Grade quebrada com blocos desligados:** os pesos eram fixos e só fechavam 12 na ordem padrão. Sem Cofrinhos e Atalhos sobravam colunas, e o `sobrasParaEsticar` puxava um card até a altura da coluna vizinha.
+   - **Eixo Y cortado:** `adjustsFontSizeToFit` não funciona no react-native-web, e a coluna do eixo tinha 70 px para "R$ 9,3 mil" em 14 px.
+3. **Commits e arquivos:**
+   - `4b314ef1`: grade em faixas de 12 colunas; pesos `atalhos: 12`, `timeline: 4`, `lancamentos: 8`.
+   - `da5adb81`: props `compacto` em `SegmentedTabs`, `SafeToSpendCard`, `GoalsCarousel`, `CreditSummaryCard`, `FutureTimelineChart`, `FlowChart`, `CategoriasContexto`; filtro compacto em `lancamentos.tsx`.
+   - `084f4e45`: moldura 12/8, Categorias rápidas em faixa fina, filtros do Fluxo lado a lado (gráfico de 124), rosca de 152 com legenda vertical, listas em contêiner próprio.
+   - `de5cb379`: Comprometimento futuro e Últimos lançamentos enxutos (adendos 12 e 13).
+   - `86630654`: eixo Y sem reticências (`formatEixoCurto` em `components/LinhaFluxo.tsx`; adendo 14).
+   - `e4a3f940`: `inicio-livre-carregamento.cjs` conhece os estilos compactos (regressão de teste, ver item 5).
+   - `1b06d937`: `montarFaixas` em `components/WidgetGrid.tsx` monta as faixas só com os blocos ligados (adendo 15).
+   - Testes: `__tests__/reguas-e-grade-web.cjs` (combinações e faixas de 12), `__tests__/privacy-value-sem-texto-solto.cjs` (mock de breakpoints), `__tests__/inicio-livre-carregamento.cjs`.
+4. **Medidas (Chromium, prévia em `127.0.0.1:8081`, modo teste):**
+   - Altura da grade da Início: 962 px a 1440x900 (era 1736), 1025 px a 1280x800, 962 px a 1920x1000.
+   - Blocos inteiros na primeira dobra: 8 a 1440 e 6 a 1280 (faixas 1 e 2 inteiras).
+   - Categorias rápidas: 49 px, uma linha, 8 chips, sem corte. Comprometimento futuro 176 px e Últimos lançamentos 218 px.
+   - Rótulos truncados: 0. Blocos sobrepostos: 0. `React #418`, `console.error` e escritas bloqueadas: 0.
+   - Combinações a 1440x900 (altura da grade): todos ligados 962; Essencial 566; Metas & Limites 455; sem Cofrinhos e Atalhos 956; um bloco 162; três blocos 481. Em todas, cada faixa soma 12 e não há coluna vazia.
+5. **Descartado e por quê:**
+   - Grade de linhas de 1 px com `dense`: não forma faixas quando os vizinhos têm alturas diferentes.
+   - Esticar todo card até a base da faixa: trocado por limite de 40 px do conteúdo. Consequência: na faixa 4, Faturas (134 px) e Vence esta semana (103 px) ficam com bases desalinhadas ao lado de Orçamento (204 px).
+   - Limite de conteúdo em todo bloco largo: Categorias rápidas, que nasce com 12, ficava cortada. O limite vale só para bloco que cresceu além do próprio peso.
+   - Cofrinhos de 196 px: cortava "Reserva de emergência". Usado 256 px.
+   - Rosca de 144 px: usada 152 px, o teto permitido, porque os rótulos de porcentagem ficavam com 7 px.
+   - Últimos lançamentos em duas linhas por item (263 px): passou para uma linha (218 px).
+   - Eixo curto também no celular: descartado. O celular segue intacto; o formato curto vale para a web fora da largura de celular.
+   - Busca para encaixar blocos melhor: descartada. `montarFaixas` segue a ordem escolhida pela pessoa.
+6. **O que deu errado no caminho:**
+   - A rodada de polimento terminou sem recibo, e esta foi interrompida duas vezes por queda de conexão. Retomada do estado salvo; as edições estavam íntegras.
+   - `inicio-livre-carregamento.cjs` falhou em `084f4e45` ("estiloCard is not defined"), porque compila um bloco da Início com escopo próprio. Corrigido em `e4a3f940`.
+   - `privacy-value-sem-texto-solto.cjs` quebrou com o import de breakpoints em `LinhaFluxo`. Mock acrescentado antes do commit.
+   - A limpeza da pasta de capturas foi bloqueada pela proteção de caminho; os arquivos foram sobrescritos pela conferência final.
+7. **O que ficou sem verificação:**
+   - **Verificado no navegador:** as medidas da seção 4, contra a prévia em 8081.
+   - **Suítes sobre `1b06d937`, relatadas pelo Front-end com saída 0:** `tsc`, corpus 2112/2112, `reguas-e-grade-web`, `test:parser`, `test:voz`, `test:motion`, `test:blur` e as suítes direcionadas. O `test:ci` completo não foi rodado.
+   - **Não verificado:** larguras entre 768 e 1279 px; combinações em 1280 e 1920; setas da faixa de Categorias rápidas com muitas categorias extras; valores do eixo acima de R$ 1 milhão (só lido no código); arrastar para reordenar com a grade em faixas; Safari, Firefox, leitor de tela real, emulador e aparelho.
+   - **Prévia ativa:** `127.0.0.1:8081`, PID 18988, para validação visual do Gabriel. Encerrar depois.
+   - **Pendências:** bases desalinhadas na faixa de Orçamento, Faturas e Vence esta semana (204, 134 e 103 px); aprovação visual do Gabriel; M6b da voz, em rodada própria se ele quiser; porte para a `main` e push, decisão do Gabriel.
+
 # 2026-12-07 - M1 - Auditoria e ajustes pós-auditoria da web desktop (fases 2 e 3)
 
 Fontes: `auditoria-web-desktop.md` (Auditor Grana, somente leitura, `575a233e..646d5846`) e `recibo-pos-auditoria.md` (Front-end Grana). Ambos em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador-pos-auditoria.md`, na mesma pasta.
