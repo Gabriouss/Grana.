@@ -1317,7 +1317,7 @@ export default function InicioScreen() {
         }}
         collapsable={false}
       >
-        <SafeToSpendCard carregando={carregandoFontesLivre || carregandoSobra || sobraForaDaLista === 'conferindo'} indisponivel={!fontesLivreDisponiveis || erroSobra || sobraForaDaLista === 'ausente'} data={safeToSpend} sugestaoArquetipo={arquetipoSugerido} />
+        <SafeToSpendCard carregando={carregandoFontesLivre || carregandoSobra || sobraForaDaLista === 'conferindo'} indisponivel={!fontesLivreDisponiveis || erroSobra || sobraForaDaLista === 'ausente'} data={safeToSpend} sugestaoArquetipo={arquetipoSugerido} destaque={entradasNoCabecalho} />
       </View>
     ),
     cofrinhos: () => (
@@ -1483,10 +1483,10 @@ export default function InicioScreen() {
         <View style={styles.cardHeadRow}>
           <Text style={styles.cardLabel}>Orçamento do mês</Text>
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            <AppPressable onPress={() => setTemplatesModalOpen(true)}>
+            <AppPressable onPress={() => setTemplatesModalOpen(true)} hitSlop={entradasNoCabecalho ? 12 : undefined}>
               <Text style={styles.templateBudgetText}>Modelos</Text>
             </AppPressable>
-            <AppPressable onPress={() => openBudgetModal()}>
+            <AppPressable onPress={() => openBudgetModal()} hitSlop={entradasNoCabecalho ? 12 : undefined}>
               <Text style={styles.addBudgetText}>+ Definir</Text>
             </AppPressable>
           </View>
