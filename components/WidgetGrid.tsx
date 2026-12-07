@@ -219,25 +219,15 @@ export default function WidgetGrid({
 
 /** Colunas de cada bloco da Início numa régua de 12 (só web larga). Só 4, 8
     e 12: as divisões verticais de cima caem nas mesmas linhas das de baixo.
-    Comprometimento futuro e Últimos lançamentos ocupam a largura toda: com 8,
-    o terço da direita ficava vazio ao lado deles (Faturas e Vence esta semana
-    terminam bem antes), um vão de ~300 px medido a 1440. */
+    Densidade compacta (07/12/2026): Categorias rápidas vira faixa fina de
+    largura toda (12), e Comprometimento futuro (4) divide a última faixa com
+    Últimos lançamentos (8). Na ordem padrão cada faixa soma 12. */
 const PESOS: Record<string, number> = {
-  saldo: 4, cofrinhos: 8, atalhos: 4, fluxo: 8, categoria: 4, orcamento: 4,
-  credito: 4, boletos: 4, timeline: 12, lancamentos: 12,
+  saldo: 4, cofrinhos: 8, atalhos: 12, fluxo: 8, categoria: 4, orcamento: 4,
+  credito: 4, boletos: 4, timeline: 4, lancamentos: 8,
 };
 export function pesoNaGrade(chave: string): number {
   return PESOS[chave] ?? 4;
-}
-
-/** Altura usada antes da primeira medida (export estático e 1º quadro). */
-const ALTURA_ANTES_DA_MEDIDA = 240;
-
-/** Linhas de 1 px que um bloco ocupa: a altura real do conteúdo mais o
-    respiro até o bloco de baixo. O respiro fica FORA da medida, então a
-    medida não depende do tamanho da célula e não há laço de redimensionar. */
-export function linhasDaCelula(altura: number | null, respiro: number = screenRhythm.gap): number {
-  return Math.max(1, Math.ceil((altura ?? ALTURA_ANTES_DA_MEDIDA) + respiro));
 }
 
 export type CaixaNaGrade = { esquerda: number; direita: number; topo: number; base: number };
@@ -279,12 +269,17 @@ function alturaNatural(no: HTMLElement | null): number {
 }
 
 /**
- * A grade CSS da web larga. Uma passada só, síncrona, faz tudo sem laço:
+ * A grade CSS da web larga, em faixas (densidade compacta, 07/12/2026): cada
+ * linha da grade tem a altura do bloco mais alto dela, e os blocos da mesma
+ * faixa começam na mesma altura. Antes eram linhas de 1 px (alvenaria), e um
+ * bloco 16 px mais alto que o vizinho empurrava a faixa de baixo para outra
+ * coluna. Uma passada só, síncrona, faz tudo sem laço:
  * 1. tira o esticamento anterior das molduras;
- * 2. mede a altura natural de cada miolo (vira o `span` de linhas de 1 px);
- * 3. mede onde cada bloco caiu e estica a moldura até o vizinho de baixo.
- * Como o `span` sai da altura natural (passo 2) e não da esticada, esticar
- * não muda o lugar de ninguém. O ResizeObserver e o MutationObserver (sem
+ * 2. mede a altura natural de cada miolo (altura zero = oculto por flag);
+ * 3. mede onde cada bloco caiu e estica a moldura até o vizinho de baixo,
+ *    ou seja, até a base da faixa. Esticar a moldura não muda a altura da
+ *    faixa (o mais alto não estica), então não há laço.
+ * O ResizeObserver e o MutationObserver (sem
  * `attributes`, para ignorar hover e o próprio `minHeight`) rodam a passada
  * quando o conteúdo muda; depois de uma passada os tamanhos finais são os
  * mesmos, então o observador estabiliza sem disparar outra.
@@ -353,7 +348,7 @@ function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widg
               styles.celulaCss,
               altura === 0
                 ? ({ display: 'none' } as any)
-                : ({ gridColumn: `span ${pesoNaGrade(w.chave)}`, gridRowEnd: `span ${linhasDaCelula(altura ?? null)}` } as any),
+                : ({ gridColumn: `span ${pesoNaGrade(w.chave)}` } as any),
             ]}
           >
             <View>{envolver(w)}</View>
@@ -405,10 +400,9 @@ const styles = StyleSheet.create({
   gradeCss: {
     display: 'grid',
     gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-    gridAutoRows: '1px',
     gridAutoFlow: 'dense',
     columnGap: screenRhythm.gap,
-    rowGap: 0,
+    rowGap: screenRhythm.gap,
     alignItems: 'start',
   } as any,
   celulaCss: { width: '100%', minWidth: 0 },
