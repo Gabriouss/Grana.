@@ -85,6 +85,7 @@ node __tests__/desafios-calendario.cjs
 node __tests__/desafios-padrao-gastos.cjs
 node __tests__/desafios-mes-completo.cjs
 node __tests__/desafios-vocabulario.cjs
+node __tests__/seletor-mes-compacto.cjs
 node __tests__/categorias-consumo.cjs
 node __tests__/categorias-cliente.cjs
 node __tests__/categorias-contexto-copy.cjs

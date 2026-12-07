@@ -1,0 +1,282 @@
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { theme, radius, spacing, fonts, type, sombras, touchTarget } from '@/lib/theme';
+import { formatMonthYear } from '@/lib/format';
+import { useModalAccessibility } from '@/lib/modal-accessibility';
+import AppPressable from './AppPressable';
+import AppModal from './AppModal';
+
+const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const LARGURA_PAINEL = 336;
+
+/** Chave `AAAA-MM` (mês de 1 a 12) dos meses que têm lançamento. */
+export function chaveDoMes(ano: number, mes: number): string {
+  return `${ano}-${String(mes + 1).padStart(2, '0')}`;
+}
+
+/** Próximo índice de foco na grade 3x4 para uma seta; atravessa o ano. */
+export function moverNaGrade(ano: number, mes: number, tecla: string): { ano: number; mes: number } | null {
+  const passo = tecla === 'ArrowLeft' ? -1 : tecla === 'ArrowRight' ? 1 : tecla === 'ArrowUp' ? -3 : tecla === 'ArrowDown' ? 3 : 0;
+  if (!passo) return null;
+  const total = ano * 12 + mes + passo;
+  return { ano: Math.floor(total / 12), mes: ((total % 12) + 12) % 12 };
+}
+
+export type SeletorMesCompactoProps = {
+  year: number;
+  month: number;
+  onChange: (year: number, month: number) => void;
+  anoAtual: number;
+  mesAtual: number;
+  rotulo: string;
+  mode: 'month' | 'invoice';
+  anteriorDesabilitado: boolean;
+  proximoDesabilitado: boolean;
+  mesesComLancamento?: ReadonlySet<string>;
+};
+
+/**
+ * Seletor de mês da web larga (fase 3, 07/12/2026, Opção 1 aprovada pelo
+ * Gabriel). Um botão compacto "Dezembro 2026 ▾" no lugar da barra larga com
+ * setas; o clique abre, colada ao botão, a grade dos 12 meses com troca de
+ * ano e "Ir para o mês atual". Teclado: setas andam na grade (e atravessam o
+ * ano), Enter escolhe, Escape fecha e o foco volta ao botão. Celular segue com
+ * o `MonthSelector` de setas.
+ */
+export default function SeletorMesCompacto({
+  year, month, onChange, anoAtual, mesAtual, rotulo, mode,
+  anteriorDesabilitado, proximoDesabilitado, mesesComLancamento,
+}: SeletorMesCompactoProps) {
+  const [aberto, setAberto] = useState(false);
+  const [anoVisivel, setAnoVisivel] = useState(year);
+  const [focoMes, setFocoMes] = useState<number | null>(null);
+  const [ancora, setAncora] = useState<{ top: number; left: number } | null>(null);
+  const botaoRef = useRef<View>(null);
+  const painelRef = useRef<View>(null);
+  const { width } = useWindowDimensions();
+  const fechar = () => setAberto(false);
+  useModalAccessibility(painelRef, aberto, fechar);
+
+  const selecionado = year * 12 + month;
+  const desabilitado = (ano: number, mes: number) => {
+    const alvo = ano * 12 + mes;
+    return (anteriorDesabilitado && alvo < selecionado) || (proximoDesabilitado && alvo > selecionado);
+  };
+
+  function abrir() {
+    setAnoVisivel(year);
+    setFocoMes(month);
+    const no = botaoRef.current;
+    if (!no) return setAberto(true);
+    no.measureInWindow((x, y, _w, h) => {
+      setAncora({ top: y + h + spacing.sm, left: Math.max(spacing.md, Math.min(x, width - LARGURA_PAINEL - spacing.md)) });
+      setAberto(true);
+    });
+  }
+
+  function escolher(ano: number, mes: number) {
+    if (desabilitado(ano, mes)) return;
+    setAberto(false);
+    if (ano !== year || mes !== month) onChange(ano, mes);
+  }
+
+  /* O hook de acessibilidade põe o foco no primeiro controle do painel; aqui
+     ele vai para o mês escolhido (ou para onde as setas levaram). */
+  useEffect(() => {
+    if (!aberto || focoMes === null || typeof document === 'undefined') return;
+    const t = setTimeout(() => {
+      const painel = painelRef.current as unknown as HTMLElement | null;
+      painel?.querySelector<HTMLElement>(`[data-mes="${focoMes}"]`)?.focus({ preventScroll: true });
+    }, 30);
+    return () => clearTimeout(t);
+  }, [aberto, focoMes, anoVisivel]);
+
+  useEffect(() => {
+    if (!aberto || typeof document === 'undefined') return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement | null;
+      const mesDoAlvo = alvo?.getAttribute?.('data-mes');
+      if (mesDoAlvo == null) return;
+      const mes = Number(mesDoAlvo);
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        escolher(anoVisivel, mes);
+        return;
+      }
+      const destino = moverNaGrade(anoVisivel, mes, e.key);
+      if (!destino) return;
+      e.preventDefault();
+      setAnoVisivel(destino.ano);
+      setFocoMes(destino.mes);
+    };
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  });
+
+  const irParaAtual = mode === 'invoice' ? 'Ir para a fatura atual' : 'Ir para o mês atual';
+
+  return (
+    <>
+      <View ref={botaoRef} collapsable={false} style={styles.ancoraBotao}>
+        <AppPressable
+          onPress={() => (aberto ? fechar() : abrir())}
+          accessibilityRole="button"
+          accessibilityLabel={`${rotulo}. Escolher ${mode === 'invoice' ? 'fatura' : 'mês'}`}
+          accessibilityState={{ expanded: aberto }}
+          scaleOnPress={false}
+          style={({ hovered }) => [styles.botao, hovered && styles.botaoHover]}
+        >
+          <Text style={styles.botaoTexto}>{rotulo}</Text>
+          <Ionicons name={aberto ? 'chevron-up' : 'chevron-down'} size={14} color={theme.inkFaint} />
+        </AppPressable>
+      </View>
+      {aberto && (
+        <AppModal visible transparent animationType="none" onRequestClose={fechar}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={fechar} accessible={false}>
+            <Pressable
+              ref={painelRef}
+              onPress={() => {}}
+              style={[styles.painel, ancora ?? styles.painelSemAncora]}
+              accessibilityViewIsModal
+              accessibilityLabel={mode === 'invoice' ? 'Escolher fatura' : 'Escolher mês'}
+              role="dialog"
+              focusable
+            >
+              <View style={styles.anoLinha}>
+                <AppPressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Ano anterior"
+                  scaleOnPress={false}
+                  style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
+                  onPress={() => setAnoVisivel((a) => a - 1)}
+                >
+                  <Ionicons name="chevron-back" size={18} color={theme.inkSoft} />
+                </AppPressable>
+                <Text style={styles.anoTexto} accessibilityRole="header">{anoVisivel}</Text>
+                <AppPressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Próximo ano"
+                  scaleOnPress={false}
+                  style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
+                  onPress={() => setAnoVisivel((a) => a + 1)}
+                >
+                  <Ionicons name="chevron-forward" size={18} color={theme.inkSoft} />
+                </AppPressable>
+              </View>
+
+              <View style={styles.grade}>
+                {MESES_CURTOS.map((curto, mes) => {
+                  const ehSelecionado = anoVisivel === year && mes === month;
+                  const ehAtual = anoVisivel === anoAtual && mes === mesAtual;
+                  const temDado = mesesComLancamento?.has(chaveDoMes(anoVisivel, mes)) ?? false;
+                  const off = desabilitado(anoVisivel, mes);
+                  return (
+                    <AppPressable
+                      key={curto}
+                      {...({ dataSet: { mes: String(mes) } } as object)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${formatMonthYear(anoVisivel, mes)}${ehAtual ? ', atual' : ''}${temDado ? ', com lançamentos' : ''}`}
+                      accessibilityState={{ selected: ehSelecionado, disabled: off }}
+                      disabled={off}
+                      scaleOnPress={false}
+                      style={({ hovered }) => [
+                        styles.mes,
+                        hovered && !ehSelecionado && !off && styles.hover,
+                        ehAtual && !ehSelecionado && styles.mesAtual,
+                        ehSelecionado && styles.mesSelecionado,
+                        off && styles.mesDesligado,
+                      ]}
+                      onPress={() => escolher(anoVisivel, mes)}
+                    >
+                      <Text style={[styles.mesTexto, ehSelecionado && styles.mesTextoSelecionado]}>{curto}</Text>
+                      {temDado && <View style={[styles.ponto, styles.pontoNaGrade, ehSelecionado && styles.pontoSelecionado]} />}
+                    </AppPressable>
+                  );
+                })}
+              </View>
+
+              <View style={styles.rodape}>
+                {mesesComLancamento ? (
+                  <View style={styles.legenda}>
+                    <View style={styles.ponto} />
+                    <Text style={styles.legendaTexto}>tem lançamentos</Text>
+                  </View>
+                ) : <View />}
+                <AppPressable
+                  accessibilityRole="button"
+                  scaleOnPress={false}
+                  style={({ hovered }) => [styles.irAtual, hovered && styles.hover]}
+                  onPress={() => escolher(anoAtual, mesAtual)}
+                >
+                  <Text style={styles.irAtualTexto}>{irParaAtual}</Text>
+                </AppPressable>
+              </View>
+            </Pressable>
+          </Pressable>
+        </AppModal>
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  ancoraBotao: { alignSelf: 'flex-start', marginBottom: spacing.md },
+  botao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: touchTarget,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: theme.paperSelected,
+  },
+  botaoHover: { backgroundColor: theme.hover },
+  botaoTexto: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
+  painel: {
+    position: 'absolute',
+    width: LARGURA_PAINEL,
+    backgroundColor: theme.paperRaised,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: theme.rule,
+    padding: spacing.md,
+    ...({ boxShadow: sombras.menu } as object),
+  },
+  painelSemAncora: { top: 120, left: 260 },
+  anoLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
+  anoSeta: { width: touchTarget, height: touchTarget, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  anoTexto: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.regular },
+  hover: { backgroundColor: theme.hover },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  mes: {
+    width: (LARGURA_PAINEL - spacing.md * 2 - 2 - 12) / 3,
+    height: touchTarget,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  mesAtual: { borderColor: theme.ruleStrong },
+  mesSelecionado: { backgroundColor: theme.accent2 },
+  mesDesligado: { opacity: 0.35 },
+  mesTexto: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.regular },
+  mesTextoSelecionado: { color: theme.paper },
+  ponto: { width: 4, height: 4, borderRadius: 2, backgroundColor: theme.accent },
+  pontoNaGrade: { position: 'absolute', bottom: 6 },
+  pontoSelecionado: { backgroundColor: theme.paper },
+  rodape: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: theme.rule,
+  },
+  legenda: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendaTexto: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
+  irAtual: { minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.sm },
+  irAtualTexto: { color: theme.accent2, fontSize: type.legenda, fontFamily: fonts.regular },
+});

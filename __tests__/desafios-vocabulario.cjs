@@ -78,6 +78,7 @@ function load(file) {
       if (mocks[id]) return mocks[id];
       if (id.includes('AppPressable')) return { __esModule: true, default: 'AppPressable' };
       if (id.includes('PrivacyValue')) return { __esModule: true, default: 'PrivacyValue' };
+      if (id.includes('SeletorMesCompacto')) return { __esModule: true, default: 'SeletorMesCompacto' };
       if (id.includes('FaixaOffline')) return { __esModule: true, default: 'FaixaOffline', useRecarregarAoChegarDadoNovo: () => {} };
       if (/HojeNoSeuMes|DesafiosCalendario|DesafiosPadraoGastos|MonthSelector/.test(id)) return load('components/' + id.split('/').at(-1) + '.tsx');
       if (id.startsWith('@/components/')) return { __esModule: true, default: id.split('/').at(-1) };
