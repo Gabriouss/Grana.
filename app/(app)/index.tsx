@@ -133,6 +133,9 @@ type ChartView = 'in' | 'out' | 'both';
 
 /** Abaixo desta largura (dp/px) os atalhos da grade 2x2 usam recuo e rótulo menores. */
 const ATALHOS_COMPACTOS_ATE = 430;
+/* Topo da alça de arraste na web larga compacta (ajustado medindo). */
+const ALCA_TOPO_COMPACTO = 9;
+const ALCA_TOPO_FAIXA = 12;
 
 export default function InicioScreen() {
   const { ligado } = useFlags();
@@ -148,6 +151,11 @@ export default function InicioScreen() {
      (polimento de 07/12/2026); antes Cofrinhos, Categorias rápidas, Vence
      esta semana e Últimos lançamentos eram rótulo solto, sem moldura. */
   const blocosEmCard = entradasNoCabecalho;
+  /* Densidade compacta da web larga (07/12/2026, "blocos exageradamente
+     grandes"): moldura, rótulo e valor do cabeçalho menores só lá. */
+  const estiloCard = blocosEmCard ? [styles.card, styles.cardCompacto] : styles.card;
+  const estiloRotulo = blocosEmCard ? [styles.cardLabel, styles.cardLabelCompacto] : styles.cardLabel;
+  const estiloValorCab = blocosEmCard ? [styles.flowValue, styles.flowValueCompacto] : styles.flowValue;
   /* Corpo na régua de 1200 da web larga; fora dela, o teto de sempre (auditoria I1). */
   const reguas = useReguas();
   const { paddingConteudoComFab } = useTabBarInset();
@@ -691,6 +699,10 @@ export default function InicioScreen() {
 
   const quickChipsScrollRef = useRef<ScrollView>(null);
   const quickChipsScrollX = useRef(0);
+  /* Faixa de Categorias rápidas na web larga: setas só com overflow real. */
+  const [larguraFaixaChips, setLarguraFaixaChips] = useState(0);
+  const [larguraChips, setLarguraChips] = useState(0);
+  const faixaChipsTransborda = larguraFaixaChips > 0 && larguraChips > larguraFaixaChips + 2;
   function scrollQuickChips(dir: 1 | -1) {
     const delta = 220 * dir;
     quickChipsScrollRef.current?.scrollTo({ x: Math.max(0, quickChipsScrollX.current + delta), animated: true });
@@ -1349,27 +1361,58 @@ export default function InicioScreen() {
         />
       );
       /* Desligado, o carrossel some; sem esta guarda sobraria um card vazio. */
-      return blocosEmCard && ligado('cofrinhos') ? <View style={styles.card}>{carrossel}</View> : carrossel;
+      return blocosEmCard && ligado('cofrinhos') ? <View style={estiloCard}>{carrossel}</View> : carrossel;
     },
     atalhos: () => blocosEmCard ? (
-      /* Web larga: no card padrão, com os chips quebrando linha. Cabem todos,
-         então as setas de rolagem saem (não há o que rolar). */
-      <View style={styles.card}>
-        <View style={styles.cardHeadRow}>
-          <Text style={styles.cardLabel}>Categorias rápidas</Text>
-        </View>
-        <View style={styles.quickChipsWrap}>
+      /* Web larga: faixa fina de 12 colunas em uma linha (escolha do Gabriel,
+         07/12/2026). As 8 categorias padrão cabem inteiras; quem cadastrar
+         muitas extras ganha rolagem com setas, que só aparecem com overflow. */
+      <View style={[styles.card, styles.faixaChips]}>
+        <Text style={[styles.cardLabel, styles.cardLabelCompacto, styles.faixaChipsRotulo]}>Categorias rápidas</Text>
+        <ScrollView
+          ref={quickChipsScrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.faixaChipsTrilho}
+          onLayout={(e) => setLarguraFaixaChips(e.nativeEvent.layout.width)}
+          onContentSizeChange={(w) => setLarguraChips(w)}
+          onScroll={(e) => { quickChipsScrollX.current = e.nativeEvent.contentOffset.x; }}
+          scrollEventThrottle={16}
+          contentContainerStyle={styles.faixaChipsLinha}
+        >
           {quickCategories.map((c) => (
             <AppPressable
               key={c.name}
-              style={({ hovered }) => [styles.quickChip, styles.quickChipEmCard, hovered && styles.quickChipHover]}
+              style={({ hovered }) => [styles.quickChip, styles.quickChipFaixa, hovered && styles.quickChipHover]}
               onPress={() => openTxModal('out', c.name)}
             >
-              <View style={[styles.dot, { backgroundColor: c.color }]} />
-              <Text style={styles.quickChipText}>{c.name}</Text>
+              <View style={[styles.dot, styles.dotFaixa, { backgroundColor: c.color }]} />
+              <Text style={styles.quickChipTextFaixa}>{c.name}</Text>
             </AppPressable>
           ))}
-        </View>
+        </ScrollView>
+        {faixaChipsTransborda && (
+          <View style={{ flexDirection: 'row', gap: spacing.fio }}>
+            <AppPressable
+              style={({ hovered }) => [styles.carouselArrow, styles.carouselArrowFaixa, hovered && styles.carouselArrowHover]}
+              onPress={() => scrollQuickChips(-1)}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Categorias anteriores"
+            >
+              <Ionicons name="chevron-back" size={14} color={theme.inkSoft} />
+            </AppPressable>
+            <AppPressable
+              style={({ hovered }) => [styles.carouselArrow, styles.carouselArrowFaixa, hovered && styles.carouselArrowHover]}
+              onPress={() => scrollQuickChips(1)}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Próximas categorias"
+            >
+              <Ionicons name="chevron-forward" size={14} color={theme.inkSoft} />
+            </AppPressable>
+          </View>
+        )}
       </View>
     ) : (
       <>
@@ -1423,16 +1466,18 @@ export default function InicioScreen() {
       </>
     ),
     fluxo: () => (
-      <View style={styles.card}>
+      <View style={estiloCard}>
         <View style={styles.cardHeadRow}>
-          <Text style={styles.cardLabel}>Fluxo financeiro</Text>
+          <Text style={estiloRotulo}>Fluxo financeiro</Text>
           <PrivacyValue>
-            <Text style={[styles.flowValue, { color: flowSummary.color }]}>{flowSummary.text}</Text>
+            <Text style={[estiloValorCab, { color: flowSummary.color }]}>{flowSummary.text}</Text>
           </PrivacyValue>
         </View>
 
-        <View style={{ gap: spacing.sm }}>
+        <View style={blocosEmCard ? styles.filtrosLadoALado : { gap: spacing.sm }}>
           <SegmentedTabs
+            compacto={blocosEmCard}
+            style={blocosEmCard ? { flex: 1 } : undefined}
             options={[
               { key: 'month', label: 'Mês' },
               { key: '7days', label: '7 Dias' },
@@ -1443,6 +1488,8 @@ export default function InicioScreen() {
           />
 
           <SegmentedTabs
+            compacto={blocosEmCard}
+            style={blocosEmCard ? { flex: 1 } : undefined}
             options={[
               { key: 'in', label: 'Entradas' },
               { key: 'out', label: 'Saídas' },
@@ -1464,27 +1511,58 @@ export default function InicioScreen() {
           period={chartPeriod}
           year={selectedYear}
           month={selectedMonth}
+          altura={blocosEmCard ? 124 : undefined}
         />
       </View>
     ),
     categoria: () => (
       <View
-        style={styles.card}
+        style={estiloCard}
         ref={(n) => {
           tourRefs.current.graficos = n;
         }}
         collapsable={false}
       >
         <View style={styles.cardHeadRow}>
-          <Text style={styles.cardLabel}>Gastos por categoria</Text>
+          <Text style={estiloRotulo}>Gastos por categoria</Text>
           <PrivacyValue>
-            <Text style={[styles.flowValue, { color: theme.down }]}>{categorias.resultado ? `− R$ ${formatMoney(fatiasCategorias.reduce((s, c) => s + c.value, 0))}` : 'Indisponível agora'}</Text>
+            <Text style={[estiloValorCab, { color: theme.down }]}>{categorias.resultado ? `− R$ ${formatMoney(fatiasCategorias.reduce((s, c) => s + c.value, 0))}` : 'Indisponível agora'}</Text>
           </PrivacyValue>
         </View>
 
-        <CategoriasContexto visao={visaoCategoria} onChange={mudarVisaoCategoria} resultado={categorias.resultado} erro={categorias.erro} carregar={categorias.carregar} />
+        <CategoriasContexto compacto={blocosEmCard} visao={visaoCategoria} onChange={mudarVisaoCategoria} resultado={categorias.resultado} erro={categorias.erro} carregar={categorias.carregar} />
         {!categorias.resultado ? null : pieData.length === 0 ? (
           <Text style={styles.emptyText}>{semViuva(visaoCategoria === 'tudo' ? 'Nenhum gasto registrado ainda.' : 'Nenhum gasto nesta visão.')}</Text>
+        ) : blocosEmCard ? (
+          /* Web larga: rosca ao lado de uma legenda vertical, no lugar da
+             rosca grande com chips embaixo (o bloco tinha 553 px). */
+          <View style={styles.pieLadoALado}>
+            <Animated.View
+              style={{
+                opacity: pieAnim,
+                transform: [{ scale: pieAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
+              }}
+            >
+              <PieChart data={pieData} size={152} />
+            </Animated.View>
+            <View style={styles.legendaVertical}>
+              {pieData.map((seg) => {
+                const categoria = categoriaDaFatia(seg, fatiasCategorias);
+                const conteudo = <>
+                  <View style={styles.legendaVerticalNome}>
+                    <View style={[styles.dot, styles.dotFaixa, { backgroundColor: seg.color }]} />
+                    <Text style={styles.legendaVerticalTexto} numberOfLines={1}>{seg.name}</Text>
+                  </View>
+                  <Text style={styles.legendaVerticalPct}>{percentualDaFatia(seg.value, totalPie)}%</Text>
+                </>;
+                return categoria ? (
+                  <AppPressable key={seg.name} style={({ hovered }) => [styles.legendaVerticalLinha, hovered && styles.budgetRowHover]} onPress={() => abrirCategoria(categoria)} accessibilityRole="button">{conteudo}</AppPressable>
+                ) : (
+                  <View key={seg.name} style={styles.legendaVerticalLinha}>{conteudo}</View>
+                );
+              })}
+            </View>
+          </View>
         ) : (
           <>
             <Animated.View
@@ -1518,22 +1596,22 @@ export default function InicioScreen() {
       </View>
     ),
     orcamento: () => (
-      <View style={styles.card}>
+      <View style={estiloCard}>
         <View style={styles.cardHeadRow}>
-          <Text style={styles.cardLabel}>Orçamento do mês</Text>
+          <Text style={estiloRotulo}>Orçamento do mês</Text>
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
             <AppPressable onPress={() => setTemplatesModalOpen(true)} hitSlop={entradasNoCabecalho ? 12 : undefined}>
-              <Text style={styles.templateBudgetText}>Modelos</Text>
+              <Text style={[styles.templateBudgetText, blocosEmCard && styles.textoLegendaLight]}>Modelos</Text>
             </AppPressable>
             <AppPressable onPress={() => openBudgetModal()} hitSlop={entradasNoCabecalho ? 12 : undefined}>
-              <Text style={styles.addBudgetText}>+ Definir</Text>
+              <Text style={[styles.addBudgetText, blocosEmCard && styles.textoLegendaLight]}>+ Definir</Text>
             </AppPressable>
           </View>
         </View>
         {budgets.length === 0 ? (
           <Text style={styles.emptyText}>{`Nenhum orçamento definido. ${entradasNoCabecalho ? 'Clique' : 'Toque'} em "+ Definir" ou escolha "Modelos".`}</Text>
         ) : (
-          categorias.resultado ? budgets.map((b) => {
+          categorias.resultado ? <View style={blocosEmCard ? styles.budgetListaCompacta : styles.budgetLista}>{budgets.map((b) => {
             const { gasto: spent, percentual: pct, excedido: over } = linhaDoTeto(
               categorias.resultado?.consumo.porCategoria.find(c => c.category === b.category), Number(b.amount)
             );
@@ -1542,31 +1620,31 @@ export default function InicioScreen() {
             return (
               <AppPressable
                 key={b.category}
-                style={({ hovered }) => [styles.budgetRow, hovered && styles.budgetRowHover]}
+                style={({ hovered }) => [styles.budgetRow, blocosEmCard && styles.budgetRowCompacta, hovered && styles.budgetRowHover]}
                 onPress={() => openBudgetModal(b)}
               >
                 <View style={styles.budgetTopLine}>
                   <View style={styles.categoryLeft}>
                     <View style={[styles.dot, { backgroundColor: b.color }]} />
-                    <Text style={styles.categoryName}>{b.category}</Text>
+                    <Text style={[styles.categoryName, blocosEmCard && styles.textoMicroRegular]}>{b.category}</Text>
                   </View>
                   <View style={styles.budgetAmountRow}>
                     <PrivacyValue>
-                      <Text style={[styles.categoryAmount, over && { color: theme.ink }]}>{spentFormatted}</Text>
+                      <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{spentFormatted}</Text>
                     </PrivacyValue>
-                    <Text style={[styles.categoryAmount, over && { color: theme.ink }]}> de </Text>
+                    <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}> de </Text>
                     <PrivacyValue>
-                      <Text style={[styles.categoryAmount, over && { color: theme.ink }]}>{limitFormatted}</Text>
+                      <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{limitFormatted}</Text>
                     </PrivacyValue>
-                    {over && <Text style={[styles.categoryAmount, { color: theme.ink }]}> · excedido</Text>}
+                    {over && <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.ink }]}> · excedido</Text>}
                   </View>
                 </View>
-                <View style={styles.budgetTrack}>
+                <View style={[styles.budgetTrack, blocosEmCard && styles.budgetTrackCompacta]}>
                   <View style={[styles.budgetFill, { width: `${pct}%`, backgroundColor: over ? theme.danger : b.color }]} />
                 </View>
               </AppPressable>
             );
-          }) : <Text style={styles.emptyText}>Tetos indisponíveis agora.</Text>
+          })}</View> : <Text style={styles.emptyText}>Tetos indisponíveis agora.</Text>
         )}
       </View>
     ),
@@ -1581,6 +1659,7 @@ export default function InicioScreen() {
           cards={activeWalletId === 'total' ? creditCards : creditCards.filter((c) => c.wallet_id === activeWalletId)}
           cartoesNaConta={creditCards.length}
           verbo={entradasNoCabecalho ? 'Clique' : 'Toque'}
+          compacto={blocosEmCard}
           /* Crédito segue a carteira do CARTÃO (P11), não o wallet_id gravado
              no lançamento: mesmo filtro da tela de Crédito. */
           transactions={lancamentosDaCarteira(transactions, creditCards, activeWalletId, carteiraPrincipalId)}
@@ -1592,10 +1671,10 @@ export default function InicioScreen() {
       </View>
     ),
     boletos: () => (
-      <View style={blocosEmCard ? styles.card : { gap: spacing.sm }}>
+      <View style={blocosEmCard ? estiloCard : { gap: spacing.sm }}>
         {blocosEmCard ? (
           <View style={styles.cardHeadRow}>
-            <Text style={styles.cardLabel}>Vence esta semana</Text>
+            <Text style={estiloRotulo}>Vence esta semana</Text>
           </View>
         ) : (
           <Text style={styles.sectionLabel}>Vence esta semana</Text>
@@ -1605,31 +1684,31 @@ export default function InicioScreen() {
         ) : (
           /* No card, o divisor fica só ENTRE itens: o último não ganha linha
              solta encostada na borda de baixo. */
-          dueThisWeek.map((b, i, lista) => (
-            <View key={b.id} style={[styles.dueRow, blocosEmCard && i === lista.length - 1 && styles.semDivisor]}>
+          <View style={blocosEmCard ? undefined : styles.listaPadrao}>{dueThisWeek.map((b, i, lista) => (
+            <View key={b.id} style={[styles.dueRow, blocosEmCard && styles.dueRowCompacta, blocosEmCard && i === lista.length - 1 && styles.semDivisor]}>
               <View style={{ flexShrink: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={styles.dueName}>{b.description}</Text>
+                  <Text style={[styles.dueName, blocosEmCard && styles.textoLegenda]}>{b.description}</Text>
                   {b.recurring && (
                     <Ionicons name="repeat-outline" size={11} color={theme.inkFaint} style={{ marginLeft: spacing.xs }} />
                   )}
                 </View>
-                <Text style={styles.dueDate}>{boletoAtrasado(b, new Date()) ? 'venceu' : 'vence'} {formatDateLabel(b.due_date)}</Text>
+                <Text style={[styles.dueDate, blocosEmCard && styles.textoMicro]}>{boletoAtrasado(b, new Date()) ? 'venceu' : 'vence'} {formatDateLabel(b.due_date)}</Text>
               </View>
               <PrivacyValue>
-                <Text style={styles.dueAmount}>{`R$ ${formatMoney(Number(b.amount))}`}</Text>
+                <Text style={[styles.dueAmount, blocosEmCard && styles.textoLegendaValor]}>{`R$ ${formatMoney(Number(b.amount))}`}</Text>
               </PrivacyValue>
             </View>
-          ))
+          ))}</View>
         )}
       </View>
     ),
     timeline: () => (
-      <View style={styles.card}>
+      <View style={estiloCard}>
         <View style={styles.cardHeadRow}>
-          <Text style={styles.cardLabel}>Comprometimento futuro</Text>
+          <Text style={estiloRotulo}>Comprometimento futuro</Text>
         </View>
-        <View style={{ minHeight: 168, justifyContent: 'center' }}>
+        <View style={blocosEmCard ? undefined : { minHeight: 168, justifyContent: 'center' }}>
           {invoicePayments === null ? (
             <Text style={styles.emptyText} accessibilityRole={carregandoFontesLivre ? undefined : 'alert'}>
               {carregandoFontesLivre ? 'Conferindo os pagamentos de fatura…' : 'Não consegui confirmar os pagamentos de fatura. Puxe a tela para tentar de novo.'}
@@ -1637,26 +1716,26 @@ export default function InicioScreen() {
           ) : comprometimentoFuturo.some((mes) => mes.incompleto) ? (
             <Text style={styles.emptyText}>Não consegui confirmar o ciclo de algumas parcelas. Puxe a tela para tentar de novo.</Text>
           ) : (
-            <FutureTimelineChart meses={comprometimentoFuturo} />
+            <FutureTimelineChart meses={comprometimentoFuturo} compacto={blocosEmCard} />
           )}
         </View>
       </View>
     ),
     lancamentos: () => (
-      <View style={blocosEmCard ? styles.card : { gap: spacing.sm }}>
+      <View style={blocosEmCard ? estiloCard : { gap: spacing.sm }}>
         <View style={styles.cardHeadRow}>
-          <Text style={blocosEmCard ? styles.cardLabel : styles.sectionLabel}>Últimos lançamentos</Text>
+          <Text style={blocosEmCard ? estiloRotulo : styles.sectionLabel}>Últimos lançamentos</Text>
           <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8}>
-            <Text style={styles.seeAllText}>Ver todos</Text>
+            <Text style={[styles.seeAllText, blocosEmCard && styles.textoLegendaLight]}>Ver todos</Text>
           </AppPressable>
         </View>
         {walletCashTransactions.length === 0 ? (
           <Text style={styles.emptyText}>Nenhum lançamento ainda.</Text>
         ) : (
-          walletCashTransactions.slice(0, 5).map((t, i, lista) => (
+          <View style={blocosEmCard ? undefined : styles.listaPadrao}>{walletCashTransactions.slice(0, 5).map((t, i, lista) => (
             <AppPressable
               key={t.id}
-              style={({ hovered }) => [styles.recentRow, blocosEmCard && i === lista.length - 1 && styles.semDivisor, hovered && styles.recentRowHover]}
+              style={({ hovered }) => [styles.recentRow, blocosEmCard && styles.recentRowCompacta, blocosEmCard && i === lista.length - 1 && styles.semDivisor, hovered && styles.recentRowHover]}
               /* Ver o comentário equivalente em lancamentos.tsx: o toque longo
                  sozinho deixava editar e excluir fora do alcance de leitor de
                  tela e de teclado. */
@@ -1670,11 +1749,11 @@ export default function InicioScreen() {
               }}
               accessibilityHint="Abre as opções de editar e excluir este lançamento."
             >
-              <View style={[styles.recentIcon, { backgroundColor: t.color + '25' }]}>
-                <Text style={styles.recentIconText}>{t.category.slice(0, 2).toUpperCase()}</Text>
+              <View style={[styles.recentIcon, blocosEmCard && styles.recentIconCompacto, { backgroundColor: t.color + '25' }]}>
+                <Text style={[styles.recentIconText, blocosEmCard && styles.textoMicroRegular]}>{t.category.slice(0, 2).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.recentRowTitle} numberOfLines={1}>
+                <Text style={[styles.recentRowTitle, blocosEmCard && styles.recentRowTitleCompacto]} numberOfLines={1}>
                   {t.description && t.description.trim() ? t.description : t.category}
                 </Text>
                 {/* Nome da categoria em cor de tinta, não na cor da categoria.
@@ -1683,23 +1762,23 @@ export default function InicioScreen() {
                     WCAG AA, e reprovava em sete das nove categorias. Quem
                     carrega a identidade da categoria na linha é o avatar
                     colorido à esquerda, que não depende de leitura. */}
-                <Text style={styles.recentRowSub}>
+                <Text style={[styles.recentRowSub, blocosEmCard && styles.recentRowSubCompacto]}>
                   {t.category} · {formatDateLabel(t.occurred_on)}
                   {t.id.startsWith('local-') ? ' · aguardando envio' : ''}
                 </Text>
               </View>
               <View style={styles.recentAmountRow}>
-                <Text style={[styles.recentRowAmount, { color: t.type === 'in' ? theme.up : theme.down }]}>
+                <Text style={[styles.recentRowAmount, blocosEmCard && styles.textoLegendaValor, { color: t.type === 'in' ? theme.up : theme.down }]}>
                   {t.type === 'in' ? '+ ' : '− '}
                 </Text>
                 <PrivacyValue>
-                  <Text style={[styles.recentRowAmount, { color: t.type === 'in' ? theme.up : theme.down }]}>
+                  <Text style={[styles.recentRowAmount, blocosEmCard && styles.textoLegendaValor, { color: t.type === 'in' ? theme.up : theme.down }]}>
                     {`R$ ${formatMoney(Number(t.amount))}`}
                   </Text>
                 </PrivacyValue>
               </View>
             </AppPressable>
-          ))
+          ))}</View>
         )}
       </View>
     ),
@@ -1883,7 +1962,7 @@ export default function InicioScreen() {
 
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: paddingConteudoComFab }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: paddingConteudoComFab }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}
       >
         <FaixaAssinatura />
@@ -1938,6 +2017,11 @@ export default function InicioScreen() {
                  Ver `alcaTopo` em WidgetGrid. */
               alcaTopo: !blocosEmCard && (['cofrinhos', 'boletos', 'lancamentos', 'atalhos'] as const).includes(b.key as never)
                 ? -2
+                /* Web larga compacta: na faixa fina de Categorias rápidas a
+                   alça fica no meio da altura; nos demais cards, na linha do
+                   rótulo, que agora começa a 12 px do topo. */
+                : blocosEmCard
+                ? (b.key === 'atalhos' ? ALCA_TOPO_FAIXA : ALCA_TOPO_COMPACTO)
                 : undefined,
               conteudo: (
                 <FadeIn delay={60} style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}>
@@ -2407,6 +2491,51 @@ const styles = StyleSheet.create({
   flowValue: { color: theme.ink, fontSize: type.apoio,
   lineHeight: lh(type.apoio, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular, flexShrink: 1, textAlign: 'right' },
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+
+  /* Densidade compacta da web larga (07/12/2026). Só entra com blocosEmCard;
+     celular, tablet e janela média seguem com os estilos de cima. */
+  contentCompacto: { paddingTop: spacing.md, gap: spacing.sm },
+  cardCompacto: { padding: spacing.md, gap: spacing.sm },
+  cardLabelCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
+  flowValueCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  textoMicro: { fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },
+  textoMicroRegular: { fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
+  textoLegenda: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
+  textoLegendaValor: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  listaPadrao: { gap: spacing.sm },
+  faixaChips: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.md,
+    ...(Platform.OS === 'web' ? { paddingRight: ESPACO_ALCA } : null),
+  },
+  faixaChipsRotulo: { flexShrink: 0 },
+  faixaChipsTrilho: { flex: 1, minWidth: 0 },
+  faixaChipsLinha: { gap: spacing.icone, alignItems: 'center' },
+  quickChipFaixa: { paddingVertical: 4, paddingHorizontal: 10, backgroundColor: theme.paper, borderColor: theme.rule },
+  quickChipTextFaixa: { color: theme.ink, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
+  dotFaixa: { width: 6, height: 6, borderRadius: 3 },
+  carouselArrowFaixa: { width: 28, height: 28 },
+  filtrosLadoALado: { flexDirection: 'row', gap: spacing.sm },
+  pieLadoALado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  legendaVertical: { flex: 1, minWidth: 0, gap: 4 },
+  legendaVerticalLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 2, paddingHorizontal: 4, borderRadius: radius.sm },
+  legendaVerticalNome: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
+  legendaVerticalTexto: { color: theme.ink, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular, flexShrink: 1 },
+  legendaVerticalPct: { color: theme.inkFaint, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  budgetLista: { gap: spacing.md },
+  budgetListaCompacta: { gap: 4 },
+  budgetRowCompacta: { paddingVertical: 4, gap: 4 },
+  budgetTrackCompacta: { height: 5 },
+  dueRowCompacta: { paddingVertical: 5 },
+  recentRowCompacta: { paddingVertical: 4 },
+  /* Linha única cada: entrelinha de título, para as cinco linhas caberem em ~260 px. */
+  recentRowTitleCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'titulo'), fontFamily: fonts.regular },
+  recentRowSubCompacto: { fontSize: type.micro, lineHeight: lh(type.micro, 'titulo'), marginTop: 0, fontFamily: fonts.light },
+  textoLegendaLight: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  recentIconCompacto: { width: 28, height: 28, borderRadius: 8 },
 
   pieWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center' },
