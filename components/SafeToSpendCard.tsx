@@ -33,8 +33,8 @@ export default function SafeToSpendCard({
      antes ele dividia peso com outros dez tamanhos de fonte. */
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.label}>Livre para gastar</Text>
+    <View style={[styles.card, destaque && styles.cardCompacto]}>
+      <Text style={[styles.label, destaque && styles.labelCompacto]}>Livre para gastar</Text>
 
       <View>
       {(carregando || indisponivel) && (
@@ -45,7 +45,7 @@ export default function SafeToSpendCard({
         </View>
       )}
       {/* Mantém o espaço dos dados, sem expor valores de fontes ainda não conferidas. */}
-      <View style={{ gap: spacing.sm, opacity: carregando || indisponivel ? 0 : 1 }}
+      <View style={{ gap: destaque ? spacing.icone : spacing.sm, opacity: carregando || indisponivel ? 0 : 1 }}
         aria-hidden={carregando || indisponivel}
         accessibilityElementsHidden={carregando || indisponivel}
         importantForAccessibility={carregando || indisponivel ? 'no-hide-descendants' : 'auto'}>
@@ -71,10 +71,10 @@ export default function SafeToSpendCard({
         </PrivacyValue>
       )}
 
-      <View style={styles.breakdown}>
+      <View style={[styles.breakdown, destaque && styles.breakdownCompacto]}>
         <View style={styles.row}>
-          <Text style={styles.rowKey}>Saldo atual</Text>
-          <PrivacyValue><Text style={styles.rowVal}>
+          <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>Saldo atual</Text>
+          <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>
             {destaque ? <NumeroAnimado valor={saldoAtual} texto={formatBRLSaldo(saldoAtual)} /> : formatBRLSaldo(saldoAtual)}
           </Text></PrivacyValue>
         </View>
@@ -84,8 +84,8 @@ export default function SafeToSpendCard({
             mais uma parcela somada às outras linhas. */}
         {sobraConfirmada > 0 && (
           <View style={styles.row}>
-            <Text style={styles.rowKey}>{rotuloDaSobraIncluida()}</Text>
-            <PrivacyValue><Text style={styles.rowVal}>{formatBRL(sobraConfirmada)}</Text></PrivacyValue>
+            <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>{rotuloDaSobraIncluida()}</Text>
+            <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>{formatBRL(sobraConfirmada)}</Text></PrivacyValue>
           </View>
         )}
         {/* Entradas com data ainda neste mês já contam no Livre (autor,
@@ -93,8 +93,8 @@ export default function SafeToSpendCard({
             aparece só quando existe, para a conta visível fechar. */}
         {entradasPrevistas > 0 && (
           <View style={styles.row}>
-            <Text style={styles.rowKey}>Entradas previstas no mês</Text>
-            <PrivacyValue><Text style={styles.rowVal}>{formatBRL(entradasPrevistas, '+')}</Text></PrivacyValue>
+            <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>Entradas previstas no mês</Text>
+            <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>{formatBRL(entradasPrevistas, '+')}</Text></PrivacyValue>
           </View>
         )}
         {/* Sem "Contas a vencer este mês" (autor, 25/09/2026, regra 20): boleto
@@ -103,12 +103,12 @@ export default function SafeToSpendCard({
             ainda não pago" (autor, 07/11/2026): a fatura pesa quando é paga,
             pelo mesmo motivo. */}
         <View style={styles.row}>
-          <Text style={styles.rowKey}>Guardado do mês em cofrinhos</Text>
-          <PrivacyValue><Text style={styles.rowVal}>{formatBRLSubtraido(reservadoEmMetas)}</Text></PrivacyValue>
+          <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>Guardado do mês em cofrinhos</Text>
+          <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>{formatBRLSubtraido(reservadoEmMetas)}</Text></PrivacyValue>
         </View>
         <View style={styles.row}>
-          <Text style={styles.rowKey}>{`Livre no total · ${destaque ? rotuloDiasRestantes(diasRestantes).replace(/ (\S+)$/, '\u00a0$1') : rotuloDiasRestantes(diasRestantes)}`}</Text>
-          <PrivacyValue><Text style={[styles.rowVal, styles.rowValStrong]}>{`R$ ${formatMoney(livreTotal)}`}</Text></PrivacyValue>
+          <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>{`Livre no total · ${destaque ? rotuloDiasRestantes(diasRestantes).replace(/ (\S+)$/, '\u00a0$1') : rotuloDiasRestantes(diasRestantes)}`}</Text>
+          <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto, styles.rowValStrong]}>{`R$ ${formatMoney(livreTotal)}`}</Text></PrivacyValue>
         </View>
       </View>
       </View>
@@ -134,17 +134,22 @@ const styles = StyleSheet.create({
     padding: cardTokens.padding,
     gap: spacing.sm,
   },
+  cardCompacto: { padding: spacing.md, gap: spacing.icone },
   label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
+  labelCompacto: { color: theme.ink, fontSize: type.legenda, letterSpacing: 0, fontFamily: fonts.regular },
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
   headline: { color: theme.ink, fontSize: type.cabecalho, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
-  headlineDestaque: { fontSize: type.valor, lineHeight: lh(type.valor, 'apoio'), fontFamily: fonts.light, letterSpacing: -0.5 },
-  headlineSuffixDestaque: { fontSize: type.apoio, letterSpacing: 0 },
+  headlineDestaque: { fontSize: type.cabecalho, lineHeight: lh(type.cabecalho, 'valor'), fontFamily: fonts.light, letterSpacing: -0.3 },
+  headlineSuffixDestaque: { fontSize: type.micro, fontFamily: fonts.light, letterSpacing: 0 },
   zeroText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   breakdown: { gap: 4, marginTop: 2 },
+  breakdownCompacto: { gap: 2, marginTop: 0 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowKey: { color: theme.inkFaint, fontSize: type.nota, flex: 1, marginRight: spacing.sm, fontFamily: fonts.light },
+  rowKeyCompacto: { fontSize: type.micro, fontFamily: fonts.light },
   rowVal: { color: theme.inkFaint, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  rowValCompacto: { fontSize: type.micro, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
   rowValStrong: { color: theme.ink},
   hint: { color: theme.accent2, fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
 });

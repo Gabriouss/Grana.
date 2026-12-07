@@ -18,11 +18,14 @@ export default function SegmentedTabs<T extends string>({
   value,
   onChange,
   style,
+  compacto = false,
 }: {
   options: { key: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
   style?: StyleProp<ViewStyle>;
+  /** Web larga: barra mais baixa (30 px) e rótulo micro, preservando 44 dp no celular. */
+  compacto?: boolean;
 }) {
   const [containerWidth, setContainerWidth] = useState(0);
   const translateX = useRef(new Animated.Value(0)).current;
@@ -74,9 +77,9 @@ export default function SegmentedTabs<T extends string>({
           accessibilityRole="tab"
           accessibilityState={{ selected: value === opt.key }}
           android_ripple={{ color: theme.hover, borderless: false }}
-          style={({ hovered }) => [styles.segmentBtn, hovered && value !== opt.key && styles.segmentBtnHover]}
+          style={({ hovered }) => [styles.segmentBtn, compacto && styles.segmentBtnCompacto, hovered && value !== opt.key && styles.segmentBtnHover]}
         >
-          <Text style={[styles.segmentText, value === opt.key && styles.segmentTextOn]}>{opt.label}</Text>
+          <Text style={[styles.segmentText, compacto && styles.segmentTextCompacto, value === opt.key && styles.segmentTextOn]}>{opt.label}</Text>
         </AppPressable>
       ))}
     </View>
@@ -94,7 +97,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm - 2,
   },
   segmentBtn: { flex: 1, minHeight: touchTarget, paddingVertical: 7, borderRadius: radius.sm - 2, alignItems: 'center', justifyContent: 'center' },
+  segmentBtnCompacto: { minHeight: 30, paddingVertical: 4 },
   segmentBtnHover: { backgroundColor: theme.rule },
   segmentText: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
+  segmentTextCompacto: { fontSize: type.micro, fontFamily: fonts.light },
   segmentTextOn: { color: theme.ink },
 });
