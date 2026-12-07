@@ -46,7 +46,8 @@ export type VozPendente = {
  */
 export const PRAZO_RESERVA_MS = 150_000;
 
-function reservaVale(item: VozPendente): boolean {
+/** Também é a régua da faixa do topo (`contarFalasAguardandoConexao`). */
+export function reservaVale(item: Pick<VozPendente, 'emAndamentoDesde'>): boolean {
   return typeof item.emAndamentoDesde === 'number' && Date.now() - item.emAndamentoDesde < PRAZO_RESERVA_MS;
 }
 
@@ -586,9 +587,28 @@ export const reservarFalaEmAndamento = async (...args: SemVez<typeof reservarSem
   if (reservada) await programar(args[0].requestId, args[0].userId, PRAZO_RESERVA_MS);
   return reservada;
 };
-export const liberarFalaEmAndamento = (...args: SemVez<typeof liberarSemConcorrencia>) => naVez((vez) => liberarSemConcorrencia(vez, ...args));
+/**
+ * A faixa do topo relê a fila só quando alguém avisa (07/12/2026). A reserva
+ * que vira fala guardada (sem rede) e a reserva que sai (lançou) mudam o que a
+ * faixa mostra; sem este aviso ela ficava no retrato lido no meio do envio.
+ * Falha no aviso não desfaz a mutação: a faixa relê na próxima abertura.
+ */
+async function avisarFaixa(): Promise<void> {
+  try {
+    const { notificarDadosDosWidgetsAlterados } = await import('./widgets-home-events');
+    notificarDadosDosWidgetsAlterados();
+  } catch (erro) {
+    console.error('[voz] a faixa não foi avisada da mudança na fila de falas', erro);
+  }
+}
+
+export const liberarFalaEmAndamento = async (...args: SemVez<typeof liberarSemConcorrencia>) => {
+  await naVez((vez) => liberarSemConcorrencia(vez, ...args));
+  await avisarFaixa();
+};
 export const adicionarVozPendente = async (item: SemVez<typeof adicionarSemConcorrencia>[0], controle?: ControleRetomadaVoz) => {
   await naVez((vez) => adicionarSemConcorrencia(vez, item), controle);
+  await avisarFaixa();
   controle?.conferir();
   // A fala já está pronta para retomar. Antecipa o watchdog de 150 s criado
   // durante a reserva; o scheduler conserva a mesma WorkRequest e seu backoff.

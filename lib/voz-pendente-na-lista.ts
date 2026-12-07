@@ -119,14 +119,27 @@ export async function juntarVozPendente(lista: Transaction[], inicio?: string, f
   }
 }
 
-/** Quantos áudios desta conta esperam conexão para serem transcritos. Sem valor. */
+/**
+ * Quantos áudios desta conta esperam conexão para serem transcritos. Sem valor.
+ *
+ * Fala RESERVADA (a tarefa da voz está processando agora) não conta: ela não
+ * está "guardada no aparelho", está sendo lançada. Até 07/12/2026 contava, e
+ * a faixa lia a reserva no meio do envio; a reserva saía depois, sem aviso, e
+ * "1 lançamento guardado no aparelho" ficava na tela ao lado do "Salvo no
+ * Grana." (build 35). Mesma régua de `listarVozesPendentes`, que é o que a
+ * retomada e o "Tentar sincronizar" processam: a faixa nunca anuncia o que o
+ * botão dela não vai tentar. Reserva vencida (tarefa morta) volta a contar.
+ * Import dinâmico: este módulo segue folha para `data.ts`.
+ */
 export async function contarFalasAguardandoConexao(): Promise<number> {
   try {
     const dono = await idDoUsuarioLocal();
     if (!dono) return 0;
     const bruto = await AsyncStorage.getItem(CHAVE_AUDIO);
     const itens = bruto ? JSON.parse(bruto) : [];
-    return Array.isArray(itens) ? itens.filter((item) => item && item.userId === dono && !item.revisao).length : 0;
+    if (!Array.isArray(itens)) return 0;
+    const { reservaVale } = await import('./widget-voz-pendentes');
+    return itens.filter((item) => item && item.userId === dono && !item.revisao && !reservaVale(item)).length;
   } catch {
     return 0;
   }
