@@ -63,6 +63,23 @@ closeTopWithoutCallback();
 closeBottom();
 assert.equal(listeners.size, 0);
 
+// O TextInput do react-native-web para a propagação de todo keydown: o Escape
+// digitado num campo só chega pela captura. Sem ela o Granachat não fechava.
+const capturas = [];
+const addOriginal = document.addEventListener;
+const removeOriginal = document.removeEventListener;
+document.addEventListener = (type, fn, cap) => { if (type === 'keydown' && cap === true) capturas.push(fn); };
+document.removeEventListener = (type, fn) => { const i = capturas.indexOf(fn); if (i >= 0) capturas.splice(i, 1); };
+const closeChat = abrir('granachat', () => closed.push('granachat'));
+const doCampo = { key: 'Escape', target: { tagName: 'TEXTAREA' }, defaultPrevented: false, stopped: false,
+  preventDefault() { this.defaultPrevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
+capturas.forEach((fn) => fn(doCampo));
+assert.deepEqual(closed.at(-1), 'granachat', 'Escape num campo fecha a janela do topo');
+closeChat();
+assert.equal(capturas.length, 0);
+document.addEventListener = addOriginal;
+document.removeEventListener = removeOriginal;
+
 // Compõe o Sheet real e achata seus estilos na ordem usada pelo React Native.
 // Um estilo do chamador não pode substituir o teto de altura calculado.
 const jsx = (type, props) => ({ type, props });

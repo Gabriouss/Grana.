@@ -178,15 +178,30 @@ export function useModalAccessibility(
   useEffect(() => {
     if (!ativo || Platform.OS !== 'web' || typeof aoFechar !== 'function' || typeof document === 'undefined') return;
     const aoTeclar = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
       const topo = Array.from(paineisAtivos).filter((painel) => painel.isConnected).at(-1);
       if (topo !== (ref.current as unknown as HTMLElement)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       aoFechar();
     };
-    document.addEventListener('keydown', aoTeclar);
-    return () => document.removeEventListener('keydown', aoTeclar);
+    /* O TextInput do react-native-web chama stopPropagation em todo keydown,
+       então o Escape digitado num campo (a caixa do Granachat, o valor de uma
+       folha) nunca chegava ao document na bolha. Para campos, a escuta é na
+       captura; para o resto, segue na bolha, e um controle interno que trate
+       o Escape antes (preventDefault) continua tendo a preferência. */
+    const ehCampo = (alvo: EventTarget | null) => {
+      const el = alvo as HTMLElement | null;
+      return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable === true);
+    };
+    const naCaptura = (e: KeyboardEvent) => { if (ehCampo(e.target)) aoTeclar(e); };
+    const naBolha = (e: KeyboardEvent) => { if (!ehCampo(e.target)) aoTeclar(e); };
+    document.addEventListener('keydown', naCaptura, true);
+    document.addEventListener('keydown', naBolha);
+    return () => {
+      document.removeEventListener('keydown', naCaptura, true);
+      document.removeEventListener('keydown', naBolha);
+    };
   }, [ativo, aoFechar, ref]);
 
   useEffect(() => {
