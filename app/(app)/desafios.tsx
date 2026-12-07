@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
+import { colunaConteudo, useBreakpoint, useReguas } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   fetchBills,
@@ -192,6 +192,9 @@ export default function DesafiosScreen() {
      para ~690px: o "layout de celular esticado" que o Material cita como erro
      de tablet. As larguras deixam folga pro `gap` de 8px entre colunas. */
   const { ehAmplo, ehMedio } = useBreakpoint();
+  /* Web larga: corpo em coluna de leitura (a semana e o calendário espalhavam
+     7 pontos por 1176 px). */
+  const reguas = useReguas();
   const larguraBadge = ehAmplo ? '23.5%' : ehMedio ? '32%' : '48%';
 
   const filteredBadges = useMemo(
@@ -305,7 +308,7 @@ export default function DesafiosScreen() {
         onScroll={(e) => { rolagemY.current = e.nativeEvent.contentOffset.y; }}
         scrollEventThrottle={16}
         style={styles.scroll}
-        contentContainerStyle={[styles.content, colunaConteudo, { paddingBottom: paddingConteudo }]}
+        contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudo }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl

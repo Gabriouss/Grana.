@@ -12,7 +12,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaConteudo } from '@/lib/breakpoints';
+import { useReguas } from '@/lib/breakpoints';
 import { useRouter } from 'expo-router';
 import HeaderAction from '@/components/HeaderAction';
 import AppModal from '@/components/AppModal';
@@ -125,6 +125,9 @@ function ValorComSeta({ texto }: { texto?: string }) {
 export default function PerfilScreen() {
   const { ligado, flag } = useFlags();
   const { paddingConteudo } = useTabBarInset();
+  /* Web larga: coluna de leitura na régua única (rótulo e valor ficavam a
+     ~1100 px um do outro). */
+  const reguas = useReguas();
   const { session, signOut } = useSession();
   const { hidden, toggle: togglePrivacy } = usePrivacy();
   const { valoresVisiveis: widgetValoresVisiveis, toggle: toggleWidgetValores } = useWidgetPrivacy();
@@ -474,7 +477,7 @@ export default function PerfilScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: theme.paper }}>
-      <ScrollView style={styles.container} contentContainerStyle={[styles.content, colunaConteudo, { paddingBottom: paddingConteudo }]}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudo }]}>
         {/* Saída explícita.
             O Perfil é registrado com `href: null` em `_layout.tsx`, então ele
             não aparece na barra de abas: entra-se por um `router.push` (avatar

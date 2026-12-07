@@ -36,7 +36,7 @@ import { confirmarExclusaoDeLancamento } from '@/lib/excluir-lancamento';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
+import { colunaConteudo, useBreakpoint, useReguas } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   addCreditCard,
@@ -118,6 +118,11 @@ export default function CreditoScreen() {
   const campoBuscaY = useRef(0);
   const campoFocado = useRef(false);
   const { ehCompacto } = useBreakpoint();
+  /* Web larga: corpo em coluna de leitura na régua única, cartões em grade de
+     três (antes, dois cartões de 240 px e 690 px vazios ao lado). */
+  const reguas = useReguas();
+  const gradeCartoes = reguas.ativa;
+  const larguraCartao = gradeCartoes ? Math.floor((900 - 2 * spacing.lg - 2 * spacing.md) / 3) : 240;
   const router = useRouter();
   const { novaCompra, texto, falaGuardada, referencia, aproximada, editarCompra, compraData, modo, categoria, inicio, fim } = useLocalSearchParams<{ novaCompra?: string; texto?: string; falaGuardada?: string; referencia?: string; aproximada?: string; editarCompra?: string; compraData?: string; modo?: string; categoria?: string; inicio?: string; fim?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
@@ -1471,7 +1476,7 @@ export default function CreditoScreen() {
           </View>
         ) : null}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[styles.content, colunaConteudo, { paddingBottom: paddingConteudoComFab + (tecladoAberto ? alturaTeclado : 0) }]}
+        contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudoComFab + (tecladoAberto ? alturaTeclado : 0) }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -1542,11 +1547,14 @@ export default function CreditoScreen() {
 
         {walletCards.length > 0 ? (
           <FlatList
-            horizontal
+            key={gradeCartoes ? 'grade' : 'faixa'}
+            horizontal={!gradeCartoes}
+            numColumns={gradeCartoes ? 3 : undefined}
+            columnWrapperStyle={gradeCartoes ? styles.cardsGradeLinha : undefined}
             data={walletCards}
             keyExtractor={(card) => card.id}
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.cardsRow}
+            contentContainerStyle={[styles.cardsRow, gradeCartoes && styles.cardsGrade]}
             initialNumToRender={4}
             windowSize={5}
             renderItem={({ item: card }) => {
@@ -1589,11 +1597,12 @@ export default function CreditoScreen() {
                 // accessibilityRole="button" pra a tag nativa), e não pode
                 // morar DENTRO de outro `<button>` (esta `AppPressable` do
                 // cartão). Vira irmão, posicionado por cima.
-                <View key={card.id} style={{ position: 'relative', width: 240 }}>
+                <View key={card.id} style={{ position: 'relative', width: larguraCartao }}>
                   <AppPressable
                     style={[
                       styles.creditCard,
                       { borderColor: card.color || theme.rule },
+                      gradeCartoes && { width: larguraCartao },
                       selectedCardId === card.id && styles.creditCardSelected,
                     ]}
                     onPress={() => {
@@ -2184,6 +2193,10 @@ const styles = StyleSheet.create({
      encostados, que foi o "espaçamento quase zero" relatado. Com 12 aqui, a
      folga real abaixo do carrossel vira 24. */
   cardsRow: { gap: spacing.md, paddingVertical: spacing.md },
+  cardsGradeLinha: { gap: spacing.md },
+  /* Em grade, o FlatList não é rolagem horizontal e a folga de baixo some
+     entre a moldura do cartão e o total: devolve os 12 px. */
+  cardsGrade: { paddingBottom: spacing.xl },
   creditCard: {
     width: 240,
     borderRadius: radius.lg,
