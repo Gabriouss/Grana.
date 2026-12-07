@@ -122,10 +122,12 @@ Fontes: recibo do Front-end Grana (`E:\Grana\temporarios\2026-12-07-voz-sync-pen
    - Testes que rodaram: teste novo RED em `6a369675` (1) e GREEN depois (6/6, saída 0). Mutação sem `avisarFaixa` deu RED (saída 1). `npx tsc --noEmit` (0), `test:voz` (0), `test:voz-nativo` (0), `test:parser` (0), `corpus-design-system.ts` (2084/2084) e 57 suítes de fila, contador, faixa, tarefa e gravação (55 ok).
    - Duas suítes falharam, com saída 1: `paridade-entrada-cartao-granabo-voz.cjs` e `voz-desfecho-paridade.cjs`. Elas também falham em `6a369675`, sem a correção, porque checam texto de `widget-voz-task.ts`, que não mudou. Não foram causadas por este commit.
 
+**Decisão do Gabriel (atualização desta entrada):** o Gabriel vai juntar o `575a233e` com as próximas correções antes de uma nova build. Build e cherry-pick para a `main` ficam para depois, sem data.
+
 **Pendências desta rodada:**
-- [ ] A correção ainda não está no aparelho. Precisa de build com ok do Gabriel.
-- [ ] Cherry-pick de `575a233e` para a `main` ainda não feito. Checado com `git apply --check`. Há conflito pequeno em `lib/widget-voz-pendentes.ts`: manter a assinatura de `liberarFalaEmAndamento` da `main` e acrescentar `await avisarFaixa()`. Nenhum merge foi feito.
-- [ ] Lançamento "Merenda · R$ 54,87" (crédito C6, Alimentação, 01:00 de Brasília, 07/12): a operação de voz `source=app`, `status=committed` existe em `voice_operations`, mas a linha gerada (`result_ids`) não existe hoje em `transactions`, e não há linha de R$54,87 desde 06/12. A operação não está `undone`, então não foi o botão Desfazer. Causa não verificada, aguardando o Gabriel.
+- [ ] A correção ainda não está no aparelho. Vai na próxima build, que depende de ok do Gabriel e não tem data.
+- [ ] Cherry-pick de `575a233e` para a `main` ainda não feito, adiado junto com a build. Checado com `git apply --check`. Há conflito pequeno em `lib/widget-voz-pendentes.ts`: manter a assinatura de `liberarFalaEmAndamento` da `main` e acrescentar `await avisarFaixa()`. Nenhum merge foi feito.
+- [x] Lançamento "Merenda · R$ 54,87" (07/12, 01:00 de Brasília): o Gabriel apagou o lançamento depois. Não há defeito de dado. Fechado.
 - [ ] Suítes `paridade-entrada-cartao-granabo-voz.cjs` e `voz-desfecho-paridade.cjs` já falhavam em `6a369675`. Corrigir ou aceitar fica para decisão da Gerência.
 
 # 2026-12-07 - M1 - Verificações pré-build da play-store e aplicações no Supabase
