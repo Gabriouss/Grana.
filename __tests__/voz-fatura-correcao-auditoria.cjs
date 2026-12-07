@@ -338,12 +338,14 @@ test('8. P1/P2 re-auditoria de 61f3b70f: 41 falas da sonda do Auditor, baixa só
     ["paguei 100 reais da fatura do cartão XPTO no cartão Nubank", 'conferir'],
     ["paguei 100 reais da fatura do Inter em pix do Nubank", 'conferir'],
     ["paguei 100 reais da fatura do Inter, por pix do Nubank", 'conferir'],
-    ["paguei 100 reais da fatura internet no pix do Nubank", 'conferir'],
+    // Spec itens 3 e 5 (matriz do Auditor): sem "da" o serviço continua serviço (era conferência).
+    ["paguei 100 reais da fatura internet no pix do Nubank", { kind: 'transaction', card_id: undefined }],
     ["paguei 100 reais da fatura Nubank no pix", { kind: 'invoice_payment', card_id: 'nu' }],
     ["paguei 100 reais da fatura cartão C6 no pix Nubank", { kind: 'invoice_payment', card_id: 'c6' }],
     ["paguei 100 reais da fatura do cartão C6 no pix do Nubank", { kind: 'invoice_payment', card_id: 'c6' }],
     ["paguei 100 reais da fatura do Nubank por pix do C6", { kind: 'invoice_payment', card_id: 'nu' }],
-    ["paguei 100 reais da fatura do Nubank de novembro no pix", 'conferir'],
+    // Spec item 4: um mês sozinho nunca é cartão; "de novembro" depois do dono é o ciclo (era conferência).
+    ["paguei 100 reais da fatura do Nubank de novembro no pix", { kind: 'invoice_payment', card_id: 'nu' }],
     ["paguei 100 reais da fatura do Inter de novembro no pix", 'conferir'],
     ["paguei 100 reais da fatura do cartão Inter de novembro no pix do Nubank", 'conferir'],
     ["paguei 100 reais da fatura do cartão XPTO de novembro no pix do Nubank", 'conferir'],
@@ -354,7 +356,8 @@ test('8. P1/P2 re-auditoria de 61f3b70f: 41 falas da sonda do Auditor, baixa só
     ["paguei 100 reais da fatura do mês passado da luz no pix do Nubank", { revisao: 'Qual foi a data?' }],
     ["paguei 100 reais da fatura de outubro da luz no pix do Nubank", { kind: 'transaction', card_id: undefined }],
     ["paguei 100 reais da fatura do Inter, no pix do Nubank", 'conferir'],
-    ["paguei 100 reais da fatura do Banco do Brasil no pix do Nubank", 'conferir'],
+    // 5ª rodada, regra d: o banco de um único cartão cadastrado vale como dono (era conferência).
+    ["paguei 100 reais da fatura do Banco do Brasil no pix do Nubank", { kind: 'invoice_payment', card_id: 'bb-ouro' }],
     ["paguei 100 reais da fatura do Meu Ourocard fácil no pix do Nubank", { kind: 'invoice_payment', card_id: 'bb-ouro' }],
     ["paguei 100 reais da fatura do Azul-Top no pix do Nubank", { kind: 'invoice_payment', card_id: 'azul' }],
     ["paguei 100 reais da fatura do Azul-Top no pix", { kind: 'invoice_payment', card_id: 'azul' }],
@@ -365,9 +368,11 @@ test('8. P1/P2 re-auditoria de 61f3b70f: 41 falas da sonda do Auditor, baixa só
     ["paguei 100 reais da fatura das mensalidades da internet no pix do Nubank", { kind: 'transaction', card_id: undefined }],
     ["paguei 100 reais da fatura em aberto do Nubank no pix do C6", { kind: 'invoice_payment', card_id: 'nu' }],
     ["paguei 100 reais da fatura no cartão Nubank", 'conferir'],
-    ["paguei 100 reais da fatura, internet no pix do Nubank", 'conferir'],
+    // Spec item 3: vírgula não muda o dono; serviço segue despesa (era conferência).
+    ["paguei 100 reais da fatura, internet no pix do Nubank", { kind: 'transaction', card_id: undefined }],
     ["no pix do Nubank paguei 100 reais da fatura da internet", { kind: 'transaction', card_id: undefined }],
-    ["no pix do Nubank paguei 100 reais da fatura do C6", 'conferir'],
+    // Spec item 3: a posição do meio não muda o dono (era conferência).
+    ["no pix do Nubank paguei 100 reais da fatura do C6", { kind: 'invoice_payment', card_id: 'c6' }],
   ];
   assert.equal(casos.length, 41, 'as 41 falas da sonda do Auditor');
   for (const [fala, esperado] of casos) {
@@ -389,4 +394,190 @@ test('8. P1/P2 re-auditoria de 61f3b70f: 41 falas da sonda do Auditor, baixa só
       if (salvos[0]?.kind === 'invoice_payment') assert.equal(salvos[0].card_id, esperado.card_id);
     }
   }
+});
+/*
+ * 9. Re-auditoria de e13480ef (5ª reprovação): as 43 falas de
+ * sonda-fronteiras-e-cadastro.cjs do Auditor, com os mesmos cartões e carteiras.
+ * Regra: só baixa o cartão cujo nome completo cadastrado foi dito como dono (o mais
+ * longo vence, com "Cartão", "Crédito", "Meu" e mês), ou o banco de um único cartão;
+ * meio de pagamento depois de vírgula nunca é dono; traço tipográfico é hífen.
+ */
+const fazer = (id, name, bank) => ({ id, name, bank, wallet_id: 'w', color: '#662255' });
+const CARTEIRAS_COM_INTER = [{ id: 'w', name: 'Pessoal', is_default: true }, { id: 'wi', name: 'Inter', is_default: false }];
+
+/** Compara o resultado nas duas origens com 'conferir', 'despesa' ou { card, month }. */
+async function confere(fala, cartoes, esperado, rotulo = fala) {
+  const { app, widget } = await nasDuasOrigens(fala, { cartoes, carteiras: CARTEIRAS_COM_INTER });
+  for (const [origem, lado] of [['app', app], ['widget', widget]]) {
+    const salvos = lado.e.salvos;
+    const pagos = salvos.filter((s) => s.kind === 'invoice_payment');
+    if (esperado === 'conferir') {
+      assert.equal(salvos.length, 0, `${origem}: não grava: ${rotulo}`);
+      assert.deepEqual(lado.e.falhas, ['fatura_conferir'], `${origem}: conferência: ${rotulo}`);
+    } else if (esperado === 'servico') {
+      // Fluxo normal de despesa: grava a saída ou pede a revisão usual, nunca a conferência de fatura.
+      assert.equal(pagos.length, 0, `${origem}: nunca baixa fatura: ${rotulo}`);
+      assert.ok(!lado.e.falhas.includes('fatura_conferir'), `${origem}: não é conferência de fatura: ${rotulo}`);
+    } else if (esperado === 'despesa') {
+      assert.equal(pagos.length, 0, `${origem}: nunca baixa fatura: ${rotulo}`);
+      assert.equal(salvos.length, 1, `${origem}: grava a despesa: ${rotulo}`);
+      assert.equal(salvos[0].kind, 'transaction', `${origem}: despesa: ${rotulo}`);
+    } else {
+      assert.equal(salvos.length, 1, `${origem}: grava um: ${rotulo}`);
+      assert.equal(salvos[0].kind, 'invoice_payment', `${origem}: baixa: ${rotulo}`);
+      assert.equal(salvos[0].card_id, esperado.card, `${origem}: cartão: ${rotulo}`);
+      assert.equal(salvos[0].month, esperado.month, `${origem}: ciclo: ${rotulo}`);
+    }
+  }
+}
+
+test('9. P1/P2 re-auditoria de e13480ef: 43 falas de fronteira e cadastro do Auditor', async () => {
+  const nubank = fazer('nu', 'Nubank', 'nubank');
+  const c6 = fazer('c6', 'C6', 'c6');
+  const comuns = [nubank, c6];
+  const comApelido = [fazer('nu-rox', 'Roxinho', 'nubank'), c6];
+  const comBlack = [fazer('nu-black', 'Nubank Black', 'nubank'), c6];
+  const comNovembro = [nubank, fazer('nu-nov', 'Nubank de Novembro', 'nubank'), c6];
+  const comNovembroIsolado = [...comuns, fazer('nov', 'Novembro', 'itau')];
+  const comNomeHifen = [nubank, fazer('nu-hifen', 'Nubank-Pessoal', 'nubank'), c6];
+  const comNomeComposto = [nubank, fazer('nu-composto', 'Nubank Pessoal', 'nubank'), c6];
+  const comNomePontuado = [nubank, fazer('nu-pontuado', 'Nubank: Pessoal', 'nubank'), c6];
+  const comConflito = [fazer('p-1', 'Cartão Pessoal', 'nubank'), fazer('p-2', 'Cartao Pessoal', 'itau')];
+  const prefixos = [nubank, fazer('nu-cartao', 'Cartão Nubank', 'nubank'), fazer('nu-meu', 'Meu Nubank', 'nubank'), fazer('nu-credito', 'Crédito Nubank', 'nubank')];
+  const c = (card, month) => ({ card, month });
+  const casos = [
+    ['paguei 100 reais da fatura do Cartão Nubank no Pix', prefixos, c('nu-cartao')],
+    ['paguei 100 reais da fatura do Meu Nubank no Pix', prefixos, c('nu-meu')],
+    ['paguei 100 reais da fatura do Crédito Nubank no Pix', prefixos, c('nu-credito')],
+    // Decisão do Gabriel: nome igual ao banco com vários cartões do banco pede conferência.
+    ['paguei 100 reais da fatura do Nubank no Pix', prefixos, 'conferir'],
+    ['paguei 100 reais da fatura, Pix do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, Pix Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura no Pix do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, transferência do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, dinheiro do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, débito do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura, saiu do Nubank', comuns, 'conferir'],
+    ['no Pix do Nubank paguei 100 reais da fatura', comuns, 'conferir'],
+    ['paguei 100 reais da fatura internet, débitada do Nubank', comuns, 'servico'],
+    ['paguei 100 reais da fatura da internet, debitada do Nubank', comuns, 'despesa'],
+    ['paguei 100 reais da fatura internet, Pix do Nubank', comuns, 'servico'],
+    ['paguei 100 reais da fatura da internet, Pix do Nubank', comuns, 'despesa'],
+    ['paguei 100 reais da fatura do Inter, saiu do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Inter debitada do Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Inter pelo aplicativo Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do C6 com débito em conta do Nubank', comuns, c('c6')],
+    ['paguei 100 reais da fatura do C6, Nubank, em dinheiro', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do C6 no cartão Nubank', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do C6 via Nubank', comuns, c('c6')],
+    ['paguei 100 reais da fatura do C6 referente ao Inter no Pix', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do Inter de novembro no Pix', comNovembroIsolado, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank de Novembro no Pix', comNovembro, c('nu-nov')],
+    ['paguei 100 reais da fatura do cartão Nubank de Novembro no Pix', comNovembro, c('nu-nov')],
+    ['paguei 100 reais da fatura do Nubank de Novembro no Pix', [comNovembro[1], c6], c('nu-nov')],
+    ['paguei 100 reais da fatura do Nubank de Novembro no Pix', comuns, c('nu', 10)],
+    ['paguei 100 reais da fatura do Nubank-Pessoal no Pix', comNomeHifen, c('nu-hifen')],
+    ['paguei 100 reais da fatura do Nubank\u2011Pessoal no Pix', comNomeHifen, c('nu-hifen')],
+    ['paguei 100 reais da fatura do Nubank\u2013Pessoal no Pix', comNomeHifen, c('nu-hifen')],
+    ['paguei 100 reais da fatura do Nubank: Pessoal no Pix', comNomePontuado, c('nu-pontuado')],
+    ['paguei 100 reais da fatura do Nubank Pessoal no Pix', comNomeComposto, c('nu-composto')],
+    ['paguei 100 reais da fatura do Nubank Ultravioleta no Pix', comuns, 'conferir'],
+    ['paguei 100 reais da fatura do meu Cartão Pessoal no Pix', comConflito, 'conferir'],
+    ['paguei 100 reais da fatura do Nubank no Pix', comuns, c('nu')],
+    ['paguei 100 reais da fatura do Nubank no Pix', comApelido, c('nu-rox')],
+    ['paguei 100 reais da fatura do Roxinho no Pix', comApelido, c('nu-rox')],
+    ['paguei 100 reais da fatura do Nubank no Pix', comBlack, c('nu-black')],
+    ['paguei 100 reais da fatura do Nubank Black no Pix', comBlack, c('nu-black')],
+    ['paguei a fatura do Nubank', comuns, 'conferir'],
+    // Spec item 3: a posição do meio não muda o dono.
+    ['no Pix do Nubank paguei 100 reais da fatura do C6', comuns, c('c6')],
+  ];
+  assert.equal(casos.length, 43, 'as 43 falas da sonda do Auditor');
+  for (const [fala, cartoes, esperado] of casos) await confere(fala, cartoes, esperado);
+});
+
+/*
+ * 10. Teste gerado: cadastro x dono dito x prefixo x meio de pagamento. O oráculo é a
+ * regra escrita (spec-dono-da-fatura.md), independente do código: o termo dito como
+ * dono (inteiro; depois sem "meu"; depois sem "cartão/crédito") precisa designar
+ * exatamente um cartão, pelo nome completo ou pelo banco. "Nubank" com dois cartões do
+ * Nubank é conferência (decisão do Gabriel); "de Novembro" que sobra depois do nome é o
+ * ciclo; qualquer outro caso, conferência. Sem dono (só o meio) é sempre conferência.
+ */
+const TRACOS_TIPOGRAFICOS = ['\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2212'];
+const normalizarOraculo = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  .replace(/[\u2010-\u2015\u2212]/gu, '-').replace(/\s+/gu, ' ').trim();
+const SO_MES = /^(?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)$/u;
+
+function oraculo(dito, cartoes) {
+  const designados = (termo) => {
+    const t = normalizarOraculo(termo);
+    return cartoes.filter((c) => normalizarOraculo(c.name) === t || normalizarOraculo(c.bank) === t);
+  };
+  const decidir = (lista) => (lista.length === 1 && !SO_MES.test(normalizarOraculo(lista[0].name))
+    ? { card: lista[0].id, month: undefined } : 'conferir');
+  const semMeu = dito.replace(/^(?:meu|minha)\s+/iu, '');
+  const semCartao = semMeu.replace(/^(?:cart[aã]o|cr[eé]dito)\s+/iu, '');
+  for (const termo of [...new Set([dito, semMeu, semCartao])]) {
+    const lista = designados(termo);
+    if (lista.length) return decidir(lista);
+  }
+  const comMes = /^(.*) de novembro$/iu.exec(dito);
+  if (comMes) { const r = oraculo(comMes[1], cartoes); return r === 'conferir' ? r : { ...r, month: 10 }; }
+  return 'conferir';
+}
+
+test('10. Gerado: só baixa o cartão cujo nome completo foi dito como dono', async () => {
+  const c6 = fazer('c6', 'C6', 'c6');
+  const nu = fazer('nu', 'Nubank', 'nubank');
+  const cadastros = {
+    simples: [nu, c6],
+    hifen: [nu, fazer('nu-hifen', 'Nubank-Pessoal', 'nubank'), c6],
+    composto: [nu, fazer('nu-composto', 'Nubank Pessoal', 'nubank'), c6],
+    cartao: [nu, fazer('nu-cartao', 'Cartão Nubank', 'nubank'), c6],
+    credito: [nu, fazer('nu-credito', 'Crédito Nubank', 'nubank'), c6],
+    meu: [nu, fazer('nu-meu', 'Meu Nubank', 'nubank'), c6],
+    mes: [nu, fazer('nu-nov', 'Nubank de Novembro', 'nubank'), c6],
+    apelido: [fazer('nu-rox', 'Roxinho', 'nubank'), c6],
+    exemplo: [fazer('nu-black', 'Nubank Black', 'nubank'), c6],
+    soCartao: [fazer('nu-cartao', 'Cartão Nubank', 'nubank'), c6],
+    doisDoBanco: [fazer('nu-rox', 'Roxinho', 'nubank'), fazer('nu-black', 'Nubank Black', 'nubank'), c6],
+  };
+  const ditos = ['Nubank', 'Nubank-Pessoal', ...TRACOS_TIPOGRAFICOS.map((t) => `Nubank${t}Pessoal`), 'Nubank Pessoal',
+    'Cartão Nubank', 'cartão Nubank', 'Crédito Nubank', 'Meu Nubank', 'meu cartão Nubank', 'Nubank de Novembro',
+    'Roxinho', 'Nubank Black', 'Black', 'Nubank Ultravioleta', 'Nubank-Ultravioleta'];
+  const prefixos = ['fatura do', 'fatura atrasada do', 'fatura, do'];
+  // Meio depois do dono: marcado, o dono vale; "no cartão C6" põe outro cartão em dúvida.
+  const meiosDepois = [['', true], [' no pix do C6', true], [', pix do C6', true], [', saiu do C6', true],
+    [' pelo C6', true], [' via C6', true], [' no cartão C6', false]];
+  // Meio no lugar do dono: nunca é dono.
+  const semDono = [(x) => `fatura no pix do ${x}`, (x) => `fatura, pix do ${x}`, (x) => `fatura, saiu do ${x}`,
+    (x) => `fatura pelo ${x}`, (x) => `fatura via ${x}`, (x) => `fatura no cartão ${x}`, (x) => `fatura, transferi do ${x}`];
+  let combinacoes = 0;
+  const resumo = { baixa: 0, conferir: 0 };
+  for (const [nomeDoCadastro, cartoes] of Object.entries(cadastros)) {
+    for (const dito of ditos) {
+      const esperadoDoDono = oraculo(dito, cartoes);
+      for (const prefixo of prefixos) {
+        for (const [meio, donoVale] of meiosDepois) {
+          if (prefixo !== 'fatura do' && !['', ' no pix do C6'].includes(meio)) continue;
+          const fala = `paguei 100 reais da ${prefixo} ${dito}${meio}`;
+          const esperado = donoVale ? esperadoDoDono : 'conferir';
+          await confere(fala, cartoes, esperado, `[${nomeDoCadastro}] ${fala}`);
+          combinacoes++;
+          resumo[typeof esperado === 'object' ? 'baixa' : esperado]++;
+        }
+      }
+      for (const prefixoSemDono of ['', ' atrasada']) {
+        for (const meio of semDono) {
+          const fala = `paguei 100 reais da ${meio(dito).replace(/^fatura/u, `fatura${prefixoSemDono}`)}`;
+          await confere(fala, cartoes, 'conferir', `[${nomeDoCadastro}] ${fala}`);
+          combinacoes++;
+          resumo.conferir++;
+        }
+      }
+    }
+  }
+  console.log(`# teste gerado: ${combinacoes} combinações (${resumo.baixa} baixas, ${resumo.conferir} conferências), app e widget`);
+  assert.ok(combinacoes > 1000, 'a combinação cobre mais de mil falas');
 });

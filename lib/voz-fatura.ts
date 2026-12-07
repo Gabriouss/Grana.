@@ -30,49 +30,100 @@ export function mencionaPagamentoDeFatura(fala: string): boolean {
 }
 
 /*
- * DONO DA FATURA E CARTÃO (4ª reprovação na mesma área, 06/12/2026).
+ * DONO DA FATURA E CARTÃO (5ª reprovação na mesma área, 06/12/2026).
  *
- * Estratégia: errar para o lado da conferência. A baixa automática só acontece
- * quando não há dúvida nenhuma (`cartaoInequivocoDaFatura`):
- *   1. o dono aponta para EXATAMENTE UM cartão cadastrado, pelo nome normalizado
- *      exato (acento e caixa ignorados, hífen preservado), lido no começo do dono;
- *      nomes que colidem depois da normalização são ambíguos;
- *   2. nenhum outro banco, emissor ou cartão aparece no resto da fala, salvo
- *      marcado como meio de pagamento ("no pix do Nubank", "pelo C6", "na carteira
- *      Inter");
- *   3. cartão com nome de período ou adjetivo ("Novembro", "Atrasada") citado na
- *      fala bloqueia a baixa;
- *   4. o dono é lido no texto já sem o período (`separarPeriodos`, a mesma função
- *      que dá o ciclo), e lido na fala ORIGINAL, antes de a tarefa reescrever
- *      "cartão" como "no cartão".
- * Qualquer outro caso vai para conferência sem gravar.
+ * Regra: só baixa o cartão cujo nome completo cadastrado foi dito como dono, ou o
+ * banco quando ele tem um único cartão cadastrado. Qualquer outro caso vai para
+ * conferência sem gravar; conta de serviço (internet, luz, escola) segue despesa.
+ *   a. Uma normalização só, igual para a fala e para os nomes
+ *      (`normalizarParaDono`): acento, caixa e traços tipográficos viram hífen.
+ *      Nada mais sai nessa etapa, e as posições da fala são preservadas.
+ *   b. Logo depois de "fatura do/da/de" (pulando só qualificadores como
+ *      "atrasada", "em aberto" e o período da fatura dito antes do dono), os nomes
+ *      cadastrados COMPLETOS são comparados, com "Cartão", "Crédito", "Meu" e mês.
+ *      O mais longo vence e precisa terminar numa fronteira do dono (fim, pontuação,
+ *      meio de pagamento, qualificador, período ou quantia). Só se nenhum casar,
+ *      "meu/cartão/de crédito" sai e a comparação se repete. O período da fatura só
+ *      é separado depois, fora do nome fixado.
+ *   c. Meio nunca é dono: vírgula entre "fatura" e o dono só mantém o dono quando
+ *      vem "do/da/de X"; "fatura, Pix do Nubank", "fatura, saiu do Nubank" não têm
+ *      dono. Meio ou verbo de origem no lugar do dono também não.
+ *   d. Nenhum nome casou e o dono é o banco de um único cartão cadastrado: esse
+ *      cartão. Com dois ou mais cartões do banco, conferência.
+ * `cartaoInequivocoDaFatura` ainda exige: nome sem colisão com outro cartão,
+ * nenhum cartão com nome de período ou adjetivo citado, e nenhum outro banco,
+ * emissor ou cartão fora do dono sem marca de meio de pagamento.
  */
-/* Palavras que encerram a procura do dono: daqui em diante a fala diz COMO pagou.
-   A lista só encerra a procura; ela nunca escolhe cartão. Uma palavra fora dela é
-   pulada como qualificador, e o dono ainda precisa casar um cartão pelo nome exato. */
+const TRACOS = /[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/gu;
+
+/** Normalização única (regra a): acento, caixa e traços. Preserva as posições do texto NFC. */
+export function normalizarParaDono(texto?: string | null): string {
+  let saida = '';
+  for (const letra of (texto ?? '').normalize('NFC')) {
+    const mapeada = letra.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(TRACOS, '-');
+    saida += mapeada.length === letra.length ? mapeada : letra;
+  }
+  return saida;
+}
+
+const mesesNormalizados = meses.map((mes) => normalizarParaDono(mes));
+/* Palavras que dizem COMO pagou. Encerram o dono; nunca escolhem cartão. */
 const MEIO_DE_PAGAMENTO = new Set(['no', 'na', 'nos', 'nas', 'pelo', 'pela', 'pelos', 'pelas', 'via', 'com', 'pra', 'pro',
   'para', 'usando', 'em', 'por', 'atraves', 'transferindo', 'pagando', 'pago', 'paga']);
-/* Dono que na verdade é o meio ("fatura através do pix do Nubank"): sem dono. */
-const NOMES_DE_MEIO = new Set(['pix', 'app', 'aplicativo', 'conta', 'carteira', 'transferencia', 'ted', 'doc', 'boleto', 'dinheiro', 'debito', 'saldo']);
-const POSSESSIVOS = new Set(['meu', 'minha', 'meus', 'minhas', 'seu', 'sua', 'seus', 'suas', 'nosso', 'nossa', 'nossos', 'nossas']);
-const PERIODOS = new Set([...meses.map(semAcento), 'mes', 'meses', 'semana', 'ano', 'anos', 'dia', 'dias', 'hoje', 'ontem']);
+/* Meio dito sem preposição logo depois do dono ("fatura do Nubank Pix do Inter"). */
+const NOMES_DE_MEIO = ['pix', 'app', 'aplicativo', 'conta', 'carteira', 'transferencia', 'ted', 'doc', 'boleto', 'dinheiro', 'debito'];
+/* Contas de serviço: seguem o fluxo normal de despesa, nunca a baixa de fatura (spec item 5). */
+const SERVICOS = new Set(['internet', 'luz', 'energia', 'agua', 'gas', 'telefone', 'celular', 'tv', 'escola', 'faculdade', 'colegio',
+  'creche', 'curso', 'aluguel', 'condominio', 'academia', 'mensalidade', 'mensalidades', 'plano', 'seguro', 'iptu', 'ipva']);
+/* Verbos que dizem de onde saiu o dinheiro: o que vem depois é origem, não dono. */
+const VERBOS_DE_ORIGEM = new Set(['saiu', 'sai', 'saindo', 'transferi', 'transferido', 'transferida', 'mandei', 'enviei', 'usei',
+  'debitei', 'debitado', 'debitada', 'debitou', 'descontado', 'descontada', 'tirei']);
+const PERIODOS = new Set([...mesesNormalizados, 'mes', 'meses', 'semana', 'ano', 'anos', 'dia', 'dias', 'hoje', 'ontem']);
 const ADJETIVOS_DA_FATURA = new Set(['atrasada', 'atrasado', 'vencida', 'vencido', 'aberta', 'aberto', 'fechada', 'fechado',
   'atual', 'passada', 'passado', 'anterior', 'proxima', 'proximo', 'ultima', 'ultimo', 'retrasada', 'parcial']);
-const PROPRIOS_DO_CARTAO = /^(?:cartao|cartoes|credito)$/u;
 const PALAVRA = /[\p{L}\d]+(?:[-/][\p{L}\d]+)*|[,.;:!?]/gu;
+const PREPOSICAO_DO_DONO = /^d[aoe]s?$/u;
 const emissoresNaFala = new RegExp(emissores.source, 'gu');
 /* O que vem logo antes de um banco para marcá-lo como meio de pagamento. */
-const MARCA_DE_MEIO = /(?:\b(?:pix|app|aplicativo|conta|carteira|transferencia|ted|debito)(?:\s+(?:d[oa]s?|de))?|\b(?:pelo|pela|via)(?:\s+(?:o|a))?)\s+$/u;
+const MARCA_DE_MEIO = /(?:\b(?:pix|app|aplicativo|conta|carteira|transferencia|transferindo|ted|debito|saiu|sai|saindo|transferi|transferido|transferida|debitado|debitada|descontado|descontada|tirei|mandei|enviei|usei)(?:\s+(?:d[oa]s?|de))?|\b(?:pelo|pela|via)(?:\s+(?:o|a))?)\s+$/u;
+/* Período dito com preposição, no texto já normalizado. */
+const PERIODO_NORMALIZADO = `(?:d[eo]\\s+(?:mes\\s+de\\s+)?(?:${mesesNormalizados.join('|')})` +
+  `(?:\\s+(?:de\\s+)?20\\d{2}|\\s+(?:d[oe]\\s+)?(?:ano\\s+(?:passado|retrasado|atual)|d?(?:est|ess)[ea]\\s+ano))?` +
+  `|d[eo]\\s+mes(?:\\s+(?:passado|anterior|atual|retrasado))?|d?(?:est|ess)[ea]\\s+mes|d[oe]\\s+ano\\s+(?:passado|retrasado|atual)` +
+  `|(?:de\\s+)?(?:0?[1-9]|1[0-2])\\/20\\d{2})(?![\\p{L}\\d/])`;
+const periodoAqui = new RegExp(PERIODO_NORMALIZADO, 'uy');
+/* Fronteira que encerra o nome do dono: o nome dito não pode continuar ("Nubank Ultravioleta"). */
+const FIM_DO_DONO = new RegExp(`^(?:\\s*$|\\s*[,.;:!?]|\\s+(?:r\\$|\\d)|\\s+${PERIODO_NORMALIZADO}` +
+  `|\\s+(?:${[...MEIO_DE_PAGAMENTO, ...NOMES_DE_MEIO, ...ADJETIVOS_DA_FATURA, ...VERBOS_DE_ORIGEM].join('|')}|em\\s+(?:atraso|aberto))(?![\\p{L}\\d-]))`, 'u');
+/* Prefixos que saem só se nenhum nome completo casar (regra b). */
+const POSSESSIVO_DO_CARTAO = /(?:meus?|minhas?|seus?|suas?|nossos?|nossas?)\s+/uy;
+const MARCA_DO_CARTAO = /(?:(?:cartao|cartoes)(?:\s+de\s+credito)?|credito)\s+/uy;
+/* Como o banco cadastrado é dito (`BANKS` em lib/types.ts). */
+const FORMAS_DO_BANCO: Record<string, string[]> = {
+  nubank: ['nubank'], itau: ['itau'], inter: ['inter', 'banco inter'], bradesco: ['bradesco'], santander: ['santander'],
+  c6: ['c6', 'c6 bank'], mercadopago: ['mercado pago', 'mercadopago'], caixa: ['caixa'], bb: ['bb', 'banco do brasil'],
+  btg: ['btg', 'btg pactual'], outro: [],
+};
 
 function nomeNormalizado(nome?: string | null): string {
-  return semAcento(nome ?? '').replace(/\s+/gu, ' ').trim();
+  return normalizarParaDono(nome).replace(/\s+/gu, ' ').trim();
 }
 
 function escapar(texto: string): string {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Todos os períodos da fala e o texto sem eles. Única fonte do ciclo E do dono. */
+/** Regex do nome normalizado com espaço flexível; `y` para casar exatamente na posição. */
+function padraoDoNome(nome: string, flags: string): RegExp {
+  return new RegExp(nome.split(' ').map(escapar).join('\\s+'), flags);
+}
+
+function formasDoBanco(banco?: string | null): string[] {
+  const id = nomeNormalizado(banco);
+  return id ? FORMAS_DO_BANCO[id] ?? [id] : [];
+}
+
+/** Todos os períodos da fala e o texto sem eles. */
 export function separarPeriodos(fala: string): { periodos: RegExpMatchArray[]; semPeriodo: string } {
   const texto = fala.normalize('NFC');
   const periodos = [...texto.matchAll(periodoNumerico), ...texto.matchAll(periodoDito)]
@@ -85,108 +136,160 @@ export function separarPeriodos(fala: string): { periodos: RegExpMatchArray[]; s
 export type DonoDaFatura =
   /** Conta de serviço (internet, luz, escola): fluxo normal de despesa. */
   | { tipo: 'servico' }
-  /** Fatura de cartão. `cartao` só com nome exato e único no começo do dono; senão, conferência. */
+  /** Fatura de cartão. `cartao` só com o nome completo ou o banco de cartão único; senão, conferência. */
   | { tipo: 'cartao'; cartao: CreditCard | null; inicio?: number; fim?: number; texto: string };
 
-/** Cartão cujo nome normalizado começa exatamente em `posicao`; 'ambiguo' se dois casam. */
-function cartaoNaPosicao(texto: string, posicao: number, cartoes: CreditCard[]): { cartao: CreditCard; fim: number } | 'ambiguo' | null {
-  const casam = cartoes
-    .map((cartao) => ({ cartao, nome: nomeNormalizado(cartao.name) }))
-    .filter(({ nome }) => !!nome && texto.startsWith(nome, posicao) && !/[\p{L}\d-]/u.test(texto[posicao + nome.length] ?? ''));
-  if (!casam.length) return null;
-  const maior = Math.max(...casam.map(({ nome }) => nome.length));
-  const melhores = casam.filter(({ nome }) => nome.length === maior);
-  return melhores.length === 1 ? { cartao: melhores[0].cartao, fim: posicao + maior } : 'ambiguo';
+type Casado = { cartao: CreditCard; fim: number };
+
+/** Mede `forma` exatamente em `posicao` e confere a fronteira do dono depois dela. */
+function fimDaForma(texto: string, posicao: number, forma: string): number | null {
+  if (!forma) return null;
+  const padrao = padraoDoNome(forma, 'uy');
+  padrao.lastIndex = posicao;
+  const casou = padrao.exec(texto);
+  if (!casou) return null;
+  const fim = posicao + casou[0].length;
+  return FIM_DO_DONO.test(texto.slice(fim)) ? fim : null;
 }
 
 /**
- * Quem é o dono da fatura. Percorre as palavras depois de "fatura" no texto sem
- * período, pulando pontuação e qualificadores ("atrasada", "em aberto"). O dono é
- * o primeiro "do/da/de X" que não é período, ou um cartão dito sem preposição
- * ("fatura Nubank", "fatura cartão C6"). A procura termina no meio de pagamento.
+ * Regras b e d juntas: o termo mais longo dito em `posicao` que seja o nome completo
+ * de um cartão OU o banco de um cartão. Vale só se esse termo designar exatamente um
+ * cartão: "Nubank" com os cartões "Nubank" e "Nubank Black" (ambos do Nubank) é
+ * ambíguo (decisão do Gabriel, spec item 2). Cartão apelidado só com um mês
+ * ("Novembro") também é ambíguo (spec item 4).
+ */
+function cartaoDitoEm(texto: string, posicao: number, cartoes: CreditCard[]): Casado | 'ambiguo' | null {
+  const casam: Casado[] = [];
+  for (const cartao of cartoes) {
+    for (const forma of [nomeNormalizado(cartao.name), ...formasDoBanco(cartao.bank)]) {
+      const fim = fimDaForma(texto, posicao, forma);
+      if (fim !== null) casam.push({ cartao, fim });
+    }
+  }
+  if (!casam.length) return null;
+  const maior = Math.max(...casam.map(({ fim }) => fim));
+  const designados = [...new Set(casam.filter(({ fim }) => fim === maior).map(({ cartao }) => cartao))];
+  if (designados.length !== 1) return 'ambiguo';
+  if (PERIODOS.has(nomeNormalizado(designados[0].name))) return 'ambiguo';
+  return { cartao: designados[0], fim: maior };
+}
+
+/** Fim do período da fatura que começa em `posicao` ("de novembro", "do mês passado"). */
+function fimDoPeriodo(texto: string, posicao: number): number | null {
+  periodoAqui.lastIndex = posicao;
+  const casou = periodoAqui.exec(texto);
+  return casou ? posicao + casou[0].length : null;
+}
+
+/** Conta de serviço dita em `posicao` (com ou sem possessivo). */
+function servicoEm(texto: string, posicao: number): boolean {
+  POSSESSIVO_DO_CARTAO.lastIndex = posicao;
+  const inicio = posicao + (POSSESSIVO_DO_CARTAO.exec(texto)?.[0].length ?? 0);
+  return SERVICOS.has(/^[\p{L}\d]+/u.exec(texto.slice(inicio))?.[0] ?? '');
+}
+
+/**
+ * Quem é o dono da fatura, lido na fala ORIGINAL (antes de a tarefa reescrever
+ * "cartão" como "no cartão"), com a normalização única e sem tirar o período.
  */
 export function lerDonoDaFatura(fala: string, cartoes: CreditCard[]): DonoDaFatura {
-  const texto = semAcento(separarPeriodos(fala).semPeriodo);
+  const texto = normalizarParaDono(fala);
   const semDono: DonoDaFatura = { tipo: 'cartao', cartao: null, texto };
   const inicio = /\bfaturas?\b/u.exec(texto);
   if (!inicio) return semDono;
-  const palavras = [...texto.slice(inicio.index + inicio[0].length).matchAll(PALAVRA)]
-    .map((m) => ({ p: m[0], i: inicio.index + inicio[0].length + (m.index ?? 0) }));
-  const pontuacao = (p: string) => /^[,.;:!?]$/u.test(p);
+  const base = inicio.index + inicio[0].length;
+  const palavras = [...texto.slice(base).matchAll(PALAVRA)].map((m) => ({ p: m[0], i: base + (m.index ?? 0) }));
+  const pontuacao = (p?: string) => !!p && /^[,.;:!?]$/u.test(p);
 
-  const classificar = (k: number): DonoDaFatura => {
-    while (k < palavras.length && (POSSESSIVOS.has(palavras[k].p) || pontuacao(palavras[k].p))) k++;
-    let marcouCartao = false;
-    if (k < palavras.length && PROPRIOS_DO_CARTAO.test(palavras[k].p)) {
-      marcouCartao = true;
-      k++;
-      if (palavras[k]?.p === 'de' && palavras[k + 1]?.p === 'credito') k += 2;
-    }
-    if (k >= palavras.length) return semDono;
-    const { p, i } = palavras[k];
-    const achado = cartaoNaPosicao(texto, i, cartoes);
-    if (achado === 'ambiguo') return semDono;
-    if (achado) return { tipo: 'cartao', cartao: achado.cartao, inicio: i, fim: achado.fim, texto };
-    if (marcouCartao || NOMES_DE_MEIO.has(p) || MEIO_DE_PAGAMENTO.has(p)) return semDono;
-    if (new RegExp(`^(?:${emissores.source})`, 'u').test(texto.slice(i))) return semDono;
-    return { tipo: 'servico' };
-  };
-
-  for (let k = 0; k < palavras.length; k++) {
-    const { p, i } = palavras[k];
-    if (pontuacao(p)) continue;
-    // "em atraso" e "em aberto" qualificam a fatura; não são meio de pagamento.
-    if (p === 'em' && /^(?:atraso|aberto)$/u.test(palavras[k + 1]?.p ?? '')) { k++; continue; }
-    if (MEIO_DE_PAGAMENTO.has(p)) return semDono;
-    // Cartão dito sem preposição: "fatura Nubank", "fatura cartão C6".
-    if (PROPRIOS_DO_CARTAO.test(p) || cartaoNaPosicao(texto, i, cartoes)) return classificar(k);
-    if (!/^d[aoe]s?$/u.test(p)) continue; // qualificador ou número: pula
-    let j = k + 1;
-    while (j < palavras.length && (POSSESSIVOS.has(palavras[j].p) || pontuacao(palavras[j].p))) j++;
-    if (j >= palavras.length) return semDono;
-    // "do mês passado", "de 5": período que sobrou fora da regex; segue lendo.
-    if (PERIODOS.has(palavras[j].p) || /^\d/u.test(palavras[j].p)) { k = j; continue; }
-    return classificar(j);
+  // Qualificadores e período da própria fatura antes do dono.
+  let k = 0;
+  for (;;) {
+    const atual = palavras[k];
+    if (!atual) return semDono;
+    if (ADJETIVOS_DA_FATURA.has(atual.p)) { k++; continue; }
+    if (atual.p === 'em' && /^(?:atraso|aberto)$/u.test(palavras[k + 1]?.p ?? '')) { k += 2; continue; }
+    const fimPeriodo = fimDoPeriodo(texto, atual.i);
+    if (fimPeriodo !== null) { while (k < palavras.length && palavras[k].i < fimPeriodo) k++; continue; }
+    break;
   }
+  // Regra c: depois de pontuação, só "do/da/de X" ou um serviço ainda são dono;
+  // "fatura, Pix do Nubank" e "fatura, saiu do Nubank" não têm dono.
+  if (pontuacao(palavras[k].p)) {
+    while (pontuacao(palavras[k]?.p)) k++;
+    if (!palavras[k]) return semDono;
+    if (!PREPOSICAO_DO_DONO.test(palavras[k].p)) return servicoEm(texto, palavras[k].i) ? { tipo: 'servico' } : semDono;
+  }
+  if (PREPOSICAO_DO_DONO.test(palavras[k].p)) k++;
+  const dono = palavras[k];
+  if (!dono || pontuacao(dono.p)) return semDono;
+
+  // Serviço (internet, luz, escola, aluguel) vem antes do cartão: um cartão chamado
+  // "Internet" não transforma a conta de internet em fatura de cartão (spec item 5).
+  if (servicoEm(texto, dono.i)) return { tipo: 'servico' };
+
+  const comoCartao = (casado: Casado | 'ambiguo' | null, posicao: number): DonoDaFatura | null => {
+    if (casado === 'ambiguo') return semDono;
+    return casado ? { tipo: 'cartao', cartao: casado.cartao, inicio: posicao, fim: casado.fim, texto } : null;
+  };
+  // Regra b: nome completo (ou banco) primeiro, com "Cartão", "Crédito", "Meu" e mês.
+  const completo = comoCartao(cartaoDitoEm(texto, dono.i, cartoes), dono.i);
+  if (completo) return completo;
+  // Só então tira "meu", depois "cartão/de crédito", e tenta de novo a cada passo.
+  const pular = (padrao: RegExp, posicao: number) => { padrao.lastIndex = posicao; return posicao + (padrao.exec(texto)?.[0].length ?? 0); };
+  const semPossessivo = pular(POSSESSIVO_DO_CARTAO, dono.i);
+  const semPrefixo = pular(MARCA_DO_CARTAO, semPossessivo);
+  for (const posicao of [semPossessivo, semPrefixo]) {
+    if (posicao === dono.i) continue;
+    const curto = comoCartao(cartaoDitoEm(texto, posicao, cartoes), posicao);
+    if (curto) return curto;
+  }
+  // Nome parcial, desconhecido, emissor sem cartão, meio ou "cartão" sem nome: conferência.
   return semDono;
 }
 
-/**
- * O cartão a baixar, só quando não há dúvida (regras 1 a 3 acima). `null` manda
- * a fala para conferência sem gravar.
- */
-export function cartaoInequivocoDaFatura(fala: string, cartoes: CreditCard[]): CreditCard | null {
+/** O cartão a baixar e o trecho normalizado onde ele foi dito; `null` manda para conferência. */
+export function donoInequivocoDaFatura(fala: string, cartoes: CreditCard[]): { cartao: CreditCard; inicio: number; fim: number; texto: string } | null {
   const dono = lerDonoDaFatura(fala, cartoes);
   if (dono.tipo !== 'cartao' || !dono.cartao || dono.inicio === undefined || dono.fim === undefined) return null;
   const escolhido = dono.cartao;
   const nomeDoDono = nomeNormalizado(escolhido.name);
-  // 1. Nome que colide com outro cartão depois da normalização é ambíguo.
-  if (cartoes.filter((c) => nomeNormalizado(c.name) === nomeDoDono).length !== 1) return null;
-  // 3. Cartão com nome de período ou adjetivo citado em qualquer parte da fala.
-  const falaInteira = semAcento(fala.normalize('NFC'));
-  for (const cartao of cartoes) {
-    const nome = nomeNormalizado(cartao.name);
-    if ((PERIODOS.has(nome) || ADJETIVOS_DA_FATURA.has(nome)) &&
-        new RegExp(`(?<![\\p{L}\\d-])${escapar(nome)}(?![\\p{L}\\d-])`, 'u').test(falaInteira)) return null;
-  }
-  // 2. Outro banco, emissor ou cartão fora do dono precisa estar marcado como meio de pagamento.
   const { texto } = dono;
+  // Outro banco, emissor ou cartão fora do dono precisa estar marcado como meio de pagamento.
   const resto = texto.slice(0, dono.inicio) + ' '.repeat(dono.fim - dono.inicio) + texto.slice(dono.fim);
-  const proprios = new Set([nomeDoDono, nomeNormalizado(escolhido.bank)].filter(Boolean));
+  const proprios = new Set([nomeDoDono, ...formasDoBanco(escolhido.bank)].filter(Boolean));
   const outros = new Set<string>();
-  for (const cartao of cartoes) for (const nome of [cartao.name, cartao.bank]) {
-    const limpo = nomeNormalizado(nome);
-    if (limpo && !proprios.has(limpo)) outros.add(limpo);
+  for (const cartao of cartoes) for (const nome of [nomeNormalizado(cartao.name), ...formasDoBanco(cartao.bank)]) {
+    // Cartão chamado só com um mês nunca é dono; o mês na fala é o ciclo (spec item 4).
+    if (nome && !proprios.has(nome) && !PERIODOS.has(nome)) outros.add(nome);
   }
-  const mencoes: { inicio: number }[] = [];
+  const mencoes: number[] = [];
   for (const nome of outros) {
-    for (const m of resto.matchAll(new RegExp(`(?<![\\p{L}\\d-])${escapar(nome)}(?![\\p{L}\\d-])`, 'gu'))) mencoes.push({ inicio: m.index ?? 0 });
+    for (const m of resto.matchAll(new RegExp(`(?<![\\p{L}\\d-])${padraoDoNome(nome, '').source}(?![\\p{L}\\d-])`, 'gu'))) mencoes.push(m.index ?? 0);
   }
+  const palavrasDoDono = new Set(texto.slice(dono.inicio, dono.fim).split(/[\s-]+/u));
   for (const m of resto.matchAll(emissoresNaFala)) {
-    if (!proprios.has(m[0]) && !nomeDoDono.split(/[\s-]+/u).includes(m[0])) mencoes.push({ inicio: m.index ?? 0 });
+    if (!proprios.has(m[0]) && !palavrasDoDono.has(m[0])) mencoes.push(m.index ?? 0);
   }
-  if (mencoes.some(({ inicio }) => !MARCA_DE_MEIO.test(resto.slice(0, inicio)))) return null;
-  return escolhido;
+  if (mencoes.some((inicio) => !MARCA_DE_MEIO.test(resto.slice(0, inicio)))) return null;
+  return { cartao: escolhido, inicio: dono.inicio, fim: dono.fim, texto };
+}
+
+export function cartaoInequivocoDaFatura(fala: string, cartoes: CreditCard[]): CreditCard | null {
+  return donoInequivocoDaFatura(fala, cartoes)?.cartao ?? null;
+}
+
+/** Apaga (com espaços, mesmo tamanho) as ocorrências do nome normalizado `dito` no texto. */
+function apagarNome(texto: string, dito: string): string {
+  const nfc = texto.normalize('NFC');
+  const normalizado = normalizarParaDono(nfc);
+  let saida = nfc;
+  const padrao = new RegExp(`(?<![\\p{L}\\d-])${padraoDoNome(dito.replace(/\s+/gu, ' ').trim(), '').source}(?![\\p{L}\\d-])`, 'gu');
+  for (const m of normalizado.matchAll(padrao)) {
+    const i = m.index ?? 0;
+    saida = saida.slice(0, i) + ' '.repeat(m[0].length) + saida.slice(i + m[0].length);
+  }
+  return saida;
 }
 
 /**
@@ -212,18 +315,27 @@ export function interpretarPagamentoDaFatura(
   falaOriginal: string = fala,
 ): Extract<PayloadOperacaoVoz, { kind: 'invoice_payment' }> | null {
   const texto = fala.normalize('NFC');
-  if (!/^(?:já\s+|eu\s+|eu já\s+)?(?:paguei|quitei|abati)\b/iu.test(texto.trim()) ||
+  // O verbo abre a fala, ou vem logo depois do meio de pagamento ("no Pix do Inter,
+  // paguei...", spec item 3): a posição do meio não muda o dono.
+  if (!/^(?:(?:no|na|pelo|pela|via|por|atrav[ée]s|transferindo|saiu|pix|transfer[êe]ncia|usando)\b(?:(?!fatura)[^.;!?])*?\s+)?(?:já\s+|eu\s+|eu já\s+)?(?:paguei|quitei|abati)\b/iu.test(texto.trim().replace(/^[,;:\s]+/u, '')) ||
       /\?|\b(?:não|nao|ou|talvez|acho|corrigindo|quer dizer|digo)\b/iu.test(texto)) return null;
 
-  // Ciclo e dono saem da mesma separação de período (`separarPeriodos`, regra 4).
-  const { periodos } = separarPeriodos(texto);
-  if (periodos.length > 1 || separarPeriodos(falaOriginal).periodos.length !== periodos.length) return null;
+  // Regra b: o nome do cartão é fixado ANTES de separar o período. O dono é lido na
+  // fala original; o nome dito sai das duas falas e só então o ciclo é procurado.
+  const dono = donoInequivocoDaFatura(falaOriginal, cartoes);
+  if (!dono) return null;
+  const { cartao } = dono;
+  const dito = dono.texto.slice(dono.inicio, dono.fim);
+  const originalSemDono = falaOriginal.normalize('NFC');
+  const semDono = apagarNome(texto, dito);
+  const { periodos } = separarPeriodos(semDono);
+  if (periodos.length > 1 || separarPeriodos(originalSemDono.slice(0, dono.inicio) + ' '.repeat(dono.fim - dono.inicio) + originalSemDono.slice(dono.fim)).periodos.length !== periodos.length) return null;
   const periodo = periodos[0];
   let year: number | undefined;
   let month: number | undefined;
   if (periodo) {
     // "dia 5 de dezembro" é ambíguo aqui: pode ser o dia do pagamento.
-    if (/(?:\bdia\s+)?\d{1,2}\s*$/iu.test(texto.slice(0, periodo.index))) return null;
+    if (/(?:\bdia\s+)?\d{1,2}\s*$/iu.test(semDono.slice(0, periodo.index))) return null;
     const numerico = /^\d/.test(periodo[0]);
     if (numerico) {
       year = Number(periodo[1]);
@@ -241,17 +353,23 @@ export function interpretarPagamentoDaFatura(
         year = anoDaCaptura - (month >= mesDaCaptura ? 1 : 0);
       }
     }
-  } else if (/\b(?:mês|mes|passada|próxima|proxima|anterior|atual|vencida)\b/iu.test(texto)) {
-    return null;
   }
+  // "Deste mês" é o ciclo do mês da captura (spec item 4).
+  const mesCorrente = /(?<![\p{L}\d])d?(?:est|ess)[ea]\s+m[êe]s(?![\p{L}\d])/iu.exec(semDono);
+  if (mesCorrente) {
+    if (periodo) return null;
+    const [anoDaCaptura, mesDaCaptura] = referencia.referencia.split('-').map(Number);
+    year = anoDaCaptura;
+    month = mesDaCaptura - 1;
+  }
+  const textoDoCiclo = mesCorrente ? semDono.replace(mesCorrente[0], ' ') : semDono;
+  // "Vencida", "atrasada" e "em aberto" qualificam a fatura; mês relativo sem número, não.
+  if (!periodo && !mesCorrente && /\b(?:mês|mes|passada|próxima|proxima|anterior|atual)\b/iu.test(textoDoCiclo)) return null;
 
-  const semPeriodo = periodo ? texto.replace(periodo[0], ' ') : texto;
+  const semPeriodo = periodo ? textoDoCiclo.replace(periodo[0], ' ') : textoDoCiclo;
   // Ano dito fora do período ("ano passado paguei...") não tem ciclo seguro: revisão.
   if (/\banos?\b/iu.test(semPeriodo)) return null;
   if (saldoRestante.test(semAcento(semPeriodo))) return null;
-  // Baixa automática só com um cartão inequívoco no dono; senão, conferência (regras 1 a 4).
-  const cartao = cartaoInequivocoDaFatura(falaOriginal, cartoes);
-  if (!cartao) return null;
   const data = dataDaFala(semPeriodo, referencia);
   if (data.revisao || data.data > referencia.referencia) return null;
 
