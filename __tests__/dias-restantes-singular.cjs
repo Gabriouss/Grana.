@@ -64,6 +64,7 @@ function textoDoCard(diasRestantes) {
     '@/lib/format': { formatBRL: String, formatBRLSaldo: String, formatBRLSubtraido: String, formatMoney: String },
     '@/lib/safe-to-spend': app,
     './PrivacyValue': { __esModule: true, default: 'PrivacyValue' },
+    './NumeroAnimado': { __esModule: true, default: ({ texto }) => texto },
   });
   const textos = [];
   (function juntar(no) {

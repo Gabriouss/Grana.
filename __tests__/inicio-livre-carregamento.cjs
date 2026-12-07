@@ -36,6 +36,7 @@ const SafeToSpendCard = compile(fs.readFileSync(path.join(root, 'components/Safe
   '@/lib/format': { formatMoney: n => n.toFixed(2), formatBRL: String, formatBRLSaldo: n => Number(n).toFixed(2), formatBRLSubtraido: String }, // 08/12/2026: o número grande (saldo de hoje) sai de formatBRLSaldo
   '@/lib/safe-to-spend': { rotuloDiasRestantes: n => `${n} dias` },
   './PrivacyValue': { default: ({ children }) => jsx('PrivacyValue', { children }) },
+    './NumeroAnimado': { default: ({ texto }) => texto },
 }).default;
 const data = { livrePorDia: 10, livreTotal: 150, saldoAtual: 200, entradasPrevistas: 0, reservadoEmMetas: 50, semSaldo: false, diasRestantes: 10 };
 function visible(node) {

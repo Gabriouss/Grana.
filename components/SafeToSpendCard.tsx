@@ -5,6 +5,7 @@ import { rotuloDaSobraIncluida, rotuloDiasRestantes } from '@/lib/safe-to-spend'
 import type { SafeToSpend } from '@/lib/projections';
 import type { Arquetipo } from '@/lib/diagnostico';
 import PrivacyValue from './PrivacyValue';
+import NumeroAnimado from './NumeroAnimado';
 
 /**
  * Card minimalista de "Livre para gastar" — Épico 2 do PLANO_DE_EVOLUCAO.md.
@@ -59,13 +60,20 @@ export default function SafeToSpendCard({
       {semSaldo && !acimaDaCota ? (
         /* \u00a0: "ainda." ficava sozinha em fonte 1,3 (51-C, regra 29). */
         <Text style={styles.zeroText}>{'Sem saldo disponível este mês\u00a0ainda.'}</Text>
+      ) : destaque ? (
+        <View>
+          <PrivacyValue>
+            <Text style={[styles.headline, styles.headlineDestaque]}>
+              <NumeroAnimado valor={saldoHoje} texto={formatBRLSaldo(saldoHoje)} />
+            </Text>
+          </PrivacyValue>
+          <Text style={[styles.headlineSuffix, styles.headlineSuffixDestaque, acimaDaCota && styles.acimaDaCota]}>{rotuloDoSaldo}</Text>
+        </View>
       ) : (
         <PrivacyValue>
-          <Text style={[styles.headline, destaque && styles.headlineDestaque]}>
+          <Text style={styles.headline}>
             {formatBRLSaldo(saldoHoje)}
-            <Text style={[styles.headlineSuffix, destaque && styles.headlineSuffixDestaque, acimaDaCota && styles.acimaDaCota]}>
-              {destaque ? `\n${rotuloDoSaldo}` : ` ${rotuloDoSaldo}`}
-            </Text>
+            <Text style={[styles.headlineSuffix, acimaDaCota && styles.acimaDaCota]}>{` ${rotuloDoSaldo}`}</Text>
           </Text>
         </PrivacyValue>
       )}
@@ -78,7 +86,9 @@ export default function SafeToSpendCard({
         </View>
         <View style={styles.row}>
           <Text style={styles.rowKey}>Saldo atual</Text>
-          <PrivacyValue><Text style={styles.rowVal}>{formatBRLSaldo(saldoAtual)}</Text></PrivacyValue>
+          <PrivacyValue><Text style={styles.rowVal}>
+            {destaque ? <NumeroAnimado valor={saldoAtual} texto={formatBRLSaldo(saldoAtual)} /> : formatBRLSaldo(saldoAtual)}
+          </Text></PrivacyValue>
         </View>
         {/* A sobra confirmada já está no Saldo atual; a linha mostra de onde
             vem a diferença para o Saldo do mês sem ela (autor, 20/11/2026).
