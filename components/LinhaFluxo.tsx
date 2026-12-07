@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import { theme, type, fonts, graficoLinha } from '@/lib/theme';
 import { usePrivacy } from '@/lib/privacy-context';
+import { useBreakpoint } from '@/lib/breakpoints';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
 import AppPressable from './AppPressable';
 
@@ -24,6 +25,11 @@ import AppPressable from './AppPressable';
    em <Text> do RN por cima do Svg. 78px porque "R$ 1,4 mil" precisa caber
    numa linha só. */
 const AXIS_LEFT = 78;
+/* Web fora do celular: o `adjustsFontSizeToFit` é inerte no react-native-web,
+   e "R$ 9,3 mil" saía "R$ 9,3 ..." (adendo 14 da densidade, 07/12/2026).
+   Lá o eixo usa o formato curto, em micro, numa coluna de 92 px que cabe
+   o rótulo mais largo dele ("R$ 99,9 mil"). O celular segue igual. */
+const AXIS_LEFT_WEB = 100;
 const PAD_RIGHT = 6;
 const TOP = 18;
 /* Distância da linha de base até o pé do desenho, onde ficam as datas. */
@@ -39,6 +45,20 @@ export function formatEixo(n: number): string {
     const mil = n / 1000;
     return `R$ ${(mil % 1 === 0 ? mil.toFixed(0) : mil.toFixed(1)).replace('.', ',')} mil`;
   }
+  return `R$ ${Math.round(n)}`;
+}
+
+function decimalCurto(v: number): string {
+  return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)).replace('.', ',');
+}
+
+/** Formato curto do eixo na web: "R$ 9,3 mil", "R$ 120 mil", "R$ 1,2 mi", "R$ 0". */
+export function formatEixoCurto(n: number): string {
+  if (n <= 0) return 'R$ 0';
+  const mil = Math.round(n / 100) / 10;
+  if (mil >= 999.5) return `R$ ${decimalCurto(Math.round(n / 100_000) / 10)} mi`;
+  if (mil >= 100) return `R$ ${Math.round(mil)} mil`;
+  if (n >= 1000) return `R$ ${decimalCurto(mil)} mil`;
   return `R$ ${Math.round(n)}`;
 }
 
@@ -91,6 +111,9 @@ export function useLinhaFluxo({
   largura?: number;
   altura?: number;
 }) {
+  const { ehCompacto } = useBreakpoint();
+  const eixoWeb = Platform.OS === 'web' && !ehCompacto;
+  const eixo = eixoWeb ? AXIS_LEFT_WEB : AXIS_LEFT;
   const [medida, setMedida] = useState(280);
   const viewW = largura ?? medida;
   function handleLayout(e: LayoutChangeEvent) {
@@ -104,7 +127,7 @@ export function useLinhaFluxo({
   /* O número de pontos varia por período (12 no ano, 7 no mês, N meses em
      Gráficos); a posição no eixo X acompanha essa contagem. */
   const chartX = Array.from({ length: pontos }, (_, i) =>
-    AXIS_LEFT + (i / (pontos - 1 || 1)) * (viewW - AXIS_LEFT - PAD_RIGHT)
+    eixo + (i / (pontos - 1 || 1)) * (viewW - eixo - PAD_RIGHT)
   );
 
   const maxVal = Math.max(...series.flatMap((s) => s.valores), 1);
@@ -156,7 +179,7 @@ export function useLinhaFluxo({
         </Defs>
 
         {gridLines.map(({ y }, i) => (
-          <Line key={`grid-${i}`} x1={AXIS_LEFT} y1={y} x2={viewW - PAD_RIGHT} y2={y} stroke={theme.rule} strokeWidth={1} opacity={graficoLinha.opacidadeGrade} />
+          <Line key={`grid-${i}`} x1={eixo} y1={y} x2={viewW - PAD_RIGHT} y2={y} stroke={theme.rule} strokeWidth={1} opacity={graficoLinha.opacidadeGrade} />
         ))}
 
         {desenho.map(({ area }, i) => area ? (
@@ -197,13 +220,13 @@ export function useLinhaFluxo({
           "R$ 11,9 mil" pede 89 dp em fonte do sistema 1,3 e "R$ 999,9 mil"
           107 dp (razão 0,66). */}
       {gridLines.map(({ y, valor }, i) => (
-        <Text key={`ylabel-${i}`} style={[styles.axisLabel, { top: y - 8 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
-          {hidden || semMovimentacao ? '' : formatEixo(valor)}
+        <Text key={`ylabel-${i}`} style={[styles.axisLabel, eixoWeb && styles.axisLabelWeb, { top: y - 8, width: eixo - 8 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
+          {hidden || semMovimentacao ? '' : eixoWeb ? formatEixoCurto(valor) : formatEixo(valor)}
         </Text>
       ))}
       {/* Alinhados com AXIS_LEFT/PAD_RIGHT, onde a linha começa e termina de
           fato, não na borda do card. */}
-      <Text style={[styles.dateLabel, { left: AXIS_LEFT }]}>{rotuloInicio}</Text>
+      <Text style={[styles.dateLabel, { left: eixo }]}>{rotuloInicio}</Text>
       {rotuloFim !== rotuloInicio ? (
         <Text style={[styles.dateLabel, { right: PAD_RIGHT, textAlign: 'right' }]}>{rotuloFim}</Text>
       ) : null}
@@ -244,6 +267,7 @@ const styles = StyleSheet.create({
     fontSize: type.legenda,
     fontFamily: fonts.light,
   },
+  axisLabelWeb: { fontSize: type.micro, lineHeight: 16, fontFamily: fonts.light },
   dateLabel: {
     position: 'absolute',
     bottom: 0,
