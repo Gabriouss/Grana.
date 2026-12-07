@@ -22,6 +22,9 @@ import {
   TextInput,
   useWindowDimensions,
   View,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
 } from 'react-native';
 /* `expo-image` no lugar do `Image` do React Native: o avatar do cabeçalho vem
    de URL remota e era decodificado em tamanho cheio pra ser exibido a 44px,
@@ -78,7 +81,7 @@ import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
 import WidgetGrid, { ESPACO_ALCA } from '@/components/WidgetGrid';
 import { useFlags } from '@/lib/feature-flags';
-import { colunaConteudo } from '@/lib/breakpoints';
+import { colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
 import { destinoDaFala } from '@/lib/destino-da-fala';
 import PasteReceiptModal from '@/components/PasteReceiptModal';
 import { referenciaDosParametros, referenciaParaParametros, type ReferenciaDaFala } from '@/lib/data-da-fala';
@@ -105,6 +108,7 @@ import ItemActionSheet from '@/components/ItemActionSheet';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import Toast from '@/components/Toast';
 import FabButton from '@/components/FabButton';
+import MenuNovoLancamento, { type ItemNovoLancamento } from '@/components/MenuNovoLancamento';
 import FadeIn from '@/components/FadeIn';
 import Sheet from '@/components/Sheet';
 import SegmentedTabs from '@/components/SegmentedTabs';
@@ -134,6 +138,12 @@ export default function InicioScreen() {
   const { ligado } = useFlags();
   /* Celular estreito (360 a 390): os rótulos dos atalhos 2x2 não cabem no tamanho de tela larga. */
   const atalhosCompactos = useWindowDimensions().width < ATALHOS_COMPACTOS_ATE;
+  /* Web larga (fase 2, 07/12/2026): as entradas saem da grade de quatro botões
+     largos e do "+" flutuante para o cabeçalho, em "Novo lançamento" com menu.
+     A voz vira um botão próprio ao lado, com o mesmo componente e as mesmas
+     ações de sempre. Celular, tablet e janela média seguem iguais. */
+  const { ehAmplo } = useBreakpoint();
+  const entradasNoCabecalho = Platform.OS === 'web' && ehAmplo;
   const { paddingConteudoComFab } = useTabBarInset();
   const router = useRouter();
   const { hidden, toggle } = usePrivacy();
@@ -1647,22 +1657,27 @@ export default function InicioScreen() {
     ),
   };
 
-  const smartActionCells: ReactElement[] = [
-    ligado('lancamento_voz') ? (
-      <View key="lancamento-voz" style={styles.smartActionCell}>
+  /* O mesmo botão de voz, com as mesmas ações, na grade (celular, tablet,
+     janela média) ou no cabeçalho (web larga). Só a aparência muda; os dois
+     nunca estão montados juntos. */
+  const botaoDeVoz = (
+    estilo: StyleProp<ViewStyle>,
+    estiloHover: StyleProp<ViewStyle>,
+    estiloTexto: StyleProp<TextStyle>,
+  ) => (
         <VoiceEntryButton
           label="Lançar por voz"
           onSaved={() => { void load(); }}
           onRevisaoNoSino={(destino) => {
             if (destino.dono === donoDaRevisao) setDestinoVoz(destino);
           }}
-          textStyle={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]}
+          textStyle={estiloTexto}
           /* Mesmo padrão dos outros três atalhos (autor, 18/10/2026): a voz
              segue na primeira posição, sem destaque próprio. */
           iconColor={theme.ink}
           iconSize={18}
-          style={[styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto]}
-          hoverStyle={styles.smartActionBtnHover}
+          style={estilo}
+          hoverStyle={estiloHover}
           onTranscribed={(text, ref) => {
             const destino = destinoDaFala(text, wallets, creditCards);
             if (destino === 'contas') {
@@ -1678,6 +1693,16 @@ export default function InicioScreen() {
             setPasteModalOpen(true);
           }}
         />
+  );
+
+  const smartActionCells: ReactElement[] = [
+    ligado('lancamento_voz') ? (
+      <View key="lancamento-voz" style={styles.smartActionCell}>
+        {botaoDeVoz(
+          [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto],
+          styles.smartActionBtnHover,
+          [styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto],
+        )}
       </View>
     ) : null,
     ligado('foto_nota') ? (
@@ -1727,6 +1752,20 @@ export default function InicioScreen() {
     { length: Math.ceil(smartActionCells.length / 2) },
     (_, row) => smartActionCells.slice(row * 2, row * 2 + 2),
   );
+  /* Menu do "Novo lançamento" da web larga: os mesmos destinos do "+"
+     flutuante e, num segundo grupo, os atalhos de foto, colar e importar. */
+  const entradasExtras: ItemNovoLancamento[] = [
+    ...(ligado('foto_nota') ? [{ chave: 'foto-nota', rotulo: 'Fotografar nota', icone: 'camera-outline' as const, onPress: () => setFotoNotaOpen(true) }] : []),
+    ...(ligado('colar_comprovante') ? [{ chave: 'colar-comprovante', rotulo: 'Colar comprovante', icone: 'clipboard-outline' as const, onPress: () => setPasteModalOpen(true) }] : []),
+    ...(ligado('importar_extrato') ? [{ chave: 'importar-extrato', rotulo: 'Importar extrato', icone: 'document-text-outline' as const, onPress: () => setCsvModalOpen(true) }] : []),
+  ].map((item, i) => (i === 0 ? { ...item, grupoNovo: true } : item));
+  const itensNovoLancamento: ItemNovoLancamento[] = [
+    { chave: 'entrada', rotulo: 'Entrada', icone: 'arrow-up-circle-outline', cor: theme.up, onPress: () => router.push('/(app)/lancamentos?novoLancamento=in&origem=inicio') },
+    { chave: 'saida', rotulo: 'Saída', icone: 'arrow-down-circle-outline', cor: theme.down, onPress: () => router.push('/(app)/lancamentos?novoLancamento=out&origem=inicio') },
+    { chave: 'boleto', rotulo: 'Boleto', icone: 'receipt-outline', onPress: () => router.push('/(app)/contas?novaConta=1') },
+    { chave: 'credito', rotulo: 'Compra no crédito', icone: 'card-outline', cor: theme.accent2, onPress: () => router.push('/(app)/credito?novaCompra=1') },
+    ...entradasExtras,
+  ];
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: theme.paper }}>
@@ -1766,6 +1805,18 @@ export default function InicioScreen() {
             />
             <AtalhoDeAvisos />
             <WalletPill onPress={() => setWalletModalOpen(true)} />
+            {entradasNoCabecalho && (
+              <View
+                ref={(n) => {
+                  tourRefs.current.lancar = n;
+                }}
+                collapsable={false}
+                style={styles.entradasCabecalho}
+              >
+                {ligado('lancamento_voz') && botaoDeVoz(styles.vozCabecalho, styles.vozCabecalhoHover, styles.vozCabecalhoTexto)}
+                <MenuNovoLancamento itens={itensNovoLancamento} />
+              </View>
+            )}
           </>
         }
       />
@@ -1806,7 +1857,7 @@ export default function InicioScreen() {
         {/* Ações Inteligentes: todas as opções ficam visíveis na grade, sem
             depender de arrastar para descobrir o que existe. A voz continua
             sendo a primeira e única ação com destaque primário. */}
-        <FadeIn delay={40}>
+        {!entradasNoCabecalho && <FadeIn delay={40}>
           <View
             ref={(n) => {
               tourRefs.current.lancar = n;
@@ -1821,7 +1872,7 @@ export default function InicioScreen() {
             ))}
           </View>
           </View>
-        </FadeIn>
+        </FadeIn>}
 
         {/* Blocos personalizáveis da Home — ordem e visibilidade vêm de
             lib/home-layout.ts, editáveis pelo botão "Personalizar Início"
@@ -1866,12 +1917,12 @@ export default function InicioScreen() {
           Entrada e Saída vão para Movimentações (débito e Pix), Boleto para
           Contas, Crédito para Cartões. Cada destino lê o parâmetro e abre o
           próprio formulário — ver o efeito de trava única em cada tela. */}
-      <FabButton
+      {!entradasNoCabecalho && <FabButton
         onAddIncome={() => router.push('/(app)/lancamentos?novoLancamento=in&origem=inicio')}
         onAddExpense={() => router.push('/(app)/lancamentos?novoLancamento=out&origem=inicio')}
         onAddBill={() => router.push('/(app)/contas?novaConta=1')}
         onAddCredit={() => router.push('/(app)/credito?novaCompra=1')}
-      />
+      />}
 
       {/* Sheet de lançamento — mesmo componente das telas de Lançamentos e Crédito. */}
       {/* Sobra do mês passado (autor, 07/11/2026): janela flutuante, nunca bloco
@@ -2242,6 +2293,15 @@ const styles = StyleSheet.create({
   quickChipText: { color: theme.ink, fontSize: type.nota,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
   smartActionsGrid: { gap: spacing.sm, marginBottom: spacing.sm },
+  /* Web larga: voz (secundário, contorno) e "Novo lançamento" (principal). */
+  entradasCabecalho: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginLeft: spacing.sm },
+  vozCabecalho: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: touchTarget,
+    paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: theme.ruleStrong,
+    backgroundColor: 'transparent',
+  },
+  vozCabecalhoHover: { backgroundColor: theme.hover },
+  vozCabecalhoTexto: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
   smartActionsGridRow: { flexDirection: 'row', gap: spacing.sm },
   smartActionCell: { flex: 1, minWidth: 0 },
   smartActionBtn: {
