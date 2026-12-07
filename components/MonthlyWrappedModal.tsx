@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useBreakpoint } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, type, fonts, lh, hitSlopPara } from '@/lib/theme';
 import { formatMoney, formatBRL } from '@/lib/format';
@@ -170,12 +171,30 @@ export default function MonthlyWrappedModal({
   bills?: Bill[];
   carteira?: string;
 }) {
-  const { width } = useWindowDimensions();
+  const { width: larguraJanela } = useWindowDimensions();
+  const { ehAmplo } = useBreakpoint();
+  /* Na web larga, os capítulos viram um cartão centralizado sobre a Início
+     (e não a tela inteira de 1440 px), avançados por botão ou pelas setas do
+     teclado; "toque" não faz sentido com mouse. O celular segue igual. */
+  const cartao = Platform.OS === 'web' && ehAmplo;
+  const width = cartao ? LARGURA_CARTAO : larguraJanela;
   const [indice, setIndice] = useState(0);
   const fade = useRef(new Animated.Value(1)).current;
   const modalRef = useRef<View>(null);
   const reduzirMovimento = useReducedMotion();
   useModalAccessibility(modalRef, visible, onClose);
+  const irParaRef = useRef<(novo: number) => void>(() => {});
+  const indiceRef = useRef(0);
+  indiceRef.current = indice;
+  useEffect(() => {
+    if (!visible || !cartao || typeof document === 'undefined') return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); irParaRef.current(indiceRef.current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); irParaRef.current(indiceRef.current - 1); }
+    };
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, [visible, cartao]);
   /* O <Modal> desenha sob a barra de status no modo edge-to-edge; o 56 fixo
      que estava aqui acertava por acaso na maioria dos aparelhos e errava nos
      de barra mais alta ou mais baixa. O recuo vem de `InsetsDoModal`,
@@ -204,11 +223,21 @@ export default function MonthlyWrappedModal({
     }
     Animated.timing(fade, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   }
+  irParaRef.current = irPara;
+  const ultimo = indice === slides.length - 1;
 
   return (
-    <AppModal visible={visible} animationType={reduzirMovimento ? 'none' : 'fade'} onRequestClose={onClose}>
+    <AppModal visible={visible} transparent={cartao} animationType={reduzirMovimento ? 'none' : 'fade'} onRequestClose={onClose}>
       <InsetsDoModal>{(insets) => (
-      <View ref={modalRef} style={[styles.fundo, { paddingTop: insets.top + spacing.xl }]} accessibilityViewIsModal role="dialog" focusable>
+      <View style={cartao ? styles.veu : styles.semVeu}>
+      <View
+        ref={modalRef}
+        style={[styles.fundo, cartao ? styles.fundoCartao : { paddingTop: insets.top + spacing.xl }]}
+        accessibilityViewIsModal
+        role="dialog"
+        aria-label={`Resumo de ${wrapped.label}`}
+        focusable
+      >
         {/* Barra de progresso dos slides */}
         <View style={styles.progressoRow}>
           {slides.map((s, i) => (
@@ -275,24 +304,58 @@ export default function MonthlyWrappedModal({
             />
           )}
           <Text style={styles.dica}>
-            {indice === slides.length - 1 ? 'Toque à direita para fechar' : 'Toque para avançar'}
+            {cartao
+              ? 'As setas do teclado também passam os capítulos'
+              : ultimo ? 'Toque à direita para fechar' : 'Toque para avançar'}
           </Text>
-          <AppPressable style={styles.botaoFinal} onPress={() => irPara(indice + 1)}>
-            <Text style={styles.botaoFinalTexto}>
-              {indice === slides.length - 1 ? 'Concluir' : 'Próximo'}
-            </Text>
-            <Ionicons name="arrow-forward" size={16} color={theme.paper} />
-          </AppPressable>
+          <View style={cartao ? styles.botoesCartao : null}>
+            {cartao && (
+              <AppPressable
+                style={({ hovered }) => [styles.botaoVoltar, hovered && styles.botaoVoltarHover, indice === 0 && styles.botaoInativo]}
+                onPress={() => irPara(indice - 1)}
+                disabled={indice === 0}
+                accessibilityRole="button"
+              >
+                <Ionicons name="arrow-back" size={16} color={theme.ink} />
+                <Text style={styles.botaoVoltarTexto}>Anterior</Text>
+              </AppPressable>
+            )}
+            <AppPressable style={[styles.botaoFinal, cartao && styles.botaoFinalCartao]} onPress={() => irPara(indice + 1)} accessibilityRole="button">
+              <Text style={styles.botaoFinalTexto}>
+                {ultimo ? 'Concluir' : 'Próximo'}
+              </Text>
+              <Ionicons name="arrow-forward" size={16} color={theme.paper} />
+            </AppPressable>
+          </View>
         </View>
+      </View>
       </View>
       )}</InsetsDoModal>
     </AppModal>
   );
 }
 
+const LARGURA_CARTAO = 480;
+
 const styles = StyleSheet.create({
+  semVeu: { flex: 1 },
+  veu: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   /* paddingTop vem do inset no JSX. */
   fundo: { flex: 1, backgroundColor: theme.paper, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl },
+  fundoCartao: {
+    flex: 0, width: LARGURA_CARTAO, height: 680, maxHeight: '100%', paddingTop: spacing.xl,
+    borderRadius: radius.xl, borderWidth: 1, borderColor: theme.rule, overflow: 'hidden',
+  },
+  botoesCartao: { flexDirection: 'row', gap: spacing.sm },
+  botaoFinalCartao: { flex: 1 },
+  botaoVoltar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+    borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: spacing.lg,
+    borderWidth: 1, borderColor: theme.ruleStrong,
+  },
+  botaoVoltarHover: { backgroundColor: theme.paperSelected },
+  botaoInativo: { opacity: 0.4 },
+  botaoVoltarTexto: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
 
   progressoRow: { flexDirection: 'row', gap: 4 },
   progressoTrilho: { flex: 1, height: 3, borderRadius: 2, backgroundColor: theme.rule, overflow: 'hidden' },
