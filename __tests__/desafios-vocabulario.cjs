@@ -66,7 +66,7 @@ const mocks = {
   '@/lib/use-categorias': { useCategorias: () => ({ resultado: null, erro: null, carregando: false, carregar: async () => {} }) }, '@/lib/categorias-cliente': { gastosDoDia: () => ({ linhas: [], centavos: 0 }) },
   '@/lib/demo-context': { useDemo: () => ({ isDemoMode: false }) }, '@/lib/demo-data': {},
   '@/lib/tab-bar': { useTabBarInset: () => ({ paddingConteudo: 80 }) },
-  '@/lib/breakpoints': { colunaConteudo: {}, useBreakpoint: () => ({}) }, '@/lib/haptics': { hapticTap: () => {} },
+  '@/lib/breakpoints': { colunaConteudo: {}, useBreakpoint: () => ({}), useReguas: () => ({ ativa: false, leitura: {} }) }, '@/lib/haptics': { hapticTap: () => {} },
   '@/lib/gamification': { ...gamification, getGamificationState: (...args) => { states.push(args); return gamification.getGamificationState(...args); } },
 };
 function load(file) {
