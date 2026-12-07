@@ -230,14 +230,55 @@ export function pesoNaGrade(chave: string): number {
   return PESOS[chave] ?? 4;
 }
 
+export type LugarNaGrade = { chave: string; colunas: number; faixa: number };
+
+/** Faixas da web larga a partir SÓ dos blocos ativos, na ordem da pessoa
+    (adendo 15 da densidade, 07/12/2026). Os pesos fixos só fechavam 12 na
+    ordem padrão: com Cofrinhos e Atalhos desligados sobrava coluna vazia e
+    um card esticava centenas de px. Aqui cada bloco entra na faixa atual
+    enquanto couber; a faixa fecha em 12 e, se sobrar espaço, os blocos dela
+    crescem na proporção do peso (dois de 4 viram 6 e 6; um sozinho vira 12).
+    Pura, para testar. */
+export function montarFaixas(chaves: string[]): LugarNaGrade[] {
+  const lugares: LugarNaGrade[] = [];
+  let atual: string[] = [];
+  let soma = 0;
+  let faixa = 0;
+  const fechar = () => {
+    if (!atual.length) return;
+    const exatas = atual.map((c) => (pesoNaGrade(c) * 12) / soma);
+    const colunas = exatas.map(Math.floor);
+    let resto = 12 - colunas.reduce((a, b) => a + b, 0);
+    for (let i = 0; resto > 0; i = (i + 1) % colunas.length, resto--) colunas[i]++;
+    atual.forEach((chave, i) => lugares.push({ chave, colunas: colunas[i], faixa }));
+    faixa++;
+    atual = [];
+    soma = 0;
+  };
+  for (const chave of chaves) {
+    const peso = Math.min(12, pesoNaGrade(chave));
+    if (soma + peso > 12) fechar();
+    atual.push(chave);
+    soma += peso;
+  }
+  fechar();
+  return lugares;
+}
+
+/** Até quanto um card curto estica para alinhar a base com o vizinho da
+    faixa. Acima disso ele fica na altura do próprio conteúdo (adendo 15:
+    nenhum card esticado mais de ~40 px além do que mostra). */
+export const ESTICAR_NO_MAXIMO = 40;
+
 export type CaixaNaGrade = { esquerda: number; direita: number; topo: number; base: number };
 
 /** Quanto esticar cada bloco para fechar o vão embaixo dele: até o topo do
     bloco de baixo que divide alguma coluna com ele, menos o respiro; sem
     bloco embaixo, até a base da grade (a base fica reta). `base` é a altura
     NATURAL, sem esticar. Blocos de altura zero (ocultos por flag) não contam.
+    Sobra maior que `limite` não estica (o card fica na altura dele).
     Pura, para testar. */
-export function sobrasParaEsticar(caixas: CaixaNaGrade[], respiro: number): number[] {
+export function sobrasParaEsticar(caixas: CaixaNaGrade[], respiro: number, limite: number = Infinity): number[] {
   const visiveis = caixas.filter((c) => c.base > c.topo);
   if (!visiveis.length) return caixas.map(() => 0);
   const fundo = Math.max(...visiveis.map((c) => c.base));
@@ -247,7 +288,8 @@ export function sobrasParaEsticar(caixas: CaixaNaGrade[], respiro: number): numb
       (o, j) => j !== i && o.base > o.topo && o.topo >= c.base - 1 && o.esquerda < c.direita - 1 && c.esquerda < o.direita - 1
     );
     const alvo = abaixo.length ? Math.min(...abaixo.map((o) => o.topo)) - respiro : fundo;
-    return Math.max(0, Math.floor(alvo - c.base));
+    const sobra = Math.max(0, Math.floor(alvo - c.base));
+    return sobra > limite ? 0 : sobra;
   });
 }
 
@@ -261,6 +303,20 @@ function molduraDe(miolo: HTMLElement | null): HTMLElement | null {
     no = no.firstElementChild as HTMLElement | null;
   }
   return null;
+}
+
+/** Conteúdo de um bloco que cresceu além de 8 colunas fica na largura de 8:
+    a moldura enche a faixa, mas linhas de lista e de valor não atravessam
+    1100 px (adendo 15). Marca o que limitou para desfazer na próxima passada. */
+function limitarConteudo(moldura: HTMLElement | null, limite: number | null) {
+  if (!moldura) return;
+  for (const filho of Array.from(moldura.children) as HTMLElement[]) {
+    if (filho.dataset.limiteGrade) { filho.style.maxWidth = ''; delete filho.dataset.limiteGrade; }
+    if (limite !== null && getComputedStyle(filho).position !== 'absolute') {
+      filho.style.maxWidth = `${limite}px`;
+      filho.dataset.limiteGrade = '1';
+    }
+  }
 }
 
 function alturaNatural(no: HTMLElement | null): number {
@@ -295,6 +351,18 @@ function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widg
     const miolos = Array.from(grade.children).map((celula) => celula.firstElementChild as HTMLElement | null);
     const molduras = miolos.map(molduraDe);
     for (const m of molduras) if (m) m.style.minHeight = '';
+    /* Largura de 8 colunas, para o conteúdo dos blocos que cresceram além do
+       próprio peso (a faixa de Categorias rápidas nasce com 12 e não limita). */
+    const coluna = (grade.clientWidth - 11 * screenRhythm.gap) / 12;
+    const oitoColunas = 8 * coluna + 7 * screenRhythm.gap;
+    miolos.forEach((m, i) => {
+      const moldura = molduras[i];
+      if (!m || !moldura) return;
+      const s = getComputedStyle(moldura);
+      const recuo = parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + 2;
+      const cresceu = pesoNaGrade(widgets[i]?.chave ?? '') < 12 && m.getBoundingClientRect().width > oitoColunas + 1;
+      limitarConteudo(moldura, cresceu ? Math.floor(oitoColunas - recuo) : null);
+    });
     const naturais = miolos.map(alturaNatural);
     const alturasMoldura = molduras.map(alturaNatural);
     const novas: Record<string, number> = {};
@@ -304,7 +372,7 @@ function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widg
       const b = m ? m.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
       return { esquerda: b.left, direita: b.right, topo: b.top, base: b.top + naturais[i] };
     });
-    sobrasParaEsticar(caixas, screenRhythm.gap).forEach((sobra, i) => {
+    sobrasParaEsticar(caixas, screenRhythm.gap, ESTICAR_NO_MAXIMO).forEach((sobra, i) => {
       const moldura = molduras[i];
       if (moldura && sobra > 0) moldura.style.minHeight = `${alturasMoldura[i] + sobra}px`;
     });
@@ -337,10 +405,14 @@ function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widg
   /* Depois que os `span` mudam, os blocos trocam de lugar sem mudar de
      tamanho: o observador não vê, então a passada roda de novo aqui. */
   useEffect(() => { passada.current(); }, [alturas]);
+  /* Faixas só com os blocos que aparecem: os desligados em Personalizar
+     Início já não chegam aqui, e os ocultos por flag (altura zero) saem. */
+  const lugares = new Map(montarFaixas(widgets.filter((w) => alturas[w.chave] !== 0).map((w) => w.chave)).map((l) => [l.chave, l]));
   return (
     <View ref={gradeRef} style={styles.gradeCss}>
       {widgets.map((w) => {
         const altura = alturas[w.chave];
+        const lugar = lugares.get(w.chave);
         return (
           <View
             key={w.chave}
@@ -348,7 +420,7 @@ function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widg
               styles.celulaCss,
               altura === 0
                 ? ({ display: 'none' } as any)
-                : ({ gridColumn: `span ${pesoNaGrade(w.chave)}` } as any),
+                : ({ gridColumn: `span ${lugar?.colunas ?? 12}`, gridRowStart: (lugar?.faixa ?? 0) + 1 } as any),
             ]}
           >
             <View>{envolver(w)}</View>
@@ -400,7 +472,7 @@ const styles = StyleSheet.create({
   gradeCss: {
     display: 'grid',
     gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-    gridAutoFlow: 'dense',
+    gridAutoFlow: 'row',
     columnGap: screenRhythm.gap,
     rowGap: screenRhythm.gap,
     alignItems: 'start',

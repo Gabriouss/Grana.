@@ -111,8 +111,36 @@ const fechamentos = [];
 for (const [i, p] of pesos.entries()) { soma += p; assert.ok(soma % 4 === 0); if (soma % 12 === 0) fechamentos.push(ordemPadrao[i]); }
 assert.deepEqual(fechamentos, ['cofrinhos', 'atalhos', 'categoria', 'boletos', 'lancamentos'], 'cinco faixas de 12 colunas');
 
-// A grade é CSS grid de 12 colunas, empacotada (dense), em faixas: cada linha
-// tem a altura do bloco mais alto dela, com o respiro padrão entre faixas.
+// Faixas só com os blocos ativos, na ordem da pessoa (adendo 15, 07/12/2026).
+// Em toda combinação cada faixa soma 12 colunas: nenhuma coluna vazia.
+const faixasDe = (chaves) => {
+  const lugares = copia(grade.montarFaixas(chaves));
+  assert.deepEqual(lugares.map((l) => l.chave), chaves, 'a ordem da pessoa é mantida');
+  const porFaixa = [];
+  for (const l of lugares) (porFaixa[l.faixa] ||= []).push(l);
+  porFaixa.forEach((f, i) => assert.equal(f.reduce((a, l) => a + l.colunas, 0), 12, `faixa ${i} de [${chaves}] soma 12`));
+  return porFaixa.map((f) => f.map((l) => `${l.chave}:${l.colunas}`).join(' '));
+};
+const combinacoes = {
+  todos: ordemPadrao,
+  essencial: ['categoria', 'atalhos', 'lancamentos'],
+  completo: ['saldo', 'cofrinhos', 'timeline', 'credito', 'boletos', 'categoria', 'fluxo', 'orcamento', 'lancamentos'],
+  metas: ['saldo', 'cofrinhos', 'orcamento', 'categoria', 'boletos'],
+  semCofrinhosNemAtalhos: ordemPadrao.filter((c) => c !== 'cofrinhos' && c !== 'atalhos'),
+  umBloco: ['saldo'],
+  tresBlocos: ['saldo', 'fluxo', 'lancamentos'],
+};
+const faixas = Object.fromEntries(Object.entries(combinacoes).map(([nome, chaves]) => [nome, faixasDe(chaves)]));
+assert.deepEqual(faixas.todos, ['saldo:4 cofrinhos:8', 'atalhos:12', 'fluxo:8 categoria:4', 'orcamento:4 credito:4 boletos:4', 'timeline:4 lancamentos:8']);
+assert.deepEqual(faixas.essencial, ['categoria:12', 'atalhos:12', 'lancamentos:12']);
+assert.deepEqual(faixas.metas, ['saldo:4 cofrinhos:8', 'orcamento:4 categoria:4 boletos:4']);
+assert.deepEqual(faixas.semCofrinhosNemAtalhos, ['saldo:4 fluxo:8', 'categoria:4 orcamento:4 credito:4', 'boletos:6 timeline:6', 'lancamentos:12'], 'dois de 4 viram 6 e 6; um de 8 sozinho vira 12');
+assert.deepEqual(faixas.umBloco, ['saldo:12']);
+assert.deepEqual(faixas.tresBlocos, ['saldo:4 fluxo:8', 'lancamentos:12']);
+assert.deepEqual(copia(grade.montarFaixas([])), []);
+
+// A grade é CSS grid de 12 colunas em faixas: cada linha tem a altura do
+// bloco mais alto dela, com o respiro padrão entre faixas.
 assert.equal(grade.linhasDaCelula, undefined, 'sem linhas de 1 px (alvenaria) desde a densidade compacta');
 const widgets = ordemPadrao.map((chave) => ({ chave, conteudo: chave }));
 const raiz = grade.default({ widgets, onReordenar: () => {} });
@@ -121,16 +149,25 @@ const arvore = raiz.type({ ...raiz.props });
 const estilo = copia(arvore.props.style);
 assert.equal(estilo.display, 'grid');
 assert.equal(estilo.gridTemplateColumns, 'repeat(12, minmax(0, 1fr))');
-assert.equal(estilo.gridAutoFlow, 'dense');
+assert.equal(estilo.gridAutoFlow, 'row', 'sem dense: nenhum bloco pula para o vão de outra faixa');
 assert.equal(estilo.gridAutoRows, undefined, 'linhas automáticas: altura da faixa');
 assert.equal(estilo.rowGap, 16);
 assert.equal(estilo.columnGap, 16);
 assert.equal(arvore.props.children.length, ordemPadrao.length, 'uma célula por bloco, na ordem da pessoa');
 assert.deepEqual(arvore.props.children.map((c) => c.key), ordemPadrao);
-// A célula reserva só as colunas do peso; a linha é a da faixa.
+// A célula reserva as colunas e a faixa que montarFaixas deu.
 const celula = arvore.props.children[1];
 const estiloCelula = copia(celula.props.style).reduce((a, b) => ({ ...a, ...b }), {});
 assert.equal(estiloCelula.gridColumn, 'span 8', 'cofrinhos ocupa 8 colunas');
+assert.equal(estiloCelula.gridRowStart, 1, 'na primeira faixa');
+const estiloDe = (arv, i) => copia(arv.props.children[i].props.style).reduce((a, b) => ({ ...a, ...b }), {});
+assert.equal(estiloDe(arvore, 9).gridRowStart, 5, 'Últimos lançamentos na quinta faixa');
+// Sem Cofrinhos e Atalhos: as células seguem montarFaixas (sem coluna vazia).
+const semDois = combinacoes.semCofrinhosNemAtalhos.map((chave) => ({ chave, conteudo: chave }));
+const raizSemDois = grade.default({ widgets: semDois, onReordenar: () => {} });
+const arvoreSemDois = raizSemDois.type({ ...raizSemDois.props });
+assert.deepEqual(semDois.map((_, i) => [estiloDe(arvoreSemDois, i).gridColumn, estiloDe(arvoreSemDois, i).gridRowStart]),
+  [['span 4', 1], ['span 8', 1], ['span 4', 2], ['span 4', 2], ['span 4', 2], ['span 6', 3], ['span 6', 3], ['span 12', 4]]);
 assert.equal(estiloCelula.gridRowEnd, undefined, 'sem span de linhas medido');
 assert.equal(estiloCelula.width, '100%');
 assert.equal(estiloCelula.flexGrow, undefined, 'sem flexGrow na célula da grade');
@@ -159,6 +196,14 @@ assert.deepEqual(copia(grade.sobrasParaEsticar([
   { esquerda: 412, direita: 1200, topo: 0, base: 200 },
 ], 16)), [100, 0, 0]);
 assert.deepEqual(copia(grade.sobrasParaEsticar([], 16)), []);
+// Limite do adendo 15: sobra acima de 40 px não estica (o card fica na altura
+// dele); até 40 px alinha a base com o vizinho.
+assert.equal(grade.ESTICAR_NO_MAXIMO, 40);
+assert.deepEqual(copia(grade.sobrasParaEsticar(caixas.slice(0, 2), 16, 40)), [0, 0], '200 px de sobra: não estica');
+assert.deepEqual(copia(grade.sobrasParaEsticar([
+  { esquerda: 0, direita: 400, topo: 0, base: 170 },
+  { esquerda: 412, direita: 1200, topo: 0, base: 200 },
+], 16, 40)), [30, 0], '30 px de sobra: alinha a base');
 
 // Celular e janela média não usam a grade CSS.
 colunas = 1;
@@ -168,4 +213,4 @@ colunas = 2;
 const duas = grade.default({ widgets, onReordenar: () => {} });
 assert.notEqual(copia([duas.props.style].flat().reduce((a, b) => ({ ...a, ...b }), {})).display, 'grid');
 
-console.log('reguas-e-grade-web: réguas centralizadas (1200 e 900), cabeçalho alinhado, grade CSS de 12 colunas, pesos 4/8/12 e esticamento sem vão passaram.');
+console.log('reguas-e-grade-web: réguas centralizadas (1200 e 900), cabeçalho alinhado, grade CSS de 12 colunas, pesos 4/8/12, faixas de 12 em sete combinações de blocos e esticamento até 40 px passaram.');
