@@ -50,6 +50,42 @@ import { useWallet } from '@/lib/wallet-context';
 import { DEMO_BILLS } from '@/lib/demo-data';
 import type { Bill, BillStatus } from '@/lib/types';
 import { LIMITS } from '@/lib/limits';
+import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import type { ReactNode } from 'react';
+
+/**
+ * Card de uma conta a pagar. Na web larga o hover pinta a MOLDURA inteira
+ * (fundo e borda), não só o corpo clicável: antes só o `AppPressable` de
+ * dentro ganhava fundo, um retângulo menor que a borda e cortado antes do
+ * botão de opções. O botão de opções segue irmão do corpo, nunca filho
+ * (`<button>` dentro de `<button>` é inválido). O hover vem do contêiner,
+ * que cobre os dois, e só existe na web larga, com mouse.
+ */
+function CardConta({ webLarga, corpo, opcoes, onPress, onLongPress, accessibilityHint }: {
+  webLarga: boolean;
+  corpo: ReactNode;
+  opcoes: ReactNode;
+  onPress: () => void;
+  onLongPress: () => void;
+  accessibilityHint: string;
+}) {
+  const [sobre, setSobre] = useState(false);
+  const reduzirMovimento = useReducedMotion();
+  const ouvintes = webLarga
+    ? ({ onMouseEnter: () => setSobre(true), onMouseLeave: () => setSobre(false) } as object)
+    : null;
+  return (
+    <View
+      {...ouvintes}
+      style={[styles.card, webLarga && sobre && styles.cardHover, webLarga && !reduzirMovimento && styles.cardTransicao]}
+    >
+      <AppPressable style={styles.cardCorpo} onPress={onPress} onLongPress={onLongPress} accessibilityHint={accessibilityHint}>
+        {corpo}
+      </AppPressable>
+      {opcoes}
+    </View>
+  );
+}
 
 export default function ContasScreen() {
   const operacaoVoz = useRef<string | null>(null);
@@ -546,16 +582,24 @@ export default function ContasScreen() {
               // cima com medida copiada à mão, os dois dividem a MESMA fileira
               // dentro da moldura do card: o texto ocupa o que sobra (`flex:1`) e
               // o botão ocupa o próprio tamanho, em qualquer largura e escala de fonte.
-              <View style={styles.card}>
-                <AppPressable
-                  style={({ hovered }) => [styles.cardCorpo, hovered && styles.cardHover]}
-                  onPress={() => toggleStatus(item)}
-                  accessibilityHint="Alterna entre paga e em aberto. Para editar ou excluir, use o botão de opções."
-                  onLongPress={() => {
-                    setSelectedBill(item);
-                    setActionSheetOpen(true);
-                  }}
-                >
+              <CardConta
+                webLarga={webLarga}
+                onPress={() => toggleStatus(item)}
+                accessibilityHint="Alterna entre paga e em aberto. Para editar ou excluir, use o botão de opções."
+                onLongPress={() => {
+                  setSelectedBill(item);
+                  setActionSheetOpen(true);
+                }}
+                opcoes={
+                  <BotaoOpcoesItem
+                    accessibilityLabel={`Opções de ${item.description}`}
+                    onPress={() => {
+                      setSelectedBill(item);
+                      setActionSheetOpen(true);
+                    }}
+                  />
+                }
+                corpo={<>
                   <View style={styles.cardTop}>
                     <View style={{ flexShrink: 1 }}>
                       <View style={styles.cardNameRow}>
@@ -579,15 +623,8 @@ export default function ContasScreen() {
                     </Text>
                   </View>
                   <Text style={styles.cardAcao}>{`${webLarga ? 'clique' : 'toque'} para ${item.status === 'paid' ? 'reabrir' : 'pagar'}`}</Text>
-                </AppPressable>
-                <BotaoOpcoesItem
-                  accessibilityLabel={`Opções de ${item.description}`}
-                  onPress={() => {
-                    setSelectedBill(item);
-                    setActionSheetOpen(true);
-                  }}
-                />
-              </View>
+                </>}
+              />
             );
           }}
         />
@@ -680,7 +717,13 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1, borderColor: theme.rule, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs },
   /* `minWidth: 0` deixa o texto ceder ao botão de opções, que mora na mesma fileira. */
   cardCorpo: { flex: 1, minWidth: 0, gap: spacing.sm, borderRadius: radius.sm },
-  cardHover: { backgroundColor: theme.paperRaised },
+  /* A moldura inteira acende (CardConta); o corpo fica transparente. */
+  cardHover: { backgroundColor: theme.paperRaised, borderColor: theme.ruleStrong },
+  cardTransicao: {
+    transitionProperty: 'background-color, border-color',
+    transitionDuration: '150ms',
+    transitionTimingFunction: `cubic-bezier(${UI_OUT.join(', ')})`,
+  } as object,
   /* Descrição da conta (dado do usuário, pode ser longa) some contra a
      pílula de status sem espaço pra ceder — mesma causa do `cardBottom`
      logo abaixo, só que no bloco de cima do card. */
