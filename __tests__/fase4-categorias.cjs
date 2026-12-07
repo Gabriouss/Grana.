@@ -47,7 +47,7 @@ function tela(arquivo, params = {}, simulacao = {}) {
     if (id === '@/lib/privacy-context') return { usePrivacy: () => ({ hidden: false, toggle() {} }) };
     if (id === '@/lib/demo-context') return { useDemo: () => ({ isDemoMode: true }) };
     if (id === '@/lib/tab-bar') return { useTabBarInset: () => ({ paddingConteudoComFab: 100, total: 50 }) };
-    if (id === '@/lib/breakpoints') return { useBreakpoint: () => ({ ehCompacto: false }), useReguas: () => ({ ativa: false, cabecalho: {}, conteudo: {}, lista: {}, leitura: {} }) };
+    if (id === '@/lib/breakpoints') return { useBreakpoint: () => ({ ehCompacto: false }), useReguas: () => ({ ativa: false, cabecalho: {}, conteudo: {}, lista: {}, leitura: {} }), useWebLarga: () => false };
     if (id === '@/lib/teclado') return { useKeyboardHeight: () => 0 };
     if (id === '@/components/FaixaOffline') return { useModoOffline: () => false, useMotivoOffline: () => null, useRecarregarAoChegarDadoNovo() {} };
     if (['@/lib/format', '@/lib/transaction-rules'].includes(id)) return format;

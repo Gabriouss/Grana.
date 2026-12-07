@@ -36,7 +36,7 @@ import { confirmarExclusaoDeLancamento } from '@/lib/excluir-lancamento';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { useBreakpoint, useReguas } from '@/lib/breakpoints';
+import { useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   addCreditCard,
@@ -122,6 +122,8 @@ export default function CreditoScreen() {
      três (antes, dois cartões de 240 px e 690 px vazios ao lado). */
   const reguas = useReguas();
   const gradeCartoes = reguas.ativa;
+  /* Mouse e teclado: a dica do leitor de tela diz "clique", não "toque" (auditoria M6a). */
+  const webLarga = useWebLarga();
   const larguraCartao = gradeCartoes ? Math.floor((900 - 2 * spacing.lg - 2 * spacing.md) / 3) : 240;
   const router = useRouter();
   const { novaCompra, texto, falaGuardada, referencia, aproximada, editarCompra, compraData, modo, categoria, inicio, fim } = useLocalSearchParams<{ novaCompra?: string; texto?: string; falaGuardada?: string; referencia?: string; aproximada?: string; editarCompra?: string; compraData?: string; modo?: string; categoria?: string; inicio?: string; fim?: string }>();
@@ -1612,7 +1614,7 @@ export default function CreditoScreen() {
                       setSelectedCardId((curr) => (curr === card.id ? 'all' : card.id));
                     }}
                     accessibilityState={{ selected: selectedCardId === card.id }}
-                    accessibilityHint="Filtra as compras por este cartão. Toque de novo para ver todas."
+                    accessibilityHint={`Filtra as compras por este cartão. ${webLarga ? 'Clique' : 'Toque'} de novo para ver todas.`}
                     onLongPress={() => {
                       setSelectedCardForAction(card);
                       setCardActionSheetOpen(true);
