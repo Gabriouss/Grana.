@@ -93,6 +93,35 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-07 - M1 - Fase 3 da interface web da play-store (acabamento e prévia local)
+
+Fontes: `recibo-fase3.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador-fase3.md`, na mesma pasta.
+
+**Resultado:** 6 commits locais na `play-store`, a partir de `09194898`. Sem push, sem build EAS/APK, sem escrita no Supabase. Voz e celular sem mudança. Clone com árvore limpa. Conferido agora: HEAD `646d5846`, 135 commits à frente de `origin/play-store`, 0 atrás.
+
+1. **Pedido como chegou:** ordem em `ordem-fase3.md`. Corrigir o colapso do Resumo do mês; aplicar a Opção 1 do menu lateral só na web larga; aplicar o seletor de mês compacto da Opção 1; guardar o `localStorage` do SSR; gerar o export estático sem `--experimental-webstorage`, varrer segredos e servir a prévia em `127.0.0.1:8081`.
+2. **Commits e causa:**
+   - `7d53881c`: o Resumo do mês ficava com ~48 px de altura. O cartão herdava `flex: 1` do fundo de tela cheia, que no RN-web vira `flex-basis: 0%`. Corrigido com estilo próprio e altura explícita (`min(680, janela − 48)`).
+   - `d58eaefe`: o export e o servidor web só subiam com `--experimental-webstorage`. `lib/supabase.ts` passava `globalThis.localStorage` ao Node, que não tem o objeto. Entrou uma gaveta em memória para o servidor. Nativo e navegador seguem iguais.
+   - `b1932cf5`: menu lateral limpo na web larga (`components/SideNav.tsx`). Ativo com fio de 2 px, sem caixa.
+   - `3bafb4a2`: seletor de mês compacto (`components/SeletorMesCompacto.tsx`, novo) em Início, Débito e Pix, Crédito, Boletos e Desafios. Gráficos e Perfil não têm seletor.
+   - `af42276b`: a lista em grade do Crédito não cortava a folga de baixo.
+   - `646d5846`: carregador de copy trata `@/lib/breakpoints` como inerte. Corrige `pdf-report-nome.cjs`, regressão da fase 2 que só apareceu no `test:ci` completo.
+3. **Arquivos e identificadores:** ver o recibo por commit. Destaques: `components/MonthlyWrappedModal.tsx`, `lib/supabase.ts`, `components/SideNav.tsx`, `components/SeletorMesCompacto.tsx`, `components/MonthSelector.tsx`, `app/(app)/credito.tsx`, `__tests__/seletor-mes-compacto.cjs` (novo), `__tests__/_copy-componentes-reais.cjs`.
+4. **Descartado e por quê:**
+   - Cards de KPI separados na Início: não criados, por ordem.
+   - Seletor de mês dentro do cabeçalho, como no mockup: ficou logo abaixo da barra, porque levar ao cabeçalho mudaria a estrutura de quatro telas. Decisão pendente.
+   - Ponto de "tem lançamentos" em outras telas: só na Início, para não criar consulta nova.
+5. **O que deu errado no caminho:** a fase 2 deixou um teste quebrado (`pdf-report-nome.cjs`) sem rodar o `test:ci` completo. Corrigido em `646d5846`. Primeira medição do NumberFlow deu zero animações por causa de um saldo igual; repetida com outra carteira.
+6. **O que ficou sem verificação:**
+   - Verificado e relatado pelo Front-end (não reexecutado aqui): `tsc` saída 0; `corpus-design-system` 2112/2112; `test:ci` com 4 falhas antigas, todas já existentes em `575a233e`; NumberFlow com 56 de 91 quadros animados com movimento normal e 0 de 92 com `prefers-reduced-motion`; 390x844 sem pixel diferente fora do Granabô; export estático com 29 páginas e varredura de segredos com 24 valores do `.env` comparados, nenhum encontrado.
+   - Não verificado: aparelho físico e emulador; faixa de 768 a 1279 px; leitor de tela real no popover.
+   - **Achado aberto:** React #418 (diferença de hidratação) ao abrir `/experimentar` no export estático. A tela funciona e o React se recupera. Causa provável, não confirmada.
+   - **Prévia ativa:** servidor local em `127.0.0.1:8081`, PID 15036, aberto para avaliação do autor. Encerrar depois do teste.
+   - Auditoria única do Auditor Grana sobre o delta `575a233e..646d5846`: pendente.
+   - Avaliação visual do autor na prévia: pendente, inclusive se o seletor sobe para o cabeçalho.
+   - Pendências herdadas: regra de contas atrasadas em "Vence esta semana"; cherry-pick para a `main`, build e push, só com ok do Gabriel.
+
 # 2026-12-07 - M1 - Fase 2 da interface web da play-store (implementação e pendências)
 
 Fontes: `recibo-fase2.md` (Front-end Grana) e `recibo-backend-conta-teste.md` (Back-end Grana), em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador.md`, na mesma pasta.
