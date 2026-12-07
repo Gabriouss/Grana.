@@ -171,7 +171,7 @@ export default function MonthlyWrappedModal({
   bills?: Bill[];
   carteira?: string;
 }) {
-  const { width: larguraJanela } = useWindowDimensions();
+  const { width: larguraJanela, height: alturaJanela } = useWindowDimensions();
   const { ehAmplo } = useBreakpoint();
   /* Na web larga, os capítulos viram um cartão centralizado sobre a Início
      (e não a tela inteira de 1440 px), avançados por botão ou pelas setas do
@@ -232,7 +232,9 @@ export default function MonthlyWrappedModal({
       <View style={cartao ? styles.veu : styles.semVeu}>
       <View
         ref={modalRef}
-        style={[styles.fundo, cartao ? styles.fundoCartao : { paddingTop: insets.top + spacing.xl }]}
+        style={cartao
+          ? [styles.fundoCartao, { height: Math.min(ALTURA_CARTAO, alturaJanela - spacing.xl * 2) }]
+          : [styles.fundo, { paddingTop: insets.top + spacing.xl }]}
         accessibilityViewIsModal
         role="dialog"
         aria-label={`Resumo de ${wrapped.label}`}
@@ -336,14 +338,21 @@ export default function MonthlyWrappedModal({
 }
 
 const LARGURA_CARTAO = 480;
+const ALTURA_CARTAO = 680;
 
 const styles = StyleSheet.create({
   semVeu: { flex: 1 },
   veu: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   /* paddingTop vem do inset no JSX. */
   fundo: { flex: 1, backgroundColor: theme.paper, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl },
+  /* Sem herdar o `flex: 1` do `fundo` (07/12/2026, fase 3): no RN-web o
+     `flex: 1` vira `flex-basis: 0%`, que manda mais que a altura num contêiner
+     em coluna; somado ao `overflow: hidden`, o cartão encolhia para ~48 px por
+     cima da janela "Quanto sobrou". Aqui a altura vem explícita do JSX e o
+     cartão não cresce nem encolhe. */
   fundoCartao: {
-    flex: 0, width: LARGURA_CARTAO, height: 680, maxHeight: '100%', paddingTop: spacing.xl,
+    flexGrow: 0, flexShrink: 0, flexBasis: 'auto', width: LARGURA_CARTAO, maxHeight: '100%',
+    backgroundColor: theme.paper, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, paddingTop: spacing.xl,
     borderRadius: radius.xl, borderWidth: 1, borderColor: theme.rule, overflow: 'hidden',
   },
   botoesCartao: { flexDirection: 'row', gap: spacing.sm },
