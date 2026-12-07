@@ -93,6 +93,52 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-07 - M1 - Verificações pré-build da play-store e aplicações no Supabase
+
+Fontes: `E:\Grana\temporarios\2026-12-06-pre-build-supabase\auditoria-pre-build.md` (Auditor Grana) e `relatorio-backend-supabase.md` (Back-end Grana). Ordem: `ordem-documentador.md` (Gerente Claude).
+
+**Resultado:** auditoria pré-build da `play-store` em `6a369675` aprovada (P0 0, P1 0, P2 0, P3 0). A migration `20261206143200_pagamento_fatura_voz.sql` foi aplicada no Supabase de produção (`cjnuzfbvfuauvlzfoutv`). As Edge Functions `eas-build-webhook` (v52 para v53) e `enviar-lembretes-habito` (v26 para v27) foram publicadas. As outras 19 funções ficaram intactas. Nenhuma build EAS e nenhum push.
+
+1. **Pedido como chegou:** autorização literal do Gabriel em 06/12/2026, 23:54: "Verifique o que tiver de verificar, aplique as migrations e functions que tiver que aplicar no supabase (utilizar credenciais do .env para realizar a aplicação)". A Gerência ordenou a verificação pré-build somente leitura do clone `play-store` e a aplicação no Supabase, sem alterar código do app.
+2. **Sintoma e causa:** três itens de produção estavam atrás do código verificado em `play-store`:
+   - `pagar_fatura_voz` e `voice_invoice_payments` não existiam. O PostgREST respondia `404 PGRST202`, o que bloquearia o pagamento de fatura por voz no build novo.
+   - `eas-build-webhook` v52 aceitava qualquer perfil diferente de `development`. Um `.aab` de perfil de loja poderia gravar em `app_release` um link não instalável.
+   - `enviar-lembretes-habito` v26 contava lançamentos da categoria "Sobra do mês" como dias de registro de hábito, embora o banco ignorasse isso desde 23/11 (`20261121120000_sobra_vira_lancamento.sql`).
+   - Causa: o projeto não tem deploy automático de banco nem de Edge Functions. Mudanças só chegam à produção numa rodada autorizada (regras 9 e 11 do `AGENTS.md`).
+   - Na auditoria, a única saída diferente de 0 foi a checagem da chave Google em `google-services.json` (O2). É chave cliente pública do Firebase, versionada desde `9b924ea4`, e não regressão.
+3. **Arquivos e identificadores:**
+   - Clone `play-store` (somente leitura): `E:\Grana\temporarios\2026-10-30-teste-avisos\repo`, `HEAD 6a3696759c1c892a04fa0e0b712429d400c0062b`, 116 commits à frente e 0 atrás de `origin/play-store`. Árvore limpa no início e no fim, 1 worktree, 0 stashes.
+   - Varredura de segredos em `origin/play-store..HEAD` (116 commits, 94 arquivos com linhas adicionadas, 24 valores do `.env` comparados): 0 achados e 0 bloqueios.
+   - Empacotamento EAS (`scripts/env-fora-da-build.ts`): `vaoNoPacote: []` e `pastasNoPacote: []`. `app.json` em `1.10.12`. `eas.json`: `development`, `preview` e `production` como internal e apk; `play` como store e app-bundle.
+   - Bateria em sequência, 9 de 9 com saída 0: `test:avisos`, `test:avisos-concorrencia-nativa`, `test:voz-nativo` (536 verificações), `test:voz-concorrencia-nativa`, `test:t5`, `test:blur`, `test:motion`, `test:assistente-aprendizado` e `voz-captura-servico-nativo.cjs` (193/193).
+   - Inventário SQL (`BEGIN READ ONLY ... ROLLBACK`): 78 migrations, sendo 72 comuns com `main` (0 divergências) e 6 exclusivas da `play-store`. Dos 270 objetos verificados, 267 estavam presentes. Estão ausentes `pular_mes_da_recorrencia` (removida de propósito por `20261001130000_recorrencia_mes_pulado_no_servidor.sql`), `voice_invoice_payments` e `pagar_fatura_voz`.
+   - Migration: ensaio com ROLLBACK, depois COMMIT em `2026-12-07T03:03:32Z`. Releitura: `voice_invoice_payments` com RLS e sem grants para `public`, `anon` e `authenticated`; `pagar_fatura_voz(uuid, text, text, jsonb)` com `SECURITY DEFINER`, `search_path = ""` e EXECUTE só para `authenticated`. Sonda anônima com os 4 parâmetros nulos: HTTP 401, código `42501`.
+   - `eas-build-webhook`: v52 para v53, `updated_at 2026-12-07T03:06:51Z`, `verify_jwt: false`, ACTIVE. Testes: `eas-webhook-perfis` 48 checagens, `sync-parser` 83/83, `deno check` 2.9.6. Sondas: GET 405; POST sem assinatura 401 (`Invalid signature`).
+   - `enviar-lembretes-habito`: v26 para v27, `updated_at 2026-12-07T03:07:23Z`, `verify_jwt: false`, ACTIVE. Compatível com o APK `1.10.12` (commit `56dca1d7`, decisão A8). Testes: `lembretes-habito-handler` 1976, `lembrete-habito-dias-invalidados` 16 e `sobra-dia-de-registro` 79; `deno check` 2.9.6. Sondas: GET 405; POST sem segredo 401.
+   - Backups `.body` em `E:\Grana\temporarios\2026-12-06-pre-build-supabase\` (`backup-eas-build-webhook.body` e `backup-enviar-lembretes-habito.body`).
+   - Outras 19 funções: `version`, `updated_at`, `verify_jwt` e `status` iguais aos de antes, incluindo `assistente-financeiro` v61, `processar-lancamento-voz` v28, `whatsapp-webhook` v89 e `cakto-webhook` v20.
+4. **Descartado e por quê:**
+   - Publicar `assistente-financeiro` a partir da `play-store`: mudaria o cálculo de Livre (regra 20), as categorias de entrada e a descrição com barra, afetando quem usa o APK `1.10.12`. A ordem proibia, e `scripts/pacote-granabo-legado.cjs` trava essa publicação.
+   - Publicar as outras 19 funções: fora da ordem e da regra 11.
+   - `supabase functions deploy` direto no clone: a CLI criaria `supabase/.temp` e sujaria o clone. Usou-se `--workdir` isolado (`pacote-deploy\`).
+   - `npm run segredos:dist` (varre `dist/`, não o intervalo de commits): a varredura foi feita com sonda sobre as funções do próprio script.
+5. **O que deu errado no caminho:**
+   - A primeira varredura comparou 0 valores porque o clone não tem `.env`. Repetida com `E:\GranaPonto\.env`, só para leitura.
+   - Na primeira passagem do inventário, os 4 gatilhos `"A0_*"` pareceram ausentes porque o script converteu os nomes para minúsculas. Corrigido com `lower(tgname)` antes de qualquer escrita. Os 4 existem em produção.
+   - `sync-parser.js` falhou com `ENOENT` por causa do diretório de trabalho. Corrigido com `Push-Location`; passou 83/83.
+   - Um `Get-ChildItem -Recurse` em `E:\Grana\temporarios` estourou o tempo por junções de `node_modules` antigos. Cancelado, sem efeito.
+   - A intermitência de `VoiceCaptureServiceTest.kt:258-267` não voltou nesta execução (193/193). Uma execução limpa não prova que acabou, e a causa segue sem confirmação.
+6. **O que ficou sem verificação:**
+   - Aparelho: nada. Sem build, APK, AAB, emulador ou celular.
+   - Chamada autenticada de `pagar_fatura_voz` pelo app ou widget: depende de build novo, proibido nesta ordem.
+   - Payload assinado real do EAS em `eas-build-webhook` v53: só ocorre com um build EAS real.
+   - Ciclo real de cron com `x-cron-secret` em `enviar-lembretes-habito` v27: ocorre no próximo ciclo agendado.
+   - Restrições da chave Google no Google Cloud (O2): não verificadas.
+   - `EXPO_PUBLIC_WHATSAPP_NUMBER` nos 4 perfis do `eas.json` (O1): valor não comparado com o `.env`.
+   - Branch remota antiga `origin/claude/cool-einstein-c63bq0` (O3): sem push e sem exclusão; depende de ok do Gabriel.
+   - Clone sem `.env` (O4): uma build disparada dali pegaria só as `EXPO_PUBLIC_` do `eas.json`.
+   - Pendências gerais: build só com ok do Gabriel; sem push; `play-store` com 116 commits locais à frente.
+
 # 2026-12-06 - M1 - Integração e auditoria do patch Pixel 8 na play-store
 
 Fontes: recibos e pareceres da rodada em `E:\Grana\temporarios\2026-12-06-patch-pixel8-playstore\` (`relatorio-backend-patch.md`, `relatorio-frontend-patch.md`, `auditoria-patch-pixel8.md`, `auditoria-correcao-pixel8.md`, `relatorio-backend-matriz-completa.md`, `auditoria-matriz-completa.md`, `relatorio-backend-sonda-fechada.md` e `auditoria-sonda-fechada.md`) e ordem da Gerência (`ordem-documentador.md`).
