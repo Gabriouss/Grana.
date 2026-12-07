@@ -70,8 +70,12 @@ export default function GoalsCarousel({
 
   const scrollRef = useRef<ScrollView>(null);
   const scrollX = useRef(0);
+  const [larguraTrilho, setLarguraTrilho] = useState(0);
+  const [larguraConteudo, setLarguraConteudo] = useState(0);
+  const temOverflow = !emCard || (larguraTrilho > 0 && larguraConteudo > larguraTrilho + 2);
   function scrollByCards(dir: 1 | -1) {
-    const delta = (CARD_WIDTH + spacing.sm) * 2 * dir;
+    const larguraCard = emCard ? CARD_WIDTH_COMPACTO : CARD_WIDTH;
+    const delta = (larguraCard + spacing.sm) * 2 * dir;
     scrollRef.current?.scrollTo({ x: Math.max(0, scrollX.current + delta), animated: true });
   }
 
@@ -199,21 +203,21 @@ export default function GoalsCarousel({
               pelo autor) e sobrepunha as caixinhas. Duas setinhas, no mesmo
               estilo do MonthSelector, dão a mesma pista sem nenhuma das
               duas encrencas — só aparecem na web, onde o toque não existe. */}
-          {Platform.OS === 'web' && (
+          {Platform.OS === 'web' && temOverflow && (
             <View style={{ flexDirection: 'row', gap: 2 }}>
               <AppPressable
-                style={({ hovered }) => [styles.carouselArrow, hovered && styles.carouselArrowHover]}
+                style={({ hovered }) => [styles.carouselArrow, emCard && styles.carouselArrowCompacta, hovered && styles.carouselArrowHover]}
                 onPress={() => scrollByCards(-1)}
-                hitSlop={8}
+                hitSlop={emCard ? 6 : 8}
                 accessibilityRole="button"
                 accessibilityLabel="Cofrinhos anteriores"
               >
                 <Ionicons name="chevron-back" size={16} color={theme.inkSoft} />
               </AppPressable>
               <AppPressable
-                style={({ hovered }) => [styles.carouselArrow, hovered && styles.carouselArrowHover]}
+                style={({ hovered }) => [styles.carouselArrow, emCard && styles.carouselArrowCompacta, hovered && styles.carouselArrowHover]}
                 onPress={() => scrollByCards(1)}
-                hitSlop={8}
+                hitSlop={emCard ? 6 : 8}
                 accessibilityRole="button"
                 accessibilityLabel="Próximos cofrinhos"
               >
@@ -232,13 +236,56 @@ export default function GoalsCarousel({
           scrollX.current = e.nativeEvent.contentOffset.x;
         }}
         scrollEventThrottle={16}
-        contentContainerStyle={styles.row}
+        onLayout={emCard ? (e) => setLarguraTrilho(e.nativeEvent.layout.width) : undefined}
+        onContentSizeChange={emCard ? (w) => setLarguraConteudo(w) : undefined}
+        contentContainerStyle={[styles.row, emCard && styles.rowCompacta]}
       >
         {goals.map((g) => {
           const atual = Number(g.current_amount);
           const alvo = Number(g.target_amount);
           const pct = alvo > 0 ? Math.min(100, Math.round((atual / alvo) * 100)) : 0;
           const batida = atual >= alvo;
+          if (emCard) {
+            /* Web larga: card paisagem. Ícone e título na mesma linha, valor e
+               alvo lado a lado, para o bloco ficar da altura do Livre para gastar. */
+            return (
+              <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH_COMPACTO }}>
+                <AppPressable
+                  style={({ hovered }) => [styles.card, styles.cardCompacto, styles.cardEmCard, hovered && styles.cardHover]}
+                  onPress={() => setDepositTarget(g)}
+                  onLongPress={() => abrirAcoes(g)}
+                  accessibilityHint="Abre o depósito neste cofrinho. Para excluir, use o botão de opções."
+                >
+                  <View style={styles.cardTopCompacto}>
+                    <View style={[styles.iconCircleCompacto, { backgroundColor: g.color + '30' }]}>
+                      <Ionicons name={g.icon as any} size={14} color={corVisivel(g.color)} />
+                    </View>
+                    <Text style={styles.cardTitleCompacto} numberOfLines={1}>{g.title}</Text>
+                    {batida && <Ionicons name="checkmark-circle" size={14} color={theme.up} />}
+                    <View style={{ width: 28, height: 28 }} />
+                  </View>
+                  <View style={styles.valoresCompactos}>
+                    <PrivacyValue>
+                      <Text style={styles.cardAmountCompacto}>{`R$ ${formatMoney(atual)}`}</Text>
+                    </PrivacyValue>
+                    <PrivacyValue>
+                      <Text style={styles.cardTargetCompacto}>{`de R$ ${formatMoney(alvo)}`}</Text>
+                    </PrivacyValue>
+                  </View>
+                  <View style={[styles.track, styles.trackEmCard, styles.trackCompacta]}>
+                    {!hidden && <View style={[styles.fill, { width: `${pct}%`, backgroundColor: corVisivel(g.color) }]} />}
+                  </View>
+                  <View style={styles.cardBottomRow}>
+                    <PrivacyValue style={styles.cardPctBox}><Text style={[styles.cardPct, styles.textoMicro]} numberOfLines={1}>{pct}%</Text></PrivacyValue>
+                    {g.deadline && <Text style={[styles.cardDeadline, styles.textoMicro]}>{formatDateLabel(g.deadline)}</Text>}
+                  </View>
+                </AppPressable>
+                <View style={[styles.botaoOpcoesFlutuante, styles.botaoOpcoesCompacto]}>
+                  <BotaoOpcoesItem accessibilityLabel={`Opções de ${g.title}`} onPress={() => abrirAcoes(g)} />
+                </View>
+              </View>
+            );
+          }
           return (
             // `BotaoOpcoesItem` é `<button>` de verdade na web (react-native-web
             // mapeia accessibilityRole="button" pra a tag nativa) e não pode
@@ -288,11 +335,11 @@ export default function GoalsCarousel({
         })}
 
         <AppPressable
-          style={({ hovered }) => [styles.card, styles.addCard, emCard && styles.cardEmCard, hovered && styles.cardHover]}
+          style={({ hovered }) => [styles.card, styles.addCard, emCard && styles.cardEmCard, emCard && styles.addCardCompacto, hovered && styles.cardHover]}
           onPress={() => setCreateOpen(true)}
         >
-          <Ionicons name="add-circle-outline" size={24} color={theme.inkSoft} />
-          <Text style={styles.addCardText}>Nova meta</Text>
+          <Ionicons name="add-circle-outline" size={emCard ? 20 : 24} color={theme.inkSoft} />
+          <Text style={[styles.addCardText, emCard && styles.addCardTextCompacto]}>Nova meta</Text>
         </AppPressable>
       </ScrollView>
 
@@ -415,6 +462,7 @@ export default function GoalsCarousel({
 }
 
 const CARD_WIDTH = 152;
+const CARD_WIDTH_COMPACTO = 256;
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs, ...(Platform.OS === 'web' ? { paddingRight: ESPACO_ALCA } : null) },
@@ -438,7 +486,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  carouselArrowCompacta: { width: 28, height: 28 },
   carouselArrowHover: { backgroundColor: theme.hover },
+  cardCompacto: { width: CARD_WIDTH_COMPACTO, padding: 10, gap: 4 },
+  cardTopCompacto: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  iconCircleCompacto: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  cardTitleCompacto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.legenda, fontFamily: fonts.regular },
+  valoresCompactos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 },
+  cardAmountCompacto: { color: theme.ink, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  cardTargetCompacto: { color: theme.inkFaint, fontSize: type.micro, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  trackCompacta: { height: 4, marginTop: 0 },
+  textoMicro: { fontSize: type.micro, fontFamily: fonts.light },
+  botaoOpcoesCompacto: { top: 10, right: 10 },
+  addCardCompacto: { width: 120, padding: 10, gap: 4 },
+  /* Sem o recuo à direita: dois cofrinhos e o "Nova meta" cabem inteiros a 1280. */
+  rowCompacta: { paddingRight: 0 },
+  addCardTextCompacto: { fontSize: type.legenda, fontFamily: fonts.light },
   row: { gap: spacing.sm, paddingVertical: 4, paddingRight: spacing.sm },
   card: {
     width: CARD_WIDTH,
@@ -451,7 +514,8 @@ const styles = StyleSheet.create({
   },
   cardHover: { borderColor: theme.ruleStrong },
   cardEmCard: { backgroundColor: theme.paper },
-  cardLabel: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  /* Só existe com `emCard` (web larga): mesmo tamanho do rótulo compacto dos outros cards. */
+  cardLabel: { color: theme.ink, fontSize: type.legenda, fontFamily: fonts.regular },
   botaoOpcoesFlutuante: { position: 'absolute', top: spacing.md, right: spacing.md, pointerEvents: 'box-none' },
   cardTopFim: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

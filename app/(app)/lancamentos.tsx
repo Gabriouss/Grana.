@@ -23,7 +23,7 @@ import {
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaLista, useBreakpoint, useReguas } from '@/lib/breakpoints';
+import { colunaLista, useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
 import { textoDaFaixaOffline, useModoOffline, useMotivoOffline, useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from '@/components/AppPressable';
@@ -147,6 +147,8 @@ export default function LancamentosScreen() {
   const voltarAoInicioDepoisDeSalvar = useRef(false);
   const { paddingConteudoComFab } = useTabBarInset();
   const { ehCompacto } = useBreakpoint();
+  /* Web larga: filtro de tipo na barra compacta (30 px), como na Início. */
+  const webLarga = useWebLarga();
   const reguas = useReguas();
   const { isDemoMode } = useDemo();
   const { activeWalletId, activeWallet, activeWalletName, wallets } = useWallet();
@@ -845,6 +847,7 @@ export default function LancamentosScreen() {
         </>}
 
         <SegmentedTabs
+          compacto={webLarga}
           options={[
             { key: 'tudo', label: loading ? 'Tudo' : `Tudo (${semFiltroDeTipo.length})` },
             { key: 'in', label: 'Entradas' },

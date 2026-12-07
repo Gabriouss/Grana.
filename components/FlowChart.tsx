@@ -90,11 +90,14 @@ export default function FlowChart({
   period = 'month',
   year,
   month,
+  altura,
 }: {
   transactions: Transaction[];
   period?: ChartPeriod;
   year?: number;
   month?: number;
+  /** Altura do desenho em px (padrão 160; web larga passa 124). */
+  altura?: number;
 }) {
   const currentYear = year ?? new Date().getFullYear();
   const currentMonth = month ?? new Date().getMonth();
@@ -144,6 +147,7 @@ export default function FlowChart({
         : `${buckets[i]?.label ?? ''}: entradas R$ ${formatMoney(inTotals[i] ?? 0)}, saídas R$ ${formatMoney(outTotals[i] ?? 0)}`,
     assinatura: JSON.stringify([inTotals, outTotals, period, currentYear, currentMonth]),
     idDegrade: 'fluxoAreaFill',
+    altura,
   });
 
   const inSelecionado = inTotals[selecionado] ?? 0;

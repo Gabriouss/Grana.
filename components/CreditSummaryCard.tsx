@@ -21,6 +21,7 @@ export default function CreditSummaryCard({
   cartoesNaConta,
   pagamentos,
   verbo = 'Toque',
+  compacto = false,
 }: {
   cards: CreditCard[];
   transactions: Transaction[];
@@ -37,6 +38,8 @@ export default function CreditSummaryCard({
   cartoesNaConta?: number;
   /** Web larga passa "Clique": lá é mouse, não dedo. */
   verbo?: 'Toque' | 'Clique';
+  /** Web larga: densidade compacta do painel. */
+  compacto?: boolean;
 }) {
   /* Fatura não é mês civil: cada cartão pode fechar em um dia diferente, e a
      tela de Crédito abre na fatura ATUAL. Este resumo seguia o mês do
@@ -66,9 +69,9 @@ export default function CreditSummaryCard({
     .slice(0, 3);
 
   return (
-    <AppPressable style={({ hovered }) => [styles.card, hovered && styles.cardHover]} onPress={onPress}>
+    <AppPressable style={({ hovered }) => [styles.card, compacto && styles.cardCompacto, hovered && styles.cardHover]} onPress={onPress}>
       <View style={styles.headRow}>
-        <Text style={styles.label}>Faturas de crédito</Text>
+        <Text style={[styles.label, compacto && styles.labelCompacto]}>Faturas de crédito</Text>
         <Ionicons name="chevron-forward" size={14} color={theme.inkFaint} />
       </View>
       {resumo.incerto && (
@@ -76,7 +79,7 @@ export default function CreditSummaryCard({
       )}
 
       {cards.length === 0 ? (
-        <Text style={styles.emptyText}>
+        <Text style={[styles.emptyText, compacto && styles.emptyTextCompacto]}>
           {(cartoesNaConta ?? 0) > 0
             ? 'Nenhum cartão nesta carteira.'
             : `Nenhum cartão cadastrado ainda. ${verbo} para adicionar.`}
@@ -87,28 +90,28 @@ export default function CreditSummaryCard({
             <View>
               <Text style={styles.cicloAviso}>A pagar agora</Text>
               <PrivacyValue>
-                <Text style={styles.total}>{`R$ ${formatMoney(resumo.totalAPagarAgora)}`}</Text>
+                <Text style={[styles.total, compacto && styles.totalCompacto]}>{`R$ ${formatMoney(resumo.totalAPagarAgora)}`}</Text>
               </PrivacyValue>
             </View>
           )}
           <View>
             {outraFatura && <Text style={styles.cicloAviso}>{outraFatura}</Text>}
             <PrivacyValue>
-              <Text style={mostrarAPagar ? styles.totalSecundario : styles.total}>{`R$ ${formatMoney(totalMes)}`}</Text>
+              <Text style={mostrarAPagar ? [styles.totalSecundario, compacto && styles.totalSecundarioCompacto] : [styles.total, compacto && styles.totalCompacto]}>{`R$ ${formatMoney(totalMes)}`}</Text>
             </PrivacyValue>
           </View>
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: compacto ? 4 : 6 }}>
             {porCartao.map(({ card, valor, aPagar }) => {
               const bankObj = BANKS.find((b) => b.id === card.bank);
               return (
                 <View key={card.id} style={styles.cardBloco}>
                   <View style={styles.cardRow}>
                     <View style={styles.cardRowLeft}>
-                      <View style={[styles.dot, { backgroundColor: bankObj?.color || card.color }]} />
-                      <Text style={styles.cardName} numberOfLines={1}>{card.name}</Text>
+                      <View style={[styles.dot, compacto && styles.dotCompacto, { backgroundColor: bankObj?.color || card.color }]} />
+                      <Text style={[styles.cardName, compacto && styles.cardNameCompacto]} numberOfLines={1}>{card.name}</Text>
                     </View>
                     <PrivacyValue>
-                      <Text style={styles.cardValue}>{`R$ ${formatMoney(valor)}`}</Text>
+                      <Text style={[styles.cardValue, compacto && styles.cardValueCompacto]}>{`R$ ${formatMoney(valor)}`}</Text>
                     </PrivacyValue>
                   </View>
                   {aPagar > 0 && (
@@ -116,7 +119,7 @@ export default function CreditSummaryCard({
                       {/* Ponto invisível com o mesmo estilo: a linha fica sob o
                           nome do cartão pelo fluxo, sem recuo copiado à mão. */}
                       <View style={styles.cardRowLeft}>
-                        <View style={styles.dot} />
+                        <View style={[styles.dot, compacto && styles.dotCompacto]} />
                         <Text style={styles.cardSub}>A pagar agora</Text>
                       </View>
                       <PrivacyValue>
@@ -144,18 +147,26 @@ const styles = StyleSheet.create({
     padding: cardTokens.padding,
     gap: spacing.sm,
   },
+  cardCompacto: { padding: spacing.md, gap: spacing.icone },
   cardHover: { borderColor: theme.ruleStrong },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
+  labelCompacto: { color: theme.ink, fontSize: type.legenda, letterSpacing: 0, fontFamily: fonts.regular },
   total: { color: theme.down, fontSize: type.destaque, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  totalCompacto: { fontSize: type.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   totalSecundario: { color: theme.ink, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  totalSecundarioCompacto: { fontSize: type.legenda, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  emptyTextCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), fontFamily: fonts.light },
   cardBloco: { gap: 2 },
   cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   dot: { width: 7, height: 7, borderRadius: 3.5 },
+  dotCompacto: { width: 6, height: 6, borderRadius: 3 },
   cardName: { color: theme.ink, fontSize: type.nota, flexShrink: 1, fontFamily: fonts.regular },
+  cardNameCompacto: { fontSize: type.micro, fontFamily: fonts.regular },
   cardValue: { color: theme.inkFaint, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  cardValueCompacto: { fontSize: type.micro, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   cardSub: { color: theme.inkFaint, fontSize: type.micro, fontFamily: fonts.light },
   cardSubValor: { color: theme.down, fontSize: type.micro, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
 });
