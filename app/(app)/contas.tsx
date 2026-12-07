@@ -19,7 +19,7 @@ import {
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaLista, useReguas } from '@/lib/breakpoints';
+import { colunaLista, useReguas, useWebLarga } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from '@/components/AppPressable';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
@@ -43,7 +43,7 @@ import { guessAmountFromText, categoriaReconhecida, guessDescFromText, parseDiaV
 import { scheduleBillReminders, cancelBillReminders, carregarNotifPrefs } from '@/lib/notifications';
 import { hapticSuccess, hapticTap, hapticDelete } from '@/lib/haptics';
 import { addMonthsToISO, formatDateLabel, formatMoney, isSameMonth, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
-import { theme, radius, spacing, screenRhythm, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, screenRhythm, fonts, type, lh, touchTarget } from '@/lib/theme';
 import { CATEGORIES } from '@/lib/types';
 import { useDemo } from '@/lib/demo-context';
 import { useWallet } from '@/lib/wallet-context';
@@ -462,6 +462,9 @@ export default function ContasScreen() {
   );
 
   const reguas = useReguas();
+  /* Web larga: mouse, não dedo. "Toque" vira "clique", e a lista vazia ganha
+     a ação ali mesmo em vez de mandar procurar o "+" no canto. */
+  const webLarga = useWebLarga();
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
@@ -516,7 +519,20 @@ export default function ContasScreen() {
           windowSize={7}
           contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: paddingConteudoComFab }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.ink} />}
-          ListEmptyComponent={<Text style={styles.emptyText}>Nenhuma conta vencendo neste mês. Toque no botão "+" para registrar.</Text>}
+          ListEmptyComponent={webLarga ? (
+            <View style={styles.vazioLargo}>
+              <Text style={styles.emptyText}>Nenhuma conta vencendo neste mês.</Text>
+              <AppPressable
+                onPress={openNewModal}
+                accessibilityRole="button"
+                scaleOnPress={false}
+                style={({ hovered }) => [styles.vazioBotao, hovered && styles.vazioBotaoHover]}
+              >
+                <Ionicons name="add" size={18} color={theme.ink} />
+                <Text style={styles.vazioBotaoTexto}>Registrar conta</Text>
+              </AppPressable>
+            </View>
+          ) : <Text style={styles.emptyText}>Nenhuma conta vencendo neste mês. Toque no botão "+" para registrar.</Text>}
           renderItem={({ item }) => {
             const info = statusInfo(item);
             return (
@@ -561,7 +577,7 @@ export default function ContasScreen() {
                       {`Vence ${formatDateLabel(item.due_date)}`}
                     </Text>
                   </View>
-                  <Text style={styles.cardAcao}>{item.status === 'paid' ? 'toque para reabrir' : 'toque para pagar'}</Text>
+                  <Text style={styles.cardAcao}>{`${webLarga ? 'clique' : 'toque'} para ${item.status === 'paid' ? 'reabrir' : 'pagar'}`}</Text>
                 </AppPressable>
                 <BotaoOpcoesItem
                   accessibilityLabel={`Opções de ${item.description}`}
@@ -650,6 +666,13 @@ const styles = StyleSheet.create({
   /* paddingBottom vem do useTabBarInset() no JSX — depende da barra flutuante. */
   listContent: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.gap, gap: screenRhythm.gap },
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  vazioLargo: { alignItems: 'center', gap: spacing.lg },
+  vazioBotao: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: touchTarget,
+    paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: theme.ruleStrong,
+  },
+  vazioBotaoHover: { backgroundColor: theme.hover },
+  vazioBotaoTexto: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
   /* Sem marginBottom aqui: o espaço entre itens já vem do `gap` de
      styles.listContent — somar os dois dobraria a distância entre um card e
      o próximo em relação à distância do primeiro card até o filtro acima. */

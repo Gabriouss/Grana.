@@ -82,6 +82,12 @@ export function reguasPara(ativa: boolean, largura: number): Reguas {
   };
 }
 
+/** Web `amplo`: mouse e teclado. Textos de "toque" viram "clique" aqui. */
+export function useWebLarga(): boolean {
+  const { ehAmplo } = useBreakpoint();
+  return Platform.OS === 'web' && ehAmplo;
+}
+
 export function useReguas(): Reguas {
   const { ehAmplo, largura } = useBreakpoint();
   return reguasPara(Platform.OS === 'web' && ehAmplo, largura);

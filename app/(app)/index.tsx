@@ -1492,7 +1492,7 @@ export default function InicioScreen() {
           </View>
         </View>
         {budgets.length === 0 ? (
-          <Text style={styles.emptyText}>Nenhum orçamento definido. Toque em "+ Definir" ou escolha "Modelos".</Text>
+          <Text style={styles.emptyText}>{`Nenhum orçamento definido. ${entradasNoCabecalho ? 'Clique' : 'Toque'} em "+ Definir" ou escolha "Modelos".`}</Text>
         ) : (
           categorias.resultado ? budgets.map((b) => {
             const { gasto: spent, percentual: pct, excedido: over } = linhaDoTeto(
@@ -1541,6 +1541,7 @@ export default function InicioScreen() {
         <CreditSummaryCard
           cards={activeWalletId === 'total' ? creditCards : creditCards.filter((c) => c.wallet_id === activeWalletId)}
           cartoesNaConta={creditCards.length}
+          verbo={entradasNoCabecalho ? 'Clique' : 'Toque'}
           /* Crédito segue a carteira do CARTÃO (P11), não o wallet_id gravado
              no lançamento: mesmo filtro da tela de Crédito. */
           transactions={lancamentosDaCarteira(transactions, creditCards, activeWalletId, carteiraPrincipalId)}
