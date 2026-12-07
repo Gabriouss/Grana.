@@ -53,6 +53,9 @@ export default function SideNav({
 
   return (
     <View
+      /* O Granabô flutuante (web) mede o trilho por este id para pousar no pé
+         dele, fora do conteúdo. */
+      nativeID="barra-lateral"
       style={[
         styles.barra,
         {

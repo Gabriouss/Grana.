@@ -9,7 +9,10 @@ let listeners={},cleanup=[],warnings=0;
 const windowMock={innerWidth:1024,innerHeight:768,addEventListener:(k,f)=>listeners[k]=f,removeEventListener:k=>delete listeners[k],localStorage:{getItem(){if(storageFails)throw Error('blocked');return stored;},setItem(k,v){if(storageFails)throw Error('blocked');writes.push([k,v]);}}};
 const exportsMock={};
 class Observer{observe(){}disconnect(){cleanup.push(true);}}
-vm.runInNewContext(js, {exports:exportsMock,window:windowMock,document:{body:{},querySelectorAll:()=>[]},MutationObserver:Observer,ResizeObserver:Observer,requestAnimationFrame:f=>{f();return 1;},cancelAnimationFrame:()=>{},console:{warn:()=>warnings++},require(id){
+let barraLateral=null,docListeners=[];
+const documentMock={body:{},querySelectorAll:()=>[],getElementById:id=>id==='barra-lateral'?barraLateral:null,
+ addEventListener:(k,f)=>docListeners.push(f),removeEventListener:(k,f)=>{docListeners=docListeners.filter(g=>g!==f);}};
+vm.runInNewContext(js, {exports:exportsMock,window:windowMock,document:documentMock,MutationObserver:Observer,ResizeObserver:Observer,requestAnimationFrame:f=>{f();return 1;},cancelAnimationFrame:()=>{},console:{warn:()=>warnings++},require(id){
  if(id==='react')return {useState(init){const n=cursor++;if(!(n in hooks))hooks[n]=init;return [hooks[n],v=>hooks[n]=typeof v==='function'?v(hooks[n]):v];},useRef(init){const n=cursor++;return hooks[n]??(hooks[n]={current:init});},useEffect(f){effects.push(f);}};
  if(id==='react/jsx-runtime')return {jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
  if(id==='./Granabo3D')return {default:'Granabo3D'};
@@ -45,6 +48,25 @@ assert.ok(q.x+104<=plus.left || q.x>=plus.right || q.y+104<=plus.top || q.y>=plu
 for(const storedValue of ['invalid','{"x":null,"y":15}','{"x":1e300,"y":-1e300}']){
  hooks=[];stored=storedValue;storageFails=false;props=render();effects[0]();props=render();assert.ok(Number.isFinite(props.style.left) && props.style.left>=0 && props.style.left+104<=320,'storage inválido ou extremo limitado');
 }
+// Web larga (fase 2, 07/12/2026): com o trilho de 232 px, a coluna de 1200 px
+// do corpo e os itens do trilho são obstáculos; o robô pousa no pé do trilho,
+// acima do Perfil, mesmo que a posição salva esteja sobre os cartões.
+const ret=(left,top,width,height)=>({left,top,right:left+width,bottom:top+height,width,height});
+const perfil=ret(12,836,208,44);
+barraLateral={getBoundingClientRect:()=>ret(0,0,232,900),querySelectorAll:()=>[{getBoundingClientRect:()=>perfil},{getBoundingClientRect:()=>ret(12,60,208,44)}]};
+windowMock.innerWidth=1440;windowMock.innerHeight=900;
+for(const salva of [null,'{"x":1300,"y":760}']){
+ hooks=[];stored=salva;storageFails=false;props=render();effects[0]();props=render();
+ const {left,top}=props.style;
+ assert.ok(left+104<=232,'na web larga o robô fica no trilho, fora da coluna de conteúdo: '+salva);
+ assert.ok(top+104<=perfil.top,'e não cobre o Perfil: '+salva);
+}
+// Ctrl K abre a conversa; com ela aberta, não abre de novo.
+hooks=[];docListeners=[];props=render();effects.forEach(f=>f());const antesK=opens;
+const tecla=(key,extra={})=>({key,ctrlKey:true,metaKey:false,altKey:false,shiftKey:false,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},...extra});
+docListeners.forEach(f=>f(tecla('k')));assert.equal(opens,antesK+1,'Ctrl K abre o Granachat');
+docListeners.forEach(f=>f(tecla('j')));assert.equal(opens,antesK+1,'outra tecla não abre');
+barraLateral=null;
 const layout=fs.readFileSync('app/(app)/_layout.tsx','utf8');
 assert.match(layout,/posicao === 3 \? \(\s*<BotaoGranabo/,'barra inferior mantém botão central no Android e na web compacta');
 assert.match(layout,/Platform.OS === 'web' && temBarraLateral && \(\s*<GranaboFlutuante/,'flutuante só na web com barra lateral');

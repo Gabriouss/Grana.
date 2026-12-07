@@ -29,6 +29,34 @@ export function limitarPosicao(ponto: Ponto, largura: number, altura: number, ob
   return candidatos[0] ?? origem;
 }
 
+/** `nativeID` do trilho lateral (components/SideNav.tsx). */
+export const ID_BARRA_LATERAL = 'barra-lateral';
+/** Mesma régua do corpo das abas (lib/breakpoints.ts, REGUA_WEB). */
+const REGUA = 1200;
+
+/**
+ * Na web larga, o robô não pode pousar sobre o conteúdo (fase 2, 07/12/2026:
+ * cobria "Gastos por categoria", o calendário dos Desafios e os interruptores
+ * do Perfil). A coluna de 1200 px do corpo e os itens do trilho viram
+ * obstáculos; sobram as margens fora da coluna, quando existem, e o pé do
+ * trilho, acima do Perfil.
+ */
+function obstaculosDaWebLarga(): Retangulo[] {
+  const barra = document.getElementById(ID_BARRA_LATERAL);
+  if (!barra) return [];
+  const lateral = barra.getBoundingClientRect();
+  /* Só com o trilho de rótulos (amplo, 232 px). No de 76 px o robô não cabe
+     no pé do trilho, e a janela média segue como antes. */
+  if (lateral.width < 200) return [];
+  const principal = Math.max(0, window.innerWidth - lateral.right);
+  const coluna = Math.min(REGUA, principal);
+  const left = lateral.right + (principal - coluna) / 2;
+  const itens = Array.from(barra.querySelectorAll('a, [role="link"], [role="button"], svg'))
+    .map(el => el.getBoundingClientRect())
+    .filter(r => r.width > 0 && r.height > 0);
+  return [{ left, top: 0, right: left + coluna, bottom: window.innerHeight }, ...itens];
+}
+
 export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; onPress: () => void }) {
   const [posicao, setPosicao] = useState<Ponto | null>(null);
   const [arrastando, setArrastando] = useState(false);
@@ -37,9 +65,10 @@ export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; o
   const suprimirClique = useRef(false);
 
   function posicionar(ponto: Ponto) {
-    const obstaculos = Array.from(document.querySelectorAll('[aria-label="Novo lançamento"], [role="tab"]'))
+    const obstaculos: Retangulo[] = Array.from(document.querySelectorAll('[aria-label="Novo lançamento"], [role="tab"]'))
       .map(el => el.getBoundingClientRect())
       .filter(r => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight);
+    obstaculos.push(...obstaculosDaWebLarga());
     const proxima = limitarPosicao(ponto, window.innerWidth, window.innerHeight, obstaculos);
     atual.current = proxima;
     setPosicao(anterior => anterior?.x === proxima.x && anterior?.y === proxima.y ? anterior : proxima);
@@ -47,7 +76,11 @@ export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; o
   }
 
   useEffect(() => {
-    let inicial = { x: window.innerWidth - TAMANHO - MARGEM, y: window.innerHeight - TAMANHO - MARGEM };
+    /* Com o trilho lateral, o canto livre de verdade é o pé do trilho, acima
+       do Perfil: começa ali, e não sobre os cartões. */
+    let inicial = (document.getElementById(ID_BARRA_LATERAL)?.getBoundingClientRect().width ?? 0) >= 200
+      ? { x: MARGEM, y: window.innerHeight - TAMANHO - MARGEM }
+      : { x: window.innerWidth - TAMANHO - MARGEM, y: window.innerHeight - TAMANHO - MARGEM };
     try {
       const salva = JSON.parse(window.localStorage.getItem(CHAVE) ?? 'null');
       if (salva && Number.isFinite(salva.x) && Number.isFinite(salva.y)) inicial = salva;
@@ -73,6 +106,21 @@ export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; o
       observer.disconnect();
       resizeObserver.disconnect();
     };
+  }, []);
+
+  /* Ctrl K (⌘ K no Mac) abre a conversa: atalho extra, o robô continua na tela. */
+  const abrirRef = useRef(onPress);
+  abrirRef.current = onPress;
+  const ativoRef = useRef(ativo);
+  ativoRef.current = ativo;
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key?.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      e.preventDefault();
+      if (!ativoRef.current) abrirRef.current();
+    };
+    document.addEventListener('keydown', aoTeclar, true);
+    return () => document.removeEventListener('keydown', aoTeclar, true);
   }, []);
 
   function mover(event: PointerEvent<HTMLButtonElement>) {
@@ -107,7 +155,8 @@ export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; o
       type="button"
       aria-label="Abrir Granabô"
       aria-expanded={ativo}
-      title="Abrir Granabô · arraste para mover"
+      aria-keyshortcuts="Control+K Meta+K"
+      title="Abrir Granabô (Ctrl K) · arraste para mover"
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return;
         suprimirClique.current = false;
