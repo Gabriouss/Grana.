@@ -1752,7 +1752,8 @@ export default function InicioScreen() {
               <View style={[styles.recentIcon, blocosEmCard && styles.recentIconCompacto, { backgroundColor: t.color + '25' }]}>
                 <Text style={[styles.recentIconText, blocosEmCard && styles.textoMicroRegular]}>{t.category.slice(0, 2).toUpperCase()}</Text>
               </View>
-              <View style={{ flex: 1 }}>
+              {/* Web larga: título e categoria/data na mesma linha (adendo 13). */}
+              <View style={blocosEmCard ? styles.recentTextoLinha : { flex: 1 }}>
                 <Text style={[styles.recentRowTitle, blocosEmCard && styles.recentRowTitleCompacto]} numberOfLines={1}>
                   {t.description && t.description.trim() ? t.description : t.category}
                 </Text>
@@ -1762,7 +1763,7 @@ export default function InicioScreen() {
                     WCAG AA, e reprovava em sete das nove categorias. Quem
                     carrega a identidade da categoria na linha é o avatar
                     colorido à esquerda, que não depende de leitura. */}
-                <Text style={[styles.recentRowSub, blocosEmCard && styles.recentRowSubCompacto]}>
+                <Text style={[styles.recentRowSub, blocosEmCard && styles.recentRowSubCompacto]} numberOfLines={blocosEmCard ? 1 : undefined}>
                   {t.category} · {formatDateLabel(t.occurred_on)}
                   {t.id.startsWith('local-') ? ' · aguardando envio' : ''}
                 </Text>
@@ -2532,10 +2533,11 @@ const styles = StyleSheet.create({
   dueRowCompacta: { paddingVertical: 5 },
   recentRowCompacta: { paddingVertical: 4 },
   /* Linha única cada: entrelinha de título, para as cinco linhas caberem em ~260 px. */
-  recentRowTitleCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'titulo'), fontFamily: fonts.regular },
-  recentRowSubCompacto: { fontSize: type.micro, lineHeight: lh(type.micro, 'titulo'), marginTop: 0, fontFamily: fonts.light },
+  recentRowTitleCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'titulo'), fontFamily: fonts.regular, flexShrink: 1 },
+  recentRowSubCompacto: { fontSize: type.micro, lineHeight: lh(type.micro, 'titulo'), marginTop: 0, fontFamily: fonts.light, flexShrink: 1 },
   textoLegendaLight: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  recentIconCompacto: { width: 28, height: 28, borderRadius: 8 },
+  recentIconCompacto: { width: 24, height: 24, borderRadius: 7 },
+  recentTextoLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
 
   pieWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center' },
