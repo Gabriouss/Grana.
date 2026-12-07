@@ -49,6 +49,7 @@ export default function GoalsCarousel({
   onUpdateGoal,
   onDeposit,
   onDeleteGoal,
+  emCard = false,
 }: {
   goals: Goal[];
   lifetimeXp: number;
@@ -58,6 +59,10 @@ export default function GoalsCarousel({
   onUpdateGoal: (goal: Goal, input: NovaMeta) => Promise<void>;
   onDeposit: (goal: Goal, delta: number, origem: OrigemCofrinho) => Promise<void>;
   onDeleteGoal: (goal: Goal) => Promise<void>;
+  /** Web larga: o carrossel mora dentro do card padrão da Início. O rótulo
+      vira o de card, e os cofrinhos descem para o fundo da tela (`paper`)
+      para não sumirem sobre um card da mesma cor. */
+  emCard?: boolean;
 }) {
   const { ligado } = useFlags();
   const { hidden } = usePrivacy();
@@ -179,7 +184,7 @@ export default function GoalsCarousel({
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={styles.headRow}>
-        <Text style={styles.sectionLabel}>Cofrinhos & metas</Text>
+        <Text style={emCard ? styles.cardLabel : styles.sectionLabel}>Cofrinhos & metas</Text>
         <View style={styles.levelActions}>
           <View style={styles.levelPill}>
             <Ionicons name="checkmark-circle-outline" size={13} color={theme.accent2} />
@@ -242,7 +247,7 @@ export default function GoalsCarousel({
             // fechando o de fora antes da hora. Vira irmão, por cima.
             <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH }}>
               <AppPressable
-                style={({ hovered }) => [styles.card, hovered && styles.cardHover]}
+                style={({ hovered }) => [styles.card, emCard && styles.cardEmCard, hovered && styles.cardHover]}
                 onPress={() => setDepositTarget(g)}
                 onLongPress={() => abrirAcoes(g)}
                 accessibilityHint="Abre o depósito neste cofrinho. Para excluir, use o botão de opções."
@@ -265,7 +270,7 @@ export default function GoalsCarousel({
                 <PrivacyValue>
                   <Text style={styles.cardTarget}>{`de R$ ${formatMoney(alvo)}`}</Text>
                 </PrivacyValue>
-                <View style={styles.track}>
+                <View style={[styles.track, emCard && styles.trackEmCard]}>
                   {/* Oculto, o comprimento do preenchimento entregaria o percentual que o
                       texto acima mascara (V7): a trilha fica vazia. */}
                   {!hidden && <View style={[styles.fill, { width: `${pct}%`, backgroundColor: corVisivel(g.color) }]} />}
@@ -283,7 +288,7 @@ export default function GoalsCarousel({
         })}
 
         <AppPressable
-          style={({ hovered }) => [styles.card, styles.addCard, hovered && styles.cardHover]}
+          style={({ hovered }) => [styles.card, styles.addCard, emCard && styles.cardEmCard, hovered && styles.cardHover]}
           onPress={() => setCreateOpen(true)}
         >
           <Ionicons name="add-circle-outline" size={24} color={theme.inkSoft} />
@@ -445,6 +450,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cardHover: { borderColor: theme.ruleStrong },
+  cardEmCard: { backgroundColor: theme.paper },
+  cardLabel: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
   botaoOpcoesFlutuante: { position: 'absolute', top: spacing.md, right: spacing.md, pointerEvents: 'box-none' },
   cardTopFim: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -453,6 +460,7 @@ const styles = StyleSheet.create({
   cardAmount: { color: theme.ink, fontSize: type.corpo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   cardTarget: { color: theme.inkFaint, fontSize: type.legenda, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   track: { height: 5, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden', marginTop: 2 },
+  trackEmCard: { backgroundColor: theme.paperRaised },
   fill: { height: '100%', borderRadius: 3 },
   cardBottomRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', columnGap: spacing.sm },
   /* Oculto, o % vira a máscara "R$ 0.000,00", bem mais larga que "12%" e
