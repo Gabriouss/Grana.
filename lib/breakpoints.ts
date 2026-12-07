@@ -49,41 +49,48 @@ export const LARGURA_MAXIMA_CONTEUDO = 1440;
  * nativo segue 1440, e nenhum aparelho em pé chega perto dele).
  */
 export const REGUA_WEB = 1200;
-/** Largura do trilho lateral com rótulos (components/SideNav.tsx, `amplo`). */
-const LARGURA_LATERAL_AMPLA = 232;
+/**
+ * Régua contida da web larga: listas e leitura (Lançamentos, Contas a pagar,
+ * Desafios, Perfil). Centralizada como a de 1200, com margens iguais dos dois
+ * lados; o cabeçalho dessas abas usa `cabecalhoLista`, com a mesma borda.
+ */
+export const REGUA_LISTA_WEB = 900;
 
 export type Reguas = {
   /** `true` só na web `amplo`; fora dela, as colunas de sempre. */
   ativa: boolean;
-  /** Miolo do cabeçalho (o recuo de 16 px fica no ScreenHeader, por fora). */
+  /** Miolo do cabeçalho das abas largas (o recuo de 16 px fica no ScreenHeader, por fora). */
   cabecalho: object;
-  /** Caixa do corpo das abas de grade: Início, Gráficos. */
+  /** Miolo do cabeçalho das abas de lista e leitura: alinha com o corpo de 900 px. */
+  cabecalhoLista: object;
+  /** Caixa do corpo das abas largas: Início, Gráficos, Crédito. */
   conteudo: object;
-  /** Corpo de lista cronológica (extrato, boletos): na régua, ancorado à esquerda, até 900 px. */
+  /** Corpo de lista cronológica (extrato, boletos): centralizado, até 900 px. */
   lista: object;
-  /** Corpo de leitura (Perfil, Crédito, Desafios): na régua, ancorado à esquerda, até 900 px. */
+  /** Corpo de leitura (Perfil, Desafios): centralizado, até 900 px. */
   leitura: object;
 };
 
-/** Pura, para testar fora do React. `largura` é a da janela. */
-export function reguasPara(ativa: boolean, largura: number): Reguas {
+/**
+ * Pura, para testar fora do React. Na web larga, duas réguas centralizadas
+ * com margens iguais dos dois lados (polimento de 07/12/2026): a ancoragem à
+ * esquerda dentro dos 1200 empurrava as listas ~300 px para a esquerda e
+ * deixava o vazio todo à direita. A caixa do corpo conta o recuo de 16 px dos
+ * dois lados; o miolo do cabeçalho, que recebe o recuo por fora, tem 32 a menos.
+ */
+export function reguasPara(ativa: boolean): Reguas {
   if (!ativa) {
-    return { ativa: false, cabecalho: colunaConteudo, conteudo: colunaConteudo, lista: colunaLista, leitura: colunaConteudo };
+    return { ativa: false, cabecalho: colunaConteudo, cabecalhoLista: colunaLista, conteudo: colunaConteudo, lista: colunaLista, leitura: colunaConteudo };
   }
   const recuo = spacing.lg;
-  const caixa = Math.max(0, Math.min(REGUA_WEB, largura - LARGURA_LATERAL_AMPLA));
-  /* Ancorado à esquerda DENTRO da régua: a sobra vai para o recuo da direita,
-     então o texto começa no mesmo x que o título e que as grades. */
-  const ancorada = (maximo: number) => ({
-    width: '100%', maxWidth: REGUA_WEB, alignSelf: 'center',
-    paddingRight: recuo + Math.max(0, caixa - maximo),
-  }) as const;
+  const centrada = (maximo: number) => ({ width: '100%', maxWidth: maximo, alignSelf: 'center' }) as const;
   return {
     ativa: true,
-    cabecalho: { width: '100%', maxWidth: REGUA_WEB - 2 * recuo, alignSelf: 'center' },
-    conteudo: { width: '100%', maxWidth: REGUA_WEB, alignSelf: 'center' },
-    lista: ancorada(900),
-    leitura: ancorada(900),
+    cabecalho: centrada(REGUA_WEB - 2 * recuo),
+    cabecalhoLista: centrada(REGUA_LISTA_WEB - 2 * recuo),
+    conteudo: centrada(REGUA_WEB),
+    lista: centrada(REGUA_LISTA_WEB),
+    leitura: centrada(REGUA_LISTA_WEB),
   };
 }
 
@@ -94,8 +101,8 @@ export function useWebLarga(): boolean {
 }
 
 export function useReguas(): Reguas {
-  const { ehAmplo, largura } = useBreakpoint();
-  return reguasPara(Platform.OS === 'web' && ehAmplo, largura);
+  const { ehAmplo } = useBreakpoint();
+  return reguasPara(Platform.OS === 'web' && ehAmplo);
 }
 
 /**

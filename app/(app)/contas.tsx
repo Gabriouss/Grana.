@@ -469,6 +469,7 @@ export default function ContasScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScreenHeader
+        largura="lista"
         coluna={colunaLista}
         eyebrow="Pagamentos"
         title="Contas a pagar"

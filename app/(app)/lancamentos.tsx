@@ -748,6 +748,7 @@ export default function LancamentosScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScreenHeader
+        largura="lista"
         coluna={colunaLista}
         title="Lançamentos"
         right={
