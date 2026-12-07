@@ -144,6 +144,10 @@ export default function InicioScreen() {
      ações de sempre. Celular, tablet e janela média seguem iguais. */
   const { ehAmplo } = useBreakpoint();
   const entradasNoCabecalho = Platform.OS === 'web' && ehAmplo;
+  /* Na web larga os dez blocos da Início usam a mesma moldura de card
+     (polimento de 07/12/2026); antes Cofrinhos, Categorias rápidas, Vence
+     esta semana e Últimos lançamentos eram rótulo solto, sem moldura. */
+  const blocosEmCard = entradasNoCabecalho;
   /* Corpo na régua de 1200 da web larga; fora dela, o teto de sempre (auditoria I1). */
   const reguas = useReguas();
   const { paddingConteudoComFab } = useTabBarInset();
@@ -1330,19 +1334,44 @@ export default function InicioScreen() {
         <SafeToSpendCard carregando={carregandoFontesLivre || carregandoSobra || sobraForaDaLista === 'conferindo'} indisponivel={!fontesLivreDisponiveis || erroSobra || sobraForaDaLista === 'ausente'} data={safeToSpend} sugestaoArquetipo={arquetipoSugerido} destaque={entradasNoCabecalho} />
       </View>
     ),
-    cofrinhos: () => (
-      <GoalsCarousel
-        goals={walletGoals}
-        lifetimeXp={lifetimeXp}
-        abrirDepositoGoalId={widgetGoalId}
-        onAbrirDepositoConcluido={() => setWidgetGoalId(null)}
-        onCreateGoal={handleCreateGoal}
-        onUpdateGoal={handleUpdateGoal}
-        onDeposit={handleDepositGoal}
-        onDeleteGoal={handleDeleteGoal}
-      />
-    ),
-    atalhos: () => (
+    cofrinhos: () => {
+      const carrossel = (
+        <GoalsCarousel
+          goals={walletGoals}
+          lifetimeXp={lifetimeXp}
+          abrirDepositoGoalId={widgetGoalId}
+          onAbrirDepositoConcluido={() => setWidgetGoalId(null)}
+          onCreateGoal={handleCreateGoal}
+          onUpdateGoal={handleUpdateGoal}
+          onDeposit={handleDepositGoal}
+          onDeleteGoal={handleDeleteGoal}
+          emCard={blocosEmCard}
+        />
+      );
+      /* Desligado, o carrossel some; sem esta guarda sobraria um card vazio. */
+      return blocosEmCard && ligado('cofrinhos') ? <View style={styles.card}>{carrossel}</View> : carrossel;
+    },
+    atalhos: () => blocosEmCard ? (
+      /* Web larga: no card padrão, com os chips quebrando linha. Cabem todos,
+         então as setas de rolagem saem (não há o que rolar). */
+      <View style={styles.card}>
+        <View style={styles.cardHeadRow}>
+          <Text style={styles.cardLabel}>Categorias rápidas</Text>
+        </View>
+        <View style={styles.quickChipsWrap}>
+          {quickCategories.map((c) => (
+            <AppPressable
+              key={c.name}
+              style={({ hovered }) => [styles.quickChip, styles.quickChipEmCard, hovered && styles.quickChipHover]}
+              onPress={() => openTxModal('out', c.name)}
+            >
+              <View style={[styles.dot, { backgroundColor: c.color }]} />
+              <Text style={styles.quickChipText}>{c.name}</Text>
+            </AppPressable>
+          ))}
+        </View>
+      </View>
+    ) : (
       <>
         <View style={styles.quickChipsHeadRow}>
           <Text style={styles.sectionLabel}>Categorias rápidas</Text>
@@ -1563,13 +1592,21 @@ export default function InicioScreen() {
       </View>
     ),
     boletos: () => (
-      <View style={{ gap: spacing.sm }}>
-        <Text style={styles.sectionLabel}>Vence esta semana</Text>
+      <View style={blocosEmCard ? styles.card : { gap: spacing.sm }}>
+        {blocosEmCard ? (
+          <View style={styles.cardHeadRow}>
+            <Text style={styles.cardLabel}>Vence esta semana</Text>
+          </View>
+        ) : (
+          <Text style={styles.sectionLabel}>Vence esta semana</Text>
+        )}
         {dueThisWeek.length === 0 ? (
           <Text style={styles.emptyText}>Nenhuma conta a vencer.</Text>
         ) : (
-          dueThisWeek.map((b) => (
-            <View key={b.id} style={styles.dueRow}>
+          /* No card, o divisor fica só ENTRE itens: o último não ganha linha
+             solta encostada na borda de baixo. */
+          dueThisWeek.map((b, i, lista) => (
+            <View key={b.id} style={[styles.dueRow, blocosEmCard && i === lista.length - 1 && styles.semDivisor]}>
               <View style={{ flexShrink: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={styles.dueName}>{b.description}</Text>
@@ -1606,9 +1643,9 @@ export default function InicioScreen() {
       </View>
     ),
     lancamentos: () => (
-      <View style={{ gap: spacing.sm }}>
+      <View style={blocosEmCard ? styles.card : { gap: spacing.sm }}>
         <View style={styles.cardHeadRow}>
-          <Text style={styles.sectionLabel}>Últimos lançamentos</Text>
+          <Text style={blocosEmCard ? styles.cardLabel : styles.sectionLabel}>Últimos lançamentos</Text>
           <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8}>
             <Text style={styles.seeAllText}>Ver todos</Text>
           </AppPressable>
@@ -1616,10 +1653,10 @@ export default function InicioScreen() {
         {walletCashTransactions.length === 0 ? (
           <Text style={styles.emptyText}>Nenhum lançamento ainda.</Text>
         ) : (
-          walletCashTransactions.slice(0, 5).map((t) => (
+          walletCashTransactions.slice(0, 5).map((t, i, lista) => (
             <AppPressable
               key={t.id}
-              style={({ hovered }) => [styles.recentRow, hovered && styles.recentRowHover]}
+              style={({ hovered }) => [styles.recentRow, blocosEmCard && i === lista.length - 1 && styles.semDivisor, hovered && styles.recentRowHover]}
               /* Ver o comentário equivalente em lancamentos.tsx: o toque longo
                  sozinho deixava editar e excluir fora do alcance de leitor de
                  tela e de teclado. */
@@ -1894,14 +1931,16 @@ export default function InicioScreen() {
             .filter((b) => b.visible)
             .map((b) => ({
               chave: b.key,
-              /* Estes quatro são seção com rótulo solto, não card com moldura:
-                 o texto começa no topo do bloco, então a alça sobe para a
-                 linha do rótulo. Ver `alcaTopo` em WidgetGrid. */
-              alcaTopo: (['cofrinhos', 'boletos', 'lancamentos', 'atalhos'] as const).includes(b.key as never)
+              /* Fora da web larga estes quatro são seção com rótulo solto, não
+                 card com moldura: o texto começa no topo do bloco, então a
+                 alça sobe para a linha do rótulo. Na web larga todos os blocos
+                 têm a mesma moldura e a alça fica no mesmo lugar em todos.
+                 Ver `alcaTopo` em WidgetGrid. */
+              alcaTopo: !blocosEmCard && (['cofrinhos', 'boletos', 'lancamentos', 'atalhos'] as const).includes(b.key as never)
                 ? -2
                 : undefined,
               conteudo: (
-                <FadeIn delay={60} style={b.key === 'atalhos' ? styles.quickChipsSection : undefined}>
+                <FadeIn delay={60} style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}>
                   {HOME_BLOCOS[b.key]()}
                 </FadeIn>
               ),
@@ -2302,6 +2341,9 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   quickChipHover: { backgroundColor: theme.hover },
+  quickChipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  /* Dentro do card (paperRaised), o chip desce para o fundo da tela. */
+  quickChipEmCard: { backgroundColor: theme.paper },
   quickChipText: { color: theme.ink, fontSize: type.nota,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
   smartActionsGrid: { gap: spacing.sm, marginBottom: spacing.sm },
@@ -2395,6 +2437,7 @@ const styles = StyleSheet.create({
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, paddingHorizontal: spacing.sm, borderRadius: radius.sm, borderBottomWidth: 1, borderBottomColor: theme.rule },
   recentRowHover: { backgroundColor: theme.hover },
+  semDivisor: { borderBottomWidth: 0 },
   recentIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   recentIconText: { color: theme.ink, fontSize: type.legenda,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
