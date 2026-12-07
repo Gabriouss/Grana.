@@ -191,6 +191,27 @@ export default function WidgetGrid({
     return <>{widgets.map(envolver)}</>;
   }
 
+  /* Web larga (fase 2, 07/12/2026): LINHAS, não baldes. Os baldes por
+     `i % colunas` terminavam em alturas diferentes e deixavam um buraco à
+     direita no fim da rolagem; o carrossel de cofrinhos ficava preso num
+     terço da largura ("Nov…"). Aqui cada bloco tem um peso numa régua de 12,
+     a ordem escolhida pela pessoa é mantida, e cada linha começa no mesmo y. */
+  if (Platform.OS === 'web' && colunas === 3) {
+    return (
+      <View style={styles.grade}>
+        {montarLinhas(widgets).map((linha) => (
+          <View key={linha.map((w) => w.chave).join('|')} style={styles.linhaGrade}>
+            {linha.map((w) => (
+              <View key={w.chave} style={[styles.celula, { flexGrow: pesoNaGrade(w.chave) }]}>
+                {envolver(w)}
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    );
+  }
+
   const baldes: Widget[][] = Array.from({ length: colunas }, () => []);
   widgets.forEach((w, i) => baldes[i % colunas].push(w));
 
@@ -203,6 +224,35 @@ export default function WidgetGrid({
       ))}
     </View>
   );
+}
+
+/** Peso de cada bloco da Início numa régua de 12 (só web larga). */
+const PESOS: Record<string, number> = {
+  saldo: 5, cofrinhos: 7, atalhos: 4, fluxo: 8, categoria: 4, orcamento: 4,
+  credito: 4, boletos: 4, timeline: 8, lancamentos: 8,
+};
+export function pesoNaGrade(chave: string): number {
+  return PESOS[chave] ?? 4;
+}
+
+/** Enche cada linha até 12 sem mudar a ordem; a sobra da linha é repartida
+    pelo flexGrow, então uma linha incompleta ainda ocupa a largura toda. */
+export function montarLinhas<T extends { chave: string }>(itens: T[]): T[][] {
+  const linhas: T[][] = [];
+  let atual: T[] = [];
+  let soma = 0;
+  for (const item of itens) {
+    const peso = pesoNaGrade(item.chave);
+    if (atual.length && soma + peso > 12) {
+      linhas.push(atual);
+      atual = [];
+      soma = 0;
+    }
+    atual.push(item);
+    soma += peso;
+  }
+  if (atual.length) linhas.push(atual);
+  return linhas;
 }
 
 function Alca({
@@ -241,6 +291,9 @@ const styles = StyleSheet.create({
      naturais diferentes. Sem isso o flex reparte a sobra proporcionalmente ao
      conteúdo e as colunas saem desiguais. */
   coluna: { flex: 1, flexBasis: 0, minWidth: 0, gap: screenRhythm.gap },
+  grade: { gap: screenRhythm.gap },
+  linhaGrade: { flexDirection: 'row', alignItems: 'flex-start', gap: screenRhythm.gap },
+  celula: { flexBasis: 0, minWidth: 0 },
   slot: { position: 'relative' },
   slotArrastando: { opacity: 0.45 },
   slotAlvo: {
