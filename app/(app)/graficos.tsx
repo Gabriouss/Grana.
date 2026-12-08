@@ -1,4 +1,4 @@
-import { categoriaDaFatia } from '@/lib/chart-colors';
+import { categoriaDaFatia, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { semViuva } from '@/lib/sem-viuva';
 import { useCategorias, useVisaoCategorias } from '@/lib/use-categorias';
 import { categoriasDaVisao } from '@/lib/categorias-cliente';
@@ -281,10 +281,10 @@ export default function GraficosScreen() {
       const c = mapa.get(t.category) ?? { name: t.category || 'Outros', value: 0, color: t.color };
       c.value += Number(t.amount); mapa.set(t.category, c);
     }
-    return prepararFatias([...mapa.values()]);
+    return prepararFatias([...mapa.values()], TODAS_AS_FATIAS);
   }, [filteredTransactions]);
   // Fatias do Donut Totalizador do Período
-  const pieSlices: PieSlice[] = tabModo === 'renda' ? categoriasCaixa : prepararFatias(fatiasConsumo);
+  const pieSlices: PieSlice[] = tabModo === 'renda' ? categoriasCaixa : prepararFatias(fatiasConsumo, TODAS_AS_FATIAS);
 
   const totalPeriodo = useMemo(() => {
     return pieSlices.reduce((acc, s) => acc + s.value, 0);
@@ -439,14 +439,14 @@ export default function GraficosScreen() {
             <View style={[styles.donutRow, ehCompacto && styles.donutRowCompacta, !ehCompacto && styles.donutRowLargo]}>
               <PieChart data={pieSlices} size={tamanhoDonut} />
               <View style={[styles.legendCol, ehCompacto && styles.legendColCompacta, !ehCompacto && styles.legendColLargo]}>
-                {/* Todas as fatias, não só cinco: agora que o donut tem teto de
-                    seis, a legenda consegue espelhá-lo por inteiro. Antes ela
-                    cortava em cinco e as fatias restantes ficavam no anel sem
-                    nome nenhum. A porcentagem entra aqui porque só uma parte
+                {/* Todas as fatias: desde 08/12/2026 o donut não dobra mais a
+                    cauda em "Outros" (TODAS_AS_FATIAS), e a legenda espelha o
+                    anel por inteiro, uma linha por categoria com gasto. A
+                    porcentagem entra aqui porque só uma parte
                     das fatias ganha rótulo direto — sem ela, a identidade das
                     fatias pequenas dependeria só da cor. */}
                 {pieSlices.map((slice, i) => {
-                  const categoria = tabModo !== 'renda' ? categoriaDaFatia(slice, fatiasConsumo) : null;
+                  const categoria = tabModo !== 'renda' ? categoriaDaFatia(slice, fatiasConsumo, TODAS_AS_FATIAS) : null;
                   const conteudo = <>
                     <View style={[styles.legendDot, { backgroundColor: slice.color }]} />
                     <Text style={styles.legendName} numberOfLines={1}>{slice.name}</Text>

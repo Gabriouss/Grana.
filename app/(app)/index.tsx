@@ -61,7 +61,7 @@ import { hapticDelete } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
 import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara } from '@/lib/theme';
-import { percentualDaFatia, prepararFatias } from '@/lib/chart-colors';
+import { percentualDaFatia, prepararFatias, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { CATEGORIES } from '@/lib/types';
 import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
@@ -877,7 +877,9 @@ export default function InicioScreen() {
   }
 
   /* Mesmo tratamento do donut de Gráficos: paleta validada por nome de
-     categoria e cauda dobrada em "Outros", com teto de seis fatias. */
+     categoria e TODAS as categorias com gasto, sem dobrar a cauda em
+     "Outros" (Gabriel, 08/12/2026: "na home, todas as categorias precisam
+     aparecer"). */
   const pieData: PieSlice[] = useMemo(
     () =>
       prepararFatias(
@@ -889,14 +891,14 @@ export default function InicioScreen() {
           name,
           color: info.color,
           value: info.amount,
-        }))
+        })),
+        TODAS_AS_FATIAS
       ),
     [byCategory]
   );
 
   /* O mesmo total que o `PieChart` usa por dentro (a soma das fatias que ele
-     recebeu, já com a cauda dobrada em "Outros"), para a legenda não calcular
-     a porcentagem sobre outra base. */
+     recebeu), para a legenda não calcular a porcentagem sobre outra base. */
   const totalPie = useMemo(() => pieData.reduce((soma, fatia) => soma + fatia.value, 0), [pieData]);
 
   // Quick categories ordered by usage
@@ -1560,7 +1562,7 @@ export default function InicioScreen() {
             </Animated.View>
             <View style={styles.legendaVertical}>
               {pieData.map((seg) => {
-                const categoria = categoriaDaFatia(seg, fatiasCategorias);
+                const categoria = categoriaDaFatia(seg, fatiasCategorias, TODAS_AS_FATIAS);
                 const conteudo = <>
                   <View style={styles.legendaVerticalNome}>
                     <View style={[styles.dot, styles.dotFaixa, { backgroundColor: seg.color }]} />
@@ -1591,7 +1593,7 @@ export default function InicioScreen() {
             </Animated.View>
             <View style={styles.chipWrap}>
               {pieData.map((seg) => {
-                const categoria = categoriaDaFatia(seg, fatiasCategorias);
+                const categoria = categoriaDaFatia(seg, fatiasCategorias, TODAS_AS_FATIAS);
                 const conteudo = <>
                   <View style={[styles.dot, { backgroundColor: seg.color }]} />
                   <Text style={styles.categoryName}>{seg.name}</Text>
