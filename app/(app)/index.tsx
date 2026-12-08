@@ -844,6 +844,16 @@ export default function InicioScreen() {
   const dueThisWeek = useMemo(() => {
     return boletosDaSemana(walletBills, new Date());
   }, [walletBills]);
+  /* Web larga: o card de Vence esta semana estica até a base da faixa (item
+     16 da densidade). O espaço que sobra mostra as próximas contas em aberto
+     depois da semana, até três, da mesma lista de contas; nada inventado. */
+  const proximosBoletos = useMemo(() => {
+    const naSemana = new Set(dueThisWeek.map((b) => b.id));
+    return walletBills
+      .filter((b) => b.status !== 'paid' && !naSemana.has(b.id))
+      .sort((a, b) => a.due_date.localeCompare(b.due_date))
+      .slice(0, 3);
+  }, [walletBills, dueThisWeek]);
 
   /* Gasto por categoria do mês. Alimenta DUAS seções — o donut e a barra de
      progresso de cada orçamento —, por isso é memo próprio em vez de ficar
@@ -1682,8 +1692,11 @@ export default function InicioScreen() {
         ) : (
           <Text style={styles.sectionLabel}>Vence esta semana</Text>
         )}
+        {/* Na web larga a lista da semana e as próximas contas ficam no mesmo
+            contêiner, sem o respiro do card entre elas. */}
+        <View style={blocosEmCard ? undefined : styles.listaPadrao}>
         {dueThisWeek.length === 0 ? (
-          <Text style={styles.emptyText}>Nenhuma conta a vencer.</Text>
+          <Text style={styles.emptyText}>{blocosEmCard && proximosBoletos.length > 0 ? 'Nada vence esta semana.' : 'Nenhuma conta a vencer.'}</Text>
         ) : (
           /* No card, o divisor fica só ENTRE itens: o último não ganha linha
              solta encostada na borda de baixo. */
@@ -1704,6 +1717,25 @@ export default function InicioScreen() {
             </View>
           ))}</View>
         )}
+        {/* Próximas contas depois da semana: só aparecem no espaço que o card
+            ganha ao esticar até a base da faixa, uma a uma, e nunca aumentam a
+            faixa (WidgetGrid, `opcionaisDe`). Escondidas por padrão. O rótulo
+            vai junto da primeira conta. */}
+        {blocosEmCard && proximosBoletos.map((b, i) => (
+          <View key={b.id} style={styles.opcionalGrade} {...({ dataSet: { opcionalGrade: '1' } } as object)}>
+            {i === 0 && <Text style={[styles.dueDate, styles.textoMicro, styles.proximosRotulo]}>Depois desta semana</Text>}
+            <View style={[styles.dueRow, styles.dueRowCompacta, i > 0 && styles.divisorAcima, styles.semDivisor]}>
+              <View style={{ flexShrink: 1 }}>
+                <Text style={[styles.dueName, styles.textoLegenda]}>{b.description}</Text>
+                <Text style={[styles.dueDate, styles.textoMicro]}>vence {formatDateLabel(b.due_date)}</Text>
+              </View>
+              <PrivacyValue>
+                <Text style={[styles.dueAmount, styles.textoLegendaValor]}>{`R$ ${formatMoney(Number(b.amount))}`}</Text>
+              </PrivacyValue>
+            </View>
+          </View>
+        ))}
+        </View>
       </View>
     ),
     timeline: () => (
@@ -2543,6 +2575,10 @@ const styles = StyleSheet.create({
   budgetLista: { gap: spacing.md },
   budgetListaCompacta: { gap: 4 },
   budgetRowCompacta: { paddingVertical: 4, gap: 4 },
+  proximosRotulo: { marginTop: spacing.xs },
+  /* Escondida até a grade da web larga ver que cabe (WidgetGrid). */
+  opcionalGrade: { display: 'none', flexDirection: 'column' },
+  divisorAcima: { borderTopWidth: 1, borderTopColor: theme.rule },
   budgetTrackCompacta: { height: 5 },
   dueRowCompacta: { paddingVertical: 5 },
   recentRowCompacta: { paddingVertical: 4 },

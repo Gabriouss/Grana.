@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, card as cardTokens, fonts, type, lh } from '@/lib/theme';
 import { formatMoney, todayISO } from '@/lib/format';
 import { resumoDeFaturas } from '@/lib/creditoFaturas';
+import { dataVencimentoFatura } from '@/lib/faturaCiclo';
 import { BANKS, type CreditCard, type CreditCardInvoicePayment, type Transaction } from '@/lib/types';
 import AppPressable from './AppPressable';
 import PrivacyValue from './PrivacyValue';
@@ -64,7 +65,15 @@ export default function CreditSummaryCard({
   const totalMes = resumo.total;
 
   const porCartao = resumo.porCartao
-    .map(({ cartao, valor, aPagarAgora }) => ({ card: cartao, valor, aPagar: mostrarAPagar ? aPagarAgora?.valor ?? 0 : 0 }))
+    .map(({ cartao, ciclo, valor, aPagarAgora }) => ({
+      card: cartao,
+      valor,
+      aPagar: mostrarAPagar ? aPagarAgora?.valor ?? 0 : 0,
+      /* Web larga: o card estica até a base da faixa (item 16 da densidade) e
+         ganha o vencimento de cada fatura, do dia cadastrado no cartão. */
+      vence: diaEMes(dataVencimentoFatura(ciclo.year, ciclo.month, cartao.due_day, cartao.closing_day)),
+      venceAPagar: aPagarAgora ? diaEMes(dataVencimentoFatura(aPagarAgora.ciclo.year, aPagarAgora.ciclo.month, cartao.due_day, cartao.closing_day)) : null,
+    }))
     .sort((a, b) => b.aPagar + b.valor - (a.aPagar + a.valor))
     .slice(0, 3);
 
@@ -101,7 +110,7 @@ export default function CreditSummaryCard({
             </PrivacyValue>
           </View>
           <View style={{ gap: compacto ? 4 : 6 }}>
-            {porCartao.map(({ card, valor, aPagar }) => {
+            {porCartao.map(({ card, valor, aPagar, vence, venceAPagar }) => {
               const bankObj = BANKS.find((b) => b.id === card.bank);
               return (
                 <View key={card.id} style={styles.cardBloco}>
@@ -114,13 +123,23 @@ export default function CreditSummaryCard({
                       <Text style={[styles.cardValue, compacto && styles.cardValueCompacto]}>{`R$ ${formatMoney(valor)}`}</Text>
                     </PrivacyValue>
                   </View>
+                  {/* Opcional da grade da web larga: só aparece se couber no
+                      espaço do card esticado (WidgetGrid, `opcionaisDe`). */}
+                  {compacto && (
+                    <View style={styles.opcionalGrade} {...({ dataSet: { opcionalGrade: '1' } } as object)}>
+                      <View style={styles.cardRowLeft}>
+                        <View style={[styles.dot, styles.dotCompacto]} />
+                        <Text style={styles.cardSub}>{`vence ${vence}`}</Text>
+                      </View>
+                    </View>
+                  )}
                   {aPagar > 0 && (
                     <View style={styles.cardRow}>
                       {/* Ponto invisível com o mesmo estilo: a linha fica sob o
                           nome do cartão pelo fluxo, sem recuo copiado à mão. */}
                       <View style={styles.cardRowLeft}>
                         <View style={[styles.dot, compacto && styles.dotCompacto]} />
-                        <Text style={styles.cardSub}>A pagar agora</Text>
+                        <Text style={styles.cardSub}>{compacto && venceAPagar ? `A pagar agora, vence ${venceAPagar}` : 'A pagar agora'}</Text>
                       </View>
                       <PrivacyValue>
                         <Text style={styles.cardSubValor}>{`R$ ${formatMoney(aPagar)}`}</Text>
@@ -135,6 +154,11 @@ export default function CreditSummaryCard({
       )}
     </AppPressable>
   );
+}
+
+const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+function diaEMes(data: Date): string {
+  return `${data.getDate()} ${MESES_CURTOS[data.getMonth()]}`;
 }
 
 const styles = StyleSheet.create({
@@ -159,6 +183,7 @@ const styles = StyleSheet.create({
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   emptyTextCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), fontFamily: fonts.light },
   cardBloco: { gap: 2 },
+  opcionalGrade: { display: 'none', flexDirection: 'column' },
   cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   dot: { width: 7, height: 7, borderRadius: 3.5 },
