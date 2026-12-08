@@ -1649,7 +1649,7 @@ export default function InicioScreen() {
                     <PrivacyValue>
                       <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{limitFormatted}</Text>
                     </PrivacyValue>
-                    {over && <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.ink }]}> · excedido</Text>}
+                    {over && <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.danger }]}> · excedido</Text>}
                   </View>
                 </View>
                 <View style={[styles.budgetTrack, blocosEmCard && styles.budgetTrackCompacta]}>
@@ -2602,7 +2602,13 @@ const styles = StyleSheet.create({
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   addBudgetText: { color: theme.inkSoft, fontSize: type.nota,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
-  budgetRow: { gap: spacing.icone, paddingVertical: spacing.sm, borderRadius: radius.sm },
+  /* O fundo de hover cobre a linha com o mesmo recuo dos dois lados: o
+     padding horizontal abre o respiro e a margem negativa devolve o texto
+     ao alinhamento do título (item 18). Sem isso o fundo começava colado
+     no ponto da categoria e parecia uma caixa torta só naquela linha. Vale
+     para toda a web (há hover em qualquer largura); o celular não tem hover
+     e o texto fica no mesmo lugar. */
+  budgetRow: { gap: spacing.icone, paddingVertical: spacing.sm, borderRadius: radius.sm, ...(Platform.OS === 'web' ? { paddingHorizontal: spacing.sm, marginHorizontal: -spacing.sm } : null) },
   budgetRowHover: { backgroundColor: theme.hover },
   /* Categoria (nome escolhido pelo usuário) de um lado e "gasto de limite"
      do outro — os dois crescem com o dado real (categoria longa, valores
