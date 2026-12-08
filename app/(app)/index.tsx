@@ -56,7 +56,7 @@ import { useSobraDoMes } from '@/lib/use-sobra-do-mes';
 import { sugerirSobraDoMesAnterior } from '@/lib/safe-to-spend';
 import { notificarDadosDosWidgetsAlterados } from '@/lib/widgets-home-events';
 import { ARQUETIPOS, carregarDiagnostico, type DiagnosticoCarregado } from '@/lib/diagnostico';
-import { formatMoney, formatDateLabel, parseAmount, saudacaoDoDia, todayISO, formatMoneyInput } from '@/lib/format';
+import { formatBRL, formatMoney, formatDateLabel, parseAmount, saudacaoDoDia, todayISO, formatMoneyInput } from '@/lib/format';
 import { hapticDelete } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
@@ -136,11 +136,23 @@ const ATALHOS_COMPACTOS_ATE = 430;
 /* Topo da alça de arraste na web larga compacta (ajustado medindo). */
 const ALCA_TOPO_COMPACTO = 9;
 const ALCA_TOPO_FAIXA = 12;
+/* Rosca da web larga, ao lado da legenda vertical (era 152). A legenda precisa
+   de ~133 px para "Alimentação 10%" inteiro: no card de ~331 px da janela de
+   1280 a rosca vai até 160; de 1366 em diante o card já cabe 176. */
+const ROSCA_WEB_LARGA = 160;
+const ROSCA_WEB_LARGA_AMPLA = 176;
+const ROSCA_AMPLA_DESDE = 1366;
 
 export default function InicioScreen() {
   const { ligado } = useFlags();
   /* Celular estreito (360 a 390): os rótulos dos atalhos 2x2 não cabem no tamanho de tela larga. */
-  const atalhosCompactos = useWindowDimensions().width < ATALHOS_COMPACTOS_ATE;
+  const larguraJanela = useWindowDimensions().width;
+  const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
+  /* Rosca do celular com a mesma conta da aba Gráficos: cresce com a tela, com
+     teto. Eram 216 px fixos e o anel, que ocupa pouco mais da metade do viewBox
+     por causa da margem dos rótulos, saía com ~117 px (Gabriel, 08/12/2026:
+     "aumentar o tamanho do gráfico de pizza, das fatias"). */
+  const tamanhoRosca = Math.min(Math.round(larguraJanela * 0.7), 300);
   /* Web larga (fase 2, 07/12/2026): as entradas saem da grade de quatro botões
      largos e do "+" flutuante para o cabeçalho, em "Novo lançamento" com menu.
      A voz vira um botão próprio ao lado, com o mesmo componente e as mesmas
@@ -1558,7 +1570,7 @@ export default function InicioScreen() {
                 transform: [{ scale: pieAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
               }}
             >
-              <PieChart data={pieData} size={152} />
+              <PieChart data={pieData} size={larguraJanela >= ROSCA_AMPLA_DESDE ? ROSCA_WEB_LARGA_AMPLA : ROSCA_WEB_LARGA} />
             </Animated.View>
             <View style={styles.legendaVertical}>
               {pieData.map((seg) => {
@@ -1589,20 +1601,25 @@ export default function InicioScreen() {
                 },
               ]}
             >
-              <PieChart data={pieData} />
+              <PieChart data={pieData} size={tamanhoRosca} />
             </Animated.View>
-            <View style={styles.chipWrap}>
+            {/* Lista densa, como a da aba Gráficos, no lugar das pílulas: com
+                todas as categorias na rosca, as pílulas quebravam em várias
+                linhas e o bloco crescia mais que o gráfico. Uma linha por
+                categoria: ponto, nome inteiro, porcentagem e valor. */}
+            <View style={styles.pieLista}>
               {pieData.map((seg) => {
                 const categoria = categoriaDaFatia(seg, fatiasCategorias, TODAS_AS_FATIAS);
                 const conteudo = <>
-                  <View style={[styles.dot, { backgroundColor: seg.color }]} />
-                  <Text style={styles.categoryName}>{seg.name}</Text>
-                  <Text style={styles.categoryAmount}>{percentualDaFatia(seg.value, totalPie)}%</Text>
+                  <View style={[styles.dot, styles.dotFaixa, { backgroundColor: seg.color }]} />
+                  <Text style={styles.pieListaNome} numberOfLines={1}>{seg.name}</Text>
+                  <Text style={styles.pieListaPct} numberOfLines={1}>{percentualDaFatia(seg.value, totalPie)}%</Text>
+                  <PrivacyValue><Text style={styles.pieListaValor} numberOfLines={1}>{formatBRL(seg.value)}</Text></PrivacyValue>
                 </>;
                 return categoria ? (
-                  <AppPressable key={seg.name} style={styles.legendChip} onPress={() => abrirCategoria(categoria)} accessibilityRole="button">{conteudo}</AppPressable>
+                  <AppPressable key={seg.name} style={({ hovered }) => [styles.pieListaLinha, hovered && styles.budgetRowHover]} onPress={() => abrirCategoria(categoria)} accessibilityRole="button">{conteudo}</AppPressable>
                 ) : (
-                  <View key={seg.name} style={styles.legendChip}>{conteudo}</View>
+                  <View key={seg.name} style={styles.pieListaLinha}>{conteudo}</View>
                 );
               })}
             </View>
@@ -2591,9 +2608,14 @@ const styles = StyleSheet.create({
   recentIconCompacto: { width: 24, height: 24, borderRadius: 7 },
   recentTextoLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
 
-  pieWrap: { alignItems: 'center', paddingVertical: spacing.sm },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center' },
-  legendChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, paddingHorizontal: 10, paddingVertical: spacing.icone, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
+  /* Sem respiro extra: a margem dos rótulos no viewBox do PieChart já afasta o anel. */
+  pieWrap: { alignItems: 'center' },
+  pieLista: { gap: 2 },
+  pieListaLinha: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, paddingVertical: 3, paddingHorizontal: 4, marginHorizontal: -4, borderRadius: radius.sm },
+  pieListaNome: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
+  /* `minWidth` e não `width`: a Neue Machina não tem algarismo tabular, e "100%" quebrava numa caixa fixa (ver Gráficos). */
+  pieListaPct: { minWidth: 40, flexShrink: 0, textAlign: 'right', color: theme.inkSoft, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
+  pieListaValor: { minWidth: 92, flexShrink: 0, textAlign: 'right', color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   categoryLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   categoryName: { color: theme.ink, fontSize: type.nota,
