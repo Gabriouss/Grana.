@@ -133,9 +133,13 @@ let geracaoContas = 0;
 async function agendarLembreteDeConta(
   Notifications: typeof NotificationsModule,
   pedido: NotificationsModule.NotificationRequestInput & { identifier: string },
-  minha: number
+  minha: number,
+  aindaVale: () => boolean = () => true
 ): Promise<boolean> {
-  if (minha !== geracaoContas || !(await carregarNotifPrefs()).lembretesContasAtivo) return false;
+  if (minha !== geracaoContas || !aindaVale() || !(await carregarNotifPrefs()).lembretesContasAtivo) return false;
+  /* A leitura das preferências também espera: uma ordem mais nova para esta
+     conta (paga, excluída, reagendada) pode ter chegado nesse meio-tempo. */
+  if (minha !== geracaoContas || !aindaVale()) return false;
   await Notifications.scheduleNotificationAsync(pedido);
   if (minha !== geracaoContas) {
     await Notifications.cancelScheduledNotificationAsync(pedido.identifier).catch(() => {});
@@ -178,49 +182,142 @@ function dataComHora(iso: string, offsetDias: number): Date {
  * vencimento ou pagar a conta não pode deixar um lembrete velho ativo
  * apontando pra data ou estado errados. Datas que já passaram são puladas.
  */
-export async function scheduleBillReminders(bill: Bill): Promise<void> {
+export function scheduleBillReminders(bill: Bill): Promise<void> {
   const Notifications = getNotifications();
-  if (!Notifications) return;
+  if (!Notifications) return Promise.resolve();
   const minha = geracaoContas;
-  await cancelBillReminders(bill.id);
-  if (bill.status === 'paid') return;
+  return naFilaDaConta(bill.id, async (aindaVale) => {
+    await cancelarIdsDaConta(Notifications, bill.id);
+    if (bill.status === 'paid' || !aindaVale()) return;
 
-  const granted = await requestNotificationPermission();
-  if (!granted) return;
+    const granted = await requestNotificationPermission();
+    if (!granted || !aindaVale()) return;
 
-  await ensureChannel();
+    await ensureChannel();
 
-  const now = new Date();
-  for (const { etapa, offsetDias, titulo, corpo } of ETAPAS) {
-    const quando = dataComHora(bill.due_date, offsetDias);
-    if (quando.getTime() <= now.getTime()) continue;
-    try {
-      if (!(await agendarLembreteDeConta(Notifications, {
-        identifier: idFor(bill.id, etapa),
-        content: {
-          title: titulo,
-          body: corpo(bill),
-          data: { billId: bill.id },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: quando,
-          channelId: CHANNEL_ID,
-        },
-      }, minha))) return;
-    } catch (e) {
-      // Ignora erro se agendamento local falhar
+    const now = new Date();
+    for (const { etapa, offsetDias, titulo, corpo } of ETAPAS) {
+      const quando = dataComHora(bill.due_date, offsetDias);
+      if (quando.getTime() <= now.getTime()) continue;
+      try {
+        if (!(await agendarLembreteDeConta(Notifications, {
+          identifier: idFor(bill.id, etapa),
+          content: {
+            title: titulo,
+            body: corpo(bill),
+            data: { billId: bill.id },
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: quando,
+            channelId: CHANNEL_ID,
+          },
+        }, minha, aindaVale))) return;
+      } catch (e) {
+        // Ignora erro se agendamento local falhar
+      }
     }
-  }
+  });
 }
 
-export async function cancelBillReminders(billId: string): Promise<void> {
+/**
+ * Cancela os 4 lembretes da conta. Cancela JÁ e de novo na vez da fila: o
+ * primeiro tira o aviso mesmo que um agendamento anterior esteja parado num
+ * pedido de permissão; o segundo tira o que esse agendamento ainda concluir.
+ */
+export function cancelBillReminders(billId: string): Promise<void> {
   const Notifications = getNotifications();
-  if (!Notifications) return;
-  const etapas: Etapa[] = ['7d', '3d', 'venc', 'atraso'];
+  if (!Notifications) return Promise.resolve();
+  const imediato = cancelarIdsDaConta(Notifications, billId);
+  const naVez = naFilaDaConta(billId, () => cancelarIdsDaConta(Notifications, billId));
+  return Promise.all([imediato, naVez]).then(() => {});
+}
+
+const ETAPAS_DA_CONTA: Etapa[] = ['7d', '3d', 'venc', 'atraso'];
+
+async function cancelarIdsDaConta(Notifications: typeof NotificationsModule, billId: string): Promise<void> {
   await Promise.all(
-    etapas.map((etapa) => Notifications!.cancelScheduledNotificationAsync(idFor(billId, etapa)).catch(() => {}))
+    ETAPAS_DA_CONTA.map((etapa) => Notifications.cancelScheduledNotificationAsync(idFor(billId, etapa)).catch(() => {}))
   );
+}
+
+/* ── Uma ordem por vez em cada conta (feedback do Gabriel, 08/12/2026) ──────
+   Pagar quatro contas em dois segundos na tela Contas dispara quatro `load()`.
+   A primeira carga ainda vê as outras três em aberto e começa a reagendá-las;
+   a carga seguinte, já com a conta paga, cancelava no meio desse caminho, e o
+   agendamento velho terminava DEPOIS do cancelamento. Os lembretes de "vence
+   hoje" e "atrasada" de contas pagas em 04/12 tocaram em 07/12 e 08/12.
+   Agora cada conta tem uma fila: a ordem mais nova roda depois da anterior, e
+   a anterior desiste assim que existe uma mais nova (`aindaVale`). O estado
+   final é sempre o da última ordem dada para a conta. */
+const filaDaConta = new Map<string, { versao: number; fim: Promise<void> }>();
+
+function naFilaDaConta(billId: string, tarefa: (aindaVale: () => boolean) => Promise<void>): Promise<void> {
+  const anterior = filaDaConta.get(billId);
+  const versao = (anterior?.versao ?? 0) + 1;
+  const aindaVale = () => filaDaConta.get(billId)?.versao === versao;
+  const fim = (anterior?.fim ?? Promise.resolve())
+    .catch(() => {})
+    .then(() => (aindaVale() ? tarefa(aindaVale) : undefined));
+  const registro = { versao, fim };
+  filaDaConta.set(billId, registro);
+  const limpar = () => { if (filaDaConta.get(billId) === registro) filaDaConta.delete(billId); };
+  fim.then(limpar, limpar);
+  return fim;
+}
+
+/**
+ * Acerta a agenda local com a lista de contas, fora da tela Contas: conta paga
+ * perde os lembretes, conta em aberto volta a tê-los (só se a permissão já foi
+ * dada; abrir o app não pede permissão) e, se a lista veio do servidor, some o
+ * lembrete de conta que não existe mais. Cobre a conta paga na web, em outro
+ * aparelho ou por um caminho que não passou pela tela Contas.
+ */
+export async function reconciliarLembretesDeContas(
+  bills: Bill[],
+  opcoes: { listaDoServidor: boolean }
+): Promise<{ cancelados: number }> {
+  const Notifications = getNotifications();
+  if (!Notifications) return { cancelados: 0 };
+  const ativo = (await carregarNotifPrefs()).lembretesContasAtivo;
+  const emAberto = new Set(bills.filter((b) => b.status !== 'paid').map((b) => b.id));
+  const conhecidas = new Set(bills.map((b) => b.id));
+  const contasParaCancelar = new Set<string>();
+  try {
+    for (const { identifier } of await Notifications.getAllScheduledNotificationsAsync()) {
+      const billId = contaDoLembrete(identifier);
+      if (!billId) continue;
+      if (!ativo) { contasParaCancelar.add(billId); continue; }
+      if (emAberto.has(billId)) continue;
+      // Paga: sempre. Ausente da lista: só se a lista veio do servidor (cache pode estar velho).
+      if (conhecidas.has(billId) || opcoes.listaDoServidor) contasParaCancelar.add(billId);
+    }
+  } catch (erro) {
+    /* Agenda ilegível: cancela pelos ids da lista, sem varrer. */
+    console.error('[notificacoes] não consegui listar os lembretes agendados', erro);
+    for (const b of bills) if (b.status === 'paid' || !ativo) contasParaCancelar.add(b.id);
+  }
+  await Promise.all([...contasParaCancelar].map((id) => cancelBillReminders(id)));
+
+  /* Reagendar só com a lista do servidor: a lista guardada no disco pode
+     ainda mostrar em aberto uma conta já paga na web. */
+  if (ativo && emAberto.size && opcoes.listaDoServidor) {
+    let permitido = false;
+    try {
+      permitido = (await Notifications.getPermissionsAsync()).status === 'granted';
+    } catch {
+      permitido = false;
+    }
+    if (permitido) {
+      await Promise.all(bills.filter((b) => emAberto.has(b.id)).map((b) => scheduleBillReminders(b).catch(() => {})));
+    }
+  }
+  return { cancelados: contasParaCancelar.size };
+}
+
+/** O id da conta dentro do identificador do lembrete, ou null se não é lembrete de conta. */
+export function contaDoLembrete(identificador: string): string | null {
+  return /^conta-(.+)-(7d|3d|venc|atraso)$/.exec(identificador)?.[1] ?? null;
 }
 
 /* ---- lembretes de vencimento de fatura de cartão ---- */

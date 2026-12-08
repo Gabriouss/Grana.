@@ -927,7 +927,16 @@ export async function payBill(bill: Bill, paidOn: string): Promise<Bill> {
   marcarLancamentosAlterados();
   invalidarRespostasAtrasadas();
   notificarDadosDosWidgetsAlterados();
+  /* Conta paga não avisa mais, por qualquer caminho que pagou (tela Contas,
+     avisos do banco): sem isto só a próxima carga da tela Contas cancelava. */
+  cancelarLembretesDaConta(bill.id);
   return data as unknown as Bill;
+}
+
+function cancelarLembretesDaConta(billId: string): void {
+  void import('./notifications')
+    .then(({ cancelBillReminders }) => cancelBillReminders(billId))
+    .catch((erro) => console.error('[contas] lembretes da conta não cancelados', erro));
 }
 
 /**
@@ -950,6 +959,7 @@ export async function deleteBill(id: string): Promise<void> {
   if (error) throw error;
   invalidarRespostasAtrasadas();
   notificarDadosDosWidgetsAlterados();
+  cancelarLembretesDaConta(id);
 }
 
 /* ---- orçamento por categoria ---- */

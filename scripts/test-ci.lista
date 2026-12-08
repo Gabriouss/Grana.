@@ -213,6 +213,7 @@ node __tests__/credito-recibo-pagamento-P2.cjs
 node __tests__/auth-callback-desfecho-p2.cjs
 node __tests__/push-intencao-pendurada.cjs
 node __tests__/lembretes-contas-desligar.cjs
+node __tests__/lembrete-conta-paga.cjs
 node __tests__/importacao-lote-parcial.cjs
 node __tests__/saldo-do-mes-sobra.cjs
 node __tests__/sessao-gaveta-lenta.cjs
