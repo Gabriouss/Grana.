@@ -703,6 +703,9 @@ export default function InicioScreen() {
   const [larguraFaixaChips, setLarguraFaixaChips] = useState(0);
   const [larguraChips, setLarguraChips] = useState(0);
   const faixaChipsTransborda = larguraFaixaChips > 0 && larguraChips > larguraFaixaChips + 2;
+  /* Largura do "Ver todos" de Últimos lançamentos: na web larga ele encosta
+     na borda direita do card e a alça de arrastar fica ao lado dele. */
+  const [larguraVerTodos, setLarguraVerTodos] = useState(0);
   function scrollQuickChips(dir: 1 | -1) {
     const delta = 220 * dir;
     quickChipsScrollRef.current?.scrollTo({ x: Math.max(0, quickChipsScrollX.current + delta), animated: true });
@@ -1723,9 +1726,12 @@ export default function InicioScreen() {
     ),
     lancamentos: () => (
       <View style={blocosEmCard ? estiloCard : { gap: spacing.sm }}>
-        <View style={styles.cardHeadRow}>
+        {/* `larguraCheia`: com o card na largura toda (Essencial, por exemplo),
+            a lista fica limitada a 8 colunas, mas o cabeçalho não, para o "Ver
+            todos" encostar na borda direita do card (WidgetGrid). */}
+        <View style={[styles.cardHeadRow, blocosEmCard && styles.cardHeadRowNaBorda]} {...(blocosEmCard ? ({ dataSet: { larguraCheia: '1' } } as object) : null)}>
           <Text style={blocosEmCard ? estiloRotulo : styles.sectionLabel}>Últimos lançamentos</Text>
-          <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8}>
+          <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8} onLayout={blocosEmCard ? (e) => setLarguraVerTodos(Math.ceil(e.nativeEvent.layout.width)) : undefined}>
             <Text style={[styles.seeAllText, blocosEmCard && styles.textoLegendaLight]}>Ver todos</Text>
           </AppPressable>
         </View>
@@ -2023,6 +2029,11 @@ export default function InicioScreen() {
                    rótulo, que agora começa a 12 px do topo. */
                 : blocosEmCard
                 ? (b.key === 'atalhos' ? ALCA_TOPO_FAIXA : ALCA_TOPO_COMPACTO)
+                : undefined,
+              /* Web larga: "Ver todos" encosta na borda direita (item 17), e
+                 a alça fica à esquerda dele, com o mesmo respiro de 8 px. */
+              alcaDireita: blocosEmCard && b.key === 'lancamentos' && larguraVerTodos > 0
+                ? spacing.md + larguraVerTodos + spacing.sm
                 : undefined,
               conteudo: (
                 <FadeIn delay={60} style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}>
@@ -2487,6 +2498,9 @@ const styles = StyleSheet.create({
     rowGap: 2,
     ...(Platform.OS === 'web' ? { paddingRight: ESPACO_ALCA } : null),
   },
+  /* Últimos lançamentos na web larga: o "Ver todos" encosta na borda direita
+     e a alça de arrastar fica ao lado dele (`alcaDireita`), não por cima. */
+  cardHeadRowNaBorda: { paddingRight: 0 },
   cardLabel: { color: theme.ink, fontSize: type.apoio,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   flowValue: { color: theme.ink, fontSize: type.apoio,

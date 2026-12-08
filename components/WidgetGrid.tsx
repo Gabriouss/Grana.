@@ -25,6 +25,11 @@ export type Widget = {
    * sobre o conteúdo abaixo dele.
    */
   alcaTopo?: number;
+  /** Distância da borda direita até a alça. Padrão `spacing.lg`. O card que
+      tem controle encostado na borda direita do cabeçalho (o "Ver todos" de
+      Últimos lançamentos na web larga) passa aqui a largura dele, e a alça
+      fica ao lado do controle em vez de por cima. */
+  alcaDireita?: number;
 };
 
 /**
@@ -181,6 +186,7 @@ export default function WidgetGrid({
           responder={criarResponder(w.chave)}
           ativo={arrastando === w.chave}
           topo={w.alcaTopo}
+          direita={w.alcaDireita}
           visivel={sobreVoo === w.chave || arrastando === w.chave}
         />
       )}
@@ -265,20 +271,17 @@ export function montarFaixas(chaves: string[]): LugarNaGrade[] {
   return lugares;
 }
 
-/** Até quanto um card curto estica para alinhar a base com o vizinho da
-    faixa. Acima disso ele fica na altura do próprio conteúdo (adendo 15:
-    nenhum card esticado mais de ~40 px além do que mostra). */
-export const ESTICAR_NO_MAXIMO = 40;
-
 export type CaixaNaGrade = { esquerda: number; direita: number; topo: number; base: number };
 
 /** Quanto esticar cada bloco para fechar o vão embaixo dele: até o topo do
     bloco de baixo que divide alguma coluna com ele, menos o respiro; sem
     bloco embaixo, até a base da grade (a base fica reta). `base` é a altura
     NATURAL, sem esticar. Blocos de altura zero (ocultos por flag) não contam.
-    Sobra maior que `limite` não estica (o card fica na altura dele).
+    Na grade em faixas o vizinho de baixo começa na base da faixa mais o
+    respiro, então todo card da faixa fica com a altura do mais alto dela,
+    com qualquer combinação de blocos (item 16; antes havia trava de 40 px).
     Pura, para testar. */
-export function sobrasParaEsticar(caixas: CaixaNaGrade[], respiro: number, limite: number = Infinity): number[] {
+export function sobrasParaEsticar(caixas: CaixaNaGrade[], respiro: number): number[] {
   const visiveis = caixas.filter((c) => c.base > c.topo);
   if (!visiveis.length) return caixas.map(() => 0);
   const fundo = Math.max(...visiveis.map((c) => c.base));
@@ -288,8 +291,7 @@ export function sobrasParaEsticar(caixas: CaixaNaGrade[], respiro: number, limit
       (o, j) => j !== i && o.base > o.topo && o.topo >= c.base - 1 && o.esquerda < c.direita - 1 && c.esquerda < o.direita - 1
     );
     const alvo = abaixo.length ? Math.min(...abaixo.map((o) => o.topo)) - respiro : fundo;
-    const sobra = Math.max(0, Math.floor(alvo - c.base));
-    return sobra > limite ? 0 : sobra;
+    return Math.max(0, Math.floor(alvo - c.base));
   });
 }
 
@@ -307,16 +309,28 @@ function molduraDe(miolo: HTMLElement | null): HTMLElement | null {
 
 /** Conteúdo de um bloco que cresceu além de 8 colunas fica na largura de 8:
     a moldura enche a faixa, mas linhas de lista e de valor não atravessam
-    1100 px (adendo 15). Marca o que limitou para desfazer na próxima passada. */
+    1100 px (adendo 15). Marca o que limitou para desfazer na próxima passada.
+    Filho marcado com `data-largura-cheia` (o cabeçalho de Últimos lançamentos,
+    com o "Ver todos" na borda direita) não é limitado. */
 function limitarConteudo(moldura: HTMLElement | null, limite: number | null) {
   if (!moldura) return;
   for (const filho of Array.from(moldura.children) as HTMLElement[]) {
     if (filho.dataset.limiteGrade) { filho.style.maxWidth = ''; delete filho.dataset.limiteGrade; }
-    if (limite !== null && getComputedStyle(filho).position !== 'absolute') {
+    if (limite !== null && !filho.dataset.larguraCheia && getComputedStyle(filho).position !== 'absolute') {
       filho.style.maxWidth = `${limite}px`;
       filho.dataset.limiteGrade = '1';
     }
   }
+}
+
+/** Linhas opcionais de um bloco (marcadas com `dataSet={{ opcionalGrade: '1' }}`
+    e escondidas por padrão): dado real que só aparece no espaço que o card
+    ganhou ao esticar até a base da faixa, como as próximas contas em Vence
+    esta semana e o vencimento de cada fatura (item 16). Nunca aumentam a
+    faixa: entram uma a uma, na ordem, enquanto o bloco couber na altura que
+    já teria. */
+function opcionaisDe(miolo: HTMLElement | null): HTMLElement[] {
+  return miolo ? (Array.from(miolo.querySelectorAll('[data-opcional-grade]')) as HTMLElement[]) : [];
 }
 
 function alturaNatural(no: HTMLElement | null): number {
@@ -351,6 +365,8 @@ function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widg
     const miolos = Array.from(grade.children).map((celula) => celula.firstElementChild as HTMLElement | null);
     const molduras = miolos.map(molduraDe);
     for (const m of molduras) if (m) m.style.minHeight = '';
+    const opcionais = miolos.map(opcionaisDe);
+    for (const lista of opcionais) for (const o of lista) o.style.display = '';
     /* Largura de 8 colunas, para o conteúdo dos blocos que cresceram além do
        próprio peso (a faixa de Categorias rápidas nasce com 12 e não limita). */
     const coluna = (grade.clientWidth - 11 * screenRhythm.gap) / 12;
@@ -372,9 +388,16 @@ function GradeCss({ widgets, envolver }: { widgets: Widget[]; envolver: (w: Widg
       const b = m ? m.getBoundingClientRect() : { left: 0, right: 0, top: 0 };
       return { esquerda: b.left, direita: b.right, topo: b.top, base: b.top + naturais[i] };
     });
-    sobrasParaEsticar(caixas, screenRhythm.gap, ESTICAR_NO_MAXIMO).forEach((sobra, i) => {
+    sobrasParaEsticar(caixas, screenRhythm.gap).forEach((sobra, i) => {
       const moldura = molduras[i];
-      if (moldura && sobra > 0) moldura.style.minHeight = `${alturasMoldura[i] + sobra}px`;
+      if (moldura && sobra > 0) {
+        const limite = naturais[i] + sobra + 0.5;
+        for (const o of opcionais[i]) {
+          o.style.display = 'flex';
+          if (alturaNatural(miolos[i]) > limite) { o.style.display = ''; break; }
+        }
+        moldura.style.minHeight = `${alturasMoldura[i] + sobra}px`;
+      }
     });
   };
   useEffect(() => {
@@ -435,11 +458,13 @@ function Alca({
   responder,
   ativo,
   topo = spacing.lg,
+  direita,
   visivel,
 }: {
   responder: ReturnType<typeof PanResponder.create>;
   ativo: boolean;
   topo?: number;
+  direita?: number;
   visivel: boolean;
 }) {
   return (
@@ -451,6 +476,7 @@ function Alca({
       style={[
         styles.alca,
         { top: topo },
+        direita !== undefined && { right: direita },
         ativo && styles.alcaAtiva,
         !visivel && styles.alcaOculta,
         { cursor: ativo ? 'grabbing' : 'grab' } as any,
