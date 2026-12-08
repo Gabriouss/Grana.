@@ -295,6 +295,36 @@ function RootNavigator() {
     };
   }, [session?.user.id, estadoAcesso?.allowed]);
 
+  /* Lembretes de contas acertados ao abrir e a cada volta ao primeiro plano
+     (feedback do Gabriel, 08/12/2026): até aqui só a tela Contas cancelava o
+     lembrete de conta paga. Conta paga na web, em outro aparelho ou sem abrir
+     Contas depois seguia avisando "vence hoje" e "atrasada". */
+  useEffect(() => {
+    if (!session?.user.id || isLoading || emRecuperacao || Platform.OS === 'web' || estadoAcesso?.allowed !== true) return;
+    let encerrado = false;
+    const acertar = async () => {
+      if (encerrado || AppState.currentState !== 'active') return;
+      const [{ fetchBills }, cache, { reconciliarLembretesDeContas }] = await Promise.all([
+        import('@/lib/data'), import('@/lib/cache-de-tela'), import('@/lib/notifications'),
+      ]);
+      const contas = await fetchBills();
+      if (encerrado) return;
+      /* Sem rede a lista vem do disco e pode estar velha: só cancela conta
+         paga que ela conhece, sem apagar desconhecida nem reagendar. */
+      await reconciliarLembretesDeContas(contas, { listaDoServidor: !cache.estaServindoDoCache() });
+    };
+    const tentar = () => void acertar().catch((erro) => console.error('[lembretes] acerto das contas falhou', erro));
+
+    tentar();
+    const appState = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active') tentar();
+    });
+    return () => {
+      encerrado = true;
+      appState.remove();
+    };
+  }, [session?.user.id, estadoAcesso?.allowed, isLoading, emRecuperacao]);
+
   /* Link protegido aberto sem sessão vai para o login, não para a página de
      marketing. Sem isto o expo-router caía na landing e o destino sumia. */
   useEffect(() => {
