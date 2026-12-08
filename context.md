@@ -93,6 +93,41 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-07 - M1 - Adendo 22h50 da densidade dos blocos da web desktop (itens 16 a 18)
+
+Fontes: `ordem-densidade-blocos.md` e seção "Adendo 22h50" de `recibo-densidade-blocos.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador-adendo-22h50.md`, na mesma pasta.
+
+**Resultado:** 3 commits locais na `play-store`, de `454c03ee` a `9d338ea1`, sobre `1b06d937`. Árvore limpa. Sem push, sem build, sem Supabase, sem mudança na voz nem no nativo. Conferido agora: HEAD `9d338ea1`, 153 commits à frente de `origin/play-store`, 0 atrás.
+
+1. **Pedido como chegou:** o Gerente repassou a captura do Gabriel ("isso aqui tá esquisito", faixas 4 e 5), que aprovou esticar os cards. Itens: 16, em toda faixa, cards na altura do maior, sem a trava de 40 px, com vazio aproveitado só com dado real; 17, "Ver todos" de Últimos lançamentos na borda direita; 18, fundo destacado da linha Moradia.
+2. **Sintoma e causa:**
+   - **Bases desalinhadas:** a trava `ESTICAR_NO_MAXIMO` (40 px) do adendo 15 deixava cada card na altura do próprio conteúdo. Na faixa 4 ficavam 204, 134 e 103 px.
+   - **"Ver todos" fora da borda:** o cabeçalho de Últimos lançamentos herdava o recuo da alça de arrastar e o limite de 8 colunas, então parava antes da borda.
+   - **Moradia:** não era o aviso de excedido. Era o fundo de hover, sem recuo lateral, que ia do ponto da categoria ao fim do valor, torto em relação ao card.
+3. **Commits e arquivos:**
+   - `454c03ee` (itens 16 e 17): `sobrasParaEsticar` sem a trava em `components/WidgetGrid.tsx`; linhas opcionais com `dataSet` `opcionalGrade`; `alcaDireita`; "Ver todos" na borda com `data-largura-cheia` em `app/(app)/index.tsx`.
+   - `9bcd1468` (item 16): "Depois desta semana" com próximas contas em aberto (até três, só se couber na altura ganha); vencimento de cada fatura por `dataVencimentoFatura` de `lib/faturaCiclo.ts` em `components/CreditSummaryCard.tsx`.
+   - `9d338ea1` (item 18): `budgetRow` com padding 8 e margem -8 na web; "· excedido" em `theme.danger`; a barra segue em danger.
+   - Teste: `__tests__/reguas-e-grade-web.cjs` sem a trava; duas faixas com sobras de 30 e 200 px terminam com bases iguais.
+4. **Medidas (Chromium, prévia em `127.0.0.1:8081`, modo teste):**
+   - Grade: 962 px a 1440x900 (meta 1120 ou menos); 1025 px a 1280x800.
+   - Ordem padrão: faixa 4 com 204/204/204 px a 1440 e 1920; 245/244/244 a 1280 (diferença de 0,5 px por arredondamento). Faixa 5 com 218/218.
+   - Combinações a 1440x900, maior diferença entre bases 0 px em todas: todos ligados 962; Essencial 566; Metas & Limites 455; sem Cofrinhos e Atalhos 956; um bloco 162; três blocos 481.
+   - "Ver todos" a 0 px da borda direita do conteúdo; centro vertical igual ao do título.
+   - Moradia sem fundo fora do hover; no hover, 5 px de folga dos dois lados dentro da moldura.
+   - `#418` e `console.error`: 0 em todos os casos.
+5. **Descartado e por quê:**
+   - Manter a trava de 40 px entre faixas diferentes: desnecessária, porque o stretch vale só dentro de cada faixa.
+   - Encher o vazio com texto ou resumo inventado: descartado pela ordem. Entram só linhas com dado real.
+   - Caixa de fundo vermelha para o excedido: descartada, porque o `DESIGN.md` não usa danger em valor de gasto. O valor segue em ink; só o "· excedido" e a barra ficam em danger.
+6. **O que deu errado no caminho:** a sessão caiu depois dos três commits, das capturas e dos testes. Ao retomar, conferi árvore (limpa, HEAD `9d338ea1`), log de testes (0 falhas) e medições. A prévia estava fora do ar (o PID salvo já não existia). Subi o servidor de novo e rodei outra vez a varredura de segredos no export.
+7. **O que ficou sem verificação:**
+   - **Suítes sobre `9d338ea1`, relatadas com saída 0:** `tsc`, corpus 2112/2112, `reguas-e-grade-web`, `test:parser`, `test:voz`, `test:motion`, `test:blur` e as suítes direcionadas. O `test:ci` completo não foi rodado.
+   - **Varredura de segredos no export:** 0 achados.
+   - **Não verificado:** combinações a 1280 e 1920 (só 1440); larguras de 768 a 1279 px; conta com mais de três contas depois da semana ou fatura sem dia de vencimento (o modo teste tem dados fixos); arrastar para reordenar com cards esticados; Safari, Firefox, leitor de tela real, emulador e aparelho.
+   - **Prévia:** `127.0.0.1:8081`, PID 28924, para validação visual do Gabriel. Encerrar depois.
+   - **Pendências:** aprovação visual do Gabriel; porte para a `main` e push, decisão do Gabriel; M6b da voz, em rodada própria se ele quiser.
+
 # 2026-12-07 - M1 - Polimento e densidade dos blocos da web desktop (Início)
 
 Fontes: `ordem-densidade-blocos.md` (Gerente de Operações) e `recibo-densidade-blocos.md` (Front-end Grana), em `C:\Users\user\OpenBot\Shared\Transfers\13c01b27-4272-4893-bfbd-7411df519ea3\`. Recibo do Documentador: `recibo-documentador-densidade.md`, em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`.
