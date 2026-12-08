@@ -75,6 +75,19 @@ export function corDaCategoria(nome: string): string {
 export const MAX_FATIAS = 6;
 
 /**
+ * Sem teto: toda categoria com gasto no período vira fatia e linha de legenda.
+ *
+ * É o que a Início e a aba Gráficos passam como `max` desde 08/12/2026. O
+ * Gabriel viu a pizza da Início sem algumas categorias ("na home, todas as
+ * categorias precisam aparecer"): com o teto de seis, a sexta categoria em
+ * diante sumia dentro de "Outros", junto com a categoria "Outros" real. O
+ * medo que justificava o teto (rótulos empilhados nas lascas) já é tratado no
+ * `PieChart`, que só escreve a porcentagem em fatia de 8% ou mais e com 20°
+ * de folga; quem carrega o resto é a legenda, que lista todas.
+ */
+export const TODAS_AS_FATIAS = Number.POSITIVE_INFINITY;
+
+/**
  * Ordena, recolore e dobra a cauda em "Outros".
  *
  * O agrupamento acontece aqui, junto da lista de fatias, e não dentro do
