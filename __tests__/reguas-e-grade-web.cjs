@@ -196,14 +196,21 @@ assert.deepEqual(copia(grade.sobrasParaEsticar([
   { esquerda: 412, direita: 1200, topo: 0, base: 200 },
 ], 16)), [100, 0, 0]);
 assert.deepEqual(copia(grade.sobrasParaEsticar([], 16)), []);
-// Limite do adendo 15: sobra acima de 40 px não estica (o card fica na altura
-// dele); até 40 px alinha a base com o vizinho.
-assert.equal(grade.ESTICAR_NO_MAXIMO, 40);
-assert.deepEqual(copia(grade.sobrasParaEsticar(caixas.slice(0, 2), 16, 40)), [0, 0], '200 px de sobra: não estica');
-assert.deepEqual(copia(grade.sobrasParaEsticar([
-  { esquerda: 0, direita: 400, topo: 0, base: 170 },
-  { esquerda: 412, direita: 1200, topo: 0, base: 200 },
-], 16, 40)), [30, 0], '30 px de sobra: alinha a base');
+// Item 16: sem trava. Todo card da faixa vai até a base do mais alto, seja a
+// sobra de 30 px ou de 200 px; a faixa de baixo começa na base mais o respiro.
+assert.equal(grade.ESTICAR_NO_MAXIMO, undefined, 'a trava de 40 px saiu');
+const faixaTres = [
+  { esquerda: 0, direita: 400, topo: 0, base: 120 },
+  { esquerda: 412, direita: 800, topo: 0, base: 320 },
+  { esquerda: 812, direita: 1200, topo: 0, base: 290 },
+  { esquerda: 0, direita: 600, topo: 336, base: 500 },
+  { esquerda: 612, direita: 1200, topo: 336, base: 450 },
+];
+const sobrasTres = copia(grade.sobrasParaEsticar(faixaTres, 16));
+assert.deepEqual(sobrasTres, [200, 0, 30, 0, 50]);
+const basesTres = faixaTres.map((c, i) => c.base + sobrasTres[i]);
+assert.ok(Math.max(...basesTres.slice(0, 3)) - Math.min(...basesTres.slice(0, 3)) <= 1, 'faixa 1 com bases iguais');
+assert.ok(Math.max(...basesTres.slice(3)) - Math.min(...basesTres.slice(3)) <= 1, 'faixa 2 com bases iguais');
 
 // Celular e janela média não usam a grade CSS.
 colunas = 1;
@@ -213,4 +220,4 @@ colunas = 2;
 const duas = grade.default({ widgets, onReordenar: () => {} });
 assert.notEqual(copia([duas.props.style].flat().reduce((a, b) => ({ ...a, ...b }), {})).display, 'grid');
 
-console.log('reguas-e-grade-web: réguas centralizadas (1200 e 900), cabeçalho alinhado, grade CSS de 12 colunas, pesos 4/8/12, faixas de 12 em sete combinações de blocos e esticamento até 40 px passaram.');
+console.log('reguas-e-grade-web: réguas centralizadas (1200 e 900), cabeçalho alinhado, grade CSS de 12 colunas, pesos 4/8/12, faixas de 12 em sete combinações de blocos e bases iguais em cada faixa passaram.');
