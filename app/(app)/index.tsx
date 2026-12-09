@@ -148,11 +148,12 @@ export default function InicioScreen() {
   /* Celular estreito (360 a 390): os rótulos dos atalhos 2x2 não cabem no tamanho de tela larga. */
   const larguraJanela = useWindowDimensions().width;
   const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
-  /* Rosca do celular com a mesma conta da aba Gráficos: cresce com a tela, com
-     teto. Eram 216 px fixos e o anel, que ocupa pouco mais da metade do viewBox
-     por causa da margem dos rótulos, saía com ~117 px (Gabriel, 08/12/2026:
-     "aumentar o tamanho do gráfico de pizza, das fatias"). */
-  const tamanhoRosca = Math.min(Math.round(larguraJanela * 0.7), 300);
+  /* Rosca do celular ao lado da legenda em duas colunas (Gabriel no Expo Go,
+     08/12/2026: a lista de uma linha por categoria deixava o card comprido
+     demais). Sem rótulos por fora, o anel ocupa o quadro inteiro, então uma
+     rosca pequena ainda lê bem; o que sobra de largura vai para os nomes da
+     legenda. Em 390 dá 90 px; a altura do card passa a ser a da legenda. */
+  const tamanhoRosca = Math.round(Math.min(Math.max(larguraJanela * 0.23, 80), 112));
   /* Web larga (fase 2, 07/12/2026): as entradas saem da grade de quatro botões
      largos e do "+" flutuante para o cabeçalho, em "Novo lançamento" com menu.
      A voz vira um botão próprio ao lado, com o mesmo componente e as mesmas
@@ -913,6 +914,27 @@ export default function InicioScreen() {
      recebeu), para a legenda não calcular a porcentagem sobre outra base. */
   const totalPie = useMemo(() => pieData.reduce((soma, fatia) => soma + fatia.value, 0), [pieData]);
 
+  /* Categoria em foco no card do celular: tocar na legenda ou na fatia mostra
+     o valor dela em R$ no cabeçalho; tocar de novo, ou fora, volta ao total.
+     Só existe no celular (a web larga mantém a legenda vertical que abre a
+     categoria direto) e cai sozinha se a categoria sair dos dados. */
+  const [fatiaEmFoco, setFatiaEmFoco] = useState<string | null>(null);
+  const alternarFoco = useCallback((nome: string) => setFatiaEmFoco(atual => (atual === nome ? null : nome)), []);
+  useEffect(() => { setFatiaEmFoco(null); }, [selectedYear, selectedMonth, visaoCategoria]);
+  const fatiaFocada = !blocosEmCard && fatiaEmFoco ? pieData.find(seg => seg.name === fatiaEmFoco) ?? null : null;
+  const categoriaFocada = fatiaFocada ? categoriaDaFatia(fatiaFocada, fatiasCategorias, TODAS_AS_FATIAS) : null;
+  /* Altura do cabeçalho sem foco. Com foco o cabeçalho fica numa linha só
+     (nome encurta, valor inteiro) e guarda essa altura como mínimo: sem isso
+     ele mudava de uma para duas linhas ao tocar e a legenda pulava embaixo do
+     dedo, e o segundo toque caía na célula vizinha (medido na prévia de 390). */
+  const [alturaCabCategoria, setAlturaCabCategoria] = useState(0);
+  /* Duas colunas lidas de cima para baixo: a primeira leva a metade maior, na
+     mesma ordem decrescente da rosca. Com até 3 categorias a coluna única já
+     cabe na altura da rosca (3 x 28 px), e dividir só cortaria nomes que
+     cabem inteiros (na prévia de 390, "Transporte" e "Alimentação"). */
+  const metadeLegenda = Math.ceil(pieData.length / 2);
+  const colunasLegenda = pieData.length <= 3 ? [pieData] : [pieData.slice(0, metadeLegenda), pieData.slice(metadeLegenda)];
+
   // Quick categories ordered by usage
   const quickCategories = useMemo(() => {
     const expenseCounts: Record<string, number> = {};
@@ -1550,10 +1572,36 @@ export default function InicioScreen() {
         }}
         collapsable={false}
       >
-        <View style={styles.cardHeadRow}>
-          <Text style={estiloRotulo}>Gastos por categoria</Text>
-          <PrivacyValue>
-            <Text style={[estiloValorCab, { color: theme.down }]}>{categorias.resultado ? `− R$ ${formatMoney(fatiasCategorias.reduce((s, c) => s + c.value, 0))}` : 'Indisponível agora'}</Text>
+        <View
+          style={[styles.cardHeadRow, fatiaFocada && { flexWrap: 'nowrap', minHeight: alturaCabCategoria }]}
+          onLayout={fatiaFocada ? undefined : (e) => setAlturaCabCategoria(e.nativeEvent.layout.height)}
+        >
+          {fatiaFocada ? (
+            /* Em foco, o cabeçalho vira a categoria: nome inteiro (a legenda
+               pode ter cortado) e o valor dela. Tocar abre a categoria, o que
+               a linha da lista fazia antes. O miolo da rosca segue vazio
+               (decisão de marca, ver PieChart). */
+            <AppPressable
+              scaleOnPress={false}
+              style={styles.focoCab}
+              disabled={!categoriaFocada}
+              onPress={() => { if (categoriaFocada) abrirCategoria(categoriaFocada); }}
+              accessibilityRole="button"
+              accessibilityLabel={`Abrir ${fatiaFocada.name}`}
+            >
+              <View style={[styles.dot, styles.dotFaixa, { backgroundColor: fatiaFocada.color }]} />
+              <Text style={[estiloRotulo, styles.focoCabNome]} numberOfLines={1}>{fatiaFocada.name}</Text>
+              {categoriaFocada ? <Ionicons name="chevron-forward" size={14} color={theme.inkSoft} /> : null}
+            </AppPressable>
+          ) : (
+            <Text style={estiloRotulo}>Gastos por categoria</Text>
+          )}
+          <PrivacyValue style={fatiaFocada ? styles.focoCabValor : undefined}>
+            <Text style={[estiloValorCab, { color: theme.down }]} accessibilityLiveRegion="polite">
+              {!categorias.resultado
+                ? 'Indisponível agora'
+                : formatBRL(fatiaFocada ? fatiaFocada.value : fatiasCategorias.reduce((s, c) => s + c.value, 0), '−')}
+            </Text>
           </PrivacyValue>
         </View>
 
@@ -1591,39 +1639,54 @@ export default function InicioScreen() {
             </View>
           </View>
         ) : (
-          <>
+          /* Celular: rosca pequena à esquerda e legenda em duas colunas só com
+             nome e %, para todas as categorias caberem em cerca de metade da
+             altura da lista de uma linha por categoria (pedido do Gabriel no
+             Expo Go, 08/12/2026). O valor em R$ aparece no cabeçalho ao tocar.
+             Tocar no vão do card, fora das células e das fatias, solta o foco.
+             View com responder, não Pressable: na web um Pressable vira
+             <button>, e um <button> desabilitado engole o clique dos botões
+             de dentro (célula e fatia paravam de responder). */
+          <View
+            style={styles.pieCompacta}
+            onStartShouldSetResponder={() => fatiaFocada !== null}
+            onResponderRelease={() => setFatiaEmFoco(null)}
+          >
             <Animated.View
-              style={[
-                styles.pieWrap,
-                {
-                  opacity: pieAnim,
-                  transform: [{ scale: pieAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
-                },
-              ]}
+              style={{
+                opacity: pieAnim,
+                transform: [{ scale: pieAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
+              }}
             >
-              <PieChart data={pieData} size={tamanhoRosca} />
+              <PieChart data={pieData} size={tamanhoRosca} rotulos={false} destaque={fatiaFocada?.name ?? null} onPressFatia={alternarFoco} />
             </Animated.View>
-            {/* Lista densa, como a da aba Gráficos, no lugar das pílulas: com
-                todas as categorias na rosca, as pílulas quebravam em várias
-                linhas e o bloco crescia mais que o gráfico. Uma linha por
-                categoria: ponto, nome inteiro, porcentagem e valor. */}
-            <View style={styles.pieLista}>
-              {pieData.map((seg) => {
-                const categoria = categoriaDaFatia(seg, fatiasCategorias, TODAS_AS_FATIAS);
-                const conteudo = <>
-                  <View style={[styles.dot, styles.dotFaixa, { backgroundColor: seg.color }]} />
-                  <Text style={styles.pieListaNome} numberOfLines={1}>{seg.name}</Text>
-                  <Text style={styles.pieListaPct} numberOfLines={1}>{percentualDaFatia(seg.value, totalPie)}%</Text>
-                  <PrivacyValue><Text style={styles.pieListaValor} numberOfLines={1}>{formatBRL(seg.value)}</Text></PrivacyValue>
-                </>;
-                return categoria ? (
-                  <AppPressable key={seg.name} style={({ hovered }) => [styles.pieListaLinha, hovered && styles.budgetRowHover]} onPress={() => abrirCategoria(categoria)} accessibilityRole="button">{conteudo}</AppPressable>
-                ) : (
-                  <View key={seg.name} style={styles.pieListaLinha}>{conteudo}</View>
-                );
-              })}
+            <View style={styles.legendaDupla}>
+              {colunasLegenda.map((coluna, i) => (
+                <View key={i} style={styles.legendaDuplaColuna}>
+                  {coluna.map((seg) => {
+                    const ativa = fatiaFocada?.name === seg.name;
+                    const pct = percentualDaFatia(seg.value, totalPie);
+                    return (
+                      <AppPressable
+                        key={seg.name}
+                        scaleOnPress={false}
+                        style={({ hovered }) => [styles.legendaDuplaCelula, (hovered || ativa) && styles.budgetRowHover, fatiaFocada && !ativa && styles.legendaDuplaApagada]}
+                        onPress={() => alternarFoco(seg.name)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: ativa }}
+                        accessibilityLabel={`${seg.name}, ${pct}%`}
+                        accessibilityHint="Mostra o valor no cabeçalho do card"
+                      >
+                        <View style={[styles.dot, styles.dotFaixa, { backgroundColor: seg.color }]} />
+                        <Text style={styles.legendaDuplaNome} numberOfLines={1}>{seg.name}</Text>
+                        <Text style={styles.legendaDuplaPct}>{pct}%</Text>
+                      </AppPressable>
+                    );
+                  })}
+                </View>
+              ))}
             </View>
-          </>
+          </View>
         )}
       </View>
     ),
@@ -2609,13 +2672,18 @@ const styles = StyleSheet.create({
   recentTextoLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
 
   /* Sem respiro extra: a margem dos rótulos no viewBox do PieChart já afasta o anel. */
-  pieWrap: { alignItems: 'center' },
-  pieLista: { gap: 2 },
-  pieListaLinha: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, paddingVertical: 3, paddingHorizontal: 4, marginHorizontal: -4, borderRadius: radius.sm },
-  pieListaNome: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
-  /* `minWidth` e não `width`: a Neue Machina não tem algarismo tabular, e "100%" quebrava numa caixa fixa (ver Gráficos). */
-  pieListaPct: { minWidth: 40, flexShrink: 0, textAlign: 'right', color: theme.inkSoft, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
-  pieListaValor: { minWidth: 92, flexShrink: 0, textAlign: 'right', color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  /* Card de categorias do celular (08/12/2026). Células de 28 px de altura:
+     com 11 categorias são 6 linhas, ~168 px, e é essa a altura do bloco. */
+  pieCompacta: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  legendaDupla: { flex: 1, minWidth: 0, flexDirection: 'row', gap: spacing.xs },
+  legendaDuplaColuna: { flex: 1, minWidth: 0 },
+  legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 28, paddingHorizontal: spacing.xs, borderRadius: radius.sm },
+  legendaDuplaApagada: { opacity: 0.45 },
+  legendaDuplaNome: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
+  legendaDuplaPct: { flexShrink: 0, color: theme.inkSoft, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  focoCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
+  focoCabNome: { flexShrink: 1 },
+  focoCabValor: { flexShrink: 0, marginLeft: spacing.sm },
   categoryLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   categoryName: { color: theme.ink, fontSize: type.nota,
