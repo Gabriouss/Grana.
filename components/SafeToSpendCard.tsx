@@ -24,6 +24,13 @@ export default function SafeToSpendCard({
   carregando?: boolean;
 }) {
   const { livrePorDia, livreTotal, saldoAtual, entradasPrevistas, reservadoEmMetas, diasRestantes, semSaldo } = data;
+  /* Saldo de hoje (Gabriel, 08/12/2026): "Precisa haver a possibilidade do
+     saldo do dia ficar negativo e diminuir o gasto nos próximos dias." O número
+     grande é a cota do dia menos as saídas de hoje, sem piso; a cota fica numa
+     linha própria. Mesmo texto do widget (WidgetText.saldoDoDia). */
+  const saldoHoje = data.saldoHoje ?? livrePorDia;
+  const acimaDaCota = saldoHoje < 0;
+  const rotuloDoSaldo = acimaDaCota ? 'acima da cota de hoje' : 'livre hoje';
 
   return (
     <View style={styles.card}>
@@ -43,18 +50,23 @@ export default function SafeToSpendCard({
         accessibilityElementsHidden={carregando || indisponivel}
         importantForAccessibility={carregando || indisponivel ? 'no-hide-descendants' : 'auto'}>
 
-      {semSaldo ? (
+      {semSaldo && !acimaDaCota ? (
         <Text style={styles.zeroText}>Sem saldo disponível este mês ainda.</Text>
       ) : (
         <PrivacyValue>
           <Text style={styles.headline}>
-            {`R$ ${formatMoney(livrePorDia)}`}
-            <Text style={styles.headlineSuffix}>{`/dia até o fim do mês`}</Text>
+            {formatBRLSaldo(saldoHoje)}
+            <Text style={[styles.headlineSuffix, acimaDaCota && styles.acimaDaCota]}>{` ${rotuloDoSaldo}`}</Text>
           </Text>
         </PrivacyValue>
       )}
 
       <View style={styles.breakdown}>
+        {/* A cota fica fixa no dia; o excesso de hoje sai da cota de amanhã. */}
+        <View style={styles.row}>
+          <Text style={styles.rowKey}>Cota de hoje</Text>
+          <PrivacyValue><Text style={styles.rowVal}>{`${formatBRL(livrePorDia)}/dia`}</Text></PrivacyValue>
+        </View>
         <View style={styles.row}>
           <Text style={styles.rowKey}>Saldo atual</Text>
           <PrivacyValue><Text style={styles.rowVal}>{formatBRLSaldo(saldoAtual)}</Text></PrivacyValue>
@@ -115,5 +127,6 @@ const styles = StyleSheet.create({
   rowKey: { color: theme.inkFaint, fontSize: type.nota, flex: 1, marginRight: spacing.sm, fontFamily: fonts.light },
   rowVal: { color: theme.inkFaint, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   rowValStrong: { color: theme.ink},
+  acimaDaCota: { color: theme.danger },
   hint: { color: theme.accent2, fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
 });

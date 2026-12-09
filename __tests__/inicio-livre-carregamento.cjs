@@ -33,7 +33,7 @@ const token = new Proxy({}, { get: () => 16 });
 const SafeToSpendCard = compile(fs.readFileSync(path.join(root, 'components/SafeToSpendCard.tsx'), 'utf8'), 'card.tsx', {}, {
   'react-native': { View: 'View', Text: 'Text', StyleSheet: { create: x => x } },
   '@/lib/theme': { theme: token, radius: token, spacing: token, card: token, fonts: token, type: token, lh: () => 20 },
-  '@/lib/format': { formatMoney: n => n.toFixed(2), formatBRLSaldo: String, formatBRLSubtraido: String },
+  '@/lib/format': { formatMoney: n => n.toFixed(2), formatBRL: String, formatBRLSaldo: n => Number(n).toFixed(2), formatBRLSubtraido: String }, // 08/12/2026: o número grande (saldo de hoje) sai de formatBRLSaldo
   '@/lib/safe-to-spend': { rotuloDiasRestantes: n => `${n} dias` },
   './PrivacyValue': { default: ({ children }) => jsx('PrivacyValue', { children }) },
 }).default;
