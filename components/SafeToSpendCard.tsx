@@ -28,6 +28,13 @@ export default function SafeToSpendCard({
   destaque?: boolean;
 }) {
   const { livrePorDia, livreTotal, saldoAtual, sobraConfirmada, entradasPrevistas, reservadoEmMetas, diasRestantes, semSaldo } = data;
+  /* Saldo de hoje (Gabriel, 08/12/2026): "Precisa haver a possibilidade do
+     saldo do dia ficar negativo e diminuir o gasto nos próximos dias." O número
+     grande é a cota do dia menos as saídas de hoje, sem piso; a cota fica numa
+     linha própria. Mesmo texto do widget (WidgetText.saldoDoDia). */
+  const saldoHoje = data.saldoHoje ?? livrePorDia;
+  const acimaDaCota = saldoHoje < 0;
+  const rotuloDoSaldo = acimaDaCota ? 'acima da cota de hoje' : 'livre hoje';
   /* Web larga (fase 2, 07/12/2026): o número que importa ganha a hierarquia
      da tela, no degrau "valor" em Light, com o "por dia" numa linha própria;
      antes ele dividia peso com outros dez tamanhos de fonte. */
@@ -50,28 +57,33 @@ export default function SafeToSpendCard({
         accessibilityElementsHidden={carregando || indisponivel}
         importantForAccessibility={carregando || indisponivel ? 'no-hide-descendants' : 'auto'}>
 
-      {semSaldo ? (
+      {semSaldo && !acimaDaCota ? (
         /* \u00a0: "ainda." ficava sozinha em fonte 1,3 (51-C, regra 29). */
         <Text style={styles.zeroText}>{'Sem saldo disponível este mês\u00a0ainda.'}</Text>
       ) : destaque ? (
         <View>
           <PrivacyValue>
             <Text style={[styles.headline, styles.headlineDestaque]}>
-              <NumeroAnimado valor={livrePorDia} texto={`R$ ${formatMoney(livrePorDia)}`} />
+              <NumeroAnimado valor={saldoHoje} texto={formatBRLSaldo(saldoHoje)} />
             </Text>
           </PrivacyValue>
-          <Text style={[styles.headlineSuffix, styles.headlineSuffixDestaque]}>por dia até o fim do mês</Text>
+          <Text style={[styles.headlineSuffix, styles.headlineSuffixDestaque, acimaDaCota && styles.acimaDaCota]}>{rotuloDoSaldo}</Text>
         </View>
       ) : (
         <PrivacyValue>
           <Text style={styles.headline}>
-            {`R$ ${formatMoney(livrePorDia)}`}
-            <Text style={styles.headlineSuffix}>{`/dia até o fim do mês`}</Text>
+            {formatBRLSaldo(saldoHoje)}
+            <Text style={[styles.headlineSuffix, acimaDaCota && styles.acimaDaCota]}>{` ${rotuloDoSaldo}`}</Text>
           </Text>
         </PrivacyValue>
       )}
 
       <View style={[styles.breakdown, destaque && styles.breakdownCompacto]}>
+        {/* A cota fica fixa no dia; o excesso de hoje sai da cota de amanhã. */}
+        <View style={styles.row}>
+          <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>Cota de hoje</Text>
+          <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>{`${formatBRL(livrePorDia)}/dia`}</Text></PrivacyValue>
+        </View>
         <View style={styles.row}>
           <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>Saldo atual</Text>
           <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>
@@ -151,5 +163,6 @@ const styles = StyleSheet.create({
   rowVal: { color: theme.inkFaint, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   rowValCompacto: { fontSize: type.micro, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
   rowValStrong: { color: theme.ink},
+  acimaDaCota: { color: theme.danger },
   hint: { color: theme.accent2, fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
 });
