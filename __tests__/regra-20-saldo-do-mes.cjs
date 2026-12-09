@@ -143,7 +143,10 @@ const contas = [
      pode é o boleto entrar na conta do Livre. */
   trava(!/bills|status === 'due'/.test(fontes['lib/safe-to-spend.ts'].replace(/\/\*[\s\S]*?\*\//g, '')),
     'lib/safe-to-spend.ts volta a descontar boleto pendente');
-  trava(/calcularSafeToSpend\(input\.transactions, input\.goals, hoje, \{ cards: input\.cards, payments: input\.payments, sobraConfirmada: input\.sobraConfirmada \}\)/.test(fontes['lib/widgets-home-snapshot.ts']),
+  /* 08/12/2026: o mesmo contexto serve à conta de hoje e às linhas `porDia`. */
+  trava(/const contexto = \{ cards: input\.cards, payments: input\.payments, sobraConfirmada: input\.sobraConfirmada \};/.test(fontes['lib/widgets-home-snapshot.ts'])
+    && (fontes['lib/widgets-home-snapshot.ts'].match(/calcularSafeToSpend\(/g) || []).length === 2
+    && (fontes['lib/widgets-home-snapshot.ts'].match(/calcularSafeToSpend\(input\.transactions, input\.goals, (hoje|dia), contexto\)/g) || []).length === 2,
     'o widget passa boletos (ou outra coisa) para calcularSafeToSpend');
   const inicio = fs.readFileSync(path.join(root, 'app/(app)/index.tsx'), 'utf8');
   trava(

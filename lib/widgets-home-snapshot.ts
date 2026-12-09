@@ -16,16 +16,33 @@ export type CompromissoDoWidget = {
     mandar uma lista longa para o armazenamento cifrado do widget. */
 export const LIMITE_COMPROMISSOS = 12;
 
+export type LivreDoWidgetNoDia = {
+  dia: string;
+  livrePorDia: number;
+  saldoHoje: number;
+  diasRestantes: number;
+};
+
 export type SnapshotWidgetsV1 = {
   version: 1;
   userId: string;
   updatedAt: string;
   privacyHidden: boolean;
   safeToSpend: {
+    /** Cota do dia (fixa ao virar o dia). Builds antigos leem só este. */
     livrePorDia: number;
     livreTotal: number;
     diasRestantes: number;
     semSaldo: boolean;
+    /** Dia local ("AAAA-MM-DD") em que a conta foi feita. */
+    dia: string;
+    /** Cota do dia − saídas de hoje; pode ser negativo (Gabriel, 08/12/2026). */
+    saldoHoje: number;
+    /** A mesma conta para cada dia de hoje até o fim do mês, feita pelo mesmo
+        núcleo com os lançamentos de agora. O widget vira o dia sozinho lendo a
+        linha do dia, sem refazer conta em Kotlin; dia fora da lista (mês novo)
+        pede para abrir o app. */
+    porDia: LivreDoWidgetNoDia[];
   };
   /** Mantido para o widget nativo de builds anteriores, que só lê este campo.
       É sempre o primeiro item de `commitments`. */
@@ -158,7 +175,14 @@ export function montarSnapshotWidgets(input: {
   const hoje = input.hoje ?? new Date();
   /* Mesma conta da Início (regra 20): só o caixa do mês vigente, sem saldo
      inicial. O widget é sempre a visão "Total". */
-  const livre = calcularSafeToSpend(input.transactions, input.goals, hoje, { cards: input.cards, payments: input.payments, sobraConfirmada: input.sobraConfirmada });
+  const contexto = { cards: input.cards, payments: input.payments, sobraConfirmada: input.sobraConfirmada };
+  const livre = calcularSafeToSpend(input.transactions, input.goals, hoje, contexto);
+  const porDia: LivreDoWidgetNoDia[] = [];
+  for (let d = 0; d < livre.diasRestantes; d++) {
+    const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + d, 12);
+    const r = d === 0 ? livre : calcularSafeToSpend(input.transactions, input.goals, dia, contexto);
+    porDia.push({ dia: dataLocalISO(dia), livrePorDia: r.livrePorDia, saldoHoje: r.saldoHoje, diasRestantes: r.diasRestantes });
+  }
   const compromissos = selecionarCompromissosDoMes(input.bills, hoje);
 
   return {
@@ -171,6 +195,9 @@ export function montarSnapshotWidgets(input: {
       livreTotal: livre.livreTotal,
       diasRestantes: livre.diasRestantes,
       semSaldo: livre.semSaldo,
+      dia: dataLocalISO(hoje),
+      saldoHoje: livre.saldoHoje,
+      porDia,
     },
     nextCommitment: selecionarProximoCompromisso(input.bills, hoje),
     commitments: compromissos.itens,

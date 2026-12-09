@@ -71,6 +71,21 @@ export function entraNoLivreDoMes(
  *
  * Cartões e pagamentos do `contexto` ficaram sem uso no cálculo desde 07/11;
  * continuam aceitos para não quebrar quem chama.
+ *
+ * Cota do dia (pedido do Gabriel, 08/12/2026): "Precisa haver a possibilidade
+ * do saldo do dia ficar negativo e diminuir o gasto nos próximos dias." Antes
+ * o "por dia" era o Livre de agora ÷ dias restantes, e um gasto de R$ 50 só
+ * tirava R$ 50 ÷ 24 da cota de hoje. Agora:
+ * - `livrePorDia` é a COTA DO DIA, fixa ao virar o dia: a mesma conta acima
+ *   sem as saídas datadas de hoje (e sem o aporte líquido de hoje no
+ *   cofrinho), ÷ dias restantes incluindo hoje. Gasto de hoje não a muda;
+ * - `saldoHoje` = cota do dia − saídas de hoje, SEM piso: pode ficar negativo;
+ * - amanhã a base já vem sem o excesso, que se espalha pelos dias restantes;
+ * - o `max(0, …)` continua só na base do mês. Nada é guardado: lançamento
+ *   editado ou apagado corrige o número na próxima conta.
+ * Aporte de hoje no cofrinho: `month_reserves[AAAA-MM-DD]`, quando existir
+ * (pedido-supabase-livre-cofrinho-do-dia.md). Sem a chave do dia, o aporte de
+ * hoje fica na base, como antes, e se espalha pelos dias restantes.
  */
 export function calcularLivre(
   transacoes: Tx[], metas: Meta[], hojeISO: string, contexto: ContextoLivre = {},
@@ -88,11 +103,22 @@ export function calcularLivre(
   const caixaDoLivre = sobra + saldo + entradasPrevistas;
   const diasRestantes = Math.max(1, new Date(Date.UTC(ano, mesNumero, 0)).getUTCDate() - dia + 1);
   const livreTotal = Math.max(0, caixaDoLivre - reservado) / 100;
+  /* Saídas de hoje: as de caixa datadas de hoje (pagamento de fatura incluso,
+     compra no crédito fora) mais o aporte líquido de hoje no cofrinho. */
+  const saidasDeCaixaHoje = transacoes
+    .filter(t => t.type !== 'in' && t.occurred_on === hojeISO && entraNoLivreDoMes(t, hojeISO))
+    .reduce((s, t) => s + centavos(t.amount), 0);
+  const aporteHoje = metas.reduce((s, g) => s + (centavos(g.month_reserves?.[hojeISO] ?? 0) || 0), 0);
+  const saidasHoje = saidasDeCaixaHoje + aporteHoje;
+  const baseDoDia = Math.max(0, caixaDoLivre - reservado + saidasHoje);
+  const cotaDoDia = baseDoDia / diasRestantes;
   return {
     /* Rodada 2 do autor (07/11/2026): "Somar só a sobra confirmada" no Saldo
        atual. Entradas futuras continuam fora dele até o dia delas. */
     saldoAtual: (saldo + sobra) / 100, sobraConfirmada: sobra / 100, entradasPrevistas: entradasPrevistas / 100, reservadoEmMetas: reservado / 100,
-    semSaldo: caixaDoLivre <= 0, diasRestantes, livreTotal, livrePorDia: livreTotal / diasRestantes,
+    semSaldo: caixaDoLivre <= 0, diasRestantes, livreTotal, livrePorDia: cotaDoDia / 100,
+    /* Saldo de hoje em centavos inteiros: sem "− R$ 0,00" de fração de centavo. */
+    saidasHoje: saidasHoje / 100, saldoHoje: Math.round(cotaDoDia - saidasHoje) / 100,
   };
 }
 

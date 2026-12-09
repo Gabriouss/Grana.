@@ -13,7 +13,14 @@ export type SafeToSpend = {
   semSaldo: boolean;
   diasRestantes: number;
   livreTotal: number;
+  /** Cota do dia: fixa ao virar o dia, não muda com gasto de hoje (Gabriel,
+   *  08/12/2026). Mesmo nome de antes para o widget antigo continuar lendo. */
   livrePorDia: number;
+  /** Saídas de hoje que pesam no Livre (sem crédito; com aporte de hoje no
+   *  cofrinho quando o servidor o registra por dia). */
+  saidasHoje: number;
+  /** Cota do dia − saídas de hoje. Pode ser negativo: "acima da cota de hoje". */
+  saldoHoje: number;
 };
 
 /* Regra 20: pedido expresso de 07/11/2026; entradas do mes contam desde o dia 1,

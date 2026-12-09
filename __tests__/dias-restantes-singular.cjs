@@ -61,7 +61,7 @@ function textoDoCard(diasRestantes) {
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': { StyleSheet: { create: (s) => s }, Text: 'Text', View: 'View' },
     '@/lib/theme': { theme: qualquer, radius: qualquer, spacing: qualquer, card: qualquer, fonts: qualquer, type: qualquer, lh: () => 0 },
-    '@/lib/format': { formatBRLSaldo: String, formatBRLSubtraido: String, formatMoney: String },
+    '@/lib/format': { formatBRL: String, formatBRLSaldo: String, formatBRLSubtraido: String, formatMoney: String },
     '@/lib/safe-to-spend': app,
     './PrivacyValue': { __esModule: true, default: 'PrivacyValue' },
   });
@@ -94,8 +94,11 @@ ok('Início: "Livre no total · 1 dia restante" no último dia, plural nos outro
   assert.equal('2 ' + longo[2], app.rotuloDiasRestantes(2), 'widget e Início, 2 dias');
   const curto = texto.match(/fun dias\(dias: Int\): String = if \(dias == 1\) "1 dia" else "\$dias dias"/);
   assert.ok(curto, 'WidgetText.dias com o singular no 1');
-  assert.match(provider, /WidgetText\.diasRestantes\(snapshot\.safeToSpend\.diasRestantes\)/, 'o widget sem saldo usa o rótulo');
-  assert.match(provider, /no total · \$\{WidgetText\.dias\(snapshot\.safeToSpend\.diasRestantes\)\}/, 'o widget com saldo usa o rótulo curto');
+  /* Desde 08/12/2026 os dias vêm da linha do dia (`porDia`), com o
+     `diasRestantes` do snapshot como reserva para snapshot de build anterior. */
+  assert.match(provider, /val diasRestantes = doDia\?\.diasRestantes \?: livre\?\.diasRestantes \?: 1/, 'o widget tira os dias da linha do dia');
+  assert.match(provider, /WidgetText\.diasRestantes\(diasRestantes\)/, 'o widget sem saldo usa o rótulo');
+  assert.match(provider, /no total · \$\{WidgetText\.dias\(diasRestantes\)\}/, 'o widget com saldo usa o rótulo curto');
   assert.ok(!/diasRestantes\} dias/.test(provider), 'nenhum "N dias" montado à mão no widget');
 }
 ok('widget Livre: "1 dia restante" e "· 1 dia", com o mesmo texto da Início');
