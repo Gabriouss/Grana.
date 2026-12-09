@@ -1,0 +1,86 @@
+/* Card "Gastos por categoria" compacto no celular (Gabriel no Expo Go,
+   08/12/2026): rosca menor à esquerda sem rótulos por fora, legenda em duas
+   colunas só com nome e %, valor em R$ no cabeçalho ao tocar. A web larga
+   mantém a legenda vertical. Confere o componente e a tela pelo código-fonte
+   e a divisão das colunas rodando a mesma expressão da tela. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { root } = require('./_carregar-ts.cjs');
+
+let grupos = 0;
+const grupo = (nome, fn) => { fn(); grupos++; console.log('PizzaCompacta OK', nome); };
+
+const pie = fs.readFileSync(path.join(root, 'components/PieChart.tsx'), 'utf8');
+const inicio = fs.readFileSync(path.join(root, 'app/(app)/index.tsx'), 'utf8');
+
+const ramoCelular = (() => {
+  const ini = inicio.indexOf('style={styles.pieCompacta}');
+  const fim = inicio.indexOf('orcamento: () => (', ini);
+  assert.ok(ini > 0 && fim > ini, 'ramo do celular achado');
+  return inicio.slice(ini, fim);
+})();
+const ramoLargo = (() => {
+  const ini = inicio.indexOf('<View style={styles.pieLadoALado}>');
+  return inicio.slice(ini, inicio.indexOf('style={styles.pieCompacta}'));
+})();
+
+grupo('PieChart: sem rótulos, o viewBox fecha no anel e nenhum texto entra', () => {
+  assert.match(pie, /rotulos\s*=\s*true/, 'padrão continua com rótulos (Gráficos e web larga)');
+  assert.match(pie, /viewBox=\{rotulos \? VIEW_BOX : VIEW_BOX_JUSTO\}/);
+  const [x, y, w, h] = pie.match(/VIEW_BOX_JUSTO = '([\d. ]+)'/)[1].split(' ').map(Number);
+  const outerR = Number(pie.match(/outerR = (\d+)/)[1]);
+  const explode = Number(pie.match(/EXPLODE = (\d+)/)[1]);
+  assert.ok(x <= 50 - outerR - explode && x + w >= 50 + outerR + explode, 'anel inteiro cabe na largura');
+  assert.ok(y <= 50 - outerR - explode && y + h >= 50 + outerR + explode, 'anel inteiro cabe na altura');
+  assert.ok(x > -24 + 10, 'sem a margem de 24 dos rótulos');
+  assert.match(pie, /const cabe =\s*rotulos &&/);
+});
+
+grupo('PieChart: destaque apaga as outras fatias e o toque devolve o nome', () => {
+  assert.match(pie, /opacity=\{destaque && destaque !== seg\.name \? OPACIDADE_FORA_DE_FOCO : 1\}/);
+  assert.match(pie, /onPress: \(\) => onPressFatia\(seg\.name\)/);
+  assert.match(pie, /O miolo do donut fica VAZIO/, 'miolo segue vazio (decisão de marca)');
+});
+
+grupo('celular: rosca sem rótulos com foco e legenda só com nome e %', () => {
+  assert.match(ramoCelular, /<PieChart data=\{pieData\} size=\{tamanhoRosca\} rotulos=\{false\} destaque=\{fatiaFocada\?\.name \?\? null\} onPressFatia=\{alternarFoco\} \/>/);
+  assert.match(ramoCelular, /onPress=\{\(\) => alternarFoco\(seg\.name\)\}/);
+  assert.match(ramoCelular, /percentualDaFatia\(seg\.value, totalPie\)/);
+  assert.doesNotMatch(ramoCelular, /formatBRL|formatMoney/, 'valor em R$ só no cabeçalho');
+  assert.match(ramoCelular, /numberOfLines=\{1\}/, 'nome longo encurta numa linha');
+  assert.match(ramoCelular, /onResponderRelease=\{\(\) => setFatiaEmFoco\(null\)\}/, 'tocar fora solta o foco');
+  assert.doesNotMatch(ramoCelular, /<AppPressable[^>]*style=\{styles\.pieCompacta\}/, 'sem <button> por fora dos botões na web');
+});
+
+grupo('cabeçalho: valor com R$ colado, foco só fora da web larga, altura estável', () => {
+  assert.match(inicio, /formatBRL\(fatiaFocada \? fatiaFocada\.value : fatiasCategorias\.reduce\(\(s, c\) => s \+ c\.value, 0\), '−'\)/);
+  assert.match(inicio, /const fatiaFocada = !blocosEmCard && fatiaEmFoco/);
+  assert.match(inicio, /fatiaFocada && \{ flexWrap: 'nowrap', minHeight: alturaCabCategoria \}/);
+  assert.match(inicio, /useEffect\(\(\) => \{ setFatiaEmFoco\(null\); \}, \[selectedYear, selectedMonth, visaoCategoria\]\)/);
+  assert.match(inicio, /setFatiaEmFoco\(atual => \(atual === nome \? null : nome\)\)/, 'tocar de novo volta ao total');
+});
+
+grupo('colunas: todas as categorias, ordem mantida, 1 coluna até 3', () => {
+  const expr = inicio.match(/const colunasLegenda = ([^;]+);/)[1];
+  const dividir = new Function('pieData', 'metadeLegenda', `return ${expr};`);
+  for (const n of [1, 3, 4, 7, 11, 14]) {
+    const pieData = Array.from({ length: n }, (_, i) => ({ name: `C${i}`, value: n - i }));
+    const cols = dividir(pieData, Math.ceil(n / 2));
+    assert.equal(cols.length, n <= 3 ? 1 : 2, `${n} categorias`);
+    assert.deepEqual(cols.flat().map(s => s.name), pieData.map(s => s.name), 'sem "Outros", sem "Ver todas"');
+    assert.ok(cols[0].length >= (cols[1] || []).length);
+  }
+});
+
+grupo('web larga intacta e estilos só Light/Regular', () => {
+  assert.match(ramoLargo, /<PieChart data=\{pieData\} size=\{larguraJanela >= ROSCA_AMPLA_DESDE \? ROSCA_WEB_LARGA_AMPLA : ROSCA_WEB_LARGA\} \/>/);
+  assert.match(ramoLargo, /abrirCategoria\(categoria\)/);
+  const estilos = inicio.slice(inicio.indexOf('  pieCompacta: {'), inicio.indexOf('  focoCabValor: {'));
+  assert.ok(estilos.length > 100);
+  assert.doesNotMatch(estilos, /fontWeight/);
+  for (const f of estilos.match(/fontFamily: fonts\.\w+/g)) assert.match(f, /fonts\.(regular|light)$/);
+  assert.doesNotMatch(inicio, /styles\.pieLista|styles\.pieWrap/, 'lista antiga removida');
+});
+
+console.log(`PizzaCompacta ${grupos}/6 grupos`);
