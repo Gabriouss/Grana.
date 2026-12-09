@@ -87,9 +87,29 @@ function donutSlicePath(cx: number, cy: number, innerR: number, outerR: number, 
    recortado na borda do viewBox. */
 const VIEW_MARGIN = 24;
 const VIEW_BOX = `${-VIEW_MARGIN} ${-VIEW_MARGIN} ${100 + VIEW_MARGIN * 2} ${100 + VIEW_MARGIN * 2}`;
+/* Sem rótulos por fora, a margem dos rótulos vira só vão vazio em volta do
+   anel (era o respiro grande acima e abaixo da rosca no print do Gabriel,
+   08/12). O anel vai até outerR (40) + EXPLODE (3) a partir do centro, ou
+   seja de 7 a 93; 1 unidade de folga de cada lado. */
+const VIEW_BOX_JUSTO = '6 6 88 88';
+/* Fatia fora de foco: apagada o bastante para a escolhida saltar, mas ainda
+   visível para o anel continuar lendo como um todo. */
+const OPACIDADE_FORA_DE_FOCO = 0.3;
+
+type PieChartProps = {
+  data: PieSlice[];
+  size?: number;
+  /** `false` tira os rótulos de % por fora do anel e fecha o viewBox no anel
+      (quem chama já mostra a % numa legenda ao lado). */
+  rotulos?: boolean;
+  /** Nome da fatia em foco: as outras ficam apagadas. */
+  destaque?: string | null;
+  /** Toque numa fatia; recebe o nome dela. */
+  onPressFatia?: (nome: string) => void;
+};
 
 /** Donut "explodido" com rótulos de porcentagem sempre por fora do anel — mesma lógica do protótipo web. */
-function PieChart({ data, size = 216 }: { data: PieSlice[]; size?: number }) {
+function PieChart({ data, size = 216, rotulos = true, destaque = null, onPressFatia }: PieChartProps) {
   if (data.length === 0) return null;
 
   const cx = 50, cy = 50, innerR = 22, outerR = 40, labelR = outerR + 8;
@@ -180,7 +200,7 @@ function PieChart({ data, size = 216 }: { data: PieSlice[]; size?: number }) {
       <Svg
         width={size}
         height={size}
-        viewBox={VIEW_BOX}
+        viewBox={rotulos ? VIEW_BOX : VIEW_BOX_JUSTO}
         /* Ambas são só de nativo: a `react-native-svg` não traduz nenhuma
            das duas pro DOM e elas vazam como atributo cru, que o React
            acusa em dev. Redundantes na web de qualquer forma — o `View` pai
@@ -192,12 +212,18 @@ function PieChart({ data, size = 216 }: { data: PieSlice[]; size?: number }) {
       >
         {slices.map(({ seg, d, labelX, labelY, mid, anchor, pct }) => {
           const cabe =
+            rotulos &&
             pct >= MIN_PCT_ROTULO &&
             (ultimoMidComRotulo === null || Math.abs(mid - ultimoMidComRotulo) >= MIN_LABEL_GAP_DEG);
           if (cabe) ultimoMidComRotulo = mid;
           return (
             <G key={seg.name}>
-              <Path d={d} fill={seg.color} />
+              <Path
+                d={d}
+                fill={seg.color}
+                opacity={destaque && destaque !== seg.name ? OPACIDADE_FORA_DE_FOCO : 1}
+                {...(onPressFatia ? { onPress: () => onPressFatia(seg.name) } : {})}
+              />
               {cabe && (
                 <SvgText
                   x={labelX}
