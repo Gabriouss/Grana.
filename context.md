@@ -93,6 +93,35 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-08 - M1 - Saída com data futura não pesa de novo no saldo do dia dela (Livre para gastar)
+
+Fontes: `recibo-livre-data-futura.md` (Back-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`, sobre a ordem `ordem-livre-data-futura.md`. Decisão do Gabriel em 08/12: "Não, já foi descontada." Recibo do Documentador: `recibo-documentador-livre-data-futura.md`, na mesma pasta.
+
+**Resultado:** 1 commit em cada branch: `2c68723d` na `play-store` e `b39110da` na `main` (cherry-pick -x, sem conflito e sem adaptação). Commit de 08/12, 22h58 (-0300). Sem push, build ou escrita no Supabase. **Ficou de fora, por decisão do Gabriel:** publicar o Granabô (`assistente-financeiro`) e aplicar a migration do cofrinho, que vão junto com o próximo app; o pedido ao Supabase segue como estava; o exemplo da página de vendas fica como está.
+
+1. **Pedido como chegou:** o Gerente repassou a pergunta do recibo anterior: uma saída com data futura, no dia dela, deve contar como saída daquele dia? O Gabriel respondeu que não, porque já foi descontada.
+2. **Sintoma e causa:** um aluguel de R$ 1.000 com data 20, lançado no dia 5, deixava o saldo de hoje do dia 20 em −R$ 756,50, sem nenhum gasto novo. `calcularLivre` somava em "saídas de hoje" toda saída com `occurred_on` igual a hoje, sem olhar quando ela foi lançada. O aluguel aumentava a cota do dia 20 e logo depois saía do saldo de hoje, como se fosse um gasto novo.
+3. **Como ficou:** uma saída com data de hoje só entra em "saídas de hoje" se o dia do seu `created_at`, em horário de São Paulo, for hoje. Exemplo com salário de R$ 3.000 e mercado de R$ 78: aluguel lançado no dia 5 deixa a cota do dia 20 em R$ 160,17 e o saldo de hoje em R$ 160,17; com um café de R$ 30 no dia 20, o saldo cai para R$ 130,17; lançado no próprio dia 20, a cota vai a R$ 243,50 e o saldo a −R$ 756,50.
+4. **Arquivos:**
+   - `supabase/functions/_shared/livre-para-gastar.ts`: tipo `Tx` com `created_at`; função nova `diaDeCriacaoEmSaoPaulo` (UTC−3 fixo, lida à mão, devolve `null` quando não consegue); filtro `criadaHoje` em `calcularLivre`.
+   - `supabase/functions/assistente-financeiro/index.ts`, consulta do Livre (por volta da linha 1714): passa a trazer `created_at`. Sem isso, o Granabô cairia na regra de reserva e contaria o aluguel de novo. Esse trecho só vai ao ar com a publicação, pendente.
+   - Início, widget e Granabô usam o mesmo núcleo; nenhum deles mudou.
+   - Teste: `__tests__/livre-saldo-do-dia.cjs` (2.447 checagens, 15 cenários): o cenário 10 foi revisto; os cenários 12 a 15 cobrem o caso do aluguel com a virada da meia-noite em São Paulo, a conta paga no vencimento, `created_at` ilegível e a consulta do Granabô.
+- Build: a de 07/12 (play-store `6a369675`, versão 1.10.12, versionCode 35) é ancestral deste commit. O celular só recebe a correção com build nova, e só com o ok do Gabriel, porque o app não tem atualização pelo ar.
+5. **Descartado e por quê:**
+   - `Intl` com `America/Sao_Paulo`: o Hermes do aparelho pode não ter os dados de fuso, e app e servidor dariam dias diferentes. O UTC−3 fixo dá o mesmo resultado nos dois, e o Brasil não tem horário de verão desde 2019.
+   - `Date.parse` do `created_at`: o PostgREST manda microssegundos, que nem todo motor lê. A leitura à mão funciona em todos.
+   - Guardar a base do começo do dia: a regra segue "nada guardado".
+   - Mandar o `created_at` do aparelho na fila offline: muda o caminho de gravação, que não estava na ordem. Fica como sugestão.
+6. **O que deu errado no caminho:** o primeiro script de edição não achou o texto, porque os arquivos usam CRLF; refeito com edição direta, sem mudar o fim de linha. O `corpus-widgets-home` falhou com `node`, porque é `.ts` e roda com `tsx`; com `tsx` passou 99/99.
+7. **Sem verificação:**
+   - Nada visto no celular: não houve build. Falta conferir o saldo de hoje no dia de um lançamento futuro e o widget no dia seguinte.
+   - Fila offline: um lançamento feito offline na véspera, com data de hoje, que só sincroniza hoje, conta como gasto de hoje depois da sincronização. Correção possível: mandar o `criadoEm` no envio da fila, se o Gabriel quiser.
+   - Que o app recebe o `created_at` foi conferido só lendo o código (`select('*')`); o teste usa lançamentos montados à mão.
+   - Suíte da `play-store`: 234 linhas e 7 falhas, as mesmas de antes (`test:admin`, `paridade-entrada-cartao-granabo-voz`, `voz-desfecho-paridade`, `graficos-periodos-P2`, `pergunta-sobra-do-mes`, `lancamentos-resumo-rotulo-uma-linha`, `graficos-estilo-linha`). Suíte da `main`: 177 linhas e 1 falha, `test:admin`, sem Playwright nesta máquina.
+   - Kotlin do widget não compilado nesta máquina.
+   - **Pendências:** texto da Regra 20 sem aval do Gabriel, e agora precisa incluir a regra da data futura; publicação do Granabô e migration do cofrinho, junto com o próximo app.
+
 # 2026-12-08 - M1 - Livre para gastar com cota do dia fixa e saldo de hoje negativo (Início, widget e Granabô)
 
 Fontes: `recibo-livre-para-gastar.md` e `pedido-supabase-livre-cofrinho-do-dia.md` (Back-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Pedido do Gabriel em 08/12, citado no recibo. Recibo do Documentador: `recibo-documentador-backend-conta-paga-livre.md`, na mesma pasta.
