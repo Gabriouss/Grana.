@@ -11,12 +11,28 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
+/** Cota e saldo de um dia, calculados pelo app com o núcleo da regra 20
+    (`porDia` em lib/widgets-home-snapshot.ts). O widget só lê a linha do dia. */
+data class LivreDoDia(
+  val dia: String,
+  val livrePorDia: Double,
+  val saldoHoje: Double,
+  val diasRestantes: Int,
+)
+
 data class LivreWidget(
+  /** Cota do dia em que o app fez a conta. */
   val livrePorDia: Double,
   val livreTotal: Double,
   val diasRestantes: Int,
   val semSaldo: Boolean,
-)
+  /** De hoje até o fim do mês. Vazia em snapshot gravado por build anterior. */
+  val porDia: List<LivreDoDia> = emptyList(),
+) {
+  /** Linha de `hojeISO`. null com `porDia` cheia: dia fora da conta (mês novo),
+      só o app sabe o número. */
+  fun doDia(hojeISO: String): LivreDoDia? = porDia.firstOrNull { it.dia == hojeISO }
+}
 
 data class CompromissoWidget(
   val id: String,
@@ -246,6 +262,17 @@ object WidgetSnapshotStore {
           livreTotal = numero(livre, "livreTotal"),
           diasRestantes = livre.optInt("diasRestantes", 1).coerceAtLeast(1),
           semSaldo = livre.optBoolean("semSaldo"),
+          porDia = livre.optJSONArray("porDia")?.let { arr ->
+            (0 until arr.length()).map { i ->
+              val d = arr.getJSONObject(i)
+              LivreDoDia(
+                dia = d.getString("dia"),
+                livrePorDia = numero(d, "livrePorDia"),
+                saldoHoje = numero(d, "saldoHoje"),
+                diasRestantes = d.optInt("diasRestantes", 1).coerceAtLeast(1),
+              )
+            }
+          } ?: emptyList(),
         ),
         nextCommitment = compromisso,
         commitments = lista,

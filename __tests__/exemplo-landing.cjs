@@ -89,7 +89,12 @@ const { EXEMPLO_LIVRE, EXEMPLO_CONVERSA, emReais } = exemplo;
   conferir('creditoNaoPago' in r || 'creditoNaoPago' in EXEMPLO_LIVRE, false, 'credito aberto fora do Livre');
   conferir(r.diasRestantes, EXEMPLO_LIVRE.diasRestantes, 'dias restantes');
   conferir(centavos(r.livreTotal), centavos(EXEMPLO_LIVRE.livreNoTotal), 'livre no total');
-  conferir(centavos(r.livrePorDia), centavos(EXEMPLO_LIVRE.porDia), 'livre por dia, arredondado como o app');
+  /* 08/12/2026 (Gabriel): o `livrePorDia` do app virou a COTA DO DIA, que
+     ignora as saídas de hoje, e a Início passou a mostrar o saldo de hoje. A
+     landing continua dizendo "livre no total ÷ dias restantes", conta que o
+     leitor consegue fechar na tela; trocar o texto dela é decisão pendente
+     (recibo-livre-para-gastar.md). Aqui fica a conta que a landing afirma. */
+  conferir(Math.round(centavos(r.livreTotal) / r.diasRestantes), centavos(EXEMPLO_LIVRE.porDia), 'livre por dia da landing = livre no total ÷ dias, arredondado');
 }
 
 // ---- Gasto em Alimentação no mês ----

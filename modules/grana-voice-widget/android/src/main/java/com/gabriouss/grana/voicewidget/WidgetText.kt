@@ -15,6 +15,25 @@ object WidgetText {
 
   fun valor(valor: Double, privado: Boolean): String = if (privado) "••••" else dinheiro(valor)
 
+  /** Saldo que pode ser negativo, como `formatBRLSaldo` (lib/format.ts): sinal
+      de menos tipográfico antes do "R$" ("− R$ 28,25"), nunca "-R$". */
+  fun saldo(valor: Double, privado: Boolean): String = when {
+    privado -> "••••"
+    valor < -0.004 -> "− ${dinheiro(-valor)}"
+    else -> dinheiro(maxOf(0.0, valor))
+  }
+
+  /** Linha principal do Livre: mesmo texto do card da Início
+      (components/SafeToSpendCard.tsx), "livre hoje" ou "acima da cota de hoje". */
+  fun saldoDoDia(valor: Double, privado: Boolean): String =
+    if (valor < -0.004) "${saldo(valor, privado)} acima da cota de hoje" else "${saldo(valor, privado)} livre hoje"
+
+  /** "AAAA-MM-DD" do dia local do aparelho, a mesma chave de `porDia`. */
+  fun hojeISO(agora: Calendar = Calendar.getInstance()): String = String.format(
+    Locale.US, "%04d-%02d-%02d",
+    agora.get(Calendar.YEAR), agora.get(Calendar.MONTH) + 1, agora.get(Calendar.DAY_OF_MONTH),
+  )
+
   /** Mesmo texto de `rotuloDiasRestantes` (lib/safe-to-spend.ts), que a Início
       e o Granabô usam: "1 dia restante" no último dia do mês. */
   fun diasRestantes(dias: Int): String = if (dias == 1) "1 dia restante" else "$dias dias restantes"

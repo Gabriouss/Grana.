@@ -92,6 +92,7 @@ node __tests__/regra-20-saldo-do-mes.cjs
 node __tests__/livre-regra-20-outubro.cjs
 node __tests__/livre-sem-promessa.cjs
 node __tests__/dias-restantes-singular.cjs
+node __tests__/livre-saldo-do-dia.cjs
 node __tests__/lembrete-paridade-servidor.cjs
 node __tests__/offline-rapido.cjs
 node __tests__/fetch-com-prazo.cjs

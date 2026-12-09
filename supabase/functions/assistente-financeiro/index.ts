@@ -1739,7 +1739,12 @@ async function executarFerramenta(
       const rotuloMes = `${dataBR(inicioMes)} a ${dataBR(fimMes)}`;
       return (
         `Livre para gastar no mês vigente (${rotuloMes}): R$ ${formatarBRL(r.livreTotal)}\n` +
-        `Isso dá R$ ${formatarBRL(r.livrePorDia)} por dia (${rotuloDiasRestantes(r.diasRestantes)}).\n` +
+        /* Cota do dia e saldo de hoje (Gabriel, 08/12/2026): a cota fica fixa
+           no dia e o saldo de hoje pode ficar negativo, como na Início. */
+        `Cota de hoje: R$ ${formatarBRL(r.livrePorDia)} por dia (${rotuloDiasRestantes(r.diasRestantes)}).\n` +
+        (r.saldoHoje < 0
+          ? `Hoje você já passou R$ ${formatarBRL(-r.saldoHoje)} da cota de hoje; o excesso se divide pelos próximos dias.\n`
+          : `Ainda livre hoje: R$ ${formatarBRL(r.saldoHoje)}.\n`) +
         (r.sobraConfirmada > 0 ? `Sobra do mês passado que você confirmou: R$ ${formatarBRL(r.sobraConfirmada)} (já está no saldo do mês). ` : '') +
         `Detalhes: saldo do mês R$ ${formatarBRL(r.saldoAtual)} (sobra confirmada mais entradas menos saídas de caixa deste mês até hoje), ` +
         `entradas previstas ainda neste mês R$ ${formatarBRL(r.entradasPrevistas)} (já contam no Livre), ` +
