@@ -93,6 +93,133 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-08 - M1 - Livre para gastar com cota do dia fixa e saldo de hoje negativo (Início, widget e Granabô)
+
+Fontes: `recibo-livre-para-gastar.md` e `pedido-supabase-livre-cofrinho-do-dia.md` (Back-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Pedido do Gabriel em 08/12, citado no recibo. Recibo do Documentador: `recibo-documentador-backend-conta-paga-livre.md`, na mesma pasta.
+
+**Resultado:** 2 commits na `play-store` (`66668caa` núcleo, `b04cd036` layout) e 2 na `main` (`a93f0e4f` e `d5722c01`, cherry-picks; o layout na main foi adaptado à mão). Sem push, build ou escrita no Supabase. **Nada aplicado no servidor:** a Edge Function `assistente-financeiro` (Granabô) não foi publicada e a migration do cofrinho (`deposit_to_goal`) está só como pedido. **Regra 20 não alterada:** o texto proposto está no recibo e espera o aval do Gabriel.
+
+1. **Pedido como chegou:** o Gabriel gastou R$ 50 de um "livre por dia" de R$ 21,75 e o número caiu só para cerca de R$ 19,67, sem ficar negativo. Quer o saldo do dia negativo e a cota dos dias seguintes menor.
+2. **Causa:** a conta era `livreTotal ÷ diasRestantes` (linha 98 de `supabase/functions/_shared/livre-para-gastar.ts`, antes da mudança). Como o `livreTotal` já descontava o gasto de hoje, R$ 50 tiravam só R$ 2,08 do valor do dia. O `max(0)` impedia o negativo.
+3. **Como ficou:**
+   - **Cota do dia** = base do mês sem as saídas datadas de hoje, dividida pelos dias restantes contando hoje. Fica fixa durante o dia.
+   - **Saldo de hoje** = cota − saídas de hoje. Não tem piso. O `max(0)` vale só para a base do mês.
+   - Exemplo: 522 ÷ 24 = R$ 21,75. Gasto de R$ 50 deixa o saldo em −R$ 28,25. No dia seguinte, a cota é 472 ÷ 23 = R$ 20,52.
+4. **Arquivos:**
+   - Núcleo: `_shared/livre-para-gastar.ts`, `lib/safe-to-spend.ts` e `lib/widgets-home-snapshot.ts` (o snapshot do widget leva `dia`, `saldoHoje` e `porDia`).
+   - Widget Android: `WidgetSnapshotStore.kt`, `WidgetText.kt` e `LivreParaGastarWidgetProvider.kt`. Lê a linha do dia e não refaz conta.
+   - Início: `components/SafeToSpendCard.tsx` (número grande = saldo de hoje; "Cota de hoje" na primeira linha).
+   - Granabô: `supabase/functions/assistente-financeiro/index.ts` (por volta da linha 1742), ainda não publicado.
+   - Testes novos: `__tests__/livre-saldo-do-dia.cjs` (1.572 checagens) e `__tests__/livre-saldo-do-dia-card.cjs` (18).
+5. **Descartado e por quê:**
+   - Guardar a cota no começo do dia: a ordem pede nada guardado; a correção precisa vir sozinha ao editar ou apagar lançamento.
+   - Refazer a conta em Kotlin no widget: duas fórmulas para a mesma regra, contra a regra 20.
+   - Piso de zero no saldo de hoje: é o defeito relatado.
+   - Mudar o texto da landing: fora do pedido. O exemplo da landing ainda divide o total pelos dias.
+   - Contar o aporte de hoje no cofrinho sem mudar o servidor: o banco só guarda o total do mês. Proposta na Parte B do pedido.
+6. **Decisões do Back-end que o Gabriel pode rever:**
+   - Entrada com data de hoje aumenta a cota de hoje.
+   - Saída com data futura desconta da base já e pesa no dia dela, quando o saldo fica negativo.
+   - Lançamento retroativo digitado hoje muda a cota de hoje, porque não há como saber quando foi digitado.
+   - Build antiga lê `livrePorDia`, que agora é a cota fixa.
+7. **Sem verificação:**
+   - Nada visto no celular nem na web rodando: não houve build.
+   - Kotlin do widget não compilado nesta máquina (sem `kotlinc`); conferido pelo texto e pelos testes.
+   - Parte B (SQL) conferida só pela leitura do código; não rodada.
+   - Suíte da `play-store`: tsc sem erro; 7 falhas antigas, já existentes antes desta mudança (`test:admin`, `paridade-entrada-cartao-granabo-voz`, `voz-desfecho-paridade`, `graficos-periodos-P2`, `pergunta-sobra-do-mes`, `lancamentos-resumo-rotulo-uma-linha`, `graficos-estilo-linha`).
+   - Suíte da `main`: rodada completa com 177 linhas e 1 falha, `test:admin`, sem Playwright nesta máquina.
+   - **Pendências:** aval do Gabriel para a Regra 20; publicação do Granabô e migration do cofrinho, se o Gabriel aprovar (pedido ao Supabase).
+
+# 2026-12-08 - M1 - Aviso de conta já paga (corrida na tela Contas e cancelamento em um caminho só)
+
+Fonte: `recibo-notificacao-conta-paga.md` (Back-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Recibo do Documentador: `recibo-documentador-backend-conta-paga-livre.md`, na mesma pasta.
+
+**Resultado:** 1 commit em cada branch: `91dc67e6` na `play-store` e `e4c0515d` na `main` (cherry-pick com conflito resolvido à mão em `lib/notifications.ts` e `app/_layout.tsx`). Sem push, build ou escrita no Supabase. Nenhum pedido ao servidor: o servidor não envia esse aviso.
+
+1. **Pedido como chegou:** o Gabriel marcou contas como pagas no app e continuou recebendo "vence hoje" e "atrasada". Os prints ainda não chegaram.
+2. **Causas:**
+   - **Corrida na tela Contas:** cada toque em pagar chama `load()`, que reagenda todas as contas. Um agendamento antigo podia terminar depois do cancelamento e deixar o lembrete vivo.
+   - **Cancelamento em um caminho só:** só a tela Contas cancelava. Pagar ou apagar por outro caminho não cancelava nada no celular.
+3. **Correção:**
+   - Fila por conta em `lib/notifications.ts` (`naFilaDaConta`): a ordem mais nova roda depois da anterior, e a anterior desiste.
+   - `payBill` e `deleteBill` em `lib/data.ts` cancelam os lembretes da conta, venha de onde vier.
+   - O app reconcilia a agenda ao abrir e ao voltar ao primeiro plano (`reconciliarLembretesDeContas`). Com a lista vinda do cache, não cancela conta desconhecida nem reagenda.
+   - Teste novo `__tests__/lembrete-conta-paga.cjs`: 7 casos, vermelho antes da correção e verde depois.
+4. **Descartado e por quê:**
+   - Push do servidor: não existe envio de push de conta, e o FCM não está configurado.
+   - Voz ou widget pagando: nenhum dos dois tem ação de pagar conta.
+   - Conta recorrente reagendando o mês pago: o mês novo nasce com outro id.
+   - Duplicata: o id é fixo por conta e por tipo.
+   - Sincronização atrasada: os pagamentos estavam no servidor desde 04/12. O problema era a agenda local.
+5. **Build antiga:** na build atual do celular (`6a369675`), os avisos velhos seguem até o Gabriel abrir a tela Contas. A build nova acerta sozinha ao abrir o app.
+6. **Sem verificação:**
+   - Não testado no celular: não houve build.
+   - Falta confirmar, na build nova, que pagar conta vencida não deixa aviso agendado e que os avisos presos somem ao abrir o app.
+   - O código nativo Android que mostra a notificação não foi lido; assumiu-se que o `expo-notifications` respeita o cancelamento.
+   - Suíte: `play-store` com tsc sem erro e as 7 falhas antigas listadas acima; `main` com tsc e o teste 7/7, e a rodada completa com 1 falha (`test:admin`).
+   - **Pendência:** prints do Gabriel, para confirmar que eram essas contas.
+
+
+Fontes: `ordem-pizza-categorias-inicio.md` (Gerente de Operações) e `recibo-pizza-categorias-inicio.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Recibo do Documentador: `recibo-documentador-comprometimento-pizza.md`, na mesma pasta.
+
+**Resultado:** 2 commits locais na `play-store`, `e8246b78` e `04e1a39c`. Sem push, build, Supabase ou gasto. Prévia em `127.0.0.1:8081` respondendo 200 no registro. Commit `91dc67e6` (lembretes, Back-end) está entre os dois na história e fica fora deste registro até o recibo do Back-end.
+
+1. **Pedido como chegou:** o Gabriel, no celular depois da última build (08/12), pediu que a pizza de Gastos por categoria da Início mostrasse todas as categorias, com rosca maior, blocos menores e a mesma regra da aba Gráficos. Itens: causa com arquivo e linha; toda categoria com gasto vira fatia e item de legenda; legenda sem cortar nome nem valor; celular e web; soma igual ao total.
+2. **Sintoma e causa:**
+   - A Início mostrava no máximo seis fatias. `prepararFatias` em `lib/chart-colors.ts` dobrava a cauda em "Outros" a partir da sexta categoria (`MAX_FATIAS = 6`), e a chamada em `app/(app)/index.tsx` não passava `max`.
+   - A aba Gráficos tinha o mesmo teto (`app/(app)/graficos.tsx`), então também escondia categorias. Passou a seguir a mesma regra.
+3. **Commits e arquivos:**
+   - `e8246b78`: constante `TODAS_AS_FATIAS` (sem teto) em `lib/chart-colors.ts`, usada na Início e em Gráficos; teste novo `__tests__/pizza-todas-categorias.cjs`.
+   - `04e1a39c`: no celular, rosca de 70% da largura (máximo 300) e legenda em lista densa (nome, percentual, valor) no lugar das pílulas; na web larga, rosca de 160 px, e de 176 px a partir de 1366 px. Só `app/(app)/index.tsx`.
+4. **Medidas (Chromium, prévia, modo teste, 7 categorias):**
+   - Fatias: de 5 para 7. Assinaturas (3%) e Saúde (2%) estavam dentro de "Outros".
+   - Rosca: 390 px com 273 px (antes 216); 1280 px com 160 (antes 152); 1440 px com 176 (antes 152).
+   - Nenhum nome ou valor cortado. Soma da legenda igual ao total, R$ 2.577,50. Aba Gráficos no celular com 7 linhas.
+   - `console.error` e `#418`: 0 em todos os casos.
+5. **Descartado e por quê:**
+   - Mudar só a Início: a aba Gráficos seguiria escondendo categorias.
+   - Trocar o padrão de `prepararFatias`: mexeria em quem chama sem pedir. A constante explícita deixa a escolha visível em cada tela.
+   - Valor em reais na legenda da web larga: não cabe em um card de 331 px sem cortar o nome.
+   - Rosca fixa de 168 px na web: cortava "Alimentação" em 4 px a 1280.
+   - Pílulas menores no celular: com sete ou mais categorias quebram em linhas desencontradas.
+6. **O que deu errado no caminho:** a primeira medida com rosca de 168 cortou "Alimentação" em 1280. Passei a 160 e 176 e medi de novo. O primeiro teste esperava que o teto antigo devolvesse exatamente seis fatias; com "Outros" real entre as cinco maiores ele devolve cinco, então passou a conferir "no máximo seis e menos que o total".
+7. **Sem verificação:**
+   - Não testado em aparelho nem no emulador (`scripts/emulador.cjs`). O celular foi conferido só na prévia web a 390x844; o Android pode medir a fonte um pouco diferente.
+   - Faixa de 1366 a 1439 px não medida em separado (1440 usa o mesmo tamanho).
+   - Categorias personalizadas com nome longo ainda cortam com reticências na web larga; o modo teste só tem as sete padrão.
+   - Em 390 px, o botão "+" flutuante cobre o último valor quando o card passa da altura da tela (conferido por medida, não por captura).
+   - Prévia exportada com mudanças sem commit de outros agentes; elas não entraram nos commits.
+   - Suítes relatadas com saída 0: `tsc`, corpus, `reguas-e-grade-web`, `test:parser`, `test:voz`, `test:motion`, `test:blur`, testes da Início e os dois testes novos. `test:ci` completo não rodado.
+   - **Pendência:** aprovação visual do Gabriel.
+
+# 2026-12-08 - M1 - Comprometimento futuro em lista por mês (Início, web e celular)
+
+Fonte: `recibo-comprometimento-futuro.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`, sobre a ordem `ordem-comprometimento-futuro.md` (Gerente de Operações). Recibo do Documentador: `recibo-documentador-comprometimento-pizza.md`, em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`.
+
+**Resultado:** 1 commit local na `play-store`, `b8a5d6b9`, sobre `9d338ea1`. Só `components/FutureTimelineChart.tsx` e o teste novo `__tests__/comprometimento-futuro-lista.cjs`. Sem push, build, Supabase, gasto ou mudança na voz. Data do commit: 08/12, 18h55 (-0300).
+
+1. **Pedido como chegou:** o Gabriel disse que o gráfico de comprometimento futuro estava confuso e que sempre o incomodou. Escolha dele: lista por mês, na web e no celular.
+2. **Sintoma e causa:** o gráfico de colunas empilhadas não mostrava valor. O número de cada mês existia só como altura, e as duas cores empilhadas confundiam. Causa: escolha de visualização, não erro de dado. `MesProjetado` de `lib/projections.ts` e o cálculo ficaram iguais.
+3. **Commit e arquivos:** `components/FutureTimelineChart.tsx` reescrito como lista de seis linhas (mês atual + 5): mês, barra fina proporcional ao maior mês dividida em recorrentes e parcelas, valor à direita, legenda uma vez, total dos seis meses no rodapé. Mês atual por tom de texto; mês zerado com "R$ 0" e barra vazia. Teste novo `__tests__/comprometimento-futuro-lista.cjs` (13/13). Uso inalterado em `app/(app)/index.tsx`.
+4. **Medidas (Chromium, prévia, modo teste):**
+   - 1440 px: card 381 x 218, vizinho 775 x 218, diferença de base 0 px.
+   - 1280 px: card 331 x 218, vizinho 673 x 218, diferença de base 0 px.
+   - 390 px (DPR 2): card 358 x 284, uma coluna; folga de 1 px até a base.
+   - Legenda sem encavalar em nenhuma largura; `console.error` e `#418`: 0.
+   - Soma dos meses 8.213,30, igual ao total do rodapé.
+5. **Descartado e por quê:**
+   - Manter colunas e só escrever o valor em cima: o Gabriel escolheu lista.
+   - Barra com duas trilhas separadas por tipo: dobra a altura do bloco e quebra a faixa 5 da web.
+   - Caixa de fundo no mês atual: a ordem pede só o tom do texto.
+   - Legenda acima da lista: empurra as linhas.
+6. **O que deu errado no caminho:** no celular, a legenda encavalava no total ("Parcelas6 meses"). Corrigido com `flexWrap` e o total com `marginLeft: 'auto'`; na web continua em uma linha. A ordem ficou parada pela pausa geral do Gabriel e foi retomada depois de revisar componente e teste.
+7. **Sem verificação:**
+   - Não testado em aparelho nem no emulador (`scripts/emulador.cjs`). O celular foi conferido só na prévia web a 390x844.
+   - Mês zerado não aparece nos dados do modo teste; foi conferido só no teste de unidade.
+   - O export pode ter incluído mudanças de outro agente; não conferido se tocam a Início.
+   - **Pendência:** aprovação visual do Gabriel.
+
+
 # 2026-12-07 - M1 - Adendo 22h50 da densidade dos blocos da web desktop (itens 16 a 18)
 
 Fontes: `ordem-densidade-blocos.md` e seção "Adendo 22h50" de `recibo-densidade-blocos.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-07-web-desktop-visual\`. Recibo do Documentador: `recibo-documentador-adendo-22h50.md`, na mesma pasta.
