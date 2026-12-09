@@ -1710,7 +1710,7 @@ async function executarFerramenta(
       const [txResult, goalsResult, cardsResult, paymentsResult] = await Promise.all([
         lerFonteLivre<Parameters<typeof calcularLivreParaGastar>[0][number]>((de, ate) => supabase
           .from('transactions')
-          .select('id, type, amount, occurred_on, payment_method, card_id, parent_id, installment_current, installment_total')
+          .select('id, type, amount, occurred_on, payment_method, card_id, parent_id, installment_current, installment_total, created_at')
           .eq('user_id', userId)
           .lte('occurred_on', fimMes).order('id').range(de, ate)),
         lerFonteLivre<Parameters<typeof calcularLivreParaGastar>[1][number]>((de, ate) => supabase.from('goals').select('current_amount, month_reserves').eq('user_id', userId).order('id').range(de, ate)),

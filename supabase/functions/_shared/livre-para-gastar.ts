@@ -2,6 +2,9 @@ type Tx = {
   id?: string; type: string; amount: number | string; occurred_on: string;
   card_id?: string | null; payment_method?: string | null;
   parent_id?: string | null; installment_current?: number; installment_total?: number;
+  /** Momento em que o lançamento foi criado (coluna `created_at`, default
+   *  now() no banco). Decide se uma saída de hoje já estava na base do dia. */
+  created_at?: string | null;
 };
 type Meta = { current_amount: number | string; month_reserves?: Record<string, number | string> };
 export type ContextoLivre = {
@@ -51,6 +54,28 @@ export function entraNoLivreDoMes(
   return typeof t.occurred_on === 'string' && t.occurred_on.slice(0, 7) === hojeISO.slice(0, 7);
 }
 
+/**
+ * Dia (AAAA-MM-DD) do momento `created_at` no horário de São Paulo, ou null
+ * quando falta ou não dá para ler. Fuso fixo UTC−3: o Brasil não tem horário
+ * de verão desde 2019, e assim a conta não depende do Intl do aparelho
+ * (Hermes) nem do fuso do servidor. Lê à mão o formato do Postgres
+ * ("2026-12-05T13:00:00.123456+00:00", também com espaço no lugar do T).
+ */
+export function diaDeCriacaoEmSaoPaulo(createdAt: string | null | undefined): string | null {
+  if (typeof createdAt !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i.exec(createdAt.trim());
+  if (!m) return null;
+  let ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] ?? 0));
+  const fuso = m[7];
+  if (fuso && fuso.toUpperCase() !== 'Z') {
+    const sinal = fuso[0] === '-' ? -1 : 1;
+    const resto = fuso.slice(1).replace(':', '');
+    ms -= sinal * (Number(resto.slice(0, 2)) * 60 + Number(resto.slice(2, 4) || 0)) * 60000;
+  }
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms - 3 * 3600000).toISOString().slice(0, 10);
+}
+
 /** Regra 20, núcleo executável único: Início, widget e Granabô.
  *
  * Alteração expressa do autor em 07/11/2026, que substitui a de 17/10 no que
@@ -86,6 +111,14 @@ export function entraNoLivreDoMes(
  * Aporte de hoje no cofrinho: `month_reserves[AAAA-MM-DD]`, quando existir
  * (pedido-supabase-livre-cofrinho-do-dia.md). Sem a chave do dia, o aporte de
  * hoje fica na base, como antes, e se espalha pelos dias restantes.
+ *
+ * Saída com data futura lançada antes do dia dela (decisão do Gabriel,
+ * 08/12/2026, ordem-livre-data-futura.md: "Não, já foi descontada."): ela
+ * desconta do Livre desde o lançamento, então no começo do dia dela já está
+ * na base. No dia dela NÃO entra em "saídas de hoje", senão sairia duas vezes
+ * do saldo de hoje. Só entra a saída de hoje CRIADA hoje (dia de `created_at`
+ * em São Paulo ≥ hoje). Sem `created_at` legível (item otimista ou pendente
+ * sem horário), conta como criada hoje: é o caso de algo acabado de lançar.
  */
 export function calcularLivre(
   transacoes: Tx[], metas: Meta[], hojeISO: string, contexto: ContextoLivre = {},
@@ -103,10 +136,15 @@ export function calcularLivre(
   const caixaDoLivre = sobra + saldo + entradasPrevistas;
   const diasRestantes = Math.max(1, new Date(Date.UTC(ano, mesNumero, 0)).getUTCDate() - dia + 1);
   const livreTotal = Math.max(0, caixaDoLivre - reservado) / 100;
-  /* Saídas de hoje: as de caixa datadas de hoje (pagamento de fatura incluso,
-     compra no crédito fora) mais o aporte líquido de hoje no cofrinho. */
+  /* Saídas de hoje: as de caixa datadas de hoje e criadas hoje (pagamento de
+     fatura incluso, compra no crédito fora) mais o aporte líquido de hoje no
+     cofrinho. Saída de hoje lançada em dia anterior já está na base. */
+  const criadaHoje = (t: Tx) => {
+    const diaCriacao = diaDeCriacaoEmSaoPaulo(t.created_at);
+    return diaCriacao === null || diaCriacao >= hojeISO;
+  };
   const saidasDeCaixaHoje = transacoes
-    .filter(t => t.type !== 'in' && t.occurred_on === hojeISO && entraNoLivreDoMes(t, hojeISO))
+    .filter(t => t.type !== 'in' && t.occurred_on === hojeISO && entraNoLivreDoMes(t, hojeISO) && criadaHoje(t))
     .reduce((s, t) => s + centavos(t.amount), 0);
   const aporteHoje = metas.reduce((s, g) => s + (centavos(g.month_reserves?.[hojeISO] ?? 0) || 0), 0);
   const saidasHoje = saidasDeCaixaHoje + aporteHoje;

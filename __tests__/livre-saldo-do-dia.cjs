@@ -7,6 +7,9 @@
 // hoje ÷ dias restantes incluindo hoje); saldo de hoje = cota − saídas de hoje,
 // sem piso; amanhã a base já vem sem o excesso. Executa os módulos reais (app,
 // Granabô e snapshot do widget) e confere o fonte Kotlin do widget.
+// Decisão do Gabriel, 08/12/2026 (ordem-livre-data-futura.md): saída com data
+// futura lançada antes do dia dela "já foi descontada": no dia dela não entra
+// em "saídas de hoje". Vale o `created_at` (dia em São Paulo).
 // RAIZ_DO_MODULO=<pasta> roda contra outra cópia (prova vermelha na base).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -153,14 +156,79 @@ const saldo = (r) => centavos(r.saldoHoje);
   igual(saldo(r), -1000, '9: saldo de hoje sem piso');
   igual(r.semSaldo, true, '9: o mês continua sem saldo');
 }
-// 10. Saída com data futura no mês: desconta desde já (regra 20) e, no dia
-//     dela, vira saída daquele dia.
+// 10. Saída com data futura no mês, lançada hoje: desconta desde já (regra
+//     20) e, no dia dela, já está na base: não vira saída daquele dia.
 {
-  const futura = [...BASE, tx('dentista', 'out', 24, '2026-12-15')];
+  const futura = [...BASE, tx('dentista', 'out', 24, '2026-12-15', { created_at: '2026-12-08T14:00:00.123456+00:00' })];
   igual(cota(conta(futura)), Math.round(49800 / 24), '10: hoje a base já sem os 24');
   const noDia = conta(futura, [], '2026-12-15');
-  igual(cota(noDia), Math.round(52200 / 17), '10: no dia dela, a cota volta a contar com ela');
-  igual(saldo(noDia), Math.round(52200 / 17) - 2400, '10: e o saldo daquele dia a desconta');
+  igual(cota(noDia), Math.round(49800 / 17), '10: no dia dela, a base continua sem os 24');
+  igual(saldo(noDia), Math.round(49800 / 17), '10: e o saldo daquele dia não a desconta de novo');
+}
+
+// 12. Exemplo da ordem: aluguel de R$ 1.000 com data 20, lançado no dia 5.
+//     No dia 20 o saldo de hoje é só a cota menos o gasto novo do dia.
+const SALARIO = [tx('salario', 'in', 3000, '2026-12-01', { created_at: '2026-12-01T12:00:00Z' }), tx('mercado', 'out', 78, '2026-12-03', { created_at: '2026-12-03T20:00:00Z' })];
+{
+  const aluguel = tx('aluguel', 'out', 1000, '2026-12-20', { created_at: '2026-12-05T13:00:00.123456+00:00' });
+  const cafe = tx('cafe', 'out', 30, '2026-12-20', { created_at: '2026-12-20T11:00:00.000Z' });
+  const no5 = conta([...SALARIO, aluguel], [], '2026-12-05');
+  igual(cota(no5), Math.round(192200 / 27), '12: no dia 5 a base já sem o aluguel (regra 20)');
+  igual(saldo(no5), cota(no5), '12: no dia 5 o aluguel não é saída de hoje (data 20)');
+  const no20 = conta([...SALARIO, aluguel], [], '2026-12-20');
+  igual(no20.diasRestantes, 12, '12: 12 dias de 20 a 31/12');
+  igual(cota(no20), Math.round(192200 / 12), '12: dia 20, cota sobre a base que já não tinha o aluguel');
+  igual(saldo(no20), cota(no20), '12: dia 20 sem gasto novo, saldo = cota (aluguel não sai de novo)');
+  igual(centavos(no20.saidasHoje), 0, '12: aluguel lançado no dia 5 fora das saídas de hoje');
+  const comCafe = conta([...SALARIO, aluguel, cafe], [], '2026-12-20');
+  igual(cota(comCafe), Math.round(192200 / 12), '12: café do dia não muda a cota');
+  igual(saldo(comCafe), Math.round(192200 / 12 - 3000), '12: saldo = cota − só o gasto novo do dia');
+  igual(centavos(comCafe.saidasHoje), 3000, '12: só o café é saída de hoje');
+  /* O mesmo aluguel lançado no próprio dia 20: entra no saldo de hoje. */
+  const lancadoNoDia = { ...aluguel, created_at: '2026-12-20T12:00:00.000000+00:00' };
+  const mesmoDia = conta([...SALARIO, lancadoNoDia], [], '2026-12-20');
+  igual(cota(mesmoDia), Math.round(292200 / 12), '12: lançado no dia 20, a cota do dia 20 ainda o tinha na base');
+  igual(saldo(mesmoDia), Math.round(292200 / 12 - 100000), '12: lançado no dia 20, sai do saldo de hoje');
+  /* Virada em São Paulo, não em UTC: 23h30 do dia 19 (02h30 UTC do dia 20)
+     ainda é véspera; 00h00 do dia 20 (03h00 UTC) já é o dia. */
+  const vespera = conta([...SALARIO, { ...aluguel, created_at: '2026-12-20T02:30:00+00:00' }], [], '2026-12-20');
+  igual(saldo(vespera), Math.round(192200 / 12), '12: 23h30 de 19/12 em SP é véspera: já na base');
+  const meiaNoite = conta([...SALARIO, { ...aluguel, created_at: '2026-12-20T03:00:00Z' }], [], '2026-12-20');
+  igual(saldo(meiaNoite), Math.round(292200 / 12 - 100000), '12: 00h00 de 20/12 em SP já é o dia: entra');
+  const comFusoLocal = conta([...SALARIO, { ...aluguel, created_at: '2026-12-19T22:00:00-03:00' }], [], '2026-12-20');
+  igual(saldo(comFusoLocal), Math.round(192200 / 12), '12: horário com −03:00 lido no fuso certo');
+}
+// 13. Conta a pagar paga no dia do vencimento (pagar_conta grava a saída com
+//     a data do pagamento e created_at = agora): entra no saldo de hoje.
+{
+  const luz = tx('luz', 'out', 120, HOJE, { created_at: '2026-12-08T15:42:10.551203+00:00' });
+  const r = conta([...BASE, luz]);
+  igual(cota(r), 2175, '13: pagar no vencimento não muda a cota');
+  igual(saldo(r), 2175 - 12000, '13: conta paga hoje sai do saldo de hoje');
+  /* Paga com antecedência (dia 5, data do pagamento dia 5): não é de hoje. */
+  const antes = conta([...BASE, tx('luz', 'out', 120, '2026-12-05', { created_at: '2026-12-05T15:00:00Z' })]);
+  igual(saldo(antes), Math.round(40200 / 24), '13: paga no dia 5, hoje só pesa na base');
+}
+// 14. Sem created_at legível (item otimista ou pendente): conta como de hoje.
+{
+  for (const created_at of [undefined, null, '', 'ontem']) {
+    const r = conta([...BASE, tx('pao', 'out', 10, HOJE, { created_at })]);
+    igual(saldo(r), 1175, `14: created_at ${JSON.stringify(created_at)} conta como lançado hoje`);
+  }
+  const { diaDeCriacaoEmSaoPaulo: diaSP } = load('supabase/functions/_shared/livre-para-gastar.ts');
+  igual(diaSP('2026-12-05 01:00:00+00'), '2026-12-04', '14: formato texto do Postgres, offset curto');
+  igual(diaSP('2026-12-05T13:00:00.123456+00:00'), '2026-12-05', '14: formato JSON do PostgREST');
+  igual(diaSP('2026-12-05T13:00:00.000Z'), '2026-12-05', '14: toISOString do aparelho');
+  igual(diaSP('2026-12-05T23:30:00-03:00'), '2026-12-05', '14: horário de São Paulo com offset');
+  igual(diaSP('2026-01-01T02:59:59Z'), '2025-12-31', '14: virada de ano em SP');
+  igual(diaSP('lixo'), null, '14: texto ilegível vira null');
+}
+// 15. Granabô busca o created_at que a regra usa.
+{
+  const fonte = fs.readFileSync(path.join(root, 'supabase/functions/assistente-financeiro/index.ts'), 'utf8');
+  const sel = /\.from\('transactions'\)\s*\.select\('([^']*)'\)\s*\.eq\('user_id', userId\)\s*\.lte\('occurred_on', fimMes\)/.exec(fonte);
+  checagens++; assert.ok(sel, '15: consulta do Livre no Granabô encontrada');
+  checagens++; assert.match(sel[1], /\bcreated_at\b/, '15: Granabô traz created_at para o Livre');
 }
 
 // 11. Widget Kotlin: lê a linha do dia, não refaz conta, e usa o texto da Início.
@@ -180,4 +248,4 @@ const saldo = (r) => centavos(r.saldoHoje);
   checagens++; assert.match(texto, /valor < -0\.004 -> "− \$\{dinheiro\(-valor\)\}"/, 'sinal tipográfico antes do R$, como formatBRLSaldo');
 }
 
-console.log(`livre-saldo-do-dia: ${checagens} checagens OK (núcleo, Granabô e widget, 10 cenários)`);
+console.log(`livre-saldo-do-dia: ${checagens} checagens OK (núcleo, Granabô e widget, 15 cenários)`);
