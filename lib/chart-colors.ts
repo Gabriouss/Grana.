@@ -148,3 +148,16 @@ export function categoriaDaFatia(
 export function percentualDaFatia(valor: number, total: number): number {
   return total > 0 ? Math.round((valor / total) * 100) : 0;
 }
+
+/** Legenda compacta sem rótulos externos. Distribui os pontos que faltam
+ * pelos maiores restos, mantendo a ordem e os valores reais das fatias. */
+export function percentuaisDaLegenda(fatias: readonly PieSlice[], total: number): number[] {
+  if (total <= 0) return fatias.map(() => 0);
+  const exatos = fatias.map(fatia => (fatia.value / total) * 100);
+  const inteiros = exatos.map(Math.floor);
+  const faltam = 100 - inteiros.reduce((soma, n) => soma + n, 0);
+  const restos = exatos.map((n, i) => ({ i, resto: n - inteiros[i] }));
+  restos.sort((a, b) => b.resto - a.resto);
+  for (const { i } of restos.slice(0, faltam)) inteiros[i]++;
+  return inteiros;
+}
