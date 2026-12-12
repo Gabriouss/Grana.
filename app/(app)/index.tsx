@@ -61,7 +61,7 @@ import { hapticDelete } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
 import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara } from '@/lib/theme';
-import { percentualDaFatia, prepararFatias, TODAS_AS_FATIAS } from '@/lib/chart-colors';
+import { percentualDaFatia, percentuaisDaLegenda, prepararFatias, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { CATEGORIES } from '@/lib/types';
 import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
@@ -913,6 +913,7 @@ export default function InicioScreen() {
   /* O mesmo total que o `PieChart` usa por dentro (a soma das fatias que ele
      recebeu), para a legenda não calcular a porcentagem sobre outra base. */
   const totalPie = useMemo(() => pieData.reduce((soma, fatia) => soma + fatia.value, 0), [pieData]);
+  const percentuais = blocosEmCard ? [] : percentuaisDaLegenda(pieData, totalPie);
 
   /* Categoria em foco no card do celular: tocar na legenda ou na fatia mostra
      o valor dela em R$ no cabeçalho; tocar de novo, ou fora, volta ao total.
@@ -1658,14 +1659,14 @@ export default function InicioScreen() {
                 transform: [{ scale: pieAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
               }}
             >
-              <PieChart data={pieData} size={tamanhoRosca} rotulos={false} destaque={fatiaFocada?.name ?? null} onPressFatia={alternarFoco} />
+              <PieChart data={pieData} size={tamanhoRosca} rotulos={false} percentuais={percentuais} destaque={fatiaFocada?.name ?? null} onPressFatia={alternarFoco} />
             </Animated.View>
             <View style={styles.legendaDupla}>
               {colunasLegenda.map((coluna, i) => (
                 <View key={i} style={styles.legendaDuplaColuna}>
-                  {coluna.map((seg) => {
+                  {coluna.map((seg, j) => {
                     const ativa = fatiaFocada?.name === seg.name;
-                    const pct = percentualDaFatia(seg.value, totalPie);
+                    const pct = percentuais[i * metadeLegenda + j];
                     return (
                       <AppPressable
                         key={seg.name}

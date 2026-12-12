@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { root } = require('./_carregar-ts.cjs');
+const { root, carregar } = require('./_carregar-ts.cjs');
 
 let grupos = 0;
 const grupo = (nome, fn) => { fn(); grupos++; console.log('PizzaCompacta OK', nome); };
@@ -44,9 +44,9 @@ grupo('PieChart: destaque apaga as outras fatias e o toque devolve o nome', () =
 });
 
 grupo('celular: rosca sem rótulos com foco e legenda só com nome e %', () => {
-  assert.match(ramoCelular, /<PieChart data=\{pieData\} size=\{tamanhoRosca\} rotulos=\{false\} destaque=\{fatiaFocada\?\.name \?\? null\} onPressFatia=\{alternarFoco\} \/>/);
+  assert.match(ramoCelular, /rotulos=\{false\} percentuais=\{percentuais\} destaque=\{fatiaFocada\?\.name \?\? null\} onPressFatia=\{alternarFoco\}/);
   assert.match(ramoCelular, /onPress=\{\(\) => alternarFoco\(seg\.name\)\}/);
-  assert.match(ramoCelular, /percentualDaFatia\(seg\.value, totalPie\)/);
+  assert.match(ramoCelular, /i \* metadeLegenda \+ j/);
   assert.doesNotMatch(ramoCelular, /formatBRL|formatMoney/, 'valor em R$ só no cabeçalho');
   assert.match(ramoCelular, /numberOfLines=\{1\}/, 'nome longo encurta numa linha');
   assert.match(ramoCelular, /onResponderRelease=\{\(\) => setFatiaEmFoco\(null\)\}/, 'tocar fora solta o foco');
@@ -83,4 +83,18 @@ grupo('web larga intacta e estilos só Light/Regular', () => {
   assert.doesNotMatch(inicio, /styles\.pieLista|styles\.pieWrap/, 'lista antiga removida');
 });
 
-console.log(`PizzaCompacta ${grupos}/6 grupos`);
+grupo('percentuais inteiros somam 100 sem alterar os valores', () => {
+  const { percentuaisDaLegenda } = carregar('lib/chart-colors.ts', {
+    '@/lib/types': carregar('lib/types.ts'),
+    '@/lib/sobra-lancamento': carregar('lib/sobra-lancamento.ts'),
+  });
+  for (const valores of [[], [0], [8], [1, 1, 1], [4, 4, 7, 3, 5, 3, 1], Array(11).fill(0.01)]) {
+    const total = valores.reduce((a, b) => a + b, 0);
+    const fatias = valores.map(value => Object.freeze({ value }));
+    const pcts = percentuaisDaLegenda(fatias, total);
+    assert.equal(pcts.reduce((a, b) => a + b, 0), total ? 100 : 0);
+    pcts.forEach((pct, i) => assert.ok(Number.isInteger(pct) && (!total || Math.abs(pct - valores[i] * 100 / total) < 1)));
+  }
+});
+
+console.log(`PizzaCompacta ${grupos}/7 grupos`);

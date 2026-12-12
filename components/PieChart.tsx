@@ -102,6 +102,8 @@ type PieChartProps = {
   /** `false` tira os rótulos de % por fora do anel e fecha o viewBox no anel
       (quem chama já mostra a % numa legenda ao lado). */
   rotulos?: boolean;
+  /** Mesmos inteiros da legenda compacta para o leitor de tela. */
+  percentuais?: readonly number[];
   /** Nome da fatia em foco: as outras ficam apagadas. */
   destaque?: string | null;
   /** Toque numa fatia; recebe o nome dela. */
@@ -109,7 +111,7 @@ type PieChartProps = {
 };
 
 /** Donut "explodido" com rótulos de porcentagem sempre por fora do anel — mesma lógica do protótipo web. */
-function PieChart({ data, size = 216, rotulos = true, destaque = null, onPressFatia }: PieChartProps) {
+function PieChart({ data, size = 216, rotulos = true, percentuais, destaque = null, onPressFatia }: PieChartProps) {
   if (data.length === 0) return null;
 
   const cx = 50, cy = 50, innerR = 22, outerR = 40, labelR = outerR + 8;
@@ -187,7 +189,7 @@ function PieChart({ data, size = 216, rotulos = true, destaque = null, onPressFa
      extenso, e as fatias somem da árvore de acessibilidade pra não anunciar
      nós soltos e sem sentido no meio. */
   const resumoAcessivel = slices
-    .map(({ seg, pct }) => `${seg.name} ${Math.round(pct)}%`)
+    .map(({ seg, pct }, i) => `${seg.name} ${percentuais?.[i] ?? Math.round(pct)}%`)
     .join(', ');
 
   return (
