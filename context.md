@@ -93,6 +93,10 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-12 - M1 - Motion Supremo e Reels narrados no After Effects
+
+A pedido do autor, as cópias de motion-supremo em .agents e .claude apontam para `referencias/reels-grana-after-effects.md`. A instalação global desta máquina recebeu o mesmo guia. Ele registra os cinco Reels de referência, os formulários, a direção de voz e legendas, os zooms locais menores em todas as funcionalidades, as alternativas descartadas e a conferência do corte de 57 s. Os tempos e valores são exemplos desse filme. A aprovação do corte permanece com o autor. Sem mudança no aplicativo.
+
 # 2026-12-08 - M1 - Saída com data futura não pesa de novo no saldo do dia dela (Livre para gastar)
 
 Fontes: `recibo-livre-data-futura.md` (Back-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`, sobre a ordem `ordem-livre-data-futura.md`. Decisão do Gabriel em 08/12: "Não, já foi descontada." Recibo do Documentador: `recibo-documentador-livre-data-futura.md`, na mesma pasta.

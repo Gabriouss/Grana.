@@ -1,9 +1,13 @@
 ---
 name: motion-supremo
-description: "Motion supremo. Skill unificada de Motion Design, animação de UI, vídeo programático, 3D e interatividade do Grana., para Claude e Codex. Reúne as regras, medidas e receitas de vídeo e UI do Grana. (regras 9, 23, 24, 26 e 29, lib/motion.ts, ajustes.md, guia de estilo de vídeo, receitas Granabô v3 e R3 v4/v5, Editonny/HyperFrames) e as referências de Emil Kowalski, 12 Princípios da Disney, GSAP oficial, Framer Motion, Remotion, Three.js/R3F/shaders/WebGPU, Lottie/Skottie, Wiggle e Rive. Use sempre que o autor disser 'Motion supremo' ou 'meu editor de vídeo', ou pedir qualquer animação de UI, scroll, microinteração, transição, auditoria de motion, vídeo viral, Reels, cena em JavaScript/GSAP/HTML5, Remotion, Lottie, Rive, logo animado ou 3D/Three.js."
+description: "Motion supremo. Skill unificada de Motion Design, animação de UI, vídeo programático, 3D e interatividade do Grana., para Claude e Codex. Reúne as regras, medidas e receitas de vídeo e UI do Grana. (regras 9, 23, 24, 26 e 29, lib/motion.ts, ajustes.md, guia de estilo de vídeo, receitas Granabô v3 e R3 v4/v5, Editonny/HyperFrames) e as referências de Emil Kowalski, 12 Princípios da Disney, GSAP oficial, Framer Motion, Remotion, Three.js/R3F/shaders/WebGPU, Lottie/Skottie, Wiggle e Rive. Use sempre que o autor disser 'Motion supremo' ou 'meu editor de vídeo', ou pedir qualquer animação de UI, scroll, microinteração, transição, auditoria de motion, vídeo viral, Reels, edição no After Effects via MCP, zoom de funcionalidades, legendas sincronizadas, cena em JavaScript/GSAP/HTML5, Remotion, Lottie, Rive, logo animado ou 3D/Three.js."
 ---
 
 # Motion Supremo — Enciclopédia e Motor Unificado de Motion & Vídeo do Grana.
+
+## Reels narrados do Grana no After Effects
+
+Antes de editar ou revisar um Reel demonstrativo, leia [Direção, janelas e revisão do filme de 57 s](referencias/reels-grana-after-effects.md). Para este estilo, priorize as cinco referências aprovadas, a narração integral e as capturas do app. Aplique zoom local discreto em **todas as funcionalidades mencionadas**, mantenha folga entre legendas e interface e varie as entradas de texto em até 10 s. As decisões específicas desse guia prevalecem sobre os exemplos genéricos de enquadramento, posição e cadência abaixo.
 
 Esta skill unifica **todas** as skills de motion design, animação de interface, vídeo programático, 3D e animação vetorial do projeto **Grana.** em uma única fonte para **Claude** e **Codex**.
 
