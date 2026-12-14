@@ -185,7 +185,11 @@ function montar(props) {
   /* Início: condições de exibição e o que a confirmação faz, no código real. */
   const inicio = fs.readFileSync(path.join(root, 'app/(app)/index.tsx'), 'utf8');
   ok(/!isDemoMode && sobraDoMes\?\.estado === 'pendente' && \(/.test(inicio) && /pode=\{carteiraIncluiSobra && sobraAdiada === false && !carregandoFontesLivre && inicioEmFoco\}/.test(inicio), 'Início pergunta no Total ou Principal canonica, pendente, fora do exemplo, em foco e depois de ler o adiamento');
-  const blocoSaldo = inicio.slice(inicio.indexOf('saldo: () => ('), inicio.indexOf('cofrinhos: () => ('));
+  const saldo = inicio.indexOf('saldo: () =>');
+  const cofrinhos = inicio.indexOf('cofrinhos: () =>');
+  ok(saldo >= 0 && cofrinhos >= 0 && saldo < cofrinhos, 'saldo e cofrinhos encontrados na ordem esperada');
+  const blocoSaldo = inicio.slice(saldo, cofrinhos);
+  ok(inicio.indexOf('<PerguntaSobraDoMes') > cofrinhos, 'janela da sobra montada fora do saldo');
   const avisos = fs.readFileSync(path.join(root, 'components/AvisosAConferir.tsx'), 'utf8');
   /* 09b3e0b5 reescreveu a expressão (o sino de voz entrou junto); a regra é a mesma: os avisos do banco
      ficam na frente enquanto abertos, pedidos ou ainda não fechados (jaFechada false ou null). */
