@@ -93,6 +93,23 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - APK local do Grana Dev gerado no PC, sem build EAS (play-store e65baf76)
+
+Fontes: ordem e recibo da rodada `2026-12-14-dev-client`, em `E:\Grana\temporarios\2026-12-14-dev-client\`: `ordem-documentador-apk-local.md` e `relatorio-frontend-apk-local.md`. Pedido literal do Gabriel em 14/12: "Opção 1" (gerar o APK do Grana Dev no PC, sem consumir a cota do EAS).
+
+**Resultado:** APK de desenvolvimento gerado localmente por Gradle (`assembleDebug`, `BUILD SUCCESSFUL in 16m 44s`, `arm64-v8a` e `armeabi-v7a`) a partir da exportação isolada do commit `e65baf769a743f952dc7a42df2454e014bd4c66c` da `play-store`. Artefato: `E:\Grana\temporarios\2026-12-14-dev-client\Grana-Dev.apk`, 143.902.491 bytes, SHA-256 `625C2AB96111B360C8DD4D50A32428CECB167BDC60161ED4DF52AA87B1E8BE10`.
+
+1. **Conferência do binário (ferramentas do SDK Android, rodadas pelo Front-end; o Documentador não reexecutou):**
+   - `aapt2 dump badging`: nome `Grana Dev`, pacote `com.gabriouss.grana.dev`, debuggable, somente `arm64-v8a` e `armeabi-v7a`.
+   - `aapt2 dump xmltree`: esquema `com.gabriouss.grana.dev`; sem o domínio `www.granaponto.com.br`; componentes `GranaVoiceWidgetProvider`, `GranaVoiceCaptureService`, `GranaVoiceHeadlessService` e o listener `GranaAvisosListener` presentes.
+   - `apksigner verify`: assinatura v2 válida, um signatário.
+2. **Build EAS:** nenhum. O Gradle rodou no PC; a cota do EAS não foi usada.
+3. **Limpeza:** pastas temporárias `gd`, `gd-tmp` e `gd-gradle` removidas. A pasta `android/` antiga de 30/10 segue preservada em `E:\Grana\temporarios\2026-12-14-dev-client\android-preexistente-2026-10-30`.
+4. **O que deu errado:** o Gradle avisou sobre recursos obsoletos, incompatíveis com Gradle 10. O build terminou com sucesso e não foi repetido.
+5. **Não verificado:** instalação no aparelho físico, abertura do app, conexão com o Metro na porta 8083, voz, widgets e avisos. Os links de e-mail de cadastro e recuperação seguem com a ressalva da auditoria anterior. TypeScript e suíte não foram repetidos nesta etapa; valem os números do registro anterior, de `relatorio-frontend-dev-client.md`.
+6. **Gates mantidos:** sem `git push`, sem build EAS, sem `npm run build:preparar`, sem alteração no Supabase. O clone da `play-store` não foi tocado pelo Documentador; o commit `e65baf76` segue local.
+7. **Pendência (aguarda o Gabriel):** instalar `Grana-Dev.apk` no celular por USB, ao lado do Grana de uso diário, e testar a prévia com `npm run start:dev-client`.
+
 # 2026-12-14 - M1 - Grana Dev: app de prévia separado com expo-dev-client (play-store e65baf76)
 
 Fontes: recibos da rodada `2026-12-14-dev-client`, em `E:\Grana\temporarios\2026-12-14-dev-client\`: `relatorio-frontend-dev-client.md` e `relatorio-auditor-dev-client.md`, e o recibo deste registro, `relatorio-documentador-dev-client.md`. Pedido do Gabriel em 14/12: parar de reinstalar a versão antiga do Expo Go para ver a prévia do app ("Quero a solução definitiva").
