@@ -1,6 +1,6 @@
 /* Card "Gastos por categoria" compacto no celular (Gabriel no Expo Go,
    08/12/2026): rosca menor à esquerda sem rótulos por fora, legenda em duas
-   colunas só com nome e %, valor em R$ no cabeçalho ao tocar. A web larga
+   colunas só com nome e %, valor em R$ no título ao tocar. A web larga
    mantém a legenda vertical. Confere o componente e a tela pelo código-fonte
    e a divisão das colunas rodando a mesma expressão da tela. */
 const assert = require('node:assert/strict');
@@ -37,37 +37,49 @@ grupo('PieChart: sem rótulos, o viewBox fecha no anel e nenhum texto entra', ()
   assert.match(pie, /const cabe =\s*rotulos &&/);
 });
 
-grupo('PieChart: destaque apaga as outras fatias e o toque devolve o nome', () => {
+grupo('PieChart: destaque preserva as outras fatias e o toque devolve o nome', () => {
   assert.match(pie, /opacity=\{destaque && destaque !== seg\.name \? OPACIDADE_FORA_DE_FOCO : 1\}/);
   assert.match(pie, /onPress: \(\) => onPressFatia\(seg\.name\)/);
-  assert.match(pie, /O miolo do donut fica VAZIO/, 'miolo segue vazio (decisão de marca)');
+  assert.match(pie, /innerR = rotulos \? 22 : 26/);
+  const intervalo = pie.slice(pie.indexOf('const gap = rotulos'), pie.indexOf('const mid = (start + end)'));
+  const arco = new Function('span', 'rotulos', 'GAP_DEG', 'angle', intervalo + '\nreturn end - start;');
+  for (const span of [0.01, 1, 2.4, 180, 360]) {
+    const largura = arco(span, false, 2.4, 0);
+    assert.ok(largura > 0 && largura <= span, 'a separação não consome a fatia');
+    assert.ok(Math.abs(arco(span, true, 2.4, 0) - Math.max(0, span - 2.4)) < 1e-9);
+  }
 });
 
 grupo('celular: rosca sem rótulos com foco e legenda só com nome e %', () => {
   assert.match(ramoCelular, /rotulos=\{false\} percentuais=\{percentuais\} destaque=\{fatiaFocada\?\.name \?\? null\} onPressFatia=\{alternarFoco\}/);
   assert.match(ramoCelular, /onPress=\{\(\) => alternarFoco\(seg\.name\)\}/);
   assert.match(ramoCelular, /i \* metadeLegenda \+ j/);
-  assert.doesNotMatch(ramoCelular, /formatBRL|formatMoney/, 'valor em R$ só no cabeçalho');
-  assert.match(ramoCelular, /numberOfLines=\{1\}/, 'nome longo encurta numa linha');
+  assert.doesNotMatch(ramoCelular, /numberOfLines|ellipsizeMode|formatMoney|formatBRL/);
+  assert.match(inicio, /legendaDuplaLinha: .*flexWrap: 'wrap'/);
+  assert.match(ramoCelular, /ativa && styles\.legendaDuplaAtiva/);
+  assert.match(inicio, /legendaDuplaCelula: .*radius\.pill/);
   assert.match(ramoCelular, /onResponderRelease=\{\(\) => setFatiaEmFoco\(null\)\}/, 'tocar fora solta o foco');
   assert.doesNotMatch(ramoCelular, /<AppPressable[^>]*style=\{styles\.pieCompacta\}/, 'sem <button> por fora dos botões na web');
 });
 
-grupo('cabeçalho: valor com R$ colado, foco só fora da web larga, altura estável', () => {
-  assert.match(inicio, /formatBRL\(fatiaFocada \? fatiaFocada\.value : fatiasCategorias\.reduce\(\(s, c\) => s \+ c\.value, 0\), '−'\)/);
+grupo('valor com R$ colado, foco só fora da web larga', () => {
+  assert.ok(inicio.includes("const valorCategoria = fatiaFocada?.value ?? totalPie"));
+  assert.match(inicio, /if \(categoriaFocada\) abrirCategoria\(categoriaFocada\)/);
+  assert.match(inicio, /atual === nome \? null : nome/);
+  assert.ok(inicio.includes("R$' + formatMoney(valorCategoria)"));
+  assert.match(inicio, /<PrivacyValue style=\{fatiaFocada[\s\S]*?formatMoney\(valorCategoria\)[\s\S]*?<\/PrivacyValue>/);
   assert.match(inicio, /const fatiaFocada = !blocosEmCard && fatiaEmFoco/);
-  assert.match(inicio, /fatiaFocada && \{ flexWrap: 'nowrap', minHeight: alturaCabCategoria \}/);
   assert.match(inicio, /useEffect\(\(\) => \{ setFatiaEmFoco\(null\); \}, \[selectedYear, selectedMonth, visaoCategoria\]\)/);
   assert.match(inicio, /setFatiaEmFoco\(atual => \(atual === nome \? null : nome\)\)/, 'tocar de novo volta ao total');
 });
 
-grupo('colunas: todas as categorias, ordem mantida, 1 coluna até 3', () => {
+grupo('colunas: todas as categorias, ordem mantida, duas colunas quando há mais de uma categoria', () => {
   const expr = inicio.match(/const colunasLegenda = ([^;]+);/)[1];
   const dividir = new Function('pieData', 'metadeLegenda', `return ${expr};`);
   for (const n of [1, 3, 4, 7, 11, 14]) {
     const pieData = Array.from({ length: n }, (_, i) => ({ name: `C${i}`, value: n - i }));
     const cols = dividir(pieData, Math.ceil(n / 2));
-    assert.equal(cols.length, n <= 3 ? 1 : 2, `${n} categorias`);
+    assert.equal(cols.length, n <= 1 ? 1 : 2, `${n} categorias`);
     assert.deepEqual(cols.flat().map(s => s.name), pieData.map(s => s.name), 'sem "Outros", sem "Ver todas"');
     assert.ok(cols[0].length >= (cols[1] || []).length);
   }
@@ -76,7 +88,7 @@ grupo('colunas: todas as categorias, ordem mantida, 1 coluna até 3', () => {
 grupo('web larga intacta e estilos só Light/Regular', () => {
   assert.match(ramoLargo, /<PieChart data=\{pieData\} size=\{larguraJanela >= ROSCA_AMPLA_DESDE \? ROSCA_WEB_LARGA_AMPLA : ROSCA_WEB_LARGA\} \/>/);
   assert.match(ramoLargo, /abrirCategoria\(categoria\)/);
-  const estilos = inicio.slice(inicio.indexOf('  pieCompacta: {'), inicio.indexOf('  focoCabValor: {'));
+  const estilos = inicio.slice(inicio.indexOf('  pieCompacta: {'), inicio.indexOf('  categoryLeft: {'));
   assert.ok(estilos.length > 100);
   assert.doesNotMatch(estilos, /fontWeight/);
   for (const f of estilos.match(/fontFamily: fonts\.\w+/g)) assert.match(f, /fonts\.(regular|light)$/);
