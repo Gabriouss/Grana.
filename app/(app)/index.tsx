@@ -48,7 +48,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { enfileirarPendente, isLikelyNetworkError, novoIdLocal, salvarOuGuardarNoAparelho } from '@/lib/offline-cache';
 import { addBill, deleteBudget, deleteInstallmentPurchase, deleteTransaction, encerrarSerieAPartirDe, fetchBills, fetchBudgets, fetchCardInvoicePayments, fetchCreditCards, fetchTransactions, updateTransaction, upsertBudget } from '@/lib/data';
 import { confirmarExclusaoDeLancamento, conferirContaPaga } from '@/lib/excluir-lancamento';
-import { carregarLayoutHomeEmEtapas, layoutPadrao, salvarLayoutHome, type HomeBlockConfig } from '@/lib/home-layout';
+import { carregarLayoutHomeEmEtapas, modeloDoLayout, layoutPadrao, salvarLayoutHome, type HomeBlockConfig } from '@/lib/home-layout';
 import { createGoal, deleteGoal, depositToGoal, fetchGamification, fetchGoals, updateGoal } from '@/lib/goals';
 import { calcularSafeToSpend, projetarComprometimentoFuturo, sugerirEvolucaoArquetipo } from '@/lib/projections';
 import { carteiraPrincipalDaSobra, carteiraRecebeSobra, sobraLancadaNoMes, sobraParaOLivre } from '@/lib/sobra-do-mes';
@@ -79,7 +79,7 @@ import ScreenHeader from '@/components/ScreenHeader';
 import HeaderAction, { ALTURA_CABECALHO } from '@/components/HeaderAction';
 import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
-import WidgetGrid, { ESPACO_ALCA } from '@/components/WidgetGrid';
+import WidgetGrid from '@/components/WidgetGrid';
 import { useFlags } from '@/lib/feature-flags';
 import { useBreakpoint, useReguas } from '@/lib/breakpoints';
 import { destinoDaFala } from '@/lib/destino-da-fala';
@@ -113,6 +113,7 @@ import FadeIn from '@/components/FadeIn';
 import Sheet from '@/components/Sheet';
 import SegmentedTabs from '@/components/SegmentedTabs';
 import MonthSelector from '@/components/MonthSelector';
+import GoalDepositModal from '@/components/GoalDepositModal';
 import GoalsCarousel from '@/components/GoalsCarousel';
 import SafeToSpendCard from '@/components/SafeToSpendCard';
 import PerguntaSobraDoMes from '@/components/PerguntaSobraDoMes';
@@ -133,9 +134,6 @@ type ChartView = 'in' | 'out' | 'both';
 
 /** Abaixo desta largura (dp/px) os atalhos da grade 2x2 usam recuo e rótulo menores. */
 const ATALHOS_COMPACTOS_ATE = 430;
-/* Topo da alça de arraste na web larga compacta (ajustado medindo). */
-const ALCA_TOPO_COMPACTO = 9;
-const ALCA_TOPO_FAIXA = 12;
 /* Rosca da web larga, ao lado da legenda vertical (era 152). A legenda precisa
    de ~133 px para "Alimentação 10%" inteiro: no card de ~331 px da janela de
    1280 a rosca vai até 160; de 1366 em diante o card já cabe 176. */
@@ -240,6 +238,8 @@ export default function InicioScreen() {
   const [referenciaDaVoz, setReferenciaDaVoz] = useState<ReferenciaDaFala | undefined>(undefined);
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
   const [falaGuardadaDaRevisao, setFalaGuardadaDaRevisao] = useState<string | undefined>(undefined);
+  const [depositTarget, setDepositTarget] = useState<Goal | null>(null);
+  const [depositing, setDepositing] = useState(false);
   const [widgetGoalId, setWidgetGoalId] = useState<string | null>(null);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [fotoNotaOpen, setFotoNotaOpen] = useState(false);
@@ -628,6 +628,19 @@ export default function InicioScreen() {
     setDestinoVoz((atual) => atual?.dono === donoDaRevisao ? atual : null);
   }, [donoDaRevisao]);
 
+  useEffect(() => {
+    setDepositTarget(null);
+  }, [userId]);
+
+  // O atalho também funciona sem carrossel e fora da carteira selecionada.
+  useEffect(() => {
+    if (!widgetGoalId || !inicioEmFoco || carregandoFontesLivre) return;
+    const alvo = goals.find(goal => goal.id === widgetGoalId);
+    if (alvo && ligado('cofrinhos')) setDepositTarget(alvo);
+    else Alert.alert('Cofrinho indisponível', 'Confira se o cofrinho ainda existe e tente de novo.');
+    setWidgetGoalId(null);
+  }, [widgetGoalId, inicioEmFoco, carregandoFontesLivre, goals, ligado]);
+
   const consumirDestinoVoz = useCallback((destino: DestinoRevisaoVoz) => {
     setDestinoVoz((atual) => atual === destino ? null : atual);
   }, []);
@@ -713,9 +726,6 @@ export default function InicioScreen() {
   const [larguraFaixaChips, setLarguraFaixaChips] = useState(0);
   const [larguraChips, setLarguraChips] = useState(0);
   const faixaChipsTransborda = larguraFaixaChips > 0 && larguraChips > larguraFaixaChips + 2;
-  /* Largura do "Ver todos" de Últimos lançamentos: na web larga ele encosta
-     na borda direita do card e a alça de arrastar fica ao lado dele. */
-  const [larguraVerTodos, setLarguraVerTodos] = useState(0);
   function scrollQuickChips(dir: 1 | -1) {
     const delta = 220 * dir;
     quickChipsScrollRef.current?.scrollTo({ x: Math.max(0, quickChipsScrollX.current + delta), animated: true });
@@ -746,7 +756,7 @@ export default function InicioScreen() {
         setNomeExibicao(nomeDeExibicao(p));
       });
       carregarDiagnostico().then(setDiagnostico);
-      void carregarHomeLayout();
+      if (!isDemoMode) void carregarHomeLayout();
       pieAnim.setValue(0);
       if (reduzirMovimento) {
         pieAnim.setValue(1);
@@ -1305,6 +1315,19 @@ export default function InicioScreen() {
     }
   }
 
+  async function confirmarDeposito(delta: number, origem: OrigemCofrinho) {
+    if (!depositTarget || depositing) return;
+    setDepositing(true);
+    try {
+      await handleDepositGoal(depositTarget, delta, origem);
+      setDepositTarget(null);
+    } catch {
+      Alert.alert('Não foi possível movimentar o cofrinho', 'Confira o saldo e tente de novo.');
+    } finally {
+      setDepositing(false);
+    }
+  }
+
   async function handleDepositGoal(goal: Goal, delta: number, origem: OrigemCofrinho) {
     if (isDemoMode) {
       setGoals((prev) =>
@@ -1335,24 +1358,15 @@ export default function InicioScreen() {
     triggerToast('Meta atualizada');
   }
 
-  function handleLayoutChange(novo: HomeBlockConfig[]) {
-    cargaLayoutRef.current.geracao++;
+  async function handleLayoutChange(novo: HomeBlockConfig[]) {
+    const carga = cargaLayoutRef.current;
+    carga.geracao++;
+    if (!isDemoMode) await salvarLayoutHome(novo);
+    if (cargaLayoutRef.current !== carga) return;
+    carga.geracao++;
     setHomeLayout(novo);
-    salvarLayoutHome(novo);
   }
 
-  /* Arraste na grade da web. Recebe só as chaves VISÍVEIS na nova ordem; os
-     blocos ocultos são reinseridos depois, preservados, porque a lista salva
-     guarda a posição deles para quando forem reativados (ver
-     lib/home-layout.ts). Grava no mesmo lugar que o customizador, então as
-     duas formas de reordenar convergem para um estado só. */
-  function reordenarBlocos(chavesVisiveis: string[]) {
-    const visiveis = chavesVisiveis
-      .map((k) => homeLayout.find((b) => b.key === k))
-      .filter((b): b is HomeBlockConfig => !!b);
-    const ocultos = homeLayout.filter((b) => !b.visible);
-    handleLayoutChange([...visiveis, ...ocultos]);
-  }
 
   async function handleDeleteGoal(goal: Goal) {
     if (isDemoMode) {
@@ -1365,18 +1379,7 @@ export default function InicioScreen() {
     carregarDadosLeves();
   }
 
-  /* Conteúdo de cada bloco personalizável da Home (lib/home-layout.ts) —
-     um objeto em vez de um switch porque a ordem de exibição já vem pronta
-     de `homeLayout`; este objeto só precisa saber traduzir chave -> JSX.
-
-     FUNÇÕES, não JSX pronto. O objeto é montado a cada render da Início, e a
-     Início re-renderiza a cada tecla digitada nos formulários que moram nela
-     (nova conta a pagar, orçamento). Com os blocos escritos direto como valor,
-     montar o objeto executava `budgets.map`, `dueThisWeek.map` e `pieData.map`
-     de todos os dez blocos por tecla — inclusive dos blocos que a pessoa
-     DESLIGOU em "Personalizar Início", porque o filtro `b.visible` só acontece
-     lá embaixo, depois do objeto já pronto. Como thunk, o corpo só roda para o
-     bloco que vai realmente aparecer. */
+  // Só monta listas e gráficos dos blocos que o modelo exibe.
   const HOME_BLOCOS: Record<HomeBlockConfig['key'], () => React.ReactNode> = {
     saldo: () => (
       <View
@@ -1393,17 +1396,14 @@ export default function InicioScreen() {
         <GoalsCarousel
           goals={walletGoals}
           lifetimeXp={lifetimeXp}
-          abrirDepositoGoalId={widgetGoalId}
-          onAbrirDepositoConcluido={() => setWidgetGoalId(null)}
           onCreateGoal={handleCreateGoal}
           onUpdateGoal={handleUpdateGoal}
-          onDeposit={handleDepositGoal}
+          onAbrirDeposito={setDepositTarget}
           onDeleteGoal={handleDeleteGoal}
           emCard={blocosEmCard}
         />
       );
-      /* Desligado, o carrossel some; sem esta guarda sobraria um card vazio. */
-      return blocosEmCard && ligado('cofrinhos') ? <View style={estiloCard}>{carrossel}</View> : carrossel;
+      return blocosEmCard ? <View style={estiloCard}>{carrossel}</View> : carrossel;
     },
     atalhos: () => blocosEmCard ? (
       /* Web larga: faixa fina de 12 colunas em uma linha (escolha do Gabriel,
@@ -1566,7 +1566,7 @@ export default function InicioScreen() {
         collapsable={false}
       >
         <View
-          style={[styles.cardHeadRow, fatiaFocada && colunas === 1 && styles.cardHeadRowNaBorda, fatiaFocada && { flexWrap: 'nowrap', minHeight: alturaCabCategoria }]}
+          style={[styles.cardHeadRow, fatiaFocada && { flexWrap: 'nowrap', minHeight: alturaCabCategoria }]}
           onLayout={fatiaFocada || blocosEmCard ? undefined : e => setAlturaCabCategoria(e.nativeEvent.layout.height)}
         >
           {fatiaFocada ? (
@@ -1841,9 +1841,9 @@ export default function InicioScreen() {
         {/* `larguraCheia`: com o card na largura toda (Essencial, por exemplo),
             a lista fica limitada a 8 colunas, mas o cabeçalho não, para o "Ver
             todos" encostar na borda direita do card (WidgetGrid). */}
-        <View style={[styles.cardHeadRow, blocosEmCard && styles.cardHeadRowNaBorda]} {...(blocosEmCard ? ({ dataSet: { larguraCheia: '1' } } as object) : null)}>
+        <View style={styles.cardHeadRow} {...(blocosEmCard ? ({ dataSet: { larguraCheia: '1' } } as object) : null)}>
           <Text style={blocosEmCard ? estiloRotulo : styles.sectionLabel}>Últimos lançamentos</Text>
-          <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8} onLayout={blocosEmCard ? (e) => setLarguraVerTodos(Math.ceil(e.nativeEvent.layout.width)) : undefined}>
+          <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8}>
             <Text style={[styles.seeAllText, blocosEmCard && styles.textoLegendaLight]}>Ver todos</Text>
           </AppPressable>
         </View>
@@ -2081,7 +2081,7 @@ export default function InicioScreen() {
 
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: paddingConteudoComFab }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : paddingConteudoComFab }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}
       >
         <FaixaAssinatura />
@@ -2121,48 +2121,27 @@ export default function InicioScreen() {
           </View>
         </FadeIn>}
 
-        {/* Blocos personalizáveis da Home — ordem e visibilidade vêm de
-            lib/home-layout.ts, editáveis pelo botão "Personalizar Início"
-            no rodapé. Ver HOME_BLOCOS logo acima do return(). */}
         <WidgetGrid
+          modelo={modeloDoLayout(homeLayout)}
           widgets={homeLayout
-            .filter((b) => b.visible)
+            .filter((b) => b.visible && (b.key !== 'cofrinhos' || ligado('cofrinhos')))
             .map((b) => ({
               chave: b.key,
-              /* Fora da web larga estes quatro são seção com rótulo solto, não
-                 card com moldura: o texto começa no topo do bloco, então a
-                 alça sobe para a linha do rótulo. Na web larga todos os blocos
-                 têm a mesma moldura e a alça fica no mesmo lugar em todos.
-                 Ver `alcaTopo` em WidgetGrid. */
-              alcaTopo: !blocosEmCard && (['cofrinhos', 'boletos', 'lancamentos', 'atalhos'] as const).includes(b.key as never)
-                ? -2
-                /* Web larga compacta: na faixa fina de Categorias rápidas a
-                   alça fica no meio da altura; nos demais cards, na linha do
-                   rótulo, que agora começa a 12 px do topo. */
-                : blocosEmCard
-                ? (b.key === 'atalhos' ? ALCA_TOPO_FAIXA : ALCA_TOPO_COMPACTO)
-                : undefined,
-              /* Web larga: "Ver todos" encosta na borda direita (item 17), e
-                 a alça fica à esquerda dele, com o mesmo respiro de 8 px. */
-              alcaDireita: blocosEmCard && b.key === 'lancamentos' && larguraVerTodos > 0
-                ? spacing.md + larguraVerTodos + spacing.sm
-                : undefined,
               conteudo: (
                 <FadeIn delay={60} style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}>
                   {HOME_BLOCOS[b.key]()}
                 </FadeIn>
               ),
             }))}
-          onReordenar={reordenarBlocos}
         />
 
         {/* Personalizar Início */}
-        <AppPressable style={styles.customizeBtn} onPress={() => setCustomizerOpen(true)}>
+        <AppPressable style={[styles.customizeBtn, entradasNoCabecalho && { marginTop: 0 }]} onPress={() => setCustomizerOpen(true)}>
           <Ionicons name="options-outline" size={14} color={theme.inkSoft} />
           <Text style={styles.customizeBtnText}>Personalizar Início</Text>
         </AppPressable>
 
-        <View style={{ height: 100 }} />
+        {!entradasNoCabecalho && <View style={{ height: 100 }} />}
       </ScrollView>
 
       {/* Floating Action Button.
@@ -2473,7 +2452,14 @@ export default function InicioScreen() {
         }}
       />
 
-      {/* Personalizar Início */}
+      <GoalDepositModal
+        visible={!!depositTarget}
+        goal={depositTarget}
+        saving={depositing}
+        onClose={() => setDepositTarget(null)}
+        onSubmit={confirmarDeposito}
+      />
+
       <HomeCustomizerModal
         visible={customizerOpen}
         config={homeLayout}
@@ -2530,9 +2516,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    // Recuo pra alça de arrastar do WidgetGrid (aparece no hover em modo de
-    // edição) não cair em cima das setinhas — mesmo ajuste do GoalsCarousel.
-    ...(Platform.OS === 'web' ? { paddingRight: ESPACO_ALCA } : null),
   },
   carouselArrow: { width: touchTarget, height: touchTarget, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   carouselArrowHover: { backgroundColor: theme.hover },
@@ -2594,10 +2577,6 @@ const styles = StyleSheet.create({
   },
   smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio') },
   card: { backgroundColor: theme.paperRaised, borderRadius: cardTokens.radius, borderWidth: cardTokens.borderWidth, borderColor: theme.rule, padding: cardTokens.padding, gap: spacing.md },
-  /* paddingRight na web: a alça de arraste (components/WidgetGrid.tsx) pousa
-     no canto superior direito do card, e é exatamente onde estes cabeçalhos
-     colocam o "Ver todos", o "+ Definir" e os totais. Abrir o recuo aqui é o
-     que faz a alça caber AO LADO do controle em vez de por cima dele. */
   /* `flexWrap` + `rowGap`: nos cards de fluxo e de categoria o valor à
      direita (PrivacyValue/flowValue) é dinheiro real, sem limite de tamanho
      — "− R$ 123.456,78" some da mesma forma que o valor de contas.tsx
@@ -2608,11 +2587,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     rowGap: 2,
-    ...(Platform.OS === 'web' ? { paddingRight: ESPACO_ALCA } : null),
   },
-  /* Últimos lançamentos na web larga: o "Ver todos" encosta na borda direita
-     e a alça de arrastar fica ao lado dele (`alcaDireita`), não por cima. */
-  cardHeadRowNaBorda: { paddingRight: 0 },
   cardLabel: { color: theme.ink, fontSize: type.apoio,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   flowValue: { color: theme.ink, fontSize: type.apoio,
@@ -2621,8 +2596,8 @@ const styles = StyleSheet.create({
 
   /* Densidade compacta da web larga (07/12/2026). Só entra com blocosEmCard;
      celular, tablet e janela média seguem com os estilos de cima. */
-  contentCompacto: { paddingTop: spacing.md, gap: spacing.sm },
-  cardCompacto: { padding: spacing.md, gap: spacing.sm },
+  contentCompacto: { paddingTop: spacing.xs, gap: spacing.sm },
+  cardCompacto: { padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   cardLabelCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
   flowValueCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   textoMicro: { fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },
@@ -2636,7 +2611,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: 10,
     paddingHorizontal: spacing.md,
-    ...(Platform.OS === 'web' ? { paddingRight: ESPACO_ALCA } : null),
   },
   faixaChipsRotulo: { flexShrink: 0 },
   faixaChipsTrilho: { flex: 1, minWidth: 0 },

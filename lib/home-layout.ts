@@ -2,12 +2,6 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { lerSessaoDoDisco, PRAZO_DONO_PADRAO_MS, sessaoDoCliente, sessaoEstaTravada } from './sessao-offline';
 
-/**
- * Personalização Modular da Tela Inicial — item 2 do "Plano Mestre de
- * Execução" (reestruturação de navegação em 5 abas). A ordem do array É a
- * ordem de exibição na Home; `visible` liga/desliga cada bloco sem tirá-lo
- * da lista, pra lembrar a posição escolhida se a pessoa reativar depois.
- */
 export type HomeBlockKey =
   | 'saldo'
   | 'cofrinhos'
@@ -22,41 +16,12 @@ export type HomeBlockKey =
 
 export type HomeBlockConfig = { key: HomeBlockKey; visible: boolean };
 
-export const HOME_BLOCK_LABELS: Record<HomeBlockKey, string> = {
-  saldo: 'Livre para gastar',
-  cofrinhos: 'Cofrinhos e metas',
-  atalhos: 'Atalhos rápidos por categoria',
-  fluxo: 'Gráfico de fluxo financeiro',
-  categoria: 'Gastos por categoria',
-  orcamento: 'Orçamentos do mês',
-  credito: 'Resumo de faturas de crédito',
-  boletos: 'Próximos boletos a vencer',
-  timeline: 'Comprometimento futuro',
-  lancamentos: 'Últimos lançamentos',
-};
-
-/* Ícone e descrição curta usados pelo customizador redesenhado
-   (components/HomeCustomizerModal.tsx). Vivem aqui, ao lado dos rótulos, para
-   que um bloco novo só precise ser descrito num lugar. */
-export const HOME_BLOCK_ICONS: Record<HomeBlockKey, keyof typeof import('@expo/vector-icons/Ionicons').default.glyphMap> = {
-  saldo: 'trending-up-outline',
-  cofrinhos: 'gift-outline',
-  atalhos: 'flash-outline',
-  fluxo: 'stats-chart-outline',
-  categoria: 'pie-chart-outline',
-  orcamento: 'speedometer-outline',
-  credito: 'card-outline',
-  boletos: 'receipt-outline',
-  timeline: 'calendar-outline',
-  lancamentos: 'list-outline',
-};
-
 export const HOME_BLOCK_DESCRIPTIONS: Record<HomeBlockKey, string> = {
   saldo: 'Quanto ainda dá para gastar por dia: o saldo do mês, menos o que você guardou nos cofrinhos.',
   cofrinhos: 'Suas metas de economia, com progresso e atalho para guardar.',
-  atalhos: 'Chips de categoria para lançar uma saída em um toque.',
+  atalhos: 'Atalhos por categoria para lançar uma saída em um toque.',
   fluxo: 'Entradas e saídas ao longo do mês, da semana ou do ano.',
-  categoria: 'Donut com a fatia de cada categoria nos seus gastos.',
+  categoria: 'Quanto você gastou em cada categoria.',
   orcamento: 'Limite definido por categoria e o quanto já foi usado.',
   credito: 'Fatura atual dos seus cartões, com atalho para o detalhe.',
   boletos: 'Contas fixas que vencem nos próximos dias.',
@@ -64,29 +29,44 @@ export const HOME_BLOCK_DESCRIPTIONS: Record<HomeBlockKey, string> = {
   lancamentos: 'As 5 movimentações mais recentes, para editar ou excluir.',
 };
 
-const ORDEM_PADRAO: HomeBlockKey[] = [
-  'saldo', 'cofrinhos', 'atalhos', 'fluxo', 'categoria', 'orcamento', 'credito', 'boletos', 'timeline', 'lancamentos',
+export type HomePreset = 'essencial' | 'metas' | 'completo';
+export const MODELOS: { key: HomePreset; label: string; desc: string }[] = [
+  { key: 'essencial', label: 'Essencial', desc: 'Livre para gastar, gastos por categoria, atalhos e últimos lançamentos.' },
+  { key: 'metas', label: 'Metas e limites', desc: 'Livre para gastar, cofrinhos, orçamentos, gastos por categoria e boletos.' },
+  { key: 'completo', label: 'Completo', desc: 'Todos os blocos, incluindo fluxo, faturas e compromissos futuros.' },
 ];
 
-/**
- * Templates de interface oferecidos no onboarding e como botões de 1 toque
- * no customizador. A ordem de cada array É a ordem final dos blocos ativos;
- * `layoutDoPreset` anexa os blocos não citados como ocultos, na ordem de
- * `ORDEM_PADRAO`, para que a pessoa continue podendo reativá-los depois sem
- * perder onde eles ficam na lista do customizador.
- */
-export type HomePreset = 'essencial' | 'completo' | 'metas';
-
-export const HOME_PRESETS: Record<HomePreset, HomeBlockKey[]> = {
-  essencial: ['categoria', 'atalhos', 'lancamentos'],
-  completo: ['saldo', 'cofrinhos', 'timeline', 'credito', 'boletos', 'categoria', 'fluxo', 'orcamento', 'lancamentos'],
-  metas: ['saldo', 'cofrinhos', 'orcamento', 'categoria', 'boletos'],
+// A mesma geometria desenha as miniaturas e a grade. No celular vale a ordem de leitura.
+export const FAIXAS: Record<HomePreset, [HomeBlockKey, number][][]> = {
+  essencial: [[['saldo', 6], ['categoria', 6]], [['atalhos', 12]], [['lancamentos', 12]]],
+  metas: [
+    [['saldo', 4], ['cofrinhos', 8]],
+    [['orcamento', 4], ['categoria', 4], ['boletos', 4]],
+  ],
+  completo: [
+    [['saldo', 4], ['cofrinhos', 8]],
+    [['atalhos', 12]],
+    [['fluxo', 8], ['categoria', 4]],
+    [['orcamento', 4], ['credito', 4], ['boletos', 4]],
+    [['timeline', 4], ['lancamentos', 8]],
+  ],
 };
 
-export function layoutDoPreset(preset: HomePreset): HomeBlockConfig[] {
-  const ativos = HOME_PRESETS[preset];
-  const ocultos = ORDEM_PADRAO.filter((key) => !ativos.includes(key));
-  return [...ativos, ...ocultos].map((key) => ({ key, visible: ativos.includes(key) }));
+const chaves = (modelo: HomePreset) => FAIXAS[modelo].flat().map(([key]) => key);
+const todas = chaves('completo');
+
+export function layoutDoPreset(modelo: HomePreset): HomeBlockConfig[] {
+  const ativos = chaves(modelo);
+  // O APK anterior reativa blocos ausentes. Enviar também os ocultos.
+  return [...ativos, ...todas.filter(key => !ativos.includes(key))]
+    .map(key => ({ key, visible: ativos.includes(key) }));
+}
+
+export function modeloDoLayout(config: HomeBlockConfig[]): HomePreset {
+  const visiveis = config.filter(b => b?.visible === true && todas.includes(b.key)).map(b => b.key);
+  if (!visiveis.length) return 'completo';
+  // Menor modelo que ainda mostra tudo que a pessoa usava, inclusive nos modelos antigos.
+  return MODELOS.find(({ key }) => visiveis.every(k => chaves(key).includes(k)))?.key ?? 'completo';
 }
 
 /* Guardado em user_metadata do Supabase Auth — mesmo padrão de
@@ -97,26 +77,12 @@ export function layoutDoPreset(preset: HomePreset): HomeBlockConfig[] {
 const CHAVE_METADATA = 'home_layout';
 
 export function layoutPadrao(): HomeBlockConfig[] {
-  return ORDEM_PADRAO.map((key) => ({ key, visible: true }));
+  return layoutDoPreset('completo');
 }
 
-/**
- * Reconcilia a configuração salva com a lista atual de blocos: chaves
- * removidas em uma atualização do app são descartadas, e blocos novos que a
- * pessoa nunca configurou entram visíveis no fim — assim uma versão nova do
- * app nunca esconde silenciosamente uma seção nova nem quebra ao ler uma
- * configuração salva por uma versão antiga.
- */
 export function layoutDoUsuario(user: Pick<User, 'user_metadata'> | null | undefined): HomeBlockConfig[] {
-  const salvo = user?.user_metadata?.[CHAVE_METADATA] as HomeBlockConfig[] | undefined;
-  if (!salvo || !Array.isArray(salvo)) return layoutPadrao();
-
-  const chavesSalvas = new Set(salvo.map((b) => b.key));
-  const resultado = salvo.filter((b) => ORDEM_PADRAO.includes(b.key));
-  ORDEM_PADRAO.forEach((key) => {
-    if (!chavesSalvas.has(key)) resultado.push({ key, visible: true });
-  });
-  return resultado.length > 0 ? resultado : layoutPadrao();
+  const salvo = user?.user_metadata?.[CHAVE_METADATA];
+  return Array.isArray(salvo) ? layoutDoPreset(modeloDoLayout(salvo)) : layoutPadrao();
 }
 
 /**
@@ -173,5 +139,6 @@ export async function carregarLayoutHomeEmEtapas(aplicar: (layout: HomeBlockConf
 }
 
 export async function salvarLayoutHome(config: HomeBlockConfig[]): Promise<void> {
-  await supabase.auth.updateUser({ data: { [CHAVE_METADATA]: config } });
+  const { error } = await supabase.auth.updateUser({ data: { [CHAVE_METADATA]: config } });
+  if (error) throw error;
 }

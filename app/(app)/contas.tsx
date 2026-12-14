@@ -72,7 +72,7 @@ function CardConta({ webLarga, corpo, opcoes, onPress, onLongPress, accessibilit
   const [sobre, setSobre] = useState(false);
   const reduzirMovimento = useReducedMotion();
   const ouvintes = webLarga
-    ? ({ onMouseEnter: () => setSobre(true), onMouseLeave: () => setSobre(false) } as object)
+    ? ({ onMouseEnter: () => setSobre(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true), onMouseLeave: () => setSobre(false) } as object)
     : null;
   return (
     <View
@@ -616,7 +616,7 @@ export default function ContasScreen() {
                   </View>
                   <View style={styles.cardBottom}>
                     <PrivacyValue>
-                      <Text style={styles.cardAmount}>{`R$ ${formatMoney(Number(item.amount))}`}</Text>
+                      <Text style={styles.cardAmount}>{`R$${formatMoney(Number(item.amount))}`}</Text>
                     </PrivacyValue>
                     <Text style={styles.cardDue} numberOfLines={1}>
                       {`Vence ${formatDateLabel(item.due_date)}`}
@@ -738,11 +738,11 @@ const styles = StyleSheet.create({
      telas estreitas — sem isso os dois textos se sobrepunham em vez de a
      data quebrar pra linha de baixo. Achado num print da landing que mostrava
      o card real do app. */
-  cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', columnGap: spacing.sm },
+  cardBottom: { flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', columnGap: spacing.sm },
   cardAmount: { color: theme.ink, fontSize: type.corpo,
   lineHeight: lh(type.corpo, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   cardAcao: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  cardDue: { color: theme.inkFaint, fontSize: type.legenda,
+  cardDue: { fontVariant: ['tabular-nums'], color: theme.inkFaint, fontSize: type.legenda,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light, flex: 1, minWidth: 0, textAlign: 'right' },
   pill: { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.pill },
   pillOk: { backgroundColor: theme.rule },

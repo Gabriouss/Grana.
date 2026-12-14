@@ -82,7 +82,8 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   assert.equal(aplicados.length, 2, 'as duas etapas aplicam');
   for (const l of aplicados) {
     assert.ok(l.length >= 10, 'nunca lista vazia');
-    assert.equal(l[0].key, 'fluxo', 'ordem personalizada preservada');
+    assert.equal(layout.modeloDoLayout(l), 'completo');
+    assert.ok(l.some(b => b.key === 'fluxo' && b.visible));
   }
   assert.equal(chamadasGetSession, 1, 'uma consulta ao servidor, sem laço');
   ok('getSession pendurado: blocos já na primeira etapa, layout salvo preservado, 1 consulta');
@@ -101,7 +102,7 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   aplicados = [];
   await layout2.carregarLayoutHomeEmEtapas((l) => aplicados.push(l));
   assert.equal(aplicados.length, 2);
-  assert.equal(chaves(aplicados.at(-1)), chaves(personalizado.concat(layout2.layoutPadrao().filter((b) => !['fluxo', 'saldo'].includes(b.key)))));
+  assert.equal(chaves(aplicados.at(-1)), chaves(layout2.layoutDoPreset('completo')));
   assert.equal(chamadasGetSession, 1);
   ok('getSession rejeita: blocos ficam, vêm do aparelho, sem exceção');
 
@@ -114,7 +115,7 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   aplicados = [];
   await layout3.carregarLayoutHomeEmEtapas((l) => aplicados.push(l));
   assert.equal(aplicados[0].length, 10, 'primeira etapa: padrão do aparelho');
-  assert.equal(aplicados[1][0].key, 'lancamentos', 'segunda etapa: layout do servidor');
+  assert.equal(chaves(aplicados[1]), chaves(layout3.layoutDoPreset('essencial')), 'modelo compatível com a conta');
   assert.equal(aplicados[1].length, 10, 'blocos novos entram no fim');
   assert.equal(chamadasGetSession, 1);
   ok('sessão ok: troca pelo layout do servidor e reconcilia blocos novos');
@@ -127,6 +128,16 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   }
   assert.equal(layout3.layoutDoUsuario(null).length, 10);
   ok('layout salvo vazio, inválido ou ausente cai no padrão');
+
+  for (const [salvo, esperado] of [
+    [[null, false, { key: 'saldo', visible: false }], 'completo'],
+    [[{ key: 'categoria', visible: true }, { key: 'atalhos', visible: true }, { key: 'lancamentos', visible: true }], 'essencial'],
+    [[{ key: 'cofrinhos', visible: true }, { key: 'saldo', visible: true }], 'metas'],
+    [layout3.layoutPadrao().filter(b => b.key !== 'atalhos'), 'completo'],
+  ]) {
+    assert.equal(chaves(layout3.layoutDoUsuario(usuario(salvo))), chaves(layout3.layoutDoPreset(esperado)));
+  }
+  assert.equal(salvos.length, 0, 'abrir nunca grava a conversão');
 
   // 6) Sem sessão em lugar nenhum: padrão, nunca vazio.
   comportamento = 'ok'; sessaoDoServidor = null; sessaoNoDisco = null;
@@ -160,7 +171,7 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   assert.ok(handler && pontoCarga, 'handler e carga reais presentes');
   let naTela = layoutD01.layoutPadrao();
   const contexto = {
-    session: { user: usuario(undefined) },
+    isDemoMode: false, session: { user: usuario(undefined) },
     useRef: (current) => ({ current }), useCallback: (fn) => fn,
     setHomeLayout: (novo) => { naTela = novo; },
     carregarLayoutHomeEmEtapas: layoutD01.carregarLayoutHomeEmEtapas,
@@ -181,14 +192,17 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   for (let i = 0; i < 30 && !resolverSessao; i++) await Promise.resolve();
   assert.equal(typeof resolverSessao, 'function', 'segunda etapa está pendente');
   assert.equal(naTela[0].key, 'saldo', 'primeira etapa preservada');
-  const escolhido = naTela.map((bloco) => bloco.key === 'saldo' ? { ...bloco, visible: false } : bloco);
-  contexto.editar(escolhido);
-  assert.equal(naTela.find((b) => b.key === 'saldo').visible, false, 'edição aparece imediatamente');
+  const escolhido = layoutD01.layoutDoPreset('essencial');
+  await contexto.editar(escolhido);
+  assert.equal(chaves(naTela), chaves(escolhido));
   resolverSessao({ data: { session: sessaoCom(undefined) }, error: null });
   await pendente;
   assert.equal(salvos.length, 1, 'uma gravação real, sem repetição');
-  assert.equal(salvos[0].find((b) => b.key === 'saldo').visible, false, 'servidor recebe escolha do usuário');
-  assert.equal(naTela.find((b) => b.key === 'saldo').visible, false, 'D01: carga antiga não desfaz edição na tela');
+  assert.equal(chaves(salvos[0]), chaves(escolhido), 'APK anterior recebe os dez blocos, incluindo os ocultos');
+  assert.equal(chaves(naTela), chaves(escolhido), 'carga antiga não desfaz escolha');
+  supabaseDublê.supabase.auth.updateUser = async () => ({ error: new Error('falha') });
+  await assert.rejects(contexto.editar(layoutD01.layoutDoPreset('metas')), /falha/);
+  assert.equal(chaves(naTela), chaves(escolhido), 'erro de gravação mantém o modelo aplicado');
   assert.equal(chamadasGetSession, 1, 'uma consulta ao servidor');
   ok('D01: edição entre etapas permanece na tela e é enviada uma vez para salvar');
 

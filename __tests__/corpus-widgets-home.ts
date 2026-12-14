@@ -186,6 +186,7 @@ conferir(
 );
 
 const links: Array<[string, string, Record<string, string>]> = [
+  ['com.gabriouss.grana.dev://deposit-goal?goalId=abc-123', 'deposit-goal', { acao: 'deposit-goal', goalId: 'abc-123' }],
   ['com.gabriouss.grana://add-credit', 'add-credit', { acao: 'add-credit' }],
   ['com.gabriouss.grana://add-bill', 'add-bill', { acao: 'add-bill' }],
   ['com.gabriouss.grana://bills', 'bills', { acao: 'bills' }],

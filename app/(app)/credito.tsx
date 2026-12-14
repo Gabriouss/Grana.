@@ -36,7 +36,7 @@ import { confirmarExclusaoDeLancamento } from '@/lib/excluir-lancamento';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { REGUA_WEB, useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
+import { useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   addCreditCard,
@@ -124,7 +124,8 @@ export default function CreditoScreen() {
   const gradeCartoes = reguas.ativa;
   /* Mouse e teclado: a dica do leitor de tela diz "clique", não "toque" (auditoria M6a). */
   const webLarga = useWebLarga();
-  const larguraCartao = gradeCartoes ? Math.floor((REGUA_WEB - 2 * spacing.lg - 2 * spacing.md) / 3) : 240;
+  // A largura útil já desconta navegação, margens e barra de rolagem.
+  const larguraCartao = gradeCartoes ? (`calc((100% - ${2 * spacing.md}px) / 3)` as any) : 240;
   const router = useRouter();
   const { novaCompra, texto, falaGuardada, referencia, aproximada, editarCompra, compraData, modo, categoria, inicio, fim } = useLocalSearchParams<{ novaCompra?: string; texto?: string; falaGuardada?: string; referencia?: string; aproximada?: string; editarCompra?: string; compraData?: string; modo?: string; categoria?: string; inicio?: string; fim?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
@@ -1603,10 +1604,11 @@ export default function CreditoScreen() {
                 // cartão). Vira irmão, posicionado por cima.
                 <View key={card.id} style={{ position: 'relative', width: larguraCartao }}>
                   <AppPressable
-                    style={[
+                    style={({ hovered }) => [
                       styles.creditCard,
+                      hovered && { backgroundColor: theme.hover },
                       { borderColor: card.color || theme.rule },
-                      gradeCartoes && { width: larguraCartao },
+                      gradeCartoes && { width: '100%' },
                       selectedCardId === card.id && styles.creditCardSelected,
                     ]}
                     onPress={() => {
@@ -1643,7 +1645,7 @@ export default function CreditoScreen() {
                         {ehCicloAtual ? 'Fatura atual' : `Fatura de ${MESES[cicloDoCard.month]}/${String(cicloDoCard.year).slice(2)}`}
                       </Text>
                       <PrivacyValue>
-                        <Text style={styles.cardInvoiceValue}>{`R$ ${formatMoney(cardSpent)}`}</Text>
+                        <Text style={styles.cardInvoiceValue}>{`R$${formatMoney(cardSpent)}`}</Text>
                       </PrivacyValue>
                     </View>
 
@@ -2139,7 +2141,7 @@ const CreditTransactionRow = memo(function CreditTransactionRow({
       <PrivacyValue>
         {/* Entrada no cartão não se cria mais (26/09/2026); linha antiga desse
             tipo abate a fatura e aparece com sinal de mais. */}
-        <Text style={styles.txAmount}>{`${tx.type === 'in' ? '+' : '−'} R$ ${formatMoney(Number(tx.amount))}`}</Text>
+        <Text style={styles.txAmount}>{`${tx.type === 'in' ? '+' : '−'} R$${formatMoney(Number(tx.amount))}`}</Text>
       </PrivacyValue>
     </AppPressable>
   );
@@ -2258,7 +2260,7 @@ const styles = StyleSheet.create({
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.inkFaint,
   },
-  cardInvoiceValue: {
+  cardInvoiceValue: { fontVariant: ['tabular-nums'],
     fontFamily: fonts.regular,
     fontSize: type.titulo,
     lineHeight: lh(type.titulo, 'valor'),
@@ -2381,7 +2383,7 @@ const styles = StyleSheet.create({
   invoicesDueTitle: { color: theme.ink, fontSize: type.nota, fontFamily: fonts.regular },
   invoiceDueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 40 },
   invoiceDueCardName: { flex: 1, color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
-  invoiceDueAmount: { color: theme.accent2, fontSize: type.nota, fontFamily: fonts.regular },
+  invoiceDueAmount: { fontVariant: ['tabular-nums'], color: theme.accent2, fontSize: type.nota, fontFamily: fonts.regular },
   invoiceHeadRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -2575,7 +2577,7 @@ const styles = StyleSheet.create({
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkFaint,
   },
-  txAmount: {
+  txAmount: { fontVariant: ['tabular-nums'],
     fontFamily: fonts.regular,
     fontSize: type.apoio,
     lineHeight: lh(type.apoio, 'valor'),
