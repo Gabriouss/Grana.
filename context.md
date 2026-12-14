@@ -93,6 +93,37 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Parte 2A do motion (ondas 1 a 3 e tokens) na play-store 9742b3a6; web sem foto da nota em andamento
+
+Fontes: `relatorio-frontend-parte2a-motion.md` e `ordem-frontend-adendo-sem-foto-nota-web.md`, em `E:\Grana\temporarios\2026-12-14-motion-web-execucao\`. Base: a Parte 1 (`4ff8314e`). O Gabriel tomou uma decisão nova, em 14/12: "Na web não é para ter lançamento por foto da nota". O Android não muda.
+
+**Resultado:** commit `9742b3a6035f4c6f52c8205db1dab7474d5f7a73` na `play-store`, `feat(motion): Parte 2A, ondas 1 a 3 de movimento e tokens centrais`, local, sem push, sem build, sem Supabase e sem dependência nova. Hash relatado pelo Front-end; o Documentador não abriu o clone, por gate.
+
+1. **Sintoma:** aberturas e fechamentos secos (o componente sumia no mesmo quadro em que era fechado), fio ativo da SideNav pulando, FadeIn repetido quando a preferência assíncrona chegava, pulso da voz rodando fora da escuta.
+2. **Causa:** não havia controlador de presença, e cada tela tinha sua própria duração e curva.
+3. **O que mudou:**
+   - Tokens em `lib/motion.ts`: `TEMPO` (toque 120, menu 150, entrada 180, painel 200, recibo 240 ms), `UI_OUT`, saída a 80%, atraso de bloco de 35 ms com teto de 105 ms, e preferências de movimento reduzido e transparência reduzida.
+   - `lib/presenca.ts` (`usePresenca`, `ProgressoModal`): controla a entrada e a saída com animação.
+   - Onda 1: `Sheet`, `AppModal`, `MenuNovoLancamento` e `SeletorMesCompacto`, com transform-origin ancorado.
+   - Onda 2: microestados e trava de duplo envio nos botões de dinheiro (contas, crédito, metas e `TransactionSheet`); háptico com trava de 120 ms; fio ativo da `SideNav` por `translateY`.
+   - Onda 3: `FadeIn` calmo; pulso da voz só na escuta real; troca de mês com direção de 8 px; esqueletos com pulso de opacidade.
+   - Ondas 4 e 5 ficaram fora, como mandado.
+4. **O que deu errado e foi corrigido:** a sessão anterior do Front-end apagou cerca de 83 linhas de comentário; restaurei antes do commit. Um `styles.screen` inexistente. Quatro testes quebrados por falta de mock. Um teste com falso positivo, por comentário. A porta 8083 não respondeu na conferência; um servidor auxiliar na 8096, com dados fictícios e sem segredo, foi encerrado ao fim.
+5. **Verificado quadro a quadro no navegador (2545x974):** menu entra em cerca de 175 ms e sai em 120 ms com Esc; seletor de mês entra em cerca de 150 ms; `AppModal` entra em cerca de 195 ms; troca de mês começa em 8 px. Com movimento reduzido, tudo muda num quadro só.
+6. **Testes relatados como aprovados:** `tsc`, `test:motion` (20/20 dos casos novos), `test:parser` (83/83), `test:blur`, `test:voz` (18/18), `sheet-real`, `seletor-mes-compacto`, `voz-botao-permissao-desfazer` (6/6), `reguas-e-grade-web` e `sem-viuva`.
+7. **Ressalvas:** no build de desenvolvimento, a troca de mês trava a thread principal por cerca de 900 ms e perde quadros; precisa medir no build de produção. Na web, o `Animated` cai para JS, com aviso `useNativeDriver` no console.
+8. **Não verificado:** nada no Android físico nem no emulador. Falta conferir o driver nativo, o botão Voltar com animação de saída, o háptico real, o pulso da voz em gravação real, o recibo dos botões de dinheiro com rede lenta e o fio da `SideNav`.
+
+**Decisão nova do Gabriel (14/12): web sem lançamento por foto da nota.** Status: em execução pelo Front-end, ainda sem commit. O adendo é separado das ondas, com commit próprio. Escopo: esconder "Fotografar nota" na web nos pontos achados (`app/(app)/index.tsx`, botão, item `foto-nota` do menu e `FotoNotaModal`), varrer textos e atalhos, e conferir que o menu Novo lançamento continua alinhado na web. Android segue com a flag `foto_nota` como está. Sem alteração no Supabase.
+
+**Pendências:**
+- Commit do adendo sem foto da nota na web: aguarda o Front-end.
+- Medir a troca de mês no build de produção.
+- Teste no aparelho, incluindo o driver nativo e o Voltar do Android.
+- Ondas 4 e 5: não iniciadas.
+
+**Gates mantidos:** sem `git push`, sem build EAS, Supabase sem escrita, sem gasto.
+
 # 2026-12-14 - M1 - Parte 1 da execução do Conselho: modelos travados da Início e web sem arraste (play-store 4ff8314e)
 
 Fontes: `relatorio-frontend-parte1-layout.md` e a ordem `ordem-documentador-parte1.md`, em `E:\Grana\temporarios\2026-12-14-motion-web-execucao\`. Base: a decisão do Conselho registrada no commit `5fa1a8df`. O Gabriel pediu remover o arraste dos blocos da Início na web e deixar três layouts travados (`Completo`, `Essencial` e `Metas e limites`). No `Essencial`, ele escolheu a opção 1: Livre para gastar, gastos por categoria, atalhos e últimos lançamentos.
