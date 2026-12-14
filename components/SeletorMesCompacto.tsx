@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { TEMPO } from '@/lib/motion';
+import { usePresenca } from '@/lib/presenca';
 import { theme, radius, spacing, fonts, type, sombras, touchTarget } from '@/lib/theme';
 import { formatMonthYear } from '@/lib/format';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
 import AppModal from './AppModal';
+import TransicaoMes from './TransicaoMes';
 
 const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const LARGURA_PAINEL = 336;
@@ -42,7 +45,9 @@ export type SeletorMesCompactoProps = {
  * setas; o clique abre, colada ao botão, a grade dos 12 meses com troca de
  * ano e "Ir para o mês atual". Teclado: setas andam na grade (e atravessam o
  * ano), Enter escolhe, Escape fecha e o foco volta ao botão. Celular segue com
- * o `MonthSelector` de setas.
+ * o `MonthSelector` de setas. Abre ancorado ao botão gatilho (150ms entrada / 120ms saída com
+ * `UI_OUT`), rotaciona o chevron suavemente e preserva navegação na grade por
+ * setas, Enter, Escape e devolução de foco ao gatilho.
  */
 export default function SeletorMesCompacto({
   year, month, onChange, anoAtual, mesAtual, rotulo, mode,
@@ -51,11 +56,12 @@ export default function SeletorMesCompacto({
   const [aberto, setAberto] = useState(false);
   const [anoVisivel, setAnoVisivel] = useState(year);
   const [focoMes, setFocoMes] = useState<number | null>(null);
-  const [ancora, setAncora] = useState<{ top: number; left: number } | null>(null);
+  const [ancora, setAncora] = useState<{ top: number; left: number; origemX: number } | null>(null);
   const botaoRef = useRef<View>(null);
   const painelRef = useRef<View>(null);
   const { width } = useWindowDimensions();
   const fechar = () => setAberto(false);
+  const { presente, progresso, reduzir } = usePresenca(aberto, TEMPO.menu);
   useModalAccessibility(painelRef, aberto, fechar);
 
   const selecionado = year * 12 + month;
@@ -69,8 +75,10 @@ export default function SeletorMesCompacto({
     setFocoMes(month);
     const no = botaoRef.current;
     if (!no) return setAberto(true);
-    no.measureInWindow((x, y, _w, h) => {
-      setAncora({ top: y + h + spacing.sm, left: Math.max(spacing.md, Math.min(x, width - LARGURA_PAINEL - spacing.md)) });
+    no.measureInWindow((x, y, w, h) => {
+      const left = Math.max(spacing.md, Math.min(x, width - LARGURA_PAINEL - spacing.md));
+      const origemX = Math.max(16, Math.min(LARGURA_PAINEL - 16, Math.round(x + (w || 96) / 2 - left)));
+      setAncora({ top: y + h + spacing.sm, left, origemX });
       setAberto(true);
     });
   }
@@ -119,6 +127,13 @@ export default function SeletorMesCompacto({
   });
 
   const irParaAtual = mode === 'invoice' ? 'Ir para a fatura atual' : 'Ir para o mês atual';
+  const CaixaAnimada = Animated?.View ?? View;
+  const escala = !reduzir && progresso?.interpolate
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })
+    : null;
+  const giro = !reduzir && progresso?.interpolate
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] })
+    : aberto ? '180deg' : '0deg';
 
   return (
     <>
@@ -131,93 +146,104 @@ export default function SeletorMesCompacto({
           scaleOnPress={false}
           style={({ hovered }) => [styles.botao, hovered && styles.botaoHover]}
         >
-          <Text style={styles.botaoTexto}>{rotulo}</Text>
-          <Ionicons name={aberto ? 'chevron-up' : 'chevron-down'} size={14} color={theme.inkFaint} />
+          <TransicaoMes ano={year} mes={month}>
+            <Text style={styles.botaoTexto}>{rotulo}</Text>
+          </TransicaoMes>
+          <CaixaAnimada style={{ transform: [{ rotate: giro }] }}>
+            <Ionicons name="chevron-down" size={14} color={theme.inkFaint} />
+          </CaixaAnimada>
         </AppPressable>
       </View>
-      {aberto && (
+      {presente && (
         <AppModal visible transparent animationType="none" onRequestClose={fechar}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={fechar} accessible={false}>
-            <Pressable
-              ref={painelRef}
-              onPress={() => {}}
-              style={[styles.painel, ancora ?? styles.painelSemAncora]}
-              accessibilityViewIsModal
-              accessibilityLabel={mode === 'invoice' ? 'Escolher fatura' : 'Escolher mês'}
-              role="dialog"
-              focusable
-            >
-              <View style={styles.anoLinha}>
-                <AppPressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Ano anterior"
-                  scaleOnPress={false}
-                  style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
-                  onPress={() => setAnoVisivel((a) => a - 1)}
-                >
-                  <Ionicons name="chevron-back" size={18} color={theme.inkSoft} />
-                </AppPressable>
-                <Text style={styles.anoTexto} accessibilityRole="header">{anoVisivel}</Text>
-                <AppPressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Próximo ano"
-                  scaleOnPress={false}
-                  style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
-                  onPress={() => setAnoVisivel((a) => a + 1)}
-                >
-                  <Ionicons name="chevron-forward" size={18} color={theme.inkSoft} />
-                </AppPressable>
-              </View>
+          <Pressable style={StyleSheet.absoluteFill} onPress={fechar} accessible={false} />
+          <CaixaAnimada
+            ref={painelRef}
+            pointerEvents={aberto ? 'auto' : 'none'}
+            style={[
+              styles.painel,
+              ancora ? { top: ancora.top, left: ancora.left } : styles.painelSemAncora,
+              progresso ? { opacity: progresso } : null,
+              escala ? { transform: [{ scale: escala }] } : null,
+              Platform.OS === 'web'
+                ? ({ transformOrigin: ancora ? `${ancora.origemX}px top` : 'left top' } as object)
+                : null,
+            ]}
+            accessibilityViewIsModal
+            accessibilityLabel={mode === 'invoice' ? 'Escolher fatura' : 'Escolher mês'}
+            role="dialog"
+            focusable
+          >
+            <View style={styles.anoLinha}>
+              <AppPressable
+                accessibilityRole="button"
+                accessibilityLabel="Ano anterior"
+                scaleOnPress={false}
+                style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
+                onPress={() => setAnoVisivel((a) => a - 1)}
+              >
+                <Ionicons name="chevron-back" size={18} color={theme.inkSoft} />
+              </AppPressable>
+              <Text style={styles.anoTexto} accessibilityRole="header">{anoVisivel}</Text>
+              <AppPressable
+                accessibilityRole="button"
+                accessibilityLabel="Próximo ano"
+                scaleOnPress={false}
+                style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
+                onPress={() => setAnoVisivel((a) => a + 1)}
+              >
+                <Ionicons name="chevron-forward" size={18} color={theme.inkSoft} />
+              </AppPressable>
+            </View>
 
-              <View style={styles.grade}>
-                {MESES_CURTOS.map((curto, mes) => {
-                  const ehSelecionado = anoVisivel === year && mes === month;
-                  const ehAtual = anoVisivel === anoAtual && mes === mesAtual;
-                  const temDado = mesesComLancamento?.has(chaveDoMes(anoVisivel, mes)) ?? false;
-                  const off = desabilitado(anoVisivel, mes);
-                  return (
-                    <AppPressable
-                      key={curto}
-                      {...({ dataSet: { mes: String(mes) } } as object)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${formatMonthYear(anoVisivel, mes)}${ehAtual ? ', atual' : ''}${temDado ? ', com lançamentos' : ''}`}
-                      accessibilityState={{ selected: ehSelecionado, disabled: off }}
-                      disabled={off}
-                      scaleOnPress={false}
-                      style={({ hovered }) => [
-                        styles.mes,
-                        hovered && !ehSelecionado && !off && styles.hover,
-                        ehAtual && !ehSelecionado && styles.mesAtual,
-                        ehSelecionado && styles.mesSelecionado,
-                        off && styles.mesDesligado,
-                      ]}
-                      onPress={() => escolher(anoVisivel, mes)}
-                    >
-                      <Text style={[styles.mesTexto, ehSelecionado && styles.mesTextoSelecionado]}>{curto}</Text>
-                      {temDado && <View style={[styles.ponto, styles.pontoNaGrade, ehSelecionado && styles.pontoSelecionado]} />}
-                    </AppPressable>
-                  );
-                })}
-              </View>
+            <View style={styles.grade}>
+              {MESES_CURTOS.map((curto, mes) => {
+                const ehSelecionado = anoVisivel === year && mes === month;
+                const ehAtual = anoVisivel === anoAtual && mes === mesAtual;
+                const temDado = mesesComLancamento?.has(chaveDoMes(anoVisivel, mes)) ?? false;
+                const off = desabilitado(anoVisivel, mes);
+                return (
+                  <AppPressable
+                    key={curto}
+                    {...({ dataSet: { mes: String(mes) } } as object)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${formatMonthYear(anoVisivel, mes)}${ehAtual ? ', atual' : ''}${temDado ? ', com lançamentos' : ''}`}
+                    accessibilityState={{ selected: ehSelecionado, disabled: off }}
+                    disabled={off}
+                    scaleOnPress={false}
+                    style={({ hovered }) => [
+                      styles.mes,
+                      hovered && !ehSelecionado && !off && styles.hover,
+                      ehAtual && !ehSelecionado && styles.mesAtual,
+                      ehSelecionado && styles.mesSelecionado,
+                      off && styles.mesDesligado,
+                    ]}
+                    onPress={() => escolher(anoVisivel, mes)}
+                  >
+                    <Text style={[styles.mesTexto, ehSelecionado && styles.mesTextoSelecionado]}>{curto}</Text>
+                    {temDado && <View style={[styles.ponto, styles.pontoNaGrade, ehSelecionado && styles.pontoSelecionado]} />}
+                  </AppPressable>
+                );
+              })}
+            </View>
 
-              <View style={styles.rodape}>
-                {mesesComLancamento ? (
-                  <View style={styles.legenda}>
-                    <View style={styles.ponto} />
-                    <Text style={styles.legendaTexto}>tem lançamentos</Text>
-                  </View>
-                ) : <View />}
-                <AppPressable
-                  accessibilityRole="button"
-                  scaleOnPress={false}
-                  style={({ hovered }) => [styles.irAtual, hovered && styles.hover]}
-                  onPress={() => escolher(anoAtual, mesAtual)}
-                >
-                  <Text style={styles.irAtualTexto}>{irParaAtual}</Text>
-                </AppPressable>
-              </View>
-            </Pressable>
-          </Pressable>
+            <View style={styles.rodape}>
+              {mesesComLancamento ? (
+                <View style={styles.legenda}>
+                  <View style={styles.ponto} />
+                  <Text style={styles.legendaTexto}>tem lançamentos</Text>
+                </View>
+              ) : <View />}
+              <AppPressable
+                accessibilityRole="button"
+                scaleOnPress={false}
+                style={({ hovered }) => [styles.irAtual, hovered && styles.hover]}
+                onPress={() => escolher(anoAtual, mesAtual)}
+              >
+                <Text style={styles.irAtualTexto}>{irParaAtual}</Text>
+              </AppPressable>
+            </View>
+          </CaixaAnimada>
         </AppModal>
       )}
     </>

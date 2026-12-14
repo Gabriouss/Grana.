@@ -26,6 +26,9 @@ const comuns = {
   '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: (x) => x, touchTarget: 44, sombras: {} },
   '@/lib/format': { formatMonthYear: (a, m) => `${['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][m]} ${a}` },
   '@/lib/modal-accessibility': { useModalAccessibility: () => {} },
+  // Parte 2A de motion: presença simulada sem animação (movimento reduzido).
+  '@/lib/motion': { TEMPO: { toque: 120, menu: 150, entrada: 180, painel: 200, recibo: 240 }, UI_OUT: [0.23, 1, 0.32, 1], useReducedMotion: () => true },
+  '@/lib/presenca': { usePresenca: (aberto) => ({ presente: aberto, progresso: {}, reduzir: true }) },
 };
 
 const seletor = carregar('components/SeletorMesCompacto.tsx', { ...comuns, 'react-native': rn('web') });

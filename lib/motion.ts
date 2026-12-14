@@ -24,33 +24,62 @@ export const EASE_SNAP = 'cubic-bezier(0.2, 0.9, 0.2, 1.15)'; // preenchimento c
 /* ── Motion do aplicativo interno (plano `plans/003-base-motion-feedback.md`)
  *
  * Os tokens acima nasceram na landing e cada um É um efeito específico dela.
- * Estes três são o vocabulário do app autenticado, e existem como PARES: a
- * forma CSS pro caminho web e os pontos de controle pro `Easing.bezier` do
- * Animated, derivados dos mesmos números. Guardar os dois juntos é o que
- * impede a web e o nativo de divergirem quando alguém ajustar a curva num
- * lado só.
+ * Estes são o vocabulário do app autenticado, e existem como PARES: a forma
+ * CSS pro caminho web e os pontos de controle pro `Easing.bezier` do Animated,
+ * derivados dos mesmos números. Guardar os dois juntos é o que impede a web e
+ * o nativo de divergirem quando alguém ajustar a curva num lado só.
  */
 
-/** Entrada e saída de superfície (janela, toast, conteúdo). Desacelera forte
-    no fim, que é o que faz a coisa "pousar" em vez de parar. */
+/** Entrada e saída de superfície (janela, toast, popover, conteúdo). Desacelera
+    forte no fim, que é o que faz a superfície pousar em vez de parar seca. */
 export const UI_OUT = [0.23, 1, 0.32, 1] as const;
+export const UI_OUT_CSS = `cubic-bezier(${UI_OUT.join(', ')})`;
+
+/** Pulso contínuo e calmo (escuta de voz real e esqueleto silencioso). */
+export const LOOP_SUAVE = [0.42, 0, 0.58, 1] as const;
+
+/** Orçamento padronizado de durações de interface (todas <= 300ms). */
+export const TEMPO = {
+  toque: 120,
+  menu: 150,
+  entrada: 180,
+  painel: 200,
+  recibo: 240,
+} as const;
+
+/** Saída cerca de 20% mais rápida que a entrada correspondente. */
+export const saida = (entrada: number) => Math.round(entrada * 0.8);
+
+/** Cascata curta limitada aos primeiros blocos visíveis (teto total < 300ms com 180ms). */
+export const atrasoBloco = (indice: number) => Math.min(3, Math.max(0, indice)) * 35;
+
+function prefere(consulta: string) {
+  return Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.(consulta).matches;
+}
 
 /** Mantém as animações não essenciais alinhadas à preferência do sistema. */
 export function useReducedMotion() {
-  const [reduzir, setReduzir] = useState(false);
+  const [reduzir, setReduzir] = useState(() => prefere('(prefers-reduced-motion: reduce)'));
 
   useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia) {
+      const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const atualizar = () => setReduzir(media.matches);
+      atualizar();
+      media.addEventListener?.('change', atualizar);
+      return () => media.removeEventListener?.('change', atualizar);
+    }
     let ativo = true;
-    AccessibilityInfo.isReduceMotionEnabled()
+    AccessibilityInfo.isReduceMotionEnabled?.()
       .then((valor) => {
         if (ativo) setReduzir(valor);
       })
       .catch(() => {});
 
-    const assinatura = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduzir);
+    const assinatura = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setReduzir);
     return () => {
       ativo = false;
-      assinatura.remove();
+      assinatura?.remove?.();
     };
   }, []);
 
@@ -157,14 +186,26 @@ export function useEntradaNaTela(rootMargin: string) {
  * separada de reduced-motion (é sobre transparência/blur, não sobre
  * movimento). Achado da auditoria de 03/09/2026: a landing tem 3 superfícies
  * com `backdropFilter` (cabeçalho sticky, `ctaPrimario`, `granaboRecurso`) e
- * nenhuma reagia a essa preferência — quem ativa reduced-transparency no
- * sistema via essa configuração continuava vendo os três blurs cheios. Só
- * web: nativo não tem esse media query, o valor fica sempre `false`.
+ * nenhuma reagia a essa preferência. Na web lê a media query; no iOS lê a
+ * opção de acessibilidade do sistema; no Android fica sempre `false`.
  */
 export function usePrefersReducedTransparency() {
-  const [reduzir, setReduzir] = useState(false);
+  const [reduzir, setReduzir] = useState(() => prefere('(prefers-reduced-transparency: reduce)'));
 
   useEffect(() => {
+    if (Platform.OS === 'ios') {
+      let ativo = true;
+      const sub = AccessibilityInfo.addEventListener?.('reduceTransparencyChanged', setReduzir);
+      AccessibilityInfo.isReduceTransparencyEnabled?.()
+        .then((v) => {
+          if (ativo) setReduzir(v);
+        })
+        .catch(() => {});
+      return () => {
+        ativo = false;
+        sub?.remove?.();
+      };
+    }
     if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.matchMedia) return;
     const media = window.matchMedia('(prefers-reduced-transparency: reduce)');
     setReduzir(media.matches);

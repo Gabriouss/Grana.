@@ -4,6 +4,7 @@ import { theme, radius, spacing, fonts, type, lh, touchTarget } from '@/lib/them
 import { formatMonthYear } from '@/lib/format';
 import AppPressable from './AppPressable';
 import SeletorMesCompacto from './SeletorMesCompacto';
+import TransicaoMes from './TransicaoMes';
 import { useBreakpoint } from '@/lib/breakpoints';
 
 type MonthSelectorProps = {
@@ -87,14 +88,16 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
         onPress={handleResetCurrent}
         accessibilityLabel={`${periodoLabel}. Voltar para ${mode === 'invoice' ? 'a fatura atual' : 'o mês atual'}`}
       >
-        <Text style={[styles.monthText, { flexShrink: 1 }]}>{periodoLabel}</Text>
-        {isCurrentMonth ? (
-          <View style={styles.currentBadge}>
-            <Text style={styles.currentBadgeText}>Atual</Text>
-          </View>
-        ) : (
-          <Ionicons name="refresh-outline" size={14} color={theme.inkFaint} style={{ marginLeft: 6 }} />
-        )}
+        <TransicaoMes ano={year} mes={month} style={styles.centerRow}>
+          <Text style={[styles.monthText, { flexShrink: 1 }]}>{periodoLabel}</Text>
+          {isCurrentMonth ? (
+            <View style={styles.currentBadge}>
+              <Text style={styles.currentBadgeText}>Atual</Text>
+            </View>
+          ) : (
+            <Ionicons name="refresh-outline" size={14} color={theme.inkFaint} style={{ marginLeft: 6 }} />
+          )}
+        </TransicaoMes>
       </AppPressable>
 
       <AppPressable
@@ -143,6 +146,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
     borderRadius: radius.sm,
+  },
+  centerRow: {
+    flexShrink: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   btnHover: {
     backgroundColor: theme.hover,

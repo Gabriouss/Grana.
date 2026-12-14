@@ -1,22 +1,28 @@
 import { useEffect, type ReactNode } from 'react';
-import { Modal, Platform, type ModalProps } from 'react-native';
+import { Animated, Modal, Platform, type ModalProps } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
-import { useReducedMotion } from '@/lib/motion';
+import { TEMPO } from '@/lib/motion';
+import { ProgressoModal, usePresenca, useProgressoModal } from '@/lib/presenca';
 import { useSheetFlutuante } from '@/lib/breakpoints';
 import { registrarJanelaAberta } from '@/lib/janelas-abertas';
 import { useAppLock } from '@/lib/app-lock-context';
 
 /**
- * Único ponto de entrada para modais animados do produto. A preferência de
- * acessibilidade do sistema sempre vence a animação solicitada pela tela.
+ * Único ponto de entrada para janelas modais do produto.
  *
- * **A entrada padrão é `fade`, e nenhuma janela precisa pedir a sua.** Antes
- * cada tela escolhia, e dezessete delas pediam `slide` — a animação de folha
- * que sobe da borda de baixo. Desde 12/09/2026 as janelas de ação flutuam
- * centralizadas (ver `useSheetFlutuante`), e subir a partir de uma borda que a
- * janela nunca toca contradiz a própria forma dela: a janela aparecia vindo de
- * um lugar onde não estava. Com o padrão aqui, todas entram igual, e uma tela
- * só passa `animationType` quando de fato quiser divergir.
+ * Para folhas e diálogos flutuantes transparentes, o `<Modal>` nativo abre sem
+ * transição genérica de bloco único (`animationType="none"`) e entrega o
+ * controlador de presença (`ProgressoModal`) para que o véu (`scrim`) e a
+ * superfície do painel animem separados e permaneçam montados até concluir a
+ * saída. No bloqueio de privacidade (`!pronto || bloqueado`), a janela some
+ * instantaneamente. Modais de tela cheia (`transparent={false}` ou `slide`,
+ * como câmera e onboarding) mantêm sua apresentação nativa.
+ *
+ * Histórico: antes de 12/09/2026 dezessete telas pediam `slide`, a folha que
+ * sobe da borda de baixo. Desde então as janelas de ação flutuam centralizadas
+ * (ver `useSheetFlutuante`), e subir de uma borda que a janela nunca toca
+ * contradiz a própria forma dela. Uma tela só passa `animationType` quando de
+ * fato quiser divergir.
  */
 export default function AppModal({
   animationType = 'fade',
@@ -30,17 +36,21 @@ export default function AppModal({
   /** A janela de conferência dos avisos não se conta: é ela quem espera as outras fecharem. */
   semRegistro?: boolean;
 }) {
-  const reduzirMovimento = useReducedMotion();
   const { pronto, bloqueado } = useAppLock();
   // Modal cria outra janela nativa: zIndex da cobertura não a protege.
   const visivel = props.visible !== false && pronto && !bloqueado;
+  const telaCheiaOuSlide = props.transparent === false || animationType === 'slide';
+  const imediato = !pronto || bloqueado || telaCheiaOuSlide || animationType === 'none';
+  const { presente, progresso, reduzir } = usePresenca(visivel, TEMPO.painel, imediato);
   useEffect(() => (visivel && !semRegistro ? registrarJanelaAberta() : undefined), [visivel, semRegistro]);
+
+  const animacaoNativa = telaCheiaOuSlide ? (reduzir ? 'none' : animationType) : 'none';
 
   return (
     <Modal
       {...props}
-      visible={visivel}
-      animationType={reduzirMovimento ? 'none' : animationType}
+      visible={presente}
+      animationType={animacaoNativa}
       hardwareAccelerated={hardwareAccelerated ?? Platform.OS === 'android'}
       navigationBarTranslucent={navigationBarTranslucent ?? Platform.OS === 'android'}
       statusBarTranslucent={statusBarTranslucent ?? Platform.OS === 'android'}
@@ -56,7 +66,15 @@ export default function AppModal({
           escurecido das folhas (T19). Quem pinta a borda recua o próprio
           conteúdo: `Sheet` pelo `useSheetFlutuante`, e as telas cheias por
           `InsetsDoModal`. */}
-      <SafeAreaProvider>{children}</SafeAreaProvider>
+      <SafeAreaProvider>
+        {telaCheiaOuSlide || animationType === 'none' ? (
+          children
+        ) : (
+          <ProgressoModal.Provider value={{ progresso, visivel, reduzir }}>
+            {children}
+          </ProgressoModal.Provider>
+        )}
+      </SafeAreaProvider>
     </Modal>
   );
 }
@@ -83,5 +101,15 @@ export function JanelaFlutuante({
 }: {
   children: (janela: ReturnType<typeof useSheetFlutuante>) => ReactNode;
 }) {
-  return <>{children(useSheetFlutuante())}</>;
+  const modal = useProgressoModal?.() ?? null;
+  const conteudo = children(useSheetFlutuante());
+  if (!modal || !Animated?.View) return <>{conteudo}</>;
+  return (
+    <Animated.View
+      style={{ flex: 1, opacity: modal.progresso }}
+      pointerEvents={modal.visivel ? 'auto' : 'none'}
+    >
+      {conteudo}
+    </Animated.View>
+  );
 }

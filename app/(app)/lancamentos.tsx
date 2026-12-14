@@ -41,6 +41,8 @@ import TransactionSheet, { type ValoresLancamento } from '@/components/Transacti
 import SegmentedTabs from '@/components/SegmentedTabs';
 import FabButton from '@/components/FabButton';
 import MonthSelector from '@/components/MonthSelector';
+import TransicaoMes from '@/components/TransicaoMes';
+import EsqueletoRecarga, { EsqueletoBarra } from '@/components/EsqueletoRecarga';
 import {
   criarOcorrenciasRecorrentes,
   deleteTransaction,
@@ -64,7 +66,7 @@ import {
   setCachedTransactions,
 } from '@/lib/offline-cache';
 import { marcarLancamentosAlterados } from '@/lib/lancamentos-alterados';
-import { hapticDelete } from '@/lib/haptics';
+import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { formatBRL, addMonthsToISO, formatDateLabel, formatMoney, isSameMonth, isCreditTx, parseAmount, todayISO } from '@/lib/format';
 import { theme, radius, spacing, screenRhythm, fonts, type, lh, hitSlopPara } from '@/lib/theme';
 import { CATEGORIES } from '@/lib/types';
@@ -263,6 +265,15 @@ export default function LancamentosScreen() {
   }, [inicioDoMes, fimDoMes]);
 
   const cargaAtual = useRef(0);
+  const periodoCarregadoRef = useRef(`${inicioDoMes}:${activeWalletId}`);
+
+  useEffect(() => {
+    const chave = `${inicioDoMes}:${activeWalletId}`;
+    if (!isDemoMode && periodoCarregadoRef.current !== chave) {
+      periodoCarregadoRef.current = chave;
+      setLoading(true);
+    }
+  }, [activeWalletId, inicioDoMes, isDemoMode]);
 
   const load = useCallback(async () => {
     /* Uma carga mais nova (outro mês, outro foco, modo demo) invalida esta. Os
@@ -512,6 +523,7 @@ export default function LancamentosScreen() {
         ]);
         triggerToast('Lançamento salvo (exemplo)');
       }
+      hapticSuccess();
       setModalOpen(false);
       if (!editingTxId && voltarAoInicioDepoisDeSalvar.current) {
         voltarAoInicioDepoisDeSalvar.current = false;
@@ -571,6 +583,7 @@ export default function LancamentosScreen() {
         }
         triggerToast(guardado ? 'Sem conexão. Lançamento salvo no aparelho' : 'Lançamento salvo');
       }
+      hapticSuccess();
       setModalOpen(false);
       if (!editingTxId && voltarAoInicioDepoisDeSalvar.current) {
         voltarAoInicioDepoisDeSalvar.current = false;
@@ -811,32 +824,44 @@ export default function LancamentosScreen() {
           <View style={styles.monthSummaryCol}>
             <Text style={styles.monthSummaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Entradas</Text>
             <PrivacyValue style={{ alignItems: 'center' }}>
-              <Text style={[styles.monthSummaryVal, ehCompacto && styles.monthSummaryValCompacto, { color: theme.up }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-                {loading ? '—' : formatBRL(monthIn, monthIn === 0 ? undefined : '+')}
-              </Text>
+              {loading ? (
+                <EsqueletoBarra largura={72} altura={18} />
+              ) : (
+                <Text style={[styles.monthSummaryVal, ehCompacto && styles.monthSummaryValCompacto, { color: theme.up }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                  {formatBRL(monthIn, monthIn === 0 ? undefined : '+')}
+                </Text>
+              )}
             </PrivacyValue>
           </View>
           <View style={styles.monthSummaryDivider} />
           <View style={styles.monthSummaryCol}>
             <Text style={styles.monthSummaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Saídas</Text>
             <PrivacyValue style={{ alignItems: 'center' }}>
-              <Text style={[styles.monthSummaryVal, ehCompacto && styles.monthSummaryValCompacto, { color: theme.down }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-                {loading ? '—' : formatBRL(monthOut, monthOut === 0 ? undefined : '−')}
-              </Text>
+              {loading ? (
+                <EsqueletoBarra largura={72} altura={18} />
+              ) : (
+                <Text style={[styles.monthSummaryVal, ehCompacto && styles.monthSummaryValCompacto, { color: theme.down }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                  {formatBRL(monthOut, monthOut === 0 ? undefined : '−')}
+                </Text>
+              )}
             </PrivacyValue>
           </View>
           <View style={styles.monthSummaryDivider} />
           <View style={styles.monthSummaryCol}>
             <Text style={styles.monthSummaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Saldo do mês</Text>
             <PrivacyValue style={{ alignItems: 'center' }}>
-              <Text
-                style={[styles.monthSummaryVal, ehCompacto && styles.monthSummaryValCompacto, { color: monthBalance >= 0 ? theme.ink : theme.down }]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-              >
-                {loading ? '—' : formatBRL(Math.abs(monthBalance), monthBalance === 0 ? undefined : monthBalance > 0 ? '+' : '−')}
-              </Text>
+              {loading ? (
+                <EsqueletoBarra largura={72} altura={18} />
+              ) : (
+                <Text
+                  style={[styles.monthSummaryVal, ehCompacto && styles.monthSummaryValCompacto, { color: monthBalance >= 0 ? theme.ink : theme.down }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                >
+                  {formatBRL(Math.abs(monthBalance), monthBalance === 0 ? undefined : monthBalance > 0 ? '+' : '−')}
+                </Text>
+              )}
             </PrivacyValue>
           </View>
         </View>
@@ -866,8 +891,9 @@ export default function LancamentosScreen() {
           onSelect={categoria => { setCategoryFilter(categoria); setModoCategoria(categoria !== null && filter !== 'in' && baseDasCategorias.some(t => t.type === 'out' && t.category === categoria)); if (categoria === null) setIntervaloCategoria(null); }} />
       </View>
 
+      <TransicaoMes ano={selectedYear} mes={selectedMonth} style={{ flex: 1 }}>
       {loading ? (
-        <ActivityIndicator color={theme.ink} style={{ marginTop: 40 }} />
+        <EsqueletoRecarga variante="lista" estilo={reguas.lista} />
       ) : (
         <FlatList
           data={visible}
@@ -904,6 +930,7 @@ export default function LancamentosScreen() {
           }
         />
       )}
+      </TransicaoMes>
 
 
       {/* FAB — mesmo componente da Home, só sem a opção Boleto (isso fica em Contas) */}

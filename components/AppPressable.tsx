@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 import { useWebLarga } from '@/lib/breakpoints';
 
 type HoverState = { pressed: boolean; hovered: boolean };
@@ -191,21 +191,23 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
        UI_OUT de lib/motion.ts; com movimento reduzido, nada transita. Só na
        web larga (auditoria M2): no celular web e na faixa média o pressionado
        e o desabilitado seguem trocando de uma vez, e só a escala transita. */
+    const duracaoCss = `${TEMPO?.menu ?? 150}ms`;
+    const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
     const webTransition: any = reduzirMovimento
       ? null
       : webLarga
         ? {
             ...(animarPressao ? { transform: [{ scale: pressed ? 0.96 : 1 }] } : null),
             transitionProperty: animarPressao ? 'transform, background-color, border-color, opacity' : 'background-color, border-color, opacity',
-            transitionDuration: '150ms',
-            transitionTimingFunction: `cubic-bezier(${UI_OUT.join(', ')})`,
+            transitionDuration: duracaoCss,
+            transitionTimingFunction: curvaCss,
           }
         : animarPressao
           ? {
               transform: [{ scale: pressed ? 0.96 : 1 }],
               transitionProperty: 'transform',
-              transitionDuration: '150ms',
-              transitionTimingFunction: 'ease-out',
+              transitionDuration: duracaoCss,
+              transitionTimingFunction: curvaCss,
             }
           : null;
     return (

@@ -36,6 +36,8 @@ import PrivacyValue from '@/components/PrivacyValue';
 import Sheet from '@/components/Sheet';
 import AppDialog from '@/components/AppDialog';
 import MonthSelector from '@/components/MonthSelector';
+import TransicaoMes from '@/components/TransicaoMes';
+import EsqueletoRecarga from '@/components/EsqueletoRecarga';
 import { addBill, deleteBill, fetchBills, fetchCategories, payBill, reopenBill, updateBill } from '@/lib/data';
 import { enfileirarPendente, isLikelyNetworkError, novoIdLocal } from '@/lib/offline-cache';
 import { mensagemExcluirBoleto } from '@/lib/excluir-boleto';
@@ -50,7 +52,7 @@ import { useWallet } from '@/lib/wallet-context';
 import { DEMO_BILLS } from '@/lib/demo-data';
 import type { Bill, BillStatus } from '@/lib/types';
 import { LIMITS } from '@/lib/limits';
-import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 import type { ReactNode } from 'react';
 
 /**
@@ -61,13 +63,14 @@ import type { ReactNode } from 'react';
  * (`<button>` dentro de `<button>` é inválido). O hover vem do contêiner,
  * que cobre os dois, e só existe na web larga, com mouse.
  */
-function CardConta({ webLarga, corpo, opcoes, onPress, onLongPress, accessibilityHint }: {
+function CardConta({ webLarga, corpo, opcoes, onPress, onLongPress, accessibilityHint, ocupado = false }: {
   webLarga: boolean;
   corpo: ReactNode;
   opcoes: ReactNode;
   onPress: () => void;
   onLongPress: () => void;
   accessibilityHint: string;
+  ocupado?: boolean;
 }) {
   const [sobre, setSobre] = useState(false);
   const reduzirMovimento = useReducedMotion();
@@ -79,7 +82,14 @@ function CardConta({ webLarga, corpo, opcoes, onPress, onLongPress, accessibilit
       {...ouvintes}
       style={[styles.card, webLarga && sobre && styles.cardHover, webLarga && !reduzirMovimento && styles.cardTransicao]}
     >
-      <AppPressable style={styles.cardCorpo} onPress={onPress} onLongPress={onLongPress} accessibilityHint={accessibilityHint}>
+      <AppPressable
+        style={styles.cardCorpo}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        disabled={ocupado}
+        accessibilityState={{ busy: ocupado, disabled: ocupado }}
+        accessibilityHint={accessibilityHint}
+      >
         {corpo}
       </AppPressable>
       {opcoes}
@@ -142,6 +152,11 @@ export default function ContasScreen() {
   /* Pagar/reabrir em fila por conta: o segundo toque espera a resposta do
      primeiro, para estado e recibo finais seguirem a ordem dos toques (item 49). */
   const filaPorConta = useRef(new Map<string, Promise<boolean>>());
+  const [estadoConta, setEstadoConta] = useState<Record<string, 'enviando' | 'confirmado' | undefined>>({});
+  const timersConfirmacao = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  useEffect(() => () => {
+    Object.values(timersConfirmacao.current).forEach((t) => clearTimeout(t));
+  }, []);
 
   const load = useCallback(async () => {
     /* Foco, "dado novo chegou" e o refresh manual podem disparar `load()` de
@@ -307,6 +322,7 @@ export default function ContasScreen() {
             recurring: v.recurring,
           }).catch(() => {});
         }
+        hapticSuccess();
         triggerToast('Conta atualizada');
       } else {
         if (operacaoVoz.current) {
@@ -318,7 +334,10 @@ export default function ContasScreen() {
           operacaoVoz.current = null;
           falaGuardadaDaRevisao.current = undefined;
           const desfecho = desfechoDaOperacaoVoz(resultado);
-          if (desfecho === 'nova' || desfecho === 'pendente') triggerToast(desfecho === 'pendente' ? 'Conta salva no aparelho; sincronização pendente' : 'Conta salva');
+          if (desfecho === 'nova' || desfecho === 'pendente') {
+            hapticSuccess();
+            triggerToast(desfecho === 'pendente' ? 'Conta salva no aparelho; sincronização pendente' : 'Conta salva');
+          }
           else { const m = mensagemDeErroVoz(desfecho); Alert.alert(m.titulo, m.texto); }
         } else {
         const entrada = {
@@ -333,6 +352,7 @@ export default function ContasScreen() {
         try {
           const created = await addBill(entrada);
           scheduleBillReminders(created).catch(() => {});
+          hapticSuccess();
           triggerToast('Conta salva');
         } catch (erroInterno) {
           /* Sem rede o boleto ia embora com um Alert, e o que a pessoa digitou
@@ -353,6 +373,7 @@ export default function ContasScreen() {
             wallet_id: entrada.wallet_id ?? null,
             created_at: new Date().toISOString(),
           });
+          hapticSuccess();
           triggerToast('Sem conexão. Conta salva no aparelho');
         }
         }
@@ -401,7 +422,6 @@ export default function ContasScreen() {
        Se a rede falhar, o catch abaixo devolve pro status anterior. */
     setBills((prev) => prev.map((b) => (b.id === bill.id ? { ...b, status: newStatus } : b)));
     if (newStatus === 'paid') hapticSuccess(); else hapticTap();
-    triggerToast(newStatus === 'paid' ? 'Marcando conta como paga…' : 'Reabrindo conta…');
 
     const fila = filaPorConta.current;
     const vez = (fila.get(bill.id) ?? Promise.resolve(true)).then(async (anteriorOk) => {
@@ -434,6 +454,23 @@ export default function ContasScreen() {
     if (fila.get(bill.id) !== vez) return;
     fila.delete(bill.id);
     load();
+  }
+
+  async function acionarConta(bill: Bill) {
+    if (estadoConta[bill.id] === 'enviando') return;
+    const pagando = bill.status !== 'paid';
+    if (timersConfirmacao.current[bill.id]) clearTimeout(timersConfirmacao.current[bill.id]);
+    if (!isDemoMode) setEstadoConta((prev) => ({ ...prev, [bill.id]: 'enviando' }));
+    await toggleStatus(bill);
+    if (pagando) {
+      setEstadoConta((prev) => ({ ...prev, [bill.id]: 'confirmado' }));
+      timersConfirmacao.current[bill.id] = setTimeout(() => {
+        setEstadoConta((prev) => ({ ...prev, [bill.id]: undefined }));
+        delete timersConfirmacao.current[bill.id];
+      }, TEMPO?.recibo ?? 240);
+    } else {
+      setEstadoConta((prev) => ({ ...prev, [bill.id]: undefined }));
+    }
   }
 
   /* O nome e a confirmação deixam claro que a ação exclui este boleto. */
@@ -545,8 +582,9 @@ export default function ContasScreen() {
         />
       </View>
 
+      <TransicaoMes ano={selectedYear} mes={selectedMonth} style={{ flex: 1 }}>
       {loading ? (
-        <ActivityIndicator color={theme.ink} style={{ marginTop: 40 }} />
+        <EsqueletoRecarga variante="lista" estilo={reguas.lista} />
       ) : (
         <FlatList
           data={monthBills}
@@ -572,24 +610,26 @@ export default function ContasScreen() {
           ) : <Text style={styles.emptyText}>Nenhuma conta vencendo neste mês. Toque no botão "+" para registrar.</Text>}
           renderItem={({ item }) => {
             const info = statusInfo(item);
+            const microEstado = estadoConta[item.id];
             return (
-              // O botão de opções é IRMÃO do card pressionável, nunca filho: o
-              // `AppPressable` (com onPress) vira um `<button>` de verdade na web
-              // (react-native-web mapeia accessibilityRole="button" pra a tag
-              // nativa), e um `BotaoOpcoesItem` (também `<button>`) dentro dele
-              // seria `<button><button>...` inválido, o navegador fecha o de fora
-              // antes da hora e o toque quebra de verdade. Em vez de flutuar por
-              // cima com medida copiada à mão, os dois dividem a MESMA fileira
-              // dentro da moldura do card: o texto ocupa o que sobra (`flex:1`) e
-              // o botão ocupa o próprio tamanho, em qualquer largura e escala de fonte.
               <CardConta
                 webLarga={webLarga}
-                onPress={() => toggleStatus(item)}
+                ocupado={microEstado === 'enviando'}
+                onPress={() => void acionarConta(item)}
                 accessibilityHint="Alterna entre paga e em aberto. Para editar ou excluir, use o botão de opções."
                 onLongPress={() => {
                   setSelectedBill(item);
                   setActionSheetOpen(true);
                 }}
+                // O botão de opções é IRMÃO do card pressionável, nunca filho: o
+                // `AppPressable` (com onPress) vira um `<button>` de verdade na web
+                // (react-native-web mapeia accessibilityRole="button" pra a tag
+                // nativa), e um `BotaoOpcoesItem` (também `<button>`) dentro dele
+                // seria `<button><button>...` inválido, o navegador fecha o de fora
+                // antes da hora e o toque quebra de verdade. Em vez de flutuar por
+                // cima com medida copiada à mão, os dois dividem a MESMA fileira
+                // dentro da moldura do card: o texto ocupa o que sobra (`flex:1`) e
+                // o botão ocupa o próprio tamanho, em qualquer largura e escala de fonte.
                 opcoes={
                   <BotaoOpcoesItem
                     accessibilityLabel={`Opções de ${item.description}`}
@@ -610,8 +650,15 @@ export default function ContasScreen() {
                       </View>
                       <Text style={styles.cardCat}>{item.category}</Text>
                     </View>
-                    <View style={[styles.pill, info.style]}>
-                      <Text style={[styles.pillText, info.style === styles.pillLate && styles.pillLateText]}>{info.text}</Text>
+                    <View style={[styles.pill, styles.pillRow, info.style]}>
+                      {microEstado === 'enviando' ? (
+                        <ActivityIndicator size={10} color={info.style === styles.pillLate ? theme.paper : theme.inkSoft} />
+                      ) : microEstado === 'confirmado' && item.status === 'paid' ? (
+                        <Ionicons name="checkmark" size={11} color={theme.accent2} importantForAccessibility="no" aria-hidden />
+                      ) : null}
+                      <Text style={[styles.pillText, info.style === styles.pillLate && styles.pillLateText]}>
+                        {microEstado === 'enviando' ? 'salvando…' : info.text}
+                      </Text>
                     </View>
                   </View>
                   <View style={styles.cardBottom}>
@@ -629,6 +676,7 @@ export default function ContasScreen() {
           }}
         />
       )}
+      </TransicaoMes>
 
       <AppPressable
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
@@ -721,8 +769,8 @@ const styles = StyleSheet.create({
   cardHover: { backgroundColor: theme.paperRaised, borderColor: theme.ruleStrong },
   cardTransicao: {
     transitionProperty: 'background-color, border-color',
-    transitionDuration: '150ms',
-    transitionTimingFunction: `cubic-bezier(${UI_OUT.join(', ')})`,
+    transitionDuration: `${TEMPO?.menu ?? 150}ms`,
+    transitionTimingFunction: UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`,
   } as object,
   /* Descrição da conta (dado do usuário, pode ser longa) some contra a
      pílula de status sem espaço pra ceder — mesma causa do `cardBottom`
@@ -745,6 +793,7 @@ const styles = StyleSheet.create({
   cardDue: { fontVariant: ['tabular-nums'], color: theme.inkFaint, fontSize: type.legenda,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light, flex: 1, minWidth: 0, textAlign: 'right' },
   pill: { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.pill },
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pillOk: { backgroundColor: theme.rule },
   pillWarn: { borderWidth: 1, borderColor: theme.ruleStrong },
   pillLate: { backgroundColor: theme.ink },

@@ -57,7 +57,7 @@ import { sugerirSobraDoMesAnterior } from '@/lib/safe-to-spend';
 import { notificarDadosDosWidgetsAlterados } from '@/lib/widgets-home-events';
 import { ARQUETIPOS, carregarDiagnostico, type DiagnosticoCarregado } from '@/lib/diagnostico';
 import { formatBRL, formatMoney, formatDateLabel, parseAmount, saudacaoDoDia, todayISO, formatMoneyInput } from '@/lib/format';
-import { hapticDelete } from '@/lib/haptics';
+import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
 import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara } from '@/lib/theme';
@@ -110,6 +110,8 @@ import Toast from '@/components/Toast';
 import FabButton from '@/components/FabButton';
 import MenuNovoLancamento, { type ItemNovoLancamento } from '@/components/MenuNovoLancamento';
 import FadeIn from '@/components/FadeIn';
+import TransicaoMes from '@/components/TransicaoMes';
+import EsqueletoRecarga from '@/components/EsqueletoRecarga';
 import Sheet from '@/components/Sheet';
 import SegmentedTabs from '@/components/SegmentedTabs';
 import MonthSelector from '@/components/MonthSelector';
@@ -126,7 +128,7 @@ import { isSameMonth, isCreditTx } from '@/lib/format';
 import { LIMITS } from '@/lib/limits';
 import { DEMO_CREDIT_CARDS } from '@/lib/demo-data';
 import type { CreditCard, CreditCardInvoicePayment } from '@/lib/types';
-import { useReducedMotion } from '@/lib/motion';
+import { atrasoBloco, useReducedMotion } from '@/lib/motion';
 
 
 type ChartView = 'in' | 'out' | 'both';
@@ -176,6 +178,10 @@ export default function InicioScreen() {
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [revisaoAberta, setRevisaoAberta] = useState(false);
   const [loading, setLoading] = useState(true);
+  const entradaInicialPronta = useRef(false);
+  useEffect(() => {
+    if (!loading) entradaInicialPronta.current = true;
+  }, [loading]);
   const [refreshing, setRefreshing] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   /* Teste da landing: o que se lança ou edita aqui vale também nas outras telas
@@ -951,9 +957,9 @@ export default function InicioScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color={theme.ink} />
-      </View>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
+        <EsqueletoRecarga variante="inicio" estilo={reguas.conteudo} />
+      </SafeAreaView>
     );
   }
 
@@ -1038,6 +1044,7 @@ export default function InicioScreen() {
         ]);
         triggerToast('Lançamento salvo (exemplo)');
       }
+      hapticSuccess();
       setTxSheetOpen(false);
       return;
     }
@@ -1075,6 +1082,7 @@ export default function InicioScreen() {
         const { guardado } = await salvarOuGuardarNoAparelho(entradaLancamento);
         triggerToast(guardado ? 'Sem conexão. Lançamento salvo no aparelho' : 'Lançamento salvo');
       }
+      hapticSuccess();
       setTxSheetOpen(false);
       load();
     } catch (e: any) {
@@ -1108,6 +1116,7 @@ export default function InicioScreen() {
         },
         ...prev,
       ]);
+      hapticSuccess();
       setBillSheetOpen(false);
       triggerToast('Boleto / Conta salva (exemplo)');
       return;
@@ -1146,6 +1155,7 @@ export default function InicioScreen() {
         });
         triggerToast('Sem conexão. Conta salva no aparelho');
       }
+      hapticSuccess();
       setBillSheetOpen(false);
       carregarDadosLeves();
     } catch (e: any) {
@@ -1333,11 +1343,13 @@ export default function InicioScreen() {
       setGoals((prev) =>
         prev.map((g) => (g.id === goal.id ? movimentarCofrinhoLocal(g, delta, origem) : g))
       );
+      hapticSuccess();
       triggerToast(delta >= 0 ? 'Guardado no cofrinho (exemplo)' : 'Resgatado do cofrinho (exemplo)');
       return;
     }
     const atualizada = await depositToGoal(goal, delta, origem);
     setGoals((prev) => prev.map((g) => (g.id === goal.id ? atualizada : g)));
+    hapticSuccess();
     triggerToast(delta >= 0 ? 'Guardado no cofrinho' : 'Resgatado do cofrinho');
     try {
       const xpAtualizado = (await fetchGamification()).lifetime_xp;
@@ -2087,7 +2099,7 @@ export default function InicioScreen() {
         <FaixaAssinatura />
 
         {/* Seletor Mês a Mês */}
-        <FadeIn delay={30}>
+        <FadeIn delay={atrasoBloco(0)} animar={!entradaInicialPronta.current}>
           <MonthSelector
             year={selectedYear}
             month={selectedMonth}
@@ -2104,7 +2116,7 @@ export default function InicioScreen() {
         {/* Ações Inteligentes: todas as opções ficam visíveis na grade, sem
             depender de arrastar para descobrir o que existe. A voz continua
             sendo a primeira e única ação com destaque primário. */}
-        {!entradasNoCabecalho && <FadeIn delay={40}>
+        {!entradasNoCabecalho && <FadeIn delay={atrasoBloco(1)} animar={!entradaInicialPronta.current}>
           <View
             ref={(n) => {
               tourRefs.current.lancar = n;
@@ -2121,19 +2133,25 @@ export default function InicioScreen() {
           </View>
         </FadeIn>}
 
-        <WidgetGrid
-          modelo={modeloDoLayout(homeLayout)}
-          widgets={homeLayout
-            .filter((b) => b.visible && (b.key !== 'cofrinhos' || ligado('cofrinhos')))
-            .map((b) => ({
-              chave: b.key,
-              conteudo: (
-                <FadeIn delay={60} style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}>
-                  {HOME_BLOCOS[b.key]()}
-                </FadeIn>
-              ),
-            }))}
-        />
+        <TransicaoMes ano={selectedYear} mes={selectedMonth}>
+          <WidgetGrid
+            modelo={modeloDoLayout(homeLayout)}
+            widgets={homeLayout
+              .filter((b) => b.visible && (b.key !== 'cofrinhos' || ligado('cofrinhos')))
+              .map((b, idx) => ({
+                chave: b.key,
+                conteudo: (
+                  <FadeIn
+                    delay={atrasoBloco(idx + (entradasNoCabecalho ? 1 : 2))}
+                    animar={!entradaInicialPronta.current}
+                    style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}
+                  >
+                    {HOME_BLOCOS[b.key]()}
+                  </FadeIn>
+                ),
+              }))}
+          />
+        </TransicaoMes>
 
         {/* Personalizar Início */}
         <AppPressable style={[styles.customizeBtn, entradasNoCabecalho && { marginTop: 0 }]} onPress={() => setCustomizerOpen(true)}>

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Animated, Easing, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import AppModal from './AppModal';
 import ToggleSwitch from './ToggleSwitch';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -161,6 +161,8 @@ export default function TransactionSheet({
 
   const [catPickerOpen, setCatPickerOpen] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [enviouNestaAbertura, setEnviouNestaAbertura] = useState(false);
+  const salvavaRef = useRef(false);
 
   /* Semeia os campos a cada abertura. Sem isto o sheet reabriria com o que
      sobrou da vez anterior — problema real quando ele serve pra criar E pra
@@ -181,8 +183,20 @@ export default function TransactionSheet({
     setWalletId(carteiraInicial);
     setFormError(null);
     setDataEscolhida(false);
+    setEnviouNestaAbertura(false);
+    salvavaRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, carteiraInicial]);
+
+  useEffect(() => {
+    if (salvando) {
+      salvavaRef.current = true;
+      setEnviouNestaAbertura(true);
+    } else if (salvavaRef.current && visible) {
+      salvavaRef.current = false;
+      setEnviouNestaAbertura(false);
+    }
+  }, [salvando, visible]);
 
   const nomeSugerido = categoriaSugerida === null ? '' : categoriaSugerida?.name;
   const corSugerida = categoriaSugerida?.color ?? '';
@@ -257,7 +271,9 @@ export default function TransactionSheet({
       setFormError('Escolha em qual carteira este lançamento deve entrar.');
       return;
     }
+    if (salvando) return;
     setFormError(null);
+    setEnviouNestaAbertura(true);
     onSalvar({
       type: tipoConfirmado,
       description: descricao,
@@ -277,6 +293,23 @@ export default function TransactionSheet({
   const rotuloDaData = occurredOn ? formatDateLabel(occurredOn) : 'Escolha a data';
   const selo = !dataEscolhida && occurredOn ? seloDaData : null;
   const dica = !dataEscolhida ? dicaDaData : null;
+  const confirmadoBreve = !visible && !salvando && enviouNestaAbertura;
+  const opacidadeBotao = useRef(Animated?.Value ? new Animated.Value(1) : null).current;
+  const chaveBotao = salvando ? 'salvando' : confirmadoBreve ? 'confirmado' : 'pronto';
+  useEffect(() => {
+    if (!opacidadeBotao || !Animated?.timing) return;
+    opacidadeBotao.setValue(0.65);
+    const curva = Easing?.bezier ? Easing.bezier(0.23, 1, 0.32, 1) : undefined;
+    const anim = Animated.timing(opacidadeBotao, {
+      toValue: 1,
+      duration: 120,
+      ...(curva ? { easing: curva } : null),
+      useNativeDriver: true,
+    });
+    anim.start?.();
+    return () => anim.stop?.();
+  }, [chaveBotao, opacidadeBotao]);
+  const CaixaBotao = Animated?.View ?? View;
 
   return (
     <>
@@ -549,12 +582,23 @@ export default function TransactionSheet({
             style={({ hovered }) => [styles.saveBtn, hovered && styles.saveBtnHover]}
             onPress={salvar}
             disabled={salvando}
+            accessibilityState={{ busy: salvando, disabled: salvando }}
           >
-            {salvando ? (
-              <ActivityIndicator color={theme.paper} />
-            ) : (
-              <Text style={styles.saveBtnText}>{editando ? 'Salvar alterações' : ehBoleto ? 'Salvar conta' : ehCredito ? 'Salvar compra' : 'Salvar lançamento'}</Text>
-            )}
+            <CaixaBotao style={opacidadeBotao ? { opacity: opacidadeBotao } : undefined}>
+              {salvando ? (
+                <View style={styles.savingRow}>
+                  <ActivityIndicator size="small" color={theme.paper} />
+                  <Text style={styles.saveBtnText}>Salvando…</Text>
+                </View>
+              ) : confirmadoBreve ? (
+                <View style={styles.savingRow} importantForAccessibility="no-hide-descendants" aria-hidden>
+                  <Ionicons name="checkmark" size={18} color={theme.paper} />
+                  <Text style={styles.saveBtnText}>Confirmado</Text>
+                </View>
+              ) : (
+                <Text style={styles.saveBtnText}>{editando ? 'Salvar alterações' : ehBoleto ? 'Salvar conta' : ehCredito ? 'Salvar compra' : 'Salvar lançamento'}</Text>
+              )}
+            </CaixaBotao>
           </AppPressable>
           {formError && (
             <Text style={styles.formError} role="alert" accessibilityLiveRegion="assertive">
@@ -708,10 +752,14 @@ const styles = StyleSheet.create({
   saveBtn: {
     backgroundColor: theme.ink,
     borderRadius: radius.md,
-    paddingVertical: 14,
+    minHeight: 50,
+    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: spacing.xs,
   },
   saveBtnHover: { opacity: 0.88 },
   saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
 });

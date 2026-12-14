@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { TEMPO } from '@/lib/motion';
+import { usePresenca } from '@/lib/presenca';
 import { theme, radius, spacing, fonts, type, sombras, touchTarget } from '@/lib/theme';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
@@ -22,75 +24,100 @@ const LARGURA_MENU = 248;
  * "Novo lançamento" do cabeçalho da Início na web larga (fase 2, 07/12/2026).
  *
  * Junta num lugar só o que antes eram o "+" flutuante e a grade de quatro
- * botões largos (lei de Hick: 64 alvos na primeira dobra). O menu abre colado
- * ao botão, em janela flutuante, fecha com Escape, clique fora ou ao escolher,
- * e devolve o foco ao botão. A voz NÃO mora aqui: o botão de voz grava no
- * próprio lugar e não pode sumir junto com um menu que fecha.
+ * botões largos (lei de Hick: 64 alvos na primeira dobra). A voz NÃO mora
+ * aqui: o botão de voz grava no próprio lugar e não pode sumir junto com um
+ * menu que fecha.
+ *
+ * Abre ancorado ao botão gatilho (`transform-origin` apontando para o centro
+ * horizontal do botão em 150ms `UI_OUT` e saída em 120ms `UI_OUT`, mantendo a
+ * presença até terminar), fecha com Escape, clique fora ou ao escolher, e
+ * devolve o foco ao botão.
  */
 export default function MenuNovoLancamento({ itens }: { itens: ItemNovoLancamento[] }) {
   const [aberto, setAberto] = useState(false);
-  const [ancora, setAncora] = useState<{ top: number; right: number } | null>(null);
+  const [ancora, setAncora] = useState<{ top: number; right: number; origemX: number } | null>(null);
   const botaoRef = useRef<View>(null);
   const painelRef = useRef<View>(null);
   const { width } = useWindowDimensions();
-  useModalAccessibility(painelRef, aberto, () => setAberto(false));
+  const fechar = () => setAberto(false);
+  const { presente, progresso, reduzir } = usePresenca(aberto, TEMPO.menu);
+  useModalAccessibility(painelRef, aberto, fechar);
 
   function abrir() {
     const no = botaoRef.current;
     if (!no) return setAberto(true);
     no.measureInWindow((x, y, w, h) => {
-      setAncora({ top: y + h + spacing.sm, right: Math.max(spacing.md, width - (x + w)) });
+      const right = Math.max(spacing.md, width - (x + w));
+      const leftDoMenu = width - right - LARGURA_MENU;
+      const origemX = Math.max(16, Math.min(LARGURA_MENU - 16, Math.round(x + w / 2 - leftDoMenu)));
+      setAncora({ top: y + h + spacing.sm, right, origemX });
       setAberto(true);
     });
   }
 
+  const escala = !reduzir && progresso.interpolate
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })
+    : null;
+  const giro = !reduzir && progresso.interpolate
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] })
+    : aberto ? '180deg' : '0deg';
+
   return (
     <>
       <View ref={botaoRef} collapsable={false}>
-      <AppPressable
-        onPress={() => (aberto ? setAberto(false) : abrir())}
-        accessibilityRole="button"
-        accessibilityLabel="Novo lançamento"
-        accessibilityState={{ expanded: aberto }}
-        scaleOnPress={false}
-        style={({ hovered }) => [styles.botao, hovered && styles.botaoHover]}
-      >
-        <Ionicons name="add" size={18} color={theme.paper} />
-        <Text style={styles.botaoTexto}>Novo lançamento</Text>
-        <Ionicons name={aberto ? 'chevron-up' : 'chevron-down'} size={14} color={theme.paper} />
-      </AppPressable>
+        <AppPressable
+          onPress={() => (aberto ? fechar() : abrir())}
+          accessibilityRole="button"
+          accessibilityLabel="Novo lançamento"
+          accessibilityState={{ expanded: aberto }}
+          scaleOnPress={false}
+          style={({ hovered }) => [styles.botao, hovered && styles.botaoHover]}
+        >
+          <Ionicons name="add" size={18} color={theme.paper} />
+          <Text style={styles.botaoTexto}>Novo lançamento</Text>
+          <Animated.View style={{ transform: [{ rotate: giro }] }}>
+            <Ionicons name="chevron-down" size={14} color={theme.paper} />
+          </Animated.View>
+        </AppPressable>
       </View>
-      {aberto && (
-        <AppModal visible transparent animationType="none" onRequestClose={() => setAberto(false)}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setAberto(false)} accessible={false}>
-            <Pressable
-              ref={painelRef}
-              onPress={() => {}}
-              style={[styles.menu, ancora ?? styles.menuSemAncora]}
-              accessibilityViewIsModal
-              accessibilityLabel="Opções de novo lançamento"
-              role="dialog"
-              focusable
-            >
-              {itens.map((item) => (
-                <View key={item.chave} style={item.grupoNovo ? styles.grupoNovo : null}>
-                  <AppPressable
-                    accessibilityRole="button"
-                    accessibilityLabel={item.rotulo}
-                    scaleOnPress={false}
-                    style={({ hovered }) => [styles.item, hovered && styles.itemHover]}
-                    onPress={() => {
-                      setAberto(false);
-                      item.onPress();
-                    }}
-                  >
-                    <Ionicons importantForAccessibility="no" accessibilityElementsHidden name={item.icone} size={18} color={item.cor ?? theme.inkSoft} />
-                    <Text style={styles.itemTexto}>{item.rotulo}</Text>
-                  </AppPressable>
-                </View>
-              ))}
-            </Pressable>
-          </Pressable>
+      {presente && (
+        <AppModal visible transparent animationType="none" onRequestClose={fechar}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={fechar} accessible={false} />
+          <Animated.View
+            ref={painelRef}
+            pointerEvents={aberto ? 'auto' : 'none'}
+            style={[
+              styles.menu,
+              ancora ? { top: ancora.top, right: ancora.right } : styles.menuSemAncora,
+              { opacity: progresso },
+              escala ? { transform: [{ scale: escala }] } : null,
+              Platform.OS === 'web'
+                ? ({ transformOrigin: ancora ? `${ancora.origemX}px top` : 'right top' } as object)
+                : null,
+            ]}
+            accessibilityViewIsModal
+            accessibilityLabel="Opções de novo lançamento"
+            role="dialog"
+            focusable
+          >
+            {itens.map((item) => (
+              <View key={item.chave} style={item.grupoNovo ? styles.grupoNovo : null}>
+                <AppPressable
+                  accessibilityRole="button"
+                  accessibilityLabel={item.rotulo}
+                  scaleOnPress={false}
+                  style={({ hovered }) => [styles.item, hovered && styles.itemHover]}
+                  onPress={() => {
+                    fechar();
+                    item.onPress();
+                  }}
+                >
+                  <Ionicons importantForAccessibility="no" accessibilityElementsHidden name={item.icone} size={18} color={item.cor ?? theme.inkSoft} />
+                  <Text style={styles.itemTexto}>{item.rotulo}</Text>
+                </AppPressable>
+              </View>
+            ))}
+          </Animated.View>
         </AppModal>
       )}
     </>
