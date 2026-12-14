@@ -94,7 +94,7 @@ const VIEW_BOX = `${-VIEW_MARGIN} ${-VIEW_MARGIN} ${100 + VIEW_MARGIN * 2} ${100
 const VIEW_BOX_JUSTO = '6 6 88 88';
 /* Fatia fora de foco: apagada o bastante para a escolhida saltar, mas ainda
    visível para o anel continuar lendo como um todo. */
-const OPACIDADE_FORA_DE_FOCO = 0.3;
+const OPACIDADE_FORA_DE_FOCO = 0.76;
 
 type PieChartProps = {
   data: PieSlice[];
@@ -114,7 +114,7 @@ type PieChartProps = {
 function PieChart({ data, size = 216, rotulos = true, percentuais, destaque = null, onPressFatia }: PieChartProps) {
   if (data.length === 0) return null;
 
-  const cx = 50, cy = 50, innerR = 22, outerR = 40, labelR = outerR + 8;
+  const cx = 50, cy = 50, innerR = rotulos ? 22 : 26, outerR = 40, labelR = outerR + 8;
   const GAP_DEG = 2.4, EXPLODE = 3;
   let angle = 0;
 
@@ -132,11 +132,14 @@ function PieChart({ data, size = 216, rotulos = true, percentuais, destaque = nu
   const slices = data.map((seg) => {
     const fracao = Math.max(0, seg.value) / total;
     const span = fracao * 360;
-    const start = angle + GAP_DEG / 2;
-    const end = Math.max(angle + span - GAP_DEG / 2, start);
+    // No modo compacto até uma fatia menor que o vão precisa ter área.
+    const gap = rotulos ? GAP_DEG : Math.min(GAP_DEG, span / 3);
+    const start = angle + gap / 2;
+    const end = Math.max(angle + span - gap / 2, start);
     const mid = (start + end) / 2;
     const dir = polarToXY(0, 0, 1, mid);
-    const dx = EXPLODE * dir.x, dy = EXPLODE * dir.y;
+    const afastamento = destaque && destaque !== seg.name ? EXPLODE / 3 : EXPLODE;
+    const dx = afastamento * dir.x, dy = afastamento * dir.y;
     const labelPt = polarToXY(cx + dx, cy + dy, labelR, mid);
     const anchor: 'start' | 'end' | 'middle' = dir.x > 0.15 ? 'start' : dir.x < -0.15 ? 'end' : 'middle';
     const labelX = labelPt.x + (anchor === 'start' ? 1.5 : anchor === 'end' ? -1.5 : 0);
@@ -176,11 +179,6 @@ function PieChart({ data, size = 216, rotulos = true, percentuais, destaque = nu
   const MIN_PCT_ROTULO = 8;
   const MIN_LABEL_GAP_DEG = 20;
   let ultimoMidComRotulo: number | null = null;
-
-  /* O miolo do donut fica VAZIO, por decisão de marca do autor. Uma rodada
-     anterior escreveu ali a categoria líder e a porcentagem dela; foi
-     revertido. O anel já carrega a composição, e o buraco é respiro, não
-     espaço a ser preenchido. */
 
   /* Leitor de tela: um SVG de fatias não diz nada sozinho — sem isto, o
      donut simplesmente não existe pra quem usa VoiceOver/TalkBack, e ele
