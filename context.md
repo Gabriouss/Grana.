@@ -93,6 +93,29 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Gastos por categoria compacto no celular (rosca ao lado e duas colunas)
+
+Fontes: `recibo-pizza-compacta.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Pedidos do Gabriel: 08/12, no Expo Go ("A lista ficou muito extensa, chefe... Tem como compactar essas categorias de alguma forma?"), com a escolha "Rosca ao lado e 2 colunas"; 12/12, com imagem ("gosto desse estilo aqui de grafico de pizza"); 14/12 ("Pode mandar o time continuar o trabalho").
+
+**Resultado:** 4 commits locais na `play-store`, sem push: `7b6eeb5b`, `e90716a9`, `a518835b` e `6067eaf5` (último, 14/12, 09h40, commit só de layout, interações e testes). A `main` não recebeu nada desta entrega.
+
+1. **Pedido e sintoma:** a lista de categorias ocupava quase uma tela inteira da Início.
+2. **Causa:** a versão inicial empilhava a rosca e uma linha por categoria. A primeira compactação abreviava nomes; em telas estreitas, o título selecionado podia encostar no valor; o cabeçalho web reservava espaço de arrastar mesmo com uma coluna só. Os percentuais da legenda fecharam em 100% em `a518835b`.
+3. **O que mudou:**
+   - Rosca fina à esquerda, sem texto no centro; à direita, duas colunas com as categorias por ordem de gasto.
+   - Tocar numa fatia ou numa linha destaca a fatia e a linha em pílula. Repetir o toque, ou tocar na área vazia do gráfico, volta ao total.
+   - O título mostra a categoria e o valor e abre os lançamentos filtrados; R$ fica colado ao número.
+   - Abas e escopo permanecem. Na web larga, a legenda vertical e os rótulos externos continuam.
+   - Arquivos: `app/(app)/index.tsx` (InicioScreen, HOME_BLOCOS.categoria, alternarFoco, abrirCategoria), `components/PieChart.tsx`, `__tests__/pizza-compacta-celular.cjs`.
+4. **Descartado:** valor no miolo da rosca (contrariava a referência final e a marca); agrupar gastos pequenos em "Outros" (ocultaria categorias); reduzir todos os nomes a uma linha (reproduzia os cortes).
+5. **Verificado:**
+   - Prévia web em modo de demonstração, 390×844 e 360×800, com 3, 7 e 11 categorias. Com 11 categorias o card ocupa 411 px, 52% dos 788 px da primeira versão. Capturas em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\capturas\pizza-compacta-v2\`, sem copiá-las para o vault.
+   - Desktop 1280×720 e 1440×900 conferido visualmente e por teste, sem comparação pixel a pixel.
+   - `tsc --noEmit` sem erro; design system 2.112/2.112; pizza compacta 7/7; donut 9/9; todas as categorias 6/6.
+   - Suíte: 228 de 234 comandos passaram até o item 39, onde o `test:ci` parou. Os 195 comandos restantes foram executados na ordem. Seis falhas, todas anteriores à entrega, reproduzidas sobre `a518835b`: `paridade-entrada-cartao-granabo-voz`, `voz-desfecho-paridade`, `graficos-periodos-P2`, `pergunta-sobra-do-mes`, `lancamentos-resumo-rotulo-uma-linha`, `graficos-estilo-linha`.
+6. **Sem verificação:** nada foi aberto no Android físico, no emulador ou no Expo Go. Faltam: resposta ao dedo nas menores fatias, fonte e quebra nativas, TalkBack, conexão do Expo Go e dados reais. O HTTP 200 da prévia confirma só o pacote JavaScript. Nenhum APK foi gerado.
+7. **Pendências:** a Regra 20 segue sem aval do Gabriel; build, push e Supabase aguardam o Gabriel.
+
 # 2026-12-12 - M1 - Motion Supremo e Reels narrados no After Effects
 
 A pedido do autor, as cópias de motion-supremo em .agents e .claude apontam para `referencias/reels-grana-after-effects.md`. A instalação global desta máquina recebeu o mesmo guia. Ele registra os cinco Reels de referência, os formulários, a direção de voz e legendas, os zooms locais menores em todas as funcionalidades, as alternativas descartadas e a conferência do corte de 57 s. Os tempos e valores são exemplos desse filme. A aprovação do corte permanece com o autor. Sem mudança no aplicativo.
