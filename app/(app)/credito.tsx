@@ -108,6 +108,8 @@ import BotaoOpcoesItem from '@/components/BotaoOpcoesItem';
 import Toast from '@/components/Toast';
 import Sheet from '@/components/Sheet';
 import FadeIn from '@/components/FadeIn';
+import TransicaoMes from '@/components/TransicaoMes';
+import EsqueletoRecarga from '@/components/EsqueletoRecarga';
 
 export default function CreditoScreen() {
   const operacaoVoz = useRef<string | null>(null);
@@ -769,9 +771,12 @@ export default function CreditoScreen() {
     return situacao.restante > 0 ? [{ card, year, month, restante: situacao.restante }] : [];
   }), [hojeISO, invoicePayments, walletCards, walletTransactions, datasDasCompras]);
 
+  const pagouFaturaNestaAbertura = useRef(false);
+
   function abrirPagarFatura() {
     if (!selectedCard) return;
     hapticTap();
+    pagouFaturaNestaAbertura.current = false;
     setPayWalletId(selectedCard.wallet_id ?? activeWallet?.id ?? wallets[0]?.id ?? null);
     setPayAmount(formatMoney(pagandoRestante ? invoiceSituacao?.restante ?? 0 : totalInvoice));
     setPayDate(todayISO());
@@ -893,6 +898,7 @@ export default function CreditoScreen() {
       }
       const faltava = pagandoRestante ? invoiceSituacao?.restante ?? 0 : totalInvoice;
       const quitou = Math.round(amount * 100) >= Math.round(faltava * 100);
+      pagouFaturaNestaAbertura.current = true;
       hapticSuccess();
       triggerToast(quitou ? 'Fatura paga' : 'Pagamento registrado');
       setPayInvoiceOpen(false);
@@ -1391,9 +1397,9 @@ export default function CreditoScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color={theme.ink} />
-      </View>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+        <EsqueletoRecarga variante="inicio" estilo={reguas.conteudo} />
+      </SafeAreaView>
     );
   }
 
@@ -2072,8 +2078,21 @@ export default function CreditoScreen() {
             style={({ hovered }) => [styles.saveBtn, hovered && styles.saveBtnHover]}
             onPress={handlePayInvoice}
             disabled={paySaving}
+            accessibilityState={{ busy: paySaving, disabled: paySaving }}
           >
-            {paySaving ? <ActivityIndicator color={theme.paper} /> : <Text style={styles.saveBtnText}>Confirmar pagamento</Text>}
+            {paySaving ? (
+              <View style={styles.savingRow}>
+                <ActivityIndicator size="small" color={theme.paper} />
+                <Text style={styles.saveBtnText}>Registrando…</Text>
+              </View>
+            ) : !payInvoiceOpen && pagouFaturaNestaAbertura.current ? (
+              <View style={styles.savingRow} importantForAccessibility="no-hide-descendants" aria-hidden>
+                <Ionicons name="checkmark" size={18} color={theme.paper} />
+                <Text style={styles.saveBtnText}>Confirmado</Text>
+              </View>
+            ) : (
+              <Text style={styles.saveBtnText}>Confirmar pagamento</Text>
+            )}
           </AppPressable>
         </Sheet>
       </AppModal>
@@ -2689,10 +2708,14 @@ const styles = StyleSheet.create({
   saveBtn: {
     backgroundColor: theme.ink,
     borderRadius: radius.md,
-    paddingVertical: 13,
+    minHeight: 50,
+    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: spacing.sm,
   },
+  savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   saveBtnHover: {
     opacity: 0.88,
   },

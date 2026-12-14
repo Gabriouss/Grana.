@@ -6,6 +6,7 @@ import type { SafeToSpend } from '@/lib/projections';
 import type { Arquetipo } from '@/lib/diagnostico';
 import PrivacyValue from './PrivacyValue';
 import NumeroAnimado from './NumeroAnimado';
+import { EsqueletoBarra } from './EsqueletoRecarga';
 
 /**
  * Card minimalista de "Livre para gastar" — Épico 2 do PLANO_DE_EVOLUCAO.md.
@@ -46,6 +47,7 @@ export default function SafeToSpendCard({
       <View>
       {(carregando || indisponivel) && (
         <View style={styles.estado}>
+          {carregando && <EsqueletoBarra largura="54%" altura={destaque ? 24 : 18} style={{ marginBottom: spacing.xs }} />}
           <Text style={styles.zeroText} accessibilityRole={carregando ? undefined : 'alert'}>
             {carregando ? 'Conferindo cofrinhos e pagamentos…' : 'Livre indisponível. Atualize a Início para conferir cofrinhos e pagamentos.'}
           </Text>

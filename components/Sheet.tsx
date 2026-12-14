@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
-  Keyboard,
+  Animated,
   Platform,
   Pressable,
   ScrollView,
@@ -9,6 +9,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useProgressoModal } from '@/lib/presenca';
+import { usePrefersReducedTransparency } from '@/lib/motion';
 import { theme, radius, spacing } from '@/lib/theme';
 import { useSheetFlutuante } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
@@ -20,20 +22,26 @@ import { useKeyboardHeight } from '@/lib/teclado';
 export { useKeyboardHeight };
 
 /**
- * Estrutura padrão das janelas do app: fundo escurecido + painel flutuando no
- * centro, em qualquer largura. O conteúdo fica dentro de um ScrollView para
- * que, mesmo com o teclado aberto reduzindo o espaço, todos os campos
- * continuem alcançáveis.
+ * Estrutura padrão das janelas do app: véu escurecido (`scrim`) separado da
+ * superfície do painel flutuando no centro, em qualquer largura. O conteúdo
+ * fica dentro de um ScrollView para que, mesmo com o teclado aberto reduzindo
+ * o espaço, todos os campos continuem alcançáveis.
  *
  * Todo comportamento de janela mora aqui ou no hook de acessibilidade que ela
  * usa, nunca no chamador: tocar fora fecha, Escape fecha na web, o botão
- * voltar do Android fecha (via `onRequestClose` do `AppModal`), a entrada é a
- * mesma `fade` para todas, e a leitura de tela fica presa dentro do painel.
+ * voltar do Android fecha (via `onRequestClose` do `AppModal`), todas entram
+ * igual, e a leitura de tela fica presa dentro do painel.
  *
  * **O teclado não é problema desta camada.** Quem garante que a janela caiba
  * acima dele, em qualquer aparelho, é `useSheetFlutuante`: ela mede a faixa
  * ainda visível e devolve o teto de altura e o recuo que recentram o painel
  * ali. Aqui só sobra rolar o conteúdo quando ele não couber nesse teto.
+ *
+ * Véu e painel animam de forma independente: o véu apenas varia opacidade
+ * (assentando ligeiramente antes na entrada, ~160ms, sem escalar nem mover),
+ * enquanto o painel entra com escala sutil (0.96 -> 1) e opacidade em 200ms
+ * `UI_OUT` e sai em 160ms `UI_OUT` mantendo-se montado pela presença do
+ * `AppModal`.
  */
 export default function Sheet({
   children,
@@ -60,11 +68,36 @@ export default function Sheet({
   conteudoFixo?: boolean;
 }) {
   const { aoMedirFundo, scrimStyle, sheetStyle: flutuanteStyle } = useSheetFlutuante();
+  const modal = useProgressoModal();
+  const solido = usePrefersReducedTransparency();
+  const progresso = modal?.progresso;
+  const ativo = modal ? modal.visivel : true;
+  const opacidadeVeu = progresso?.interpolate
+    ? progresso.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 1, 1] })
+    : 1;
+  const escalaPainel = !modal?.reduzir && progresso?.interpolate
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })
+    : null;
+  const CaixaAnimada = Animated?.View ?? View;
   const painelRef = useRef<View>(null);
-  useModalAccessibility(painelRef, true, onClose);
+  useModalAccessibility(painelRef, ativo, onClose);
 
   return (
-    <View style={[styles.scrim, centered && styles.scrimCentered, scrimStyle]} onLayout={aoMedirFundo}>
+    <View
+      style={[styles.scrim, centered && styles.scrimCentered, scrimStyle]}
+      onLayout={aoMedirFundo}
+      pointerEvents={ativo ? 'auto' : 'none'}
+    >
+      <CaixaAnimada
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: solido ? 'rgba(5,34,41,0.92)' : 'rgba(0,0,0,0.55)',
+            opacity: opacidadeVeu,
+          },
+        ]}
+      />
       {/* O Pressable de fechar é IRMÃO do painel, atrás dele, e não ancestral.
           Como ancestral (com um `onPress` vazio no painel para segurar o
           toque), qualquer toque em área comum do painel fazia o `Pressable`
@@ -79,9 +112,17 @@ export default function Sheet({
         accessible={false}
         importantForAccessibility="no"
       />
-      <View
+      <CaixaAnimada
         ref={painelRef}
-        style={[styles.sheet, centered && styles.sheetCentered, flutuanteStyle, sheetStyle, { maxHeight: flutuanteStyle.maxHeight }]}
+        style={[
+          styles.sheet,
+          centered && styles.sheetCentered,
+          flutuanteStyle,
+          sheetStyle,
+          { maxHeight: flutuanteStyle.maxHeight },
+          progresso ? { opacity: progresso } : null,
+          escalaPainel ? { transform: [{ scale: escalaPainel }] } : null,
+        ]}
         accessibilityViewIsModal
         importantForAccessibility="yes"
         role="dialog"
@@ -114,13 +155,13 @@ export default function Sheet({
             {children}
           </ScrollView>
         )}
-      </View>
+      </CaixaAnimada>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  scrim: { flex: 1, justifyContent: 'flex-end' },
   scrimCentered: { justifyContent: 'center', alignItems: 'center', padding: spacing.md },
   sheet: {
     backgroundColor: theme.paperRaised,
@@ -138,5 +179,3 @@ const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },
   content: { gap: spacing.md },
 });
-
-

@@ -174,7 +174,7 @@ function montarBotao({ tamanho = 50_000, stop = async () => {}, metering = () =>
     react: reactMod,
     'expo-router': { useIsFocused: () => true },
     'react-native': {
-      ActivityIndicator: 'ActivityIndicator', Text: 'Text', Platform: { OS: 'android' },
+      ActivityIndicator: 'ActivityIndicator', Text: 'Text', View: 'View', Platform: { OS: 'android' },
       StyleSheet: { create: (x) => x },
       AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
     },
@@ -189,6 +189,8 @@ function montarBotao({ tamanho = 50_000, stop = async () => {}, metering = () =>
     },
     '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {} },
     '@/lib/haptics': { hapticSuccess: () => {} },
+    // Parte 2A de motion: sem Animated aqui, o pulso de escuta fica parado.
+    '@/lib/motion': { LOOP_SUAVE: [0.42, 0, 0.58, 1], TEMPO: { toque: 120 }, UI_OUT: [0.23, 1, 0.32, 1], useReducedMotion: () => true },
     '@/lib/voz': { MAX_SEGUNDOS_GRAVACAO: 20, mensagemDeErroVoz: (c) => ({ titulo: 'erro:' + c, texto: '' }) },
     '@/lib/voz-captura': captura,
     '@/modules/grana-voice-widget': {

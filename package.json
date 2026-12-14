@@ -71,7 +71,7 @@
     "test:assistente-fatura": "npx --yes tsx __tests__/corpus-assistente-fatura.ts",
     "test:assistente-aprendizado": "node __tests__/assistant-learning.cjs && node __tests__/assistant-memory-integration.cjs && node __tests__/granabo-conversa-lancamento.cjs && node __tests__/granachat-pendente-categoria.cjs && node __tests__/voz-apelidos-paridade.cjs && node __tests__/assistente-texto-cliente.cjs && node __tests__/assistente-asteriscos.cjs",
     "test:blur": "node __tests__/tab-bar-blur.cjs",
-    "test:motion": "node __tests__/toast-ciclo.cjs",
+    "test:motion": "node __tests__/toast-ciclo.cjs && node __tests__/motion-ondas-2a.cjs",
     "test:t5": "node __tests__/recorrencia-servidor.cjs && node __tests__/recorrencia-mes-movido.cjs && node __tests__/cartao-servidor.cjs && node __tests__/encerrar-serie-falhas.cjs && node __tests__/preparo-build-falhas.cjs && node __tests__/boletos-servidor.cjs",
     "test:pix-indices": "node __tests__/conciliacao-pix-indices.cjs --funcionais && node __tests__/conciliacao-pix-indices.cjs --complexidade && node __tests__/conciliacao-pix-indices.cjs --retencao && node __tests__/conciliacao-pix-indices.cjs --servico",
     "test:ci": "node scripts/rodar-test-ci.cjs",

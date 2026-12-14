@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIsFocused } from 'expo-router';
 import { RECIBOS_VOZ } from '@/lib/voz-recibos';
-import { ActivityIndicator, AppState, Platform, StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, AppState, Easing, Platform, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
@@ -14,6 +14,7 @@ import {
   type RecordingOptions,
 } from 'expo-audio';
 import { theme, radius, spacing, fonts, type } from '@/lib/theme';
+import { LOOP_SUAVE, TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
 import { hapticSuccess } from '@/lib/haptics';
 import { MAX_SEGUNDOS_GRAVACAO, mensagemDeErroVoz } from '@/lib/voz';
 import { amplitudeDoMetering, criarDetectorDeSilencio, gravacaoValida, INTERVALO_AMOSTRA_MS, FONTE_ANDROID_VOZ } from '@/lib/voz-captura';
@@ -163,7 +164,11 @@ export default function VoiceEntryButton({
 }) {
   const [gravando, setGravando] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [appEmFundo, setAppEmFundo] = useState(false);
   const [avisoVoz, setAvisoVoz] = useState<{ titulo: string; texto: string } | null>(null);
+  const reduzirMovimento = useReducedMotion();
+  const pulsoEscuta = useRef(Animated?.Value ? new Animated.Value(0.55) : null).current;
+  const opacidadeIcone = useRef(Animated?.Value ? new Animated.Value(1) : null).current;
   const gravador = useAudioRecorder(GRAVACAO_VOZ);
   /* O corte automático existe pra fala esquecida: se o toque de encerrar nunca
      vier (bolso, distração), a gravação para sozinha em vez de virar um
@@ -201,6 +206,7 @@ export default function VoiceEntryButton({
     montado.current = true;
     // `inactive` é o diálogo de permissão do iOS; só o fundo abandona.
     const evento = AppState.addEventListener('change', (estado) => {
+      setAppEmFundo(estado === 'background');
       if (estado === 'background') intencao.current++;
     });
     return () => {
@@ -470,7 +476,60 @@ export default function VoiceEntryButton({
     }
   }
 
+  const escutaAtiva = gravando && !enviando && focada && !appEmFundo;
+  useEffect(() => {
+    if (!pulsoEscuta) return;
+    if (!escutaAtiva || reduzirMovimento || !Animated?.loop || !Animated?.sequence || !Animated?.timing) {
+      pulsoEscuta.setValue(0.55);
+      return;
+    }
+    pulsoEscuta.setValue(0.55);
+    const curva = Easing?.bezier ? Easing.bezier(...LOOP_SUAVE) : undefined;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulsoEscuta, {
+          toValue: 1,
+          duration: 900,
+          ...(curva ? { easing: curva } : null),
+          useNativeDriver: true,
+          isInteraction: false,
+        }),
+        Animated.timing(pulsoEscuta, {
+          toValue: 0.55,
+          duration: 900,
+          ...(curva ? { easing: curva } : null),
+          useNativeDriver: true,
+          isInteraction: false,
+        }),
+      ])
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      pulsoEscuta.setValue(0.55);
+    };
+  }, [escutaAtiva, pulsoEscuta, reduzirMovimento]);
+
+  const estadoVisual = enviando ? 'enviando' : gravando ? 'gravando' : 'repouso';
+  useEffect(() => {
+    if (!opacidadeIcone || reduzirMovimento || !Animated?.timing) {
+      opacidadeIcone?.setValue?.(1);
+      return;
+    }
+    opacidadeIcone.setValue(0.55);
+    const curva = Easing?.bezier ? Easing.bezier(...UI_OUT) : undefined;
+    const anim = Animated.timing(opacidadeIcone, {
+      toValue: 1,
+      duration: TEMPO?.toque ?? 120,
+      ...(curva ? { easing: curva } : null),
+      useNativeDriver: true,
+    });
+    anim.start?.();
+    return () => anim.stop?.();
+  }, [estadoVisual, opacidadeIcone, reduzirMovimento]);
+
   const rotulo = enviando ? 'Transcrevendo…' : gravando ? 'Ouvindo…' : label;
+  const CaixaAnimada = Animated?.View ?? View;
 
   return (
     <>
@@ -486,13 +545,31 @@ export default function VoiceEntryButton({
       ]}
       hitSlop={8}
     >
-      {/* Parado, a cor vem da prop `iconColor` (menta por padrão).
-          Gravando, inverte para o fundo escuro. */}
-      {enviando ? (
-        <ActivityIndicator size="small" color={iconColor} />
-      ) : (
-        <Ionicons name={gravando ? 'mic' : 'mic-outline'} size={iconSize} color={gravando ? theme.paper : iconColor} />
+      {gravando && !enviando && (
+        <CaixaAnimada
+          pointerEvents="none"
+          importantForAccessibility="no"
+          aria-hidden
+          style={[
+            styles.anelEscuta,
+            pulsoEscuta ? { opacity: pulsoEscuta } : { opacity: 0.55 },
+          ]}
+        />
       )}
+      {/* Parado, a cor vem da prop `iconColor` (menta por padrão).
+          Gravando, inverte para o fundo escuro em espaço reservado. */}
+      <CaixaAnimada
+        style={[
+          { width: iconSize + 2, height: iconSize + 2, alignItems: 'center', justifyContent: 'center' },
+          opacidadeIcone ? { opacity: opacidadeIcone } : null,
+        ]}
+      >
+        {enviando ? (
+          <ActivityIndicator size="small" color={iconColor} />
+        ) : (
+          <Ionicons name={gravando ? 'mic' : 'mic-outline'} size={iconSize} color={gravando ? theme.paper : iconColor} />
+        )}
+      </CaixaAnimada>
       {label && (
         <Text style={[styles.label, textStyle, gravando && styles.labelActive]} numberOfLines={1} adjustsFontSizeToFit>{rotulo}</Text>
       )}
@@ -547,6 +624,16 @@ const styles = StyleSheet.create({
      claro da marca, então o botão fica igualmente impossível de ignorar, e o
      ícone/rótulo em `paper` (#052229 sobre #aeffe3) continua legível. */
   active: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
+  anelEscuta: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    bottom: -3,
+    left: -3,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: theme.accent2,
+  },
   label: { color: theme.inkSoft, fontSize: type.nota, fontFamily: fonts.light },
   labelActive: { color: theme.paper },
 });

@@ -1,24 +1,33 @@
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-/* expo-haptics não tem efeito no web (nem vibração de verdade pra simular) —
-   chamar lá não quebra nada, mas também não faz sentido esperar a promise. */
-function safe(fn: () => Promise<unknown>): void {
+/* expo-haptics não tem efeito na web (nem vibração física confiável para
+   simular). No celular, dispara sem bloquear o fluxo e evita vibração dupla
+   quando dois callbacks do mesmo gesto confirmam em seguida. */
+const COOLDOWN_MS = 120;
+let ultimoDisparo = 0;
+
+function safe(fn: () => Promise<unknown>, protegerDuplo = false): void {
   if (Platform.OS === 'web') return;
+  if (protegerDuplo) {
+    const agora = Date.now();
+    if (agora - ultimoDisparo < COOLDOWN_MS) return;
+    ultimoDisparo = agora;
+  }
   fn().catch(() => {});
 }
 
-/** Toque de sucesso — ex: boleto marcado como pago, lançamento por voz reconhecido. */
+/** Confirmação com dinheiro: salvar lançamento, pagar conta/fatura, guardar em cofrinho. */
 export function hapticSuccess(): void {
-  safe(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
+  safe(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), true);
 }
 
-/** Toque leve — ações reversíveis e de baixo impacto, ex: reabrir um boleto pago. */
+/** Toque leve para ações reversíveis de baixo impacto (ex.: reabrir conta paga). */
 export function hapticTap(): void {
   safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
 }
 
-/** Toque de exclusão — ação destrutiva (excluir lançamento, conta, categoria...). */
+/** Ação destrutiva confirmada (excluir lançamento, conta, parcela ou cartão). */
 export function hapticDelete(): void {
-  safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
+  safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium), true);
 }

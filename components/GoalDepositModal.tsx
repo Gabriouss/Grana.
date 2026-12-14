@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, Text, TextInput, View, StyleSheet } from 'react-native';
 import AppModal from './AppModal';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
 import { theme, radius, spacing, fonts, type, hitSlopPara, touchTarget } from '@/lib/theme';
 import { formatMoney, parseAmount, formatMoneyInput } from '@/lib/format';
 import { LIMITS } from '@/lib/limits';
@@ -16,6 +17,9 @@ type Modo = 'guardar' | 'resgatar';
  * Modal rápido para guardar ou resgatar dinheiro de um cofrinho já existente.
  * Não persiste nada sozinho — quem chama decide como aplicar `onSubmit`
  * (conta real via lib/goals.ts, ou estado local no modo de exemplo).
+ * Retém a última meta durante os 160ms da saída animada para evitar corte seco
+ * quando quem chama limpa `goal` ao fechar, e aplica micro-transição limpa no
+ * botão principal sem anúncio duplicado ao leitor de tela.
  */
 export default function GoalDepositModal({
   visible,
@@ -34,6 +38,13 @@ export default function GoalDepositModal({
   const [valor, setValor] = useState('');
   const [semValor, setSemValor] = useState(false);
   const [origem, setOrigem] = useState<OrigemCofrinho>('mes');
+  const [enviouNestaAbertura, setEnviouNestaAbertura] = useState(false);
+  const salvavaRef = useRef(false);
+  const ultimoGoalRef = useRef<Goal | null>(goal);
+  if (goal) ultimoGoalRef.current = goal;
+  const alvoGoal = goal ?? ultimoGoalRef.current;
+  const reduzir = useReducedMotion();
+  const opacidadeEstado = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     if (visible) {
@@ -41,23 +52,57 @@ export default function GoalDepositModal({
       setValor('');
       setSemValor(false);
       setOrigem('mes');
+      setEnviouNestaAbertura(false);
+      salvavaRef.current = false;
     }
   }, [visible, goal?.id]);
 
-  if (!goal) return null;
+  useEffect(() => {
+    if (saving) {
+      salvavaRef.current = true;
+      setEnviouNestaAbertura(true);
+    } else if (salvavaRef.current && visible) {
+      // Falhou e permaneceu aberta: devolve ao estado inicial mantendo os campos.
+      salvavaRef.current = false;
+      setEnviouNestaAbertura(false);
+    }
+  }, [saving, visible]);
 
-  const atual = Number(goal.current_amount);
-  const alvo = Number(goal.target_amount);
+  const confirmadoBreve = !visible && !saving && enviouNestaAbertura;
+  const chaveEstado = saving ? 'enviando' : confirmadoBreve ? 'confirmado' : 'pronto';
+
+  useEffect(() => {
+    if (reduzir || !Animated?.timing) {
+      opacidadeEstado.setValue(1);
+      return;
+    }
+    opacidadeEstado.setValue(0.6);
+    const anim = Animated.timing(opacidadeEstado, {
+      toValue: 1,
+      duration: TEMPO.toque,
+      easing: Easing.bezier(...UI_OUT),
+      useNativeDriver: true,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [chaveEstado, opacidadeEstado, reduzir]);
+
+  if (!alvoGoal) return null;
+
+  const atual = Number(alvoGoal.current_amount);
+  const alvo = Number(alvoGoal.target_amount);
   const parsed = parseAmount(valor);
-  const disponivel = valorResgatavel(goal, origem);
+  const disponivel = valorResgatavel(alvoGoal, origem);
   const excedeResgate = modo === 'resgatar' && parsed > disponivel;
+  const CaixaAnimada = Animated?.View ?? View;
 
   function handleSubmit() {
-    if (excedeResgate) return;
+    if (saving || excedeResgate) return;
     if (!parsed || parsed <= 0) {
       setSemValor(true);
       return;
     }
+    setEnviouNestaAbertura(true);
     onSubmit(modo === 'guardar' ? parsed : -parsed, origem);
   }
 
@@ -65,7 +110,7 @@ export default function GoalDepositModal({
     <AppModal visible={visible} transparent onRequestClose={onClose}>
       <Sheet onClose={onClose} keyboardShouldPersistTaps="always">
         <View style={styles.header}>
-          <Text style={styles.title} numberOfLines={2} accessibilityRole="header">{goal.title}</Text>
+          <Text style={styles.title} numberOfLines={2} accessibilityRole="header">{alvoGoal.title}</Text>
           <AppPressable onPress={onClose} hitSlop={hitSlopPara(22)} accessibilityRole="button" accessibilityLabel="Fechar">
             <Ionicons name="close" size={22} color={theme.inkFaint} />
           </AppPressable>
@@ -128,15 +173,23 @@ export default function GoalDepositModal({
           style={({ hovered }) => [styles.saveBtn, hovered && styles.saveBtnHover]}
           onPress={handleSubmit}
           disabled={saving || excedeResgate}
+          accessibilityState={{ busy: saving, disabled: saving || excedeResgate }}
         >
-          {saving ? (
-            <View style={styles.savingRow}>
-              <ActivityIndicator color={theme.paper} />
-              <Text style={styles.saveBtnText}>Atualizando cofrinho…</Text>
-            </View>
-          ) : (
-            <Text style={styles.saveBtnText}>{modo === 'guardar' ? 'Guardar no cofrinho' : 'Resgatar do cofrinho'}</Text>
-          )}
+          <CaixaAnimada style={{ opacity: opacidadeEstado }}>
+            {saving ? (
+              <View style={styles.savingRow}>
+                <ActivityIndicator size="small" color={theme.paper} />
+                <Text style={styles.saveBtnText}>Atualizando cofrinho…</Text>
+              </View>
+            ) : confirmadoBreve ? (
+              <View style={styles.savingRow} importantForAccessibility="no-hide-descendants" aria-hidden>
+                <Ionicons name="checkmark" size={18} color={theme.paper} />
+                <Text style={styles.saveBtnText}>Confirmado</Text>
+              </View>
+            ) : (
+              <Text style={styles.saveBtnText}>{modo === 'guardar' ? 'Guardar no cofrinho' : 'Resgatar do cofrinho'}</Text>
+            )}
+          </CaixaAnimada>
         </AppPressable>
       </Sheet>
     </AppModal>
@@ -153,7 +206,7 @@ const styles = StyleSheet.create({
   typeBtnGuardar: { backgroundColor: theme.entradaFundo, borderWidth: 1, borderColor: theme.entradaBorda },
   typeBtnResgatar: { backgroundColor: theme.saidaFundo, borderWidth: 1, borderColor: theme.saidaBorda },
   typeText: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
-  typeTextOn: { color: theme.ink},
+  typeTextOn: { color: theme.ink },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 1, borderBottomColor: theme.ruleStrong, paddingBottom: 10 },
   amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
   /* minWidth 0: o <input> da web tem largura minima propria (size=20) e, sem isto, o
@@ -161,8 +214,17 @@ const styles = StyleSheet.create({
      rolava o conteudo para a esquerda, cortando titulo e textos. */
   amountInput: { color: theme.ink, fontSize: type.valor, flex: 1, minWidth: 0, fontFamily: fonts.regular },
   errorText: { color: theme.danger, fontSize: type.nota, fontFamily: fonts.regular },
-  saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
+  saveBtn: {
+    backgroundColor: theme.ink,
+    borderRadius: radius.md,
+    minHeight: 50,
+    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.xs,
+  },
   saveBtnHover: { opacity: 0.88 },
   saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
-  savingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
 });

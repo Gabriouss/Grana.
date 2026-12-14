@@ -7,7 +7,7 @@ import { useBreakpoint } from '@/lib/breakpoints';
 import BrandLogotype from './BrandLogotype';
 import AppPressable from './AppPressable';
 import Granabo3D from './Granabo3D';
-import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 
 export type ItemNav = {
   /** Nome da rota no expo-router (o mesmo usado em <Tabs.Screen name=...>). */
@@ -29,6 +29,11 @@ export type ItemNav = {
  * No desktop, todos os destinos de uso diário cabem no trilho lateral, e
  * Perfil continua separado no rodapé por ser configuração. No nativo, o Expo
  * Router fornece tab bar/sidebar/Navigation Bar diretamente pelo sistema.
+ *
+ * Na web larga (`limpo`), um único `fioAtivo` de 2px em menta (`#aeffe3`)
+ * desliza suavemente entre os itens usando `transform: translateY(...)` e
+ * transição CSS interrompível (sem `transition: all` e instantânea com
+ * `useReducedMotion`).
  */
 export default function SideNav({
   itens,
@@ -45,6 +50,19 @@ export default function SideNav({
   assistenteAtivo?: boolean;
 }) {
   const { ehAmplo } = useBreakpoint();
+  const reduzir = useReducedMotion();
+  const [baseGrupo, setBaseGrupo] = useState<Record<string, number>>({});
+  const [posItem, setPosItem] = useState<Record<string, number>>({});
+  const rota = assistenteAtivo ? 'assistente' : rotaAtiva;
+  const principal = itens.findIndex((i) => i.rota === rota);
+  const grupo = principal >= 0 ? 'grupo' : 'rodape';
+  const indice = principal >= 0 ? principal : (rodape?.findIndex((i) => i.rota === rota) ?? -1);
+
+  const medirGrupo = (nome: string, y: number) =>
+    setBaseGrupo((b) => (b[nome] === y ? b : { ...b, [nome]: y }));
+  const medirItem = (chave: string, y: number) =>
+    setPosItem((p) => (p[chave] === y ? p : { ...p, [chave]: y }));
+
   const mostrarRotulos = ehAmplo;
   /* Web larga (fase 3, 07/12/2026, Opção 1 aprovada pelo Gabriel): trilho no
      fundo da página, sem caixa atrás do item ativo; só ícone e texto, ativo em
@@ -57,6 +75,11 @@ export default function SideNav({
      instalada/PWA ocupa janela edge-to-edge, e no tablet o inset esquerdo
      cobre o notch em paisagem. */
   const insets = useSafeAreaInsets();
+  const duracaoFio = `${TEMPO?.entrada ?? 180}ms`;
+  const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
+
+  const yNoGrupo = posItem[rota] ?? (indice >= 0 ? indice * (ALTURA + INTERVALO) : 0);
+  const yFio = baseGrupo[grupo] != null ? baseGrupo[grupo] + yNoGrupo : null;
 
   return (
     <View
@@ -82,30 +105,48 @@ export default function SideNav({
         )}
       </View>
 
-      <View style={styles.grupo}>
-        {itens.map((item) => (
-          <ItemBarra
-            key={item.rota}
-            item={item}
-            ativo={item.rota === 'assistente' ? assistenteAtivo : rotaAtiva === item.rota}
-            mostrarRotulo={mostrarRotulos}
-            limpo={limpo}
-            onPress={() => onNavegar(item.rota)}
-          />
-        ))}
-      </View>
+      {limpo && indice >= 0 && yFio != null && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.fioAtivo,
+            {
+              left: spacing.md + insets.left,
+              transform: [{ translateY: yFio }],
+              transitionProperty: 'transform',
+              transitionDuration: reduzir ? '0ms' : duracaoFio,
+              transitionTimingFunction: curvaCss,
+            } as object,
+          ]}
+        />
+      )}
 
-      {rodape && rodape.length > 0 && (
-        <View style={styles.rodape}>
-          {rodape.map((item) => (
+      <View style={styles.grupo} onLayout={(e) => medirGrupo('grupo', e.nativeEvent.layout.y)}>
+        {itens.map((item) => (
+          <View key={item.rota} onLayout={(e) => medirItem(item.rota, e.nativeEvent.layout.y)}>
             <ItemBarra
-              key={item.rota}
               item={item}
-              ativo={rotaAtiva === item.rota}
+              ativo={item.rota === 'assistente' ? assistenteAtivo : rotaAtiva === item.rota}
               mostrarRotulo={mostrarRotulos}
               limpo={limpo}
               onPress={() => onNavegar(item.rota)}
             />
+          </View>
+        ))}
+      </View>
+
+      {rodape && rodape.length > 0 && (
+        <View style={styles.rodape} onLayout={(e) => medirGrupo('rodape', e.nativeEvent.layout.y)}>
+          {rodape.map((item) => (
+            <View key={item.rota} onLayout={(e) => medirItem(item.rota, e.nativeEvent.layout.y)}>
+              <ItemBarra
+                item={item}
+                ativo={rotaAtiva === item.rota}
+                mostrarRotulo={mostrarRotulos}
+                limpo={limpo}
+                onPress={() => onNavegar(item.rota)}
+              />
+            </View>
           ))}
         </View>
       )}
@@ -130,8 +171,14 @@ function ItemBarra({
   const reduzirMovimento = useReducedMotion();
   /* Só a cor do texto e do ícone muda no hover; com movimento reduzido, a
      troca é imediata. */
+  const duracaoCor = `${TEMPO?.menu ?? 150}ms`;
+  const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
   const transicaoCor = limpo && !reduzirMovimento
-    ? ({ transitionProperty: 'color', transitionDuration: '150ms', transitionTimingFunction: `cubic-bezier(${UI_OUT.join(', ')})` } as object)
+    ? ({
+        transitionProperty: 'color',
+        transitionDuration: duracaoCor,
+        transitionTimingFunction: curvaCss,
+      } as object)
     : null;
   const [sobre, setSobre] = useState(false);
   const corVisivel = limpo && sobre && !ativo ? theme.ink : cor;
@@ -173,7 +220,6 @@ function ItemBarra({
         !limpo && ativo && styles.itemAtivo,
       ]}
     >
-      {limpo && ativo && <View style={styles.fioAtivo} />}
       {item.rota === 'assistente' ? (
         <Granabo3D tamanho={24} variante="nav" estado={ativo ? 'feliz' : 'repouso'} />
       ) : (
@@ -188,6 +234,11 @@ function ItemBarra({
   );
 }
 
+/* 44px de altura: o mesmo mínimo de alvo de toque do celular. Um monitor
+   tem cursor preciso e toleraria menos, mas a mesma janela pode estar
+   num tablet com dedo — e reduzir aqui não compraria nada visualmente. */
+const ALTURA = 44;
+const INTERVALO = 2;
 const styles = StyleSheet.create({
   /* `paddingLeft`/`paddingTop`/`paddingBottom` e a largura vêm do componente,
      somados aos insets — ver o comentário lá. Aqui fica só o `paddingRight`,
@@ -203,16 +254,13 @@ const styles = StyleSheet.create({
   },
   marca: { paddingHorizontal: spacing.sm, paddingBottom: spacing.xs },
   marcaCompacta: { alignItems: 'center', paddingHorizontal: 0 },
-  grupo: { gap: 2, flex: 1 },
-  rodape: { gap: 2, borderTopWidth: 1, borderTopColor: theme.rule, paddingTop: spacing.md },
+  grupo: { gap: INTERVALO, flex: 1 },
+  rodape: { gap: INTERVALO, borderTopWidth: 1, borderTopColor: theme.rule, paddingTop: spacing.md },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    /* 44px de altura: o mesmo mínimo de alvo de toque do celular. Um monitor
-       tem cursor preciso e toleraria menos, mas a mesma janela pode estar
-       num tablet com dedo — e reduzir aqui não compraria nada visualmente. */
-    height: 44,
+    height: ALTURA,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
   },
@@ -222,10 +270,15 @@ const styles = StyleSheet.create({
   /* Web larga: o trilho fica no fundo da página, separado do conteúdo só pelo
      fio da direita. */
   barraLimpa: { backgroundColor: theme.paper },
-  /* Fio de 2 px do item ativo, colado à borda esquerda do item. */
+  /* Fio de 2 px do item ativo em menta viva (#aeffe3 = theme.accent2). */
   fioAtivo: {
-    position: 'absolute', left: 0, top: 10, bottom: 10, width: 2,
-    borderRadius: 1, backgroundColor: theme.accent,
+    position: 'absolute',
+    left: 0,
+    top: 10,
+    height: ALTURA - 20,
+    width: 2,
+    borderRadius: 1,
+    backgroundColor: theme.accent2,
   },
   rotulo: { fontSize: type.corpo, fontFamily: fonts.regular, flexShrink: 1 },
   rotuloAtivo: {},

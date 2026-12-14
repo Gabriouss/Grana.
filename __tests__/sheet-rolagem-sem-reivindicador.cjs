@@ -21,6 +21,9 @@ const mocked = {
   '@/lib/breakpoints': { useSheetFlutuante: () => ({ aoMedirFundo() {}, scrimStyle: {}, sheetStyle: { maxHeight: 100 } }) },
   '@/lib/modal-accessibility': { useModalAccessibility() {} },
   '@/lib/teclado': { useKeyboardHeight: () => 0 },
+  // Parte 2A de motion: fora de um AppModal não há progresso; o painel cai no View comum.
+  '@/lib/presenca': { useProgressoModal: () => null },
+  '@/lib/motion': { usePrefersReducedTransparency: () => false },
 };
 const saida = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/Sheet.tsx', 'utf8'), {
