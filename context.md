@@ -93,6 +93,34 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Grana Dev: app de prévia separado com expo-dev-client (play-store e65baf76)
+
+Fontes: recibos da rodada `2026-12-14-dev-client`, em `E:\Grana\temporarios\2026-12-14-dev-client\`: `relatorio-frontend-dev-client.md` e `relatorio-auditor-dev-client.md`, e o recibo deste registro, `relatorio-documentador-dev-client.md`. Pedido do Gabriel em 14/12: parar de reinstalar a versão antiga do Expo Go para ver a prévia do app ("Quero a solução definitiva").
+
+**Resultado:** commit `e65baf769a743f952dc7a42df2454e014bd4c66c` na `play-store` (intervalo `3792ab86..e65baf76`, 9 arquivos, +180/-6), local no clone de teste, sem push. Hash relatado pelo Front-end e conferido pelo Auditor; o Documentador não abriu esse clone, por gate. A `main` não recebeu código desta entrega.
+
+1. **Sintoma:** o Expo Go do celular recusava a prévia, porque estava na SDK 58 e o Grana usa a 57.
+2. **Causa:** sem cliente de desenvolvimento próprio, o único cliente disponível era o Expo Go da loja, que não acompanha a SDK do projeto.
+3. **Solução:** app de prévia `Grana Dev` (`com.gabriouss.grana.dev`) com `expo-dev-client ~57.0.22`, mantendo a SDK 57 (`expo 57.0.29`, `react-native 0.86.3`).
+   - `app.config.js`: sem `APP_VARIANT` devolve a configuração de sempre; com `APP_VARIANT=dev-client` troca nome, esquema, pacote Android e identificador iOS, e tira o arquivo Google e os filtros de link do Android.
+   - `eas.json`: só um perfil novo, `dev-client` (APK interno, development build, sem incremento automático). `development`, `preview`, `production` e `play` ficaram idênticos.
+   - `scripts/start-dev-client.cjs` (`npm run start:dev-client`): sobe o Metro na porta 8083 com o esquema do app de prévia.
+   - `WidgetRegistry.kt`: o toque no widget passa a abrir o app certo, usando o pacote como esquema.
+   - `app.json` não mudou. A pasta `android/` antiga de 30/10, ignorada pelo Git, foi movida para `E:\Grana\temporarios\2026-12-14-dev-client\android-preexistente-2026-10-30`.
+4. **Verificado por comando ou leitura de código, sem aparelho (relatado pelos recibos, não reexecutado aqui):** `tsc`, `dev-client-config`, `avisos-banco` (72 ok), `canal-play` (76/76), `eas-webhook-perfis` (48), `test:parser`, `test:avisos`, Kotlin JVM (30/30 do widget e 16/16 de deep link), deep link JS (8/8). Varredura de segredos com 24 valores do `.env` comparados: 0 achados. Configuração das duas variantes conferida pelo Expo.
+5. **Auditoria (Auditor):** push da `play-store` aprovado com ressalvas; build `dev-client` aprovado com ressalvas. Ambos dependem de ok do Gabriel.
+6. **Ressalvas registradas:**
+   - O esquema `exp+grana-app` entra também no app oficial, por plugin padrão do Expo. Não muda permissões; com os dois apps instalados, um link desse esquema pode abrir o seletor de app.
+   - Link de cadastro e de recuperação de senha por e-mail não fecha dentro do Grana Dev (suspeita forte, sem aparelho). Login por senha funciona. Falta conferir a lista de redirects permitidos no painel do Supabase.
+   - `start:dev-client` descarta argumentos extras, como `--tunnel` e `--clear`; a porta 8083 é fixa.
+   - Acoplamento: o pacote precisa ser igual ao esquema, senão os toques nos widgets param de abrir o app.
+   - Push remoto não funciona no Grana Dev sem Firebase; o app cai no lembrete local.
+   - Lembrete local pode duplicar se o Gabriel ficar logado nos dois apps com lembretes ligados (suspeita, sem teste).
+7. **Alerta operacional:** a função `eas-build-webhook` publicada no Supabase (v53) já ignora o perfil `dev-client`, mas a cópia da `main` (`index.ts:207`) só recusa `development`. Não publicar essa função a partir da `main` antes de alinhar as duas.
+8. **Primeiro build (não disparado):** o pacote novo pede keystore nova de forma interativa, e o contador de `versionCode` dele começa separado do contador do app diário. Não verificado no EAS.
+9. **Descartado:** manter o Expo Go antigo; migrar o projeto à SDK 58; usar o arquivo Google do app diário no pacote `.dev`; mexer em login, Firebase ou perfis existentes.
+10. **Pendências (aguardam o Gabriel):** ok para `git push` da `play-store` (`e65baf76`); pedido explícito para `eas build --platform android --profile dev-client`; testes no aparelho físico: instalação ao lado do Grana, toques nos widgets, QR na porta 8083, redirects do Supabase e lembretes com os dois apps logados.
+
 # 2026-12-14 - M1 - Fechamento pré-build: testes da play-store, faixa de voz na main e auditoria antes do build
 
 Fontes: recibos da rodada `2026-12-14-pre-build`, em `E:\Grana\temporarios\2026-12-14-pre-build\`: `relatorio-frontend-pre-build.md`, `relatorio-backend-pre-build.md` e `relatorio-auditor-pre-build.md`, e o recibo deste registro, `relatorio-documentador-pre-build.md`. Pedido do Gabriel em 14/12: "Faça o que precisa fazer antes de disparar build nova", e depois "pode mandar o trabalho para a branch playstore no github".
