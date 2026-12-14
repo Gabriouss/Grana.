@@ -93,6 +93,29 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Parte 1 da execução do Conselho: modelos travados da Início e web sem arraste (play-store 4ff8314e)
+
+Fontes: `relatorio-frontend-parte1-layout.md` e a ordem `ordem-documentador-parte1.md`, em `E:\Grana\temporarios\2026-12-14-motion-web-execucao\`. Base: a decisão do Conselho registrada no commit `5fa1a8df`. O Gabriel pediu remover o arraste dos blocos da Início na web e deixar três layouts travados (`Completo`, `Essencial` e `Metas e limites`). No `Essencial`, ele escolheu a opção 1: Livre para gastar, gastos por categoria, atalhos e últimos lançamentos.
+
+**Resultado:** commit `4ff8314e6ce99ca730636b62d99ca633685bf566` na `play-store`, sobre `e65baf76`, 18 arquivos, local, sem push. Hash relatado pelo Front-end; o Documentador não abriu o clone, por gate. A `main` não recebeu código desta entrega.
+
+1. **Sintoma:** a grade aceitava composições com sobras, reservava 68 px para a alça e podia esconder o valor disponível no `Essencial`. A abertura do depósito dependia do carrossel, que não existe nesse modelo. A web larga reservava espaço no rodapé para o botão do celular.
+2. **Causa:** cada bloco podia trocar de posição e de visibilidade, e as faixas não fechavam em 12 colunas.
+3. **O que mudou:**
+   - `lib/home-layout.ts`: modelos e faixas fixos. `Essencial` com 4 blocos, `Metas e limites` com 5, `Completo` com 10. Cada faixa soma 12 colunas. O layout é o menor modelo que contém os blocos visíveis; sem blocos válidos, usa `Completo`.
+   - `user_metadata.home_layout`: grava também a lista de 10 registros, para o APK anterior continuar lendo. Falha ao salvar propaga; a Início só confirma a escolha depois do sucesso, com aviso e nova tentativa.
+   - `components/WidgetGrid.tsx`: sem arraste e sem reserva de espaço. `lib/reordenar-blocos.ts` foi removido.
+   - `app/(app)/index.tsx`: o depósito abre pelo identificador da meta, independente do carrossel; se a meta faltar, avisa.
+   - `components/HomeCustomizerModal.tsx` e `components/OnboardingModal.tsx`: seletor com três modelos, miniaturas e seleção em menta (`ModelosInicio`).
+   - `components/SafeToSpendCard.tsx`: valor disponível reforçado. `lib/foco-web.ts`: foco do teclado. Ajustes de alinhamento em lançamentos, crédito, contas e gráficos.
+   - Testes em `__tests__` atualizados. `reordenar-blocos.cjs` mantém o nome usado pela automação e agora verifica a ausência do arraste e a abertura do depósito sem carrossel.
+4. **Medição:** no `Completo`, a 1440x900, o conteúdo rolável ficou em 1.093 px, abaixo do teto de 1.120 px. A primeira medição deu 1.317 px. Medição de navegador, com dados fictícios.
+5. **Testes aprovados (relatados pelo Front-end):** `npx tsc --noEmit`; `test:parser` (83/83); `test:motion`; `test:blur`; `test:saldos` (14/14); e 18 arquivos de teste rodados com node.
+6. **O que deu errado e foi corrigido:** um fechamento JSX no onboarding; a rota da prévia na porta 8083 respondeu 500 durante os ajustes e voltou a 200 sem reiniciar o servidor. Os servidores auxiliares iniciados em 8096 e 8097 foram encerrados. A varredura de segredos do pré-commit não achou o arquivo de ambiente e checou só padrões; a varredura manual comparou 24 valores, sem correspondência.
+7. **Não verificado:** aparelho Android físico ou emulador; widget real com o app fechado e aberto; depósito no `Essencial` no aparelho; retorno da preferência ao reabrir; falha de rede; quebras de texto com a fonte do aparelho; onboarding completo nas quatro larguras; gravação numa conta real.
+8. **Em andamento:** o Front-end já iniciou a Parte 2A (ondas de motion) no clone da `play-store`. Este registro não inclui nenhum trabalho dela.
+9. **Gates mantidos:** sem `git push`, sem build EAS, Supabase sem escrita, sem gasto.
+
 # 2026-12-14 - M1 - Conselho decide motion, web desktop e bibliotecas; presets travados (rodada 2026-12-14-motion-web-conselho)
 
 Fonte: `decisao-conselho-motion-web.md`, em `E:\Grana\temporarios\2026-12-14-motion-web-conselho\`, com os votos dos três conselheiros (Claude, Codex e Gemini) na mesma pasta. A análise tem como base a `play-store`, commit `e65baf76`. O clone não foi aberto pelo Documentador.
