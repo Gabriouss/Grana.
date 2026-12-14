@@ -148,9 +148,9 @@ export default function InicioScreen() {
   /* Celular estreito (360 a 390): os rótulos dos atalhos 2x2 não cabem no tamanho de tela larga. */
   const larguraJanela = useWindowDimensions().width;
   const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
-  // A legenda recebe a largura que sobra ao lado do anel, inclusive em 360.
-  const tamanhoRosca = Math.round(Math.min(Math.max(larguraJanela * 0.20, 68), 112));
-  const fonteLegenda = larguraJanela <= 370 ? Math.min(11, type.micro) : type.micro;
+  const tamanhoRosca = Math.round(Math.min(larguraJanela * 0.4, 168));
+  const fonteLegenda = Math.min(type.micro, larguraJanela <= 370 ? 10.5 : 11);
+  const textoLegenda = { fontSize: fonteLegenda, lineHeight: lh(fonteLegenda, 'titulo') };
   /* Web larga (fase 2, 07/12/2026): as entradas saem da grade de quatro botões
      largos e do "+" flutuante para o cabeçalho, em "Novo lançamento" com menu.
      A voz vira um botão próprio ao lado, com o mesmo componente e as mesmas
@@ -1633,10 +1633,7 @@ export default function InicioScreen() {
             </View>
           </View>
         ) : (
-          /* Celular: rosca pequena à esquerda e legenda em duas colunas só com
-             nome e %, para todas as categorias caberem em cerca de metade da
-             altura da lista de uma linha por categoria (pedido do Gabriel no
-             Expo Go, 08/12/2026). O título mostra o valor da fatia em foco.
+          /* Celular: rosca acima das duas colunas, com o valor no título.
              Tocar no vão do card, fora das células e das fatias, solta o foco.
              View com responder, não Pressable: na web um Pressable vira
              <button>, e um <button> desabilitado engole o clique dos botões
@@ -1678,8 +1675,8 @@ export default function InicioScreen() {
                       >
                         <View style={[styles.dot, styles.dotFaixa, { backgroundColor: seg.color }]} />
                         <View style={styles.legendaDuplaLinha}>
-                          <Text style={[styles.legendaDuplaNome, { fontSize: fonteLegenda }]}>{/\S+\s+\S+\s+\S+/.test(seg.name) ? semViuva(seg.name) : seg.name}</Text>
-                          <Text style={styles.legendaDuplaPct}>{pct}%</Text>
+                          <Text style={[styles.legendaDuplaNome, textoLegenda]}>{/\S+\s+\S+\s+\S+/.test(seg.name) ? semViuva(seg.name) : seg.name}</Text>
+                          <Text style={[styles.legendaDuplaPct, textoLegenda]}>{pct}%</Text>
                         </View>
                       </AppPressable>
                     );
@@ -2673,15 +2670,14 @@ const styles = StyleSheet.create({
   recentTextoLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
 
   contextoEstreito: { alignSelf: 'stretch', marginHorizontal: -spacing.icone },
-  pieCompacta: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, marginHorizontal: -spacing.icone },
-  legendaDupla: { flex: 1, minWidth: 0, flexDirection: 'row', gap: spacing.xs },
+  pieCompacta: { flexDirection: 'column', alignItems: 'center', gap: spacing.icone },
+  legendaDupla: { alignSelf: 'stretch', flexDirection: 'row', gap: spacing.sm },
   legendaDuplaColuna: { flex: 1, minWidth: 0 },
   legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.xs, borderRadius: radius.pill },
   legendaDuplaAtiva: { backgroundColor: theme.paperSelected },
-  // A porcentagem desce antes de espremer o nome. Nomes compostos também quebram.
-  legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: spacing.xs },
-  legendaDuplaNome: { maxWidth: '100%', color: theme.ink, lineHeight: lh(type.micro, 'titulo'), fontFamily: fonts.regular },
-  legendaDuplaPct: { flexShrink: 0, color: theme.inkSoft, fontSize: type.micro, lineHeight: lh(type.micro, 'titulo'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: spacing.xs },
+  legendaDuplaNome: { flex: 1, minWidth: 0, color: theme.ink, fontFamily: fonts.regular },
+  legendaDuplaPct: { flexShrink: 0, color: theme.inkSoft, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   focoCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
   focoCabNome: { flexShrink: 1, minWidth: 0, fontFamily: fonts.regular, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio') },
   focoCabValor: { flexShrink: 0, marginLeft: spacing.sm },

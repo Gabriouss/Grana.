@@ -1,5 +1,5 @@
 /* Card "Gastos por categoria" compacto no celular (Gabriel no Expo Go,
-   08/12/2026): rosca menor à esquerda sem rótulos por fora, legenda em duas
+   14/12/2026): rosca maior centralizada sem rótulos por fora, legenda em duas
    colunas só com nome e %, valor em R$ no título ao tocar. A web larga
    mantém a legenda vertical. Confere o componente e a tela pelo código-fonte
    e a divisão das colunas rodando a mesma expressão da tela. */
@@ -55,11 +55,29 @@ grupo('celular: rosca sem rótulos com foco e legenda só com nome e %', () => {
   assert.match(ramoCelular, /onPress=\{\(\) => alternarFoco\(seg\.name\)\}/);
   assert.match(ramoCelular, /i \* metadeLegenda \+ j/);
   assert.doesNotMatch(ramoCelular, /numberOfLines|ellipsizeMode|formatMoney|formatBRL/);
-  assert.match(inicio, /legendaDuplaLinha: .*flexWrap: 'wrap'/);
+  assert.match(inicio, /legendaDuplaNome: .*flex: 1, minWidth: 0/);
+  assert.match(inicio, /legendaDuplaPct: .*flexShrink: 0.*tabular-nums/);
   assert.match(ramoCelular, /ativa && styles\.legendaDuplaAtiva/);
   assert.match(inicio, /legendaDuplaCelula: .*radius\.pill/);
   assert.match(ramoCelular, /onResponderRelease=\{\(\) => setFatiaEmFoco\(null\)\}/, 'tocar fora solta o foco');
   assert.doesNotMatch(ramoCelular, /<AppPressable[^>]*style=\{styles\.pieCompacta\}/, 'sem <button> por fora dos botões na web');
+});
+
+grupo('rosca central acima da legenda de largura cheia, nome e percentual menores', () => {
+  assert.match(inicio, /pieCompacta: .*flexDirection: 'column'.*alignItems: 'center'/);
+  assert.match(ramoCelular, /<PieChart .*size=\{tamanhoRosca\}[\s\S]+<View style=\{styles\.legendaDupla\}>/);
+  assert.match(inicio, /legendaDupla: .*alignSelf: 'stretch'.*flexDirection: 'row'/);
+  assert.match(inicio, /legendaDuplaColuna: .*flex: 1/);
+  const tamanho = new Function('larguraJanela', 'return ' + inicio.match(/const tamanhoRosca = ([^;]+);/)[1]);
+  const fonte = new Function('larguraJanela', 'type', 'return ' + inicio.match(/const fonteLegenda = ([^;]+);/)[1]);
+  assert.ok(tamanho(390) >= 140 && tamanho(390) <= 168);
+  assert.ok(tamanho(360) < tamanho(390) && tamanho(360) >= 130);
+  for (const largura of [360, 390]) {
+    const px = fonte(largura, { micro: 12 });
+    assert.ok(px >= 10.5 && px < (largura === 360 ? 11 : 12));
+  }
+  assert.match(ramoCelular, /styles\.legendaDuplaNome, textoLegenda/);
+  assert.match(ramoCelular, /styles\.legendaDuplaPct, textoLegenda/);
 });
 
 grupo('valor com R$ colado, foco só fora da web larga', () => {
@@ -109,4 +127,4 @@ grupo('percentuais inteiros somam 100 sem alterar os valores', () => {
   }
 });
 
-console.log(`PizzaCompacta ${grupos}/7 grupos`);
+console.log(`PizzaCompacta ${grupos}/8 grupos`);
