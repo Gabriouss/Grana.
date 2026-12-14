@@ -30,7 +30,7 @@ function ambiente(opts = {}) {
     screenRhythm: { padding: 20 }, card: {}, graficoLinha: { raioPonto: 3, raioPontoSelecionado: 5 } };
   const mods = {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
-    'react-native': { View: 'View', Text: 'Text', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', StyleSheet: { create: v => v, absoluteFill: {} },
+    'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', StyleSheet: { create: v => v, absoluteFill: {} },
       Animated: { View: 'AnimatedView', Value: class { setValue() {} }, timing: () => ({ start() {} }) }, Easing: { bezier: () => () => {} } },
     'react-native-svg': { __esModule: true, default: 'Svg', ...Object.fromEntries(['Circle', 'Defs', 'Line', 'LinearGradient', 'Path', 'Stop'].map(v => [v, v])) },
     'expo-router': { useRouter: () => ({ push() {} }), useFocusEffect: () => {} },
