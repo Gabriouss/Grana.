@@ -119,4 +119,5 @@ async function main() {
   }
   console.log(`eas-webhook-perfis: ${checks} checagens no módulo real, sem rede nem banco`);
 }
-main().catch(e => { console.error(e); process.exitCode = 1; });
+module.exports = { carregar, requisicao, build };
+if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });

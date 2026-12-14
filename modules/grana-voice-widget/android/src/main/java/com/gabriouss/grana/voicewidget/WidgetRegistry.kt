@@ -43,7 +43,8 @@ object WidgetRegistry {
   }
 
   fun pendingDeepLink(context: Context, widgetId: Int, codigo: Int, url: String): PendingIntent {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+    val destino = Uri.parse(url).buildUpon().scheme(context.packageName).build()
+    val intent = Intent(Intent.ACTION_VIEW, destino).apply {
       setPackage(context.packageName)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     }
