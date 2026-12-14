@@ -93,6 +93,27 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Rosca maior acima da legenda de duas colunas no celular (Gastos por categoria)
+
+Fontes: `recibo-pizza-rosca-acima.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Pedido do Gabriel em 14/12: diminuir nome e porcentagem e deixar a rosca maior, centralizada em cima das categorias, no formato de duas colunas ("Eu acho que fica melhor assim").
+
+**Resultado:** 1 commit local na `play-store`, sem push: `b2869045403ec736ecf93499d2c829ef422ecb2e` (14/12, 09h57), sobre `6067eaf5`. A `main` não recebeu código desta entrega.
+
+1. **Sintoma:** o texto chamava mais atenção que a rosca, e parte das porcentagens caía na linha seguinte.
+2. **Causa:** em `6067eaf5`, a rosca dividia a largura com as duas colunas e usava 20% da janela. Empilhada acima da legenda, pode usar 40% da janela, até 168 px.
+3. **O que mudou:**
+   - Rosca centralizada acima da legenda em duas colunas; a legenda ocupa a largura interna do card.
+   - Nomes em Regular e porcentagens em Light, com algarismos tabulares. Fonte de 11 px em 390 e 10,5 px em 360; altura mínima de toque de 36 px; 6 px entre o quadro do gráfico e a legenda.
+   - Medidas na prévia web: rosca de 156 px em 390 e 144 px em 360. Card de 564 px com 11 categorias em 390, contra 411 px da disposição lateral e 788 px da primeira versão.
+   - Arquivos: `app/(app)/index.tsx` (InicioScreen, HOME_BLOCOS.categoria, tamanhoRosca, textoLegenda, estilos pieCompacta e legendaDupla) e `__tests__/pizza-compacta-celular.cjs` (grupo novo de posição, largura das colunas, proporção e tamanho dos textos).
+   - `components/PieChart.tsx` não mudou: já aceita o novo diâmetro.
+4. **Descartado:** legenda ao lado da rosca, para dar destaque ao gráfico. O pedido do Gabriel é a rosca em cima.
+5. **Verificado:**
+   - Prévia web em 390×844 e 360×800, com 3, 7 e 11 categorias. Nomes inteiros, inclusive Investimentos e Ferramenta de trabalho, sem transbordamento. Destaque em pílula, retorno ao total e toque no miolo conferidos. Desktop 1280×720 e 1440×900: diferenças restritas ao desenho da rosca e à barra do Granabô.
+   - Testes: `tsc --noEmit` sem erro; design system 2.112/2.112; donut 9/9; pizza compacta 8/8; todas as categorias 6/6; reguas-e-grade-web, inicio-livre-carregamento, categorias-contexto-copy, categorias-cliente, fase4-categorias, test:blur e test:motion. Varredura de segredos sem ocorrências.
+6. **Sem verificação:** nada foi aberto no Android físico, no emulador ou no Expo Go. Falta avaliar legibilidade da fonte menor, toque nativo e dados reais. A suíte completa não foi repetida, e as seis falhas anteriores não foram reavaliadas.
+7. **Pendências:** a Regra 20 segue sem aval do Gabriel; build, push e Supabase aguardam o Gabriel.
+
 # 2026-12-14 - M1 - Gastos por categoria compacto no celular (rosca ao lado e duas colunas)
 
 Fontes: `recibo-pizza-compacta.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Pedidos do Gabriel: 08/12, no Expo Go ("A lista ficou muito extensa, chefe... Tem como compactar essas categorias de alguma forma?"), com a escolha "Rosca ao lado e 2 colunas"; 12/12, com imagem ("gosto desse estilo aqui de grafico de pizza"); 14/12 ("Pode mandar o time continuar o trabalho").
