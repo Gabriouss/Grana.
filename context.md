@@ -93,6 +93,37 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Fechamento pré-build: testes da play-store, faixa de voz na main e auditoria antes do build
+
+Fontes: recibos da rodada `2026-12-14-pre-build`, em `E:\Grana\temporarios\2026-12-14-pre-build\`: `relatorio-frontend-pre-build.md`, `relatorio-backend-pre-build.md` e `relatorio-auditor-pre-build.md`, e o recibo deste registro, `relatorio-documentador-pre-build.md`. Pedido do Gabriel em 14/12: "Faça o que precisa fazer antes de disparar build nova", e depois "pode mandar o trabalho para a branch playstore no github".
+
+**Resultado:**
+- `play-store`: `3792ab86c13f9dd5eff44ff52310de2a2257187d`, sobre `b2869045`, corrige só quatro testes desatualizados. Enviada ao GitHub com autorização do Gabriel nesta sessão, depois da varredura de segredos (0 achados). `HEAD` e `origin/play-store` estão no mesmo commit.
+- `main`: `bcadf7dab2f821e56abf5833402bf5642e7299ef`, sobre `2bdd1c6d`, aplica por `cherry-pick -x` o commit `575a233e` (faixa do topo sem pendência fantasma de voz). Sem merge entre as branches. Sem push da `main`.
+
+1. **Sintoma e causa, testes da play-store:** quatro testes falhavam porque estavam desatualizados em relação ao código. Não era defeito de produto.
+   - Períodos dos Gráficos: a simulação não fornecia `Platform`. O teste passou a simular Android.
+   - Estilo de linha: o carregador rejeitava a dependência de largura. O teste passou a simular janela compacta e Android.
+   - Pergunta da sobra: o bloco de cofrinhos passou a abrir com chave, e a busca pelo parêntese retornava -1. O teste confere a ordem dos limites antes de fatiar.
+   - Rótulos de Lançamentos: a asserção só olhava `rowKey`. Agora confere que Saldo atual e a sobra usam a mesma lista de estilos.
+   - Auditoria: os testes ficaram mais rígidos, não mais frouxos (dois ganharam asserções novas).
+2. **Sintoma e causa, faixa de voz na `main`:** uma fala já salva podia continuar anunciada como pendente. O contador incluía a reserva em processamento, e a liberação não avisava a faixa. Agora o contador ignora reservas válidas, volta a contar as vencidas, e a fila avisa a faixa depois de liberar ou guardar a fala. A assinatura local de `liberarFalaEmAndamento` foi mantida.
+3. **Verificado por comando ou leitura de código (sem aparelho):**
+   - `play-store`: 20 de 20 comandos com código 0 (`tsc`, suítes npm, 12 testes diretos e `test:voz`). `main`: 3 de 3 (`tsc`, faixa 6/6 e `test:voz`).
+   - Kotlin do widget do Livre (`66668caa`): cinco arquivos compilaram com `K2JVMCompiler` nas duas branches (código 0) e passaram 30 de 30 verificações na JVM. Isso é compilação real, não teste em aparelho.
+   - Supabase, somente leitura: 78 migrations na `play-store` e 72 na `main`; 269 de 270 objetos presentes (1 ausência intencional, `pular_mes_da_recorrencia`). 21 Edge Functions ativas. `deno check` com código 0. A Parte B foi preparada e testada em PGlite, e não foi aplicada.
+   - EAS: 0 builds na fila; cota mensal 1 de 15; cota semanal 0 de 3; último `versionCode` remoto 35 (a próxima seria 36). `@number-flow/react` fica só no arquivo web, sem autolinking Android.
+4. **Auditoria final (Auditor Grana):** push da `play-store` aprovado. Prontidão pré-build de `play-store` e `main`: pronta, sem bloqueio técnico.
+5. **Achados em aberto:**
+   - **A1 (média, confirmado, decisão do Gabriel antes da Parte B):** com a Parte B, um resgate feito hoje de dinheiro guardado em dia anterior pode deixar o "livre hoje" maior que o Livre total, quando a base do mês é zero ou negativa. Exemplo: caixa de R$ 50, guardou R$ 300 no dia 5, resgatou R$ 100 hoje: total R$ 0, livre hoje R$ 100. Recomendação do auditor: contar só o aporte positivo de hoje. Sem a Parte B, o caso não existe, porque não há chave diária no banco.
+   - **A2 (baixa):** o servidor grava o dia de São Paulo, e o app usa o dia local do aparelho. A diferença aparece só entre 23h e meia-noite em fusos diferentes.
+   - **A3 (baixa, na v61):** o limite mensal de 200 perguntas do Granabô cai na mensagem de "espere um minuto", porque o motivo `mes` não é reconhecido. Já existia desde a v61.
+   - **A4 (observação):** com a Parte A na v61, o Granabô segue a regra de outubro e a Início segue a regra nova. Quem ficar no APK `1.10.12` verá a divergência depois da Parte A.
+   - **S1 (suspeita, não comprovada):** o widget pode não virar o dia à meia-noite no Android 8 ou superior. Precisa de teste em aparelho.
+   - **Menores:** B1 (texto de log com caractere perdido em `WidgetSnapshotStore.kt`), O1 (modo privado mostra "acima da cota de hoje"), M1 (teste sem o eixo da web larga) e O2 (três worktrees `claude/*` antigas na `main`, contra a regra de só duas branches).
+6. **Descartado:** merge entre as branches (usou-se cherry-pick escolhido a dedo); afrouxar testes; mudar produto ou desenho; publicar a Edge Function antes da decisão sobre a Parte A; build EAS.
+7. **Pendências (aguardam o Gabriel):** aval da Regra 20 e decisão sobre A1 antes de aplicar a Parte B; decisão sobre Parte A e Parte B conforme o tipo de build; pedido explícito para build EAS; ok para limpar as worktrees (O2) e para eventual push da `main` (24 commits à frente do remoto); testes em aparelho físico: widget à meia-noite (S1), resgate com a Parte B, aviso de conta paga, notificação real de banco e a pizza nova. Nada foi aberto em aparelho, emulador ou Expo Go.
+
 # 2026-12-14 - M1 - Rosca maior acima da legenda de duas colunas no celular (Gastos por categoria)
 
 Fontes: `recibo-pizza-rosca-acima.md` (Front-end Grana), em `E:\Grana\temporarios\2026-12-08-feedback-pos-build\`. Pedido do Gabriel em 14/12: diminuir nome e porcentagem e deixar a rosca maior, centralizada em cima das categorias, no formato de duas colunas ("Eu acho que fica melhor assim").
