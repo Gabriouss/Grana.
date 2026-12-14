@@ -91,8 +91,8 @@ export function instalarAnelDeFoco(): void {
   estilo.id = 'grana-foco';
   estilo.textContent = `
     :focus-visible {
-      outline: 2px solid ${theme.accent2};
-      outline-offset: 2px;
+      outline: 2px solid ${theme.accent2} !important;
+      outline-offset: 2px !important;
       border-radius: 4px;
     }
     /* Clique de mouse não deixa anel para trás. */

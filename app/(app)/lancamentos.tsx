@@ -133,7 +133,7 @@ const LinhaLancamento = memo(function LinhaLancamento({
         </Text>
         <PrivacyValue>
           <Text style={[styles.rowAmount, { color: item.type === 'in' ? theme.up : theme.down }]}>
-            {`R$ ${formatMoney(Number(item.amount))}`}
+            {`R$${formatMoney(Number(item.amount))}`}
           </Text>
         </PrivacyValue>
       </View>
@@ -961,7 +961,7 @@ const styles = StyleSheet.create({
   exportWrap: { marginTop: spacing.xl },
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, paddingHorizontal: spacing.xs, borderRadius: radius.sm, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  rowHover: { backgroundColor: theme.paperRaised },
+  rowHover: { backgroundColor: theme.hover },
   icon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   iconText: { color: theme.ink, fontSize: type.legenda,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
@@ -972,7 +972,7 @@ const styles = StyleSheet.create({
   rowSub: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), marginTop: spacing.fio, fontFamily: fonts.light },
   rowAmount: { fontSize: type.apoio,
   lineHeight: lh(type.apoio, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  rowAmountWrap: { flexDirection: 'row', alignItems: 'baseline' },
+  rowAmountWrap: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'flex-end', flexShrink: 0 },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sheetTitle: { color: theme.ink, fontSize: type.titulo,
   lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular },

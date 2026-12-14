@@ -451,10 +451,10 @@ export default function GraficosScreen() {
                     <View style={[styles.legendDot, { backgroundColor: slice.color }]} />
                     <Text style={styles.legendName} numberOfLines={1}>{slice.name}</Text>
                     <Text style={styles.legendPct} numberOfLines={1}>{percentualDaFatia(slice.value, totalPeriodo)}%</Text>
-                    <PrivacyValue><Text style={styles.legendVal}>R$ {formatMoney(slice.value)}</Text></PrivacyValue>
+                    <PrivacyValue><Text style={[styles.legendVal, reguas.ativa && { minWidth: 100 }]}>R${formatMoney(slice.value)}</Text></PrivacyValue>
                   </>;
                   return categoria ? (
-                    <AppPressable key={i} style={styles.legendRow} accessibilityRole="button" onPress={() => abrirCategoria(categorias.resultado, categoria, visao, destino => router.push(destino))}>{conteudo}</AppPressable>
+                    <AppPressable key={i} style={({ hovered }) => [styles.legendRow, hovered && { backgroundColor: theme.hover }]} accessibilityRole="button" onPress={() => abrirCategoria(categorias.resultado, categoria, visao, destino => router.push(destino))}>{conteudo}</AppPressable>
                   ) : (
                     <View key={i} style={styles.legendRow}>{conteudo}</View>
                   );
@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
     gap: screenRhythm.gap,
   },
   summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.sm },
-  summaryGridItem: { flexGrow: 1, minWidth: 120, gap: spacing.fio },
+  summaryGridItem: { flexGrow: 1, flexBasis: 0, minWidth: 120, gap: spacing.fio },
   summaryGridLabel: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
   summaryGridValue: { color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   headerBtn: {
@@ -689,6 +689,7 @@ const styles = StyleSheet.create({
    * do `textAlign`, não do recurso da fonte. Isso vale para toda coluna de
    * número deste app. */
   legendPct: {
+    fontVariant: ['tabular-nums'],
     minWidth: 44,
     flexShrink: 0,
     textAlign: 'right',
@@ -698,6 +699,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
   },
   legendVal: {
+    fontVariant: ['tabular-nums'],
+    textAlign: 'right',
     color: theme.inkFaint,
     fontSize: type.nota,
     lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },

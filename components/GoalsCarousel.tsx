@@ -1,9 +1,7 @@
-import type { OrigemCofrinho } from '@/lib/cofrinho-origem';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-native';
 import AppModal from './AppModal';
 import { Alert } from '@/lib/alerta';
-import { ESPACO_ALCA } from './WidgetGrid';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, touchTarget, menta, hitSlopPara } from '@/lib/theme';
 import { formatMoney, formatDateLabel, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
@@ -15,7 +13,6 @@ import AppPressable from './AppPressable';
 import BotaoOpcoesItem from './BotaoOpcoesItem';
 import ColorGridPicker from './ColorGridPicker';
 import DatePickerModal from './DatePickerModal';
-import GoalDepositModal from './GoalDepositModal';
 import ItemActionSheet from './ItemActionSheet';
 import PrivacyValue from './PrivacyValue';
 import { usePrivacy } from '@/lib/privacy-context';
@@ -43,21 +40,17 @@ export type NovaMeta = { title: string; target_amount: number; color: string; ic
 export default function GoalsCarousel({
   goals,
   lifetimeXp,
-  abrirDepositoGoalId,
-  onAbrirDepositoConcluido,
   onCreateGoal,
   onUpdateGoal,
-  onDeposit,
+  onAbrirDeposito,
   onDeleteGoal,
   emCard = false,
 }: {
   goals: Goal[];
   lifetimeXp: number;
-  abrirDepositoGoalId?: string | null;
-  onAbrirDepositoConcluido?: () => void;
   onCreateGoal: (input: NovaMeta) => Promise<void>;
   onUpdateGoal: (goal: Goal, input: NovaMeta) => Promise<void>;
-  onDeposit: (goal: Goal, delta: number, origem: OrigemCofrinho) => Promise<void>;
+  onAbrirDeposito: (goal: Goal) => void;
   onDeleteGoal: (goal: Goal) => Promise<void>;
   /** Web larga: o carrossel mora dentro do card padrão da Início. O rótulo
       vira o de card, e os cofrinhos descem para o fundo da tela (`paper`)
@@ -91,19 +84,6 @@ export default function GoalsCarousel({
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [actionTarget, setActionTarget] = useState<Goal | null>(null);
   const [actionOpen, setActionOpen] = useState(false);
-
-  const [depositTarget, setDepositTarget] = useState<Goal | null>(null);
-  const [depositing, setDepositing] = useState(false);
-
-  /* Deep link do widget: abre o MESMO modal usado pelo card do cofrinho. Se
-     a meta foi removida desde o snapshot, apenas consome o pedido e deixa a
-     pessoa na lista atual — nunca movimenta outro cofrinho por aproximação. */
-  useEffect(() => {
-    if (!abrirDepositoGoalId) return;
-    const alvo = goals.find((goal) => goal.id === abrirDepositoGoalId);
-    if (alvo) setDepositTarget(alvo);
-    onAbrirDepositoConcluido?.();
-  }, [abrirDepositoGoalId, goals, onAbrirDepositoConcluido]);
 
   function resetCreateForm() {
     setTitle('');
@@ -154,18 +134,6 @@ export default function GoalsCarousel({
     }
   }
 
-  async function handleDeposit(delta: number, origem: OrigemCofrinho) {
-    if (!depositTarget) return;
-    setDepositing(true);
-    try {
-      await onDeposit(depositTarget, delta, origem);
-      setDepositTarget(null);
-    } catch (e: any) {
-      Alert.alert('Erro ao movimentar cofrinho', e.message);
-    } finally {
-      setDepositing(false);
-    }
-  }
 
   function confirmDelete(goal: Goal) {
     Alert.alert('Excluir meta', `Remover "${goal.title}"? O valor guardado não volta sozinho para o saldo.`, [
@@ -252,7 +220,7 @@ export default function GoalsCarousel({
               <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH_COMPACTO }}>
                 <AppPressable
                   style={({ hovered }) => [styles.card, styles.cardCompacto, styles.cardEmCard, hovered && styles.cardHover]}
-                  onPress={() => setDepositTarget(g)}
+                  onPress={() => onAbrirDeposito(g)}
                   onLongPress={() => abrirAcoes(g)}
                   accessibilityHint="Abre o depósito neste cofrinho. Para excluir, use o botão de opções."
                 >
@@ -295,7 +263,7 @@ export default function GoalsCarousel({
             <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH }}>
               <AppPressable
                 style={({ hovered }) => [styles.card, emCard && styles.cardEmCard, hovered && styles.cardHover]}
-                onPress={() => setDepositTarget(g)}
+                onPress={() => onAbrirDeposito(g)}
                 onLongPress={() => abrirAcoes(g)}
                 accessibilityHint="Abre o depósito neste cofrinho. Para excluir, use o botão de opções."
               >
@@ -438,14 +406,6 @@ export default function GoalsCarousel({
         onSelectDate={(iso) => setDeadline(iso)}
       />
 
-      <GoalDepositModal
-        visible={!!depositTarget}
-        goal={depositTarget}
-        saving={depositing}
-        onClose={() => setDepositTarget(null)}
-        onSubmit={handleDeposit}
-      />
-
       <ItemActionSheet
         visible={actionOpen}
         title={actionTarget?.title ?? 'Meta'}
@@ -465,7 +425,7 @@ const CARD_WIDTH = 152;
 const CARD_WIDTH_COMPACTO = 256;
 
 const styles = StyleSheet.create({
-  headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs, ...(Platform.OS === 'web' ? { paddingRight: ESPACO_ALCA } : null) },
+  headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
   levelActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, flexShrink: 1, maxWidth: '70%' },
   sectionLabel: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
   levelPill: {

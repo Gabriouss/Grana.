@@ -130,15 +130,13 @@ function conteudo(variante: VarianteMock): React.ReactNode {
     </View>
   ),
 
-  /* Uma mini Home em grade comunica composição e reorganização melhor que
-     três linhas idênticas com alças soltas. */
   personalizar: (
     <View style={styles.mockColuna}>
       <View style={styles.linhaTopo}>
         <Text style={styles.rotulo}>Sua tela inicial</Text>
-        <View style={styles.reordenarDica}>
-          <Ionicons name="move-outline" size={12} color={theme.accent2} aria-hidden />
-          <Text style={styles.reordenarTexto}>reorganize</Text>
+        <View style={styles.modeloDica}>
+          <Ionicons name="grid-outline" size={12} color={theme.accent2} aria-hidden />
+          <Text style={styles.modeloTexto}>3 modelos</Text>
         </View>
       </View>
       <View style={styles.blocoGrade}>
@@ -309,8 +307,8 @@ const styles = StyleSheet.create({
   metaTitulo: { color: theme.ink, fontSize: type.micro, fontFamily: fonts.regular },
   metaValor: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   metaAlvo: { color: theme.inkFaint, fontSize: type.micro, fontFamily: fonts.light, marginTop: -2 },
-  reordenarDica: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  reordenarTexto: { color: theme.accent2, fontSize: type.micro, fontFamily: fonts.light },
+  modeloDica: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  modeloTexto: { color: theme.accent2, fontSize: type.micro, fontFamily: fonts.light },
   blocoGrade: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   blocoHome: { flexGrow: 1, flexBasis: '35%', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.paperRaised, borderRadius: radius.sm, paddingVertical: 7, paddingHorizontal: spacing.sm, borderWidth: 1, borderColor: theme.rule },
   blocoHomeLargo: { flexBasis: '55%' },

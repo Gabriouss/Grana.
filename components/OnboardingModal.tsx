@@ -35,6 +35,8 @@ import {
   type UsoCartao,
 } from '@/lib/diagnostico';
 import { layoutDoPreset, salvarLayoutHome, type HomePreset } from '@/lib/home-layout';
+import { ModelosInicio } from './HomeCustomizerModal';
+import { semViuva } from '@/lib/sem-viuva';
 import AppPressable from './AppPressable';
 import AppModal, { InsetsDoModal } from './AppModal';
 import { useKeyboardHeight } from './Sheet';
@@ -76,31 +78,6 @@ const OPCOES_AMBICAO: { key: Ambicao; label: string; desc: string }[] = [
   { key: 'equilibrar-primeiro', label: 'Só equilibrar as contas', desc: 'Zero a zero saudável, por enquanto.' },
 ];
 
-export const OPCOES_PRESET_HOME: {
-  key: 'completo' | 'essencial' | 'metas';
-  label: string;
-  desc: string;
-  badge: string;
-}[] = [
-  {
-    key: 'completo',
-    label: 'Completo & Analítico',
-    desc: 'Visão 360° da sua vida financeira com Safe-to-Spend diário, cofrinhos, projeções e faturas.',
-    badge: 'Recomendado',
-  },
-  {
-    key: 'essencial',
-    label: 'Essencial & Clean',
-    desc: 'Painel enxuto e focado no essencial: Donut de gastos por categoria e registro rápido.',
-    badge: 'Mais Ágil',
-  },
-  {
-    key: 'metas',
-    label: 'Foco em Metas & Limites',
-    desc: 'Destaque total para seus cofrinhos de economia, limites por categoria e boletos.',
-    badge: 'Construtor',
-  },
-];
 
 /* A apresentação (nome + foto) é o passo 0, e não o 1, por uma razão prática:
    todos os `step === N` do diagnóstico já estavam escritos e renumerar sete
@@ -182,6 +159,7 @@ export default function OnboardingModal({
   const [cartao, setCartao] = useState<UsoCartao | null>(null);
   const [renda, setRenda] = useState('');
   const [ambicao, setAmbicao] = useState<Ambicao | null>(null);
+  const [salvandoModelo, setSalvandoModelo] = useState(false);
   const [presetHome, setPresetHome] = useState<HomePreset>('completo');
   /* A pessoa ENCOSTOU na pergunta do painel nesta passagem?
      Ao REFAZER o diagnóstico, a resposta manda: sem isso, percorrer o
@@ -284,11 +262,10 @@ export default function OnboardingModal({
     setCartao(r.cartao);
     setAmbicao(r.ambicao);
     setDiagnosticoSalvo(false);
-    if (podeGravarLayout) salvarLayoutHome(layoutDoPreset(presetHome));
     setStep(7);
   }
 
-  function handleNext() {
+  async function handleNext() {
     if (step === PRIMEIRA_ETAPA) {
       /* Nome em branco não impede de seguir: é opcional, e transformar a
          primeira tela do app numa barreira obrigatória é o jeito mais rápido
@@ -312,6 +289,18 @@ export default function OnboardingModal({
       }
       setStep(5);
     } else if (step === 5) {
+      if (salvandoModelo) return;
+      if (podeGravarLayout && !isDemoMode) {
+        setSalvandoModelo(true);
+        try {
+          await salvarLayoutHome(layoutDoPreset(presetHome));
+        } catch {
+          avisar(semViuva('Não foi possível salvar o modelo. Toque em Ver meu diagnóstico para tentar de novo.'));
+          return;
+        } finally {
+          setSalvandoModelo(false);
+        }
+      }
       /* Ia para o passo 6, que perguntava "Quer lançar gastos direto pelo
          WhatsApp?". O passo saiu inteiro em 11/09/2026: o canal está banido na
          Meta, e oferecê-lo na CRIAÇÃO DA CONTA é a primeira coisa que alguém
@@ -324,7 +313,6 @@ export default function OnboardingModal({
         ambicao: ambicao!,
       });
     } else {
-      if (podeGravarLayout) salvarLayoutHome(layoutDoPreset(presetHome));
       onFinished();
       resetState();
       onClose();
@@ -434,7 +422,7 @@ export default function OnboardingModal({
       >
         <View style={styles.header}>
           {step > 1 ? (
-            <AppPressable onPress={handleBack} hitSlop={10} style={styles.backBtn} accessibilityLabel="Voltar para a etapa anterior">
+            <AppPressable disabled={salvandoModelo} onPress={handleBack} hitSlop={10} style={styles.backBtn} accessibilityLabel="Voltar para a etapa anterior">
               <Ionicons name="chevron-back" size={20} color={theme.inkFaint} />
             </AppPressable>
           ) : (
@@ -621,25 +609,12 @@ export default function OnboardingModal({
           {step === 5 && (
             <View style={styles.stepContent}>
               <Text style={styles.eyebrow}>{rotuloEtapa(5)} · personalização</Text>
-              <Text style={styles.question}>Como você prefere ver seu painel inicial?</Text>
-              <Text style={styles.hint}>
-                Escolha o modelo que mais combina com seu momento. Você poderá adicionar, remover ou
-                reorganizar qualquer bloco depois.
-              </Text>
-              <View style={styles.optionsList}>
-                {OPCOES_PRESET_HOME.map((p) => (
-                  <SeletorCard
-                    key={p.key}
-                    label={p.label}
-                    desc={p.desc}
-                    selecionado={presetHome === p.key}
-                    onPress={() => {
-                      setPresetHome(p.key);
-                      setPresetTocado(true);
-                    }}
-                  />
-                ))}
-              </View>
+              <Text style={styles.question}>{semViuva('Como você prefere ver a tela inicial?')}</Text>
+              <Text style={styles.hint}>{semViuva('Você pode trocar de modelo quando quiser.')}</Text>
+              <ModelosInicio escolha={presetHome} salvando={salvandoModelo} selecionar={key => {
+                setPresetHome(key);
+                setPresetTocado(true);
+              }} />
             </View>
           )}
 
@@ -742,6 +717,7 @@ export default function OnboardingModal({
         <View style={styles.footer}>
           <AppPressable
             style={({ hovered }) => [styles.primaryBtn, hovered && styles.primaryBtnHover]}
+            disabled={salvandoModelo}
             onPress={handleNext}
           >
             <Text style={styles.primaryBtnText}>
@@ -753,7 +729,7 @@ export default function OnboardingModal({
             </Text>
           </AppPressable>
           {step <= 6 && (
-            <AppPressable onPress={handleSkip} style={styles.skipBtn}>
+            <AppPressable disabled={salvandoModelo} onPress={handleSkip} style={styles.skipBtn}>
               <Text style={styles.skipBtnText}>{soDiagnostico ? 'Cancelar' : 'Pular por agora'}</Text>
             </AppPressable>
           )}

@@ -120,7 +120,7 @@ export default function SafeToSpendCard({
         </View>
         <View style={styles.row}>
           <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>{`Livre no total · ${destaque ? rotuloDiasRestantes(diasRestantes).replace(/ (\S+)$/, '\u00a0$1') : rotuloDiasRestantes(diasRestantes)}`}</Text>
-          <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto, styles.rowValStrong]}>{`R$ ${formatMoney(livreTotal)}`}</Text></PrivacyValue>
+          <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto, styles.rowValStrong]}>{`R$${formatMoney(livreTotal)}`}</Text></PrivacyValue>
         </View>
       </View>
       </View>
@@ -146,13 +146,13 @@ const styles = StyleSheet.create({
     padding: cardTokens.padding,
     gap: spacing.sm,
   },
-  cardCompacto: { padding: spacing.md, gap: spacing.icone },
+  cardCompacto: { borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
   label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
-  labelCompacto: { color: theme.ink, fontSize: type.legenda, letterSpacing: 0, fontFamily: fonts.regular },
+  labelCompacto: { color: theme.accent2, fontSize: type.legenda, letterSpacing: 0, fontFamily: fonts.regular },
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
   headline: { color: theme.ink, fontSize: type.cabecalho, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
-  headlineDestaque: { fontSize: type.cabecalho, lineHeight: lh(type.cabecalho, 'valor'), fontFamily: fonts.light, letterSpacing: -0.3 },
+  headlineDestaque: { fontSize: type.marca, lineHeight: lh(type.marca, 'valor'), fontFamily: fonts.light, letterSpacing: -0.3 },
   headlineSuffixDestaque: { fontSize: type.micro, fontFamily: fonts.light, letterSpacing: 0 },
   zeroText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   breakdown: { gap: 4, marginTop: 2 },
