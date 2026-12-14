@@ -93,6 +93,45 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Conselho decide motion, web desktop e bibliotecas; presets travados (rodada 2026-12-14-motion-web-conselho)
+
+Fonte: `decisao-conselho-motion-web.md`, em `E:\Grana\temporarios\2026-12-14-motion-web-conselho\`, com os votos dos três conselheiros (Claude, Codex e Gemini) na mesma pasta. A análise tem como base a `play-store`, commit `e65baf76`. O clone não foi aberto pelo Documentador.
+
+**Status:** decisão fechada, execução não iniciada. Aguarda o ok do Gabriel para o preset `Essencial` e para o início. Nenhum código foi alterado nesta rodada.
+
+| Pauta | Resultado |
+|---|---|
+| P1, motor técnico de motion | A, 3 a 0 |
+| P2, pacote de animações | A, 2 a 1 |
+| P3, presets travados e remoção do arrastar | A, 3 a 0 |
+| P4, interface web desktop | A, 3 a 0 |
+| P5, bibliotecas e landing (`app/index.tsx`) | A, 3 a 0 |
+
+1. **P1:** nenhuma dependência nativa nova antes da Play Store. Usa `Animated` com `useNativeDriver`, `expo-haptics`, transições CSS ou WAAPI em `.web.tsx` e `@number-flow/react`, já instalado. A prévia pelo Metro na porta 8083 segue com o `Grana-Dev.apk` atual.
+2. **P2:** pacote completo em cinco ondas, na ordem 1 a 5: folhas e modais; botões com estados e háptico; entrada da Início e voz; etapas do onboarding; gráficos e números.
+3. **P3:** três presets travados: `Essencial`, `Metas & Limites` e `Completo`. Sai a alça de arrastar (`WidgetGrid.tsx`), a reordenação e os interruptores individuais (`HomeCustomizerModal.tsx`). O modal vira um seletor visual dos três modos.
+4. **P4:** polimento na grade de 12 colunas. Sai a reserva `ESPACO_ALCA` (68 px). Altura até 1120 px em 1440x900. Teclado com `Esc` e `:focus-visible`. Hover só com `(hover: hover) and (pointer: fine)`.
+5. **P5:** nenhuma biblioteca nova de DOM na web (`base-ui`, `sonner`, `cmdk` e `motion` ficam fora). `@number-flow/react` na web, com o sinal `− R$` protegido em negativos. Na landing, só checagem pontual.
+
+**Presets:**
+- `Completo` (10 blocos em 5 faixas) e `Metas & Limites` (5 blocos em 2 faixas): fechados por 2 a 1.
+- `Essencial`: empate triplo. Pendente de escolha do Gabriel entre três composições:
+  - Opção 1 (recomendada pelo Gemini): `saldo`, `categoria`, `atalhos`, `lancamentos`.
+  - Opção 2 (Codex): `saldo`, `lancamentos`, `atalhos`.
+  - Opção 3 (Claude): `saldo`, `atalhos`, `boletos`, `lancamentos`.
+
+**Travas técnicas:**
+- Compatibilidade de `user_metadata.home_layout`: ao salvar um preset na `play-store`, gravar também o `HomeBlockConfig[]` equivalente, para não quebrar o APK atual da `main`.
+- No `Essencial`, o atalho de depósito em cofrinho (`deposit-goal`) precisa abrir a janela certa mesmo sem `GoalsCarousel`.
+- Janelas, barras (`scaleX`) e `NumberFlow` seguem os guardrails da decisão: sem contar do zero, cor `Calm Cyan` em negativos, sem animar `width`.
+- `lib/motion.ts` consolidado; `test:motion` barra duração acima de 300 ms e `ease-in`.
+- Remoção do arrastar em commit próprio, antes dos commits de motion.
+- Sessão remota do Windows ativa `prefers-reduced-motion` sozinha; conferir quadro a quadro.
+
+**Plano proposto, aguardando ok:** etapa 1, Front-end (layout travado e web sem arrastar); etapa 2, Front-end (cinco ondas) e Landing (checagem pontual); etapa 3, Auditor (somente leitura, uma vez no delta); etapa 4, Documentador (registro final e conferência no `Grana-Dev.apk`, porta 8083).
+
+**Gates mantidos:** zero build EAS, zero push, Supabase somente leitura, zero gasto, nenhum segredo fora do `.env`.
+
 # 2026-12-14 - M1 - APK local do Grana Dev gerado no PC, sem build EAS (play-store e65baf76)
 
 Fontes: ordem e recibo da rodada `2026-12-14-dev-client`, em `E:\Grana\temporarios\2026-12-14-dev-client\`: `ordem-documentador-apk-local.md` e `relatorio-frontend-apk-local.md`. Pedido literal do Gabriel em 14/12: "Opção 1" (gerar o APK do Grana Dev no PC, sem consumir a cota do EAS).
