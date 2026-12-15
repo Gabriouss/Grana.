@@ -93,6 +93,26 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Aprovação oficial da proposta 2.2.1 do Design System (B · A · B) e plano de execução em ondas
+
+Fontes: `relatorio-frontend-revisao-22.md`, `relatorio-frontend-221.md`, `relatorio-frontend-aprovacao-v2-2-1.md` e `plano-execucao-ds-2-2-1.md`, em `E:\Grana\temporarios\2026-12-14-design-system-v2\`. Ordem deste registro: `ordem-documentador-aprovacao-v2-2-1.md`.
+
+**Resultado:** o Gabriel aprovou oficialmente a proposta 2.2.1 na combinação B · A · B, com a frase "aprovo desta forma". A referência congelada é `proposta-design-system-v2-aprovada.html`, SHA-256 `AC26C9827A2EA094C372CA82C01959895F08715C227254AB816A50C5433FFC1D`, conferido pelo Documentador. A aprovação não alterou código de produto. O Design System 2.2.1 ainda não está aplicado no app, na web nem na landing. Sem build, push, escrita no Supabase ou gasto.
+
+1. **Evolução da proposta:**
+   - **2.1:** revisão de dez recortes, registrada na entrada anterior.
+   - **2.2:** recortes pediram animação, ícones novos e a barra atual com ícones atualizados. Entrega: 60 ícones vetoriais em grade 24 × 24, barra de 68 px com seis destinos e Granabô central, Livre para gastar com as informações de hoje. 54 verificações no navegador local, com redução de movimento.
+   - **2.2.1:** privacidade volta ao blur de 7 px que o app usa hoje, aviso de vencimento corrigido e prévia de pontos corrigida. 62 verificações, com movimento normal e reduzido.
+2. **Decisão do Gabriel, por combinação:** vidro B (translúcido), fonte A (100% Neue Machina) e fundo B (#052229). A prévia abria em A · A · A; a aprovada é B · A · B.
+3. **Plano em ondas:**
+   - **Onda 0 (disparada):** adendo sem foto da nota na web, na play-store.
+   - **Onda 1 (disparada):** fundação do Design System (tema, superfície de vidro, ícones, tokens, `DESIGN.md` e testes).
+   - **Ondas 2 a 5 (pendentes):** casca e barra, telas autenticadas, landing (só na Onda 4) e auditoria final (só na Onda 5).
+4. **Isolamento:** o Front-end trabalha no clone da play-store. A landing e o Auditor ficam em espera. O Documentador só registra no `context.md` e no vault.
+5. **Sem verificação:** nada foi testado em aparelho físico. A referência foi validada por asserções e pelo navegador, sem tsc nem suíte do app. O clone da play-store tinha 11 arquivos modificados do adendo, segundo o Front-end.
+
+**Commit:** registro no `context.md` na `main`, sem push.
+
 # 2026-12-14 - M1 - Proposta visual 2.1 do Design System: revisão local, em avaliação
 
 Fontes: `relatorio-frontend-revisao-visual.md` e `ordem-documentador-revisao-visual.md`, em `E:\Grana\temporarios\2026-12-14-design-system-v2\`. Pedido do Gabriel: dez recortes de revisão visual da proposta do Design System. A proposta é um arquivo HTML local e segue em avaliação. Nada foi aprovado, aplicado ao app ou publicado.
