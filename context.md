@@ -93,6 +93,19 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Onda 2 do Design System 2.2.1: casca com vidro B na web, ícones e switch na play-store 423d16b9
+
+- **Commit:** `423d16b9` na `play-store`, sobre `cc248c80`. Local, sem push, sem build e sem dependência nova. O registro vem do recibo do Front-end; o clone não foi conferido pelo Documentador.
+- **Casca com vidro B na web:** a barra inferior, o menu Novo lançamento, o seletor de mês, o Toast e o Sheet usam a camada de vidro `CamadaVidro` (blur 28, saturação 165%) como camada irmã. No nativo, e com transparência reduzida, a casca fica no sólido `#0b2d35`.
+- **Ícones e controles:** `IconeGrana` na barra, no SideNav, no menu, no seletor e no AppDialog. `SegmentedTabs` com vidro. `ToggleSwitch` em 52x28, sem quique de mola. `AuroraCalma` só na web.
+- **Testes ajustados:** três mocks (`app-dialog`, `toast-ciclo` e `design-system-v2-fundacao`). A suíte de fundação passou a ter 346 checagens, com 2 de ARIA na web.
+- **Achado no caminho:** o `IconeGrana` passava props nativas de acessibilidade ao `<svg>` da web, e isso gerava erro no console. Corrigido com ARIA na web.
+- **Falha antiga fora desta onda:** `voz-revisao-sem-duplicata` falha na linha 576 por causa de um regex que procura em `app/(app)/contas.tsx`. Esta onda não tocou esse arquivo. A causa é hipótese e fica para a Onda 3.
+- **Sem verificação:** `prefers-reduced-transparency` no navegador (conferido só pela leitura do código), aparelho físico e emulador Android e iOS, e o Toast na tela real (só pelo teste e pela leitura do código).
+- **Andamento:** Ondas 3, 4 e 5 pendentes. A Onda 3 começa pelo adendo do espaçamento e do cartão. A landing só entra na onda 4 e a auditoria só na onda 5.
+- **Portões:** build, push, Supabase e gasto seguem fechados.
+- **Commit no context.md:** registro na `main`, sem push.
+
 # 2026-12-14 - M1 - Aprovação do espaçamento entre letras, do novo cartão de crédito e da personalização (fase 1) como adendo da Onda 3
 
 - **Aprovação:** o Gabriel aprovou em 14/12 a proposta do espaçamento e a do cartão, com a frase "Ok. Proposta do espaçamento e do cartão aprovados". O registro é adendo da Onda 3 do Design System 2.2.1, que o Front-end executa depois da Onda 2.
