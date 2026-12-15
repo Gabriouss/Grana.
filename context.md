@@ -93,6 +93,21 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Margens laterais da linha de lançamento na web e no celular (commit fb8dcc35 na play-store)
+
+- **Commit:** `fb8dcc35` na `play-store`, commit de layout próprio, sem push. O registro vem do recibo do Front-end; o clone não foi conferido pelo Documentador.
+- **Pedido do Gabriel:** "margens laterais precisam de revisão".
+- **Causa:** não havia linha compartilhada. Cada lista tinha o próprio recuo: Lançamentos 4 px, Início 8 px e Crédito 0 px. No hover, o avatar e o texto ficavam colados na borda.
+- **Correção:** o novo `lib/linhaLista.ts` dá às linhas de lançamento o mesmo recuo de 12 px (`spacing.md`), o mesmo raio e o mesmo hover do tema. Lançamentos, Início e Crédito usam esse estilo. Contas não mudou, porque os cards já têm padding simétrico.
+- **Conferido no navegador (8083):** recuo esquerdo e direito de 12 px em Lançamentos (1440, 390 e 360 px), Início (390 e 360 px) e Crédito (1440, 390 e 360 px), sem rolagem lateral.
+- **Skill impeccable (audit e layout):** apontou deriva de espaçamento, com três valores para o mesmo papel. Por isso a correção foi um estilo nomeado, e não três números ajustados.
+- **Pendências:**
+  - a coluna da lista em Lançamentos está 8 px à esquerda do cabeçalho e do seletor de mês. Isso vai para a régua única de 1200 px;
+  - no celular, o borrão do modo privado corta o título da linha. É achado sem ação agora, porque o borrão é regra de privacidade;
+  - o botão Despesas e o aviso "Unknown event handler property" foram cobrados do Front-end.
+- **Gates:** build, push, Supabase e gasto seguem fechados.
+- **Commit no context.md:** registro na `main`, sem push.
+
 # 2026-12-14 - M1 - Escala de letras enxuta em 5 tamanhos e respiro fixo entre blocos (decisão do Gabriel, piloto ainda não executado)
 
 - **Pedido do Gabriel:** "tanto no site, quanto no preview do app temos textos com MUITA variedade de tamanhos de letras" e "no celular, os blocos estão colados". Ele respondeu "pode seguir com os 5 tamanhos".
