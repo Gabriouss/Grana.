@@ -93,6 +93,19 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Ondas 0 e 1 do Design System 2.2.1: web sem foto da nota e fundação B · A · B na play-store
+
+- **Onda 0 (adendo web, sem foto da nota):** commit `b81b3dca5c582fe64157cbfbbf8f5350e7fe0324` na `play-store`, 11 arquivos. O Gabriel pediu: "Na web não é para ter lançamento por foto da nota". A correção deixa a ação "Fotografar nota", o item de menu "foto-nota" e o FotoNotaModal disponíveis só fora da web: `fotoNotaDisponivel = Platform.OS !== 'web' && ligado('foto_nota')` em `app/(app)/index.tsx`. A flag remota e o Android ficaram como estavam. Dez dublês de teste ganharam suporte a `useRef`.
+- **Onda 0, verificação:** tsc sem erro; test:parser 2126/2126, 305/305 e 83/83; test:motion 20/20 mais toast; test:blur sem erro; testes de foto-nota OK; varredura de segredos (24 valores) sem achado; render web em 1440x900 e 390 sem o lançamento por foto.
+- **Onda 1 (fundação do Design System 2.2.1):** commit `cc248c808397598b7ecfb82ecb7505dfe4a58cde` na `play-store`, 68 arquivos. Entram `lib/theme.ts` (fonte Neue Machina Light e Regular, paper #052229, tokens de vidro, blur 28, auroraOpacidade 0.65, solidoFallback #0b2d35), `components/SuperficieVidro.tsx`, `components/IconeGrana.tsx` (60 ícones de 24x24), `design-system/icones/` (60 SVGs e sprite), `DESIGN.md`, `design-system/tokens/` e `__tests__/design-system-v2-fundacao.cjs` com 344 checagens. `Granabo3D.tsx`, `package.json` e as telas ficaram intactos.
+- **Onda 1, verificação:** tsc sem erro nas duas ondas; 344 checagens OK; test:parser 2140/2140; test:motion e test:blur OK; varredura de segredos sem achado nos dois commits.
+- **Escopo:** a Onda 1 é só a fundação. As telas do app, da web e da landing não foram redesenhadas, e os componentes ainda não estão ligados às telas.
+- **Andamento:** Onda 2 (casca Liquid Glass, navegação, modais, menus, toast e controles) já disparada. Ondas 3, 4 e 5 pendentes; landing só na onda 4; auditoria só na onda 5.
+- **Aparelho físico:** nada foi testado em aparelho físico.
+- **Portões:** build, push, gasto e escrita no Supabase seguem fechados; nenhum foi feito nesta rodada.
+- **Origem dos commits:** os hashes vêm dos recibos do Front-end. O clone da `play-store` não foi conferido pelo Documentador.
+- **Commit no context.md:** registro na `main`, sem push.
+
 # 2026-12-14 - M1 - Aprovação oficial da proposta 2.2.1 do Design System (B · A · B) e plano de execução em ondas
 
 Fontes: `relatorio-frontend-revisao-22.md`, `relatorio-frontend-221.md`, `relatorio-frontend-aprovacao-v2-2-1.md` e `plano-execucao-ds-2-2-1.md`, em `E:\Grana\temporarios\2026-12-14-design-system-v2\`. Ordem deste registro: `ordem-documentador-aprovacao-v2-2-1.md`.
