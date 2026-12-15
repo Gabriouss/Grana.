@@ -93,6 +93,25 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Proposta visual 2.1 do Design System: revisão local, em avaliação
+
+Fontes: `relatorio-frontend-revisao-visual.md` e `ordem-documentador-revisao-visual.md`, em `E:\Grana\temporarios\2026-12-14-design-system-v2\`. Pedido do Gabriel: dez recortes de revisão visual da proposta do Design System. A proposta é um arquivo HTML local e segue em avaliação. Nada foi aprovado, aplicado ao app ou publicado.
+
+**Resultado:** arquivo `proposta-design-system-v2-1.html`, SHA-256 `1A33748EECF15BA23F505E9A6E8B5E9761737C9B659F58E675C881B6013C97FA`, conferido pelo Documentador. Sem alteração de produto, planos, preços ou biblioteca; sem commit de código, sem build, sem push e sem gasto.
+
+1. **Sintoma e causa:** as letras apareciam por trás do menu, porque a barra filtrava o fundo e isolava a camada interna. O gráfico de pizza tinha círculos tracejados com pontas sobrepostas e legenda de 88% no celular. O Livre para gastar tinha uma curva sem dados. O limite usava 7 de 24 traços para 28%. A evolução tinha coordenadas e percentual fixos. Os botões tinham alturas e raios diferentes.
+2. **O que mudou (só na proposta):**
+   - menu e balão foram para o corpo da página, com fundos sólidos;
+   - pizza refeita com o cálculo de fatias da play-store, legenda vertical no desktop e duas colunas no celular;
+   - Livre para gastar com série ilustrativa de dezembro (R$2.490,00 a R$2.840,00, em oito pontos); curva sem dados e alegações de desempenho removidas;
+   - ação de aprovação virou resumo local, sem envio;
+   - laboratório com 12 cenas, no lugar de quatro exemplos.
+3. **O que deu errado:** em janela alta (1180 × 404), a tabela não alcançava o menu no fim da rolagem. O primeiro teste automático perdeu quadros de cenas fora da área visível; a conferência passou a trazer cada botão ao centro antes da amostragem.
+4. **Verificado:** 27 verificações aprovadas no navegador local, relatadas pelo Front-end, com cinco abas sem transbordamento em 360, 390 e 1440 px, saldo por teclado, foco e redução de movimento. Não foi reexecutado pelo Documentador. **Sem verificação:** aparelho físico, leitor de tela, outros motores de navegador, medição de desempenho e tsc ou suíte do app (a entrega é HTML isolado).
+5. **Leitura de referência:** o Front-end leu `components/PieChart.tsx` e `app/(app)/index.tsx` no repositório e no clone da play-store, só para leitura. Nenhum arquivo do app foi alterado por este registro.
+
+**Commit:** registro no `context.md` na `main`, sem push.
+
 # 2026-12-14 - M1 - Parte 2A do motion (ondas 1 a 3 e tokens) na play-store 9742b3a6; web sem foto da nota em andamento
 
 Fontes: `relatorio-frontend-parte2a-motion.md` e `ordem-frontend-adendo-sem-foto-nota-web.md`, em `E:\Grana\temporarios\2026-12-14-motion-web-execucao\`. Base: a Parte 1 (`4ff8314e`). O Gabriel tomou uma decisão nova, em 14/12: "Na web não é para ter lançamento por foto da nota". O Android não muda.
