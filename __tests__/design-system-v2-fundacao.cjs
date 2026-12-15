@@ -134,12 +134,16 @@ vm.runInNewContext(compilar('components/IconeGrana.tsx', true), {
     if (id === 'react') return reactMock;
     if (id === 'react/jsx-runtime') return jsxRuntime;
     if (id === 'react-native-svg') return { __esModule: true, default: 'Svg', Path: 'Path' };
+    if (id === 'react-native') return rnMock;
     if (id === '@/lib/theme') return themeExports;
     throw new Error('Import inesperado em IconeGrana.tsx: ' + id);
   },
 });
 
 const { default: IconeGrana, ICONES_GRANA, NOMES_ICONE_GRANA, CAMINHOS_ICONE_GRANA } = iconeExports;
+/* As props nativas de acessibilidade valem no Android e no iOS; a web recebe
+   o equivalente ARIA (conferido logo abaixo do laço). */
+estadoPlataforma.OS = 'android';
 ok(NOMES_ICONE_GRANA.length === 60, 'IconeGrana exporta exatamente 60 ícones');
 
 const pastaSvg = path.join(raiz, 'design-system/icones');
@@ -181,6 +185,18 @@ ok(
     rotulado.props.accessibilityLabel === 'Lançar por voz',
   'IconeGrana anuncia rótulo quando accessibilityLabel é informado',
 );
+
+estadoPlataforma.OS = 'web';
+const decorativoWeb = IconeGrana({ nome: 'inicio' });
+ok(
+  decorativoWeb.props['aria-hidden'] === true &&
+    !('accessible' in decorativoWeb.props) &&
+    !('importantForAccessibility' in decorativoWeb.props) &&
+    !('accessibilityElementsHidden' in decorativoWeb.props),
+  'IconeGrana na web usa aria-hidden, sem props nativas que viram atributo desconhecido no DOM',
+);
+const rotuladoWeb = IconeGrana({ nome: 'voz', accessibilityLabel: 'Lançar por voz' });
+ok(rotuladoWeb.props.role === 'img' && rotuladoWeb.props['aria-label'] === 'Lançar por voz', 'IconeGrana na web anuncia role img com aria-label');
 
 /* 3. Carrega components/SuperficieVidro.tsx real */
 const vidroExports = {};

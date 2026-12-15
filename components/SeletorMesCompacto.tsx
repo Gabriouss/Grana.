@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { TEMPO } from '@/lib/motion';
 import { usePresenca } from '@/lib/presenca';
-import { theme, radius, spacing, fonts, type, sombras, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget } from '@/lib/theme';
 import { formatMonthYear } from '@/lib/format';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
 import AppModal from './AppModal';
 import TransicaoMes from './TransicaoMes';
+import CamadaVidro from './CamadaVidro';
+import IconeGrana from './IconeGrana';
 
 const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const LARGURA_PAINEL = 336;
@@ -150,7 +151,7 @@ export default function SeletorMesCompacto({
             <Text style={styles.botaoTexto}>{rotulo}</Text>
           </TransicaoMes>
           <CaixaAnimada style={{ transform: [{ rotate: giro }] }}>
-            <Ionicons name="chevron-down" size={14} color={theme.inkFaint} />
+            <IconeGrana nome="expandir" tamanho={14} cor={theme.inkFaint} />
           </CaixaAnimada>
         </AppPressable>
       </View>
@@ -174,6 +175,8 @@ export default function SeletorMesCompacto({
             role="dialog"
             focusable
           >
+            {/* Vidro B flutuante como camada irmã, ao fundo da grade. */}
+            <CamadaVidro raio={radius.lg} />
             <View style={styles.anoLinha}>
               <AppPressable
                 accessibilityRole="button"
@@ -182,7 +185,7 @@ export default function SeletorMesCompacto({
                 style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
                 onPress={() => setAnoVisivel((a) => a - 1)}
               >
-                <Ionicons name="chevron-back" size={18} color={theme.inkSoft} />
+                <IconeGrana nome="voltar" tamanho={18} cor={theme.inkSoft} />
               </AppPressable>
               <Text style={styles.anoTexto} accessibilityRole="header">{anoVisivel}</Text>
               <AppPressable
@@ -192,7 +195,7 @@ export default function SeletorMesCompacto({
                 style={({ hovered }) => [styles.anoSeta, hovered && styles.hover]}
                 onPress={() => setAnoVisivel((a) => a + 1)}
               >
-                <Ionicons name="chevron-forward" size={18} color={theme.inkSoft} />
+                <IconeGrana nome="avancar" tamanho={18} cor={theme.inkSoft} />
               </AppPressable>
             </View>
 
@@ -266,12 +269,9 @@ const styles = StyleSheet.create({
   painel: {
     position: 'absolute',
     width: LARGURA_PAINEL,
-    backgroundColor: theme.paperRaised,
+    /* Fundo, borda, sombra e desfoque moram na `CamadaVidro` irmã. */
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: theme.rule,
     padding: spacing.md,
-    ...({ boxShadow: sombras.menu } as object),
   },
   painelSemAncora: { top: 120, left: 260 },
   anoLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },

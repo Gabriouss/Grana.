@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useProgressoModal } from '@/lib/presenca';
 import { usePrefersReducedTransparency } from '@/lib/motion';
-import { theme, radius, spacing } from '@/lib/theme';
+import { theme, radius, spacing, sombras, vidro } from '@/lib/theme';
 import { useSheetFlutuante } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import { useKeyboardHeight } from '@/lib/teclado';
@@ -20,6 +20,33 @@ import { useKeyboardHeight } from '@/lib/teclado';
    onde a regra de tamanho das janelas também consegue usá-la, e vários modais
    ainda a importam daqui. */
 export { useKeyboardHeight };
+
+/* Vidro B flutuante (Design System 2.2.1) do painel na web. Montado só no
+   ramo web e na hora do uso: no nativo o painel segue no petróleo sólido
+   `paperRaised` (#0b2d35, o mesmo recuo da transparência reduzida), porque o
+   desfoque real lá depende de um alvo de BlurView que a janela não tem. */
+function camadaVidroWeb(cantos: ViewStyle): ViewStyle {
+  const filtro = `blur(${vidro.blur}px) saturate(${vidro.saturacaoFlutuante}%)`;
+  return {
+    ...cantos,
+    borderWidth: 1,
+    borderColor: vidro.bordaForte,
+    backgroundImage: vidro.flutuanteGradiente,
+    backdropFilter: filtro,
+    WebkitBackdropFilter: filtro,
+    boxShadow: sombras.vidroFlutuante,
+  } as unknown as ViewStyle;
+}
+
+function cantosDe(estilo: ViewStyle): ViewStyle {
+  const geral = estilo.borderRadius;
+  return {
+    borderTopLeftRadius: estilo.borderTopLeftRadius ?? geral,
+    borderTopRightRadius: estilo.borderTopRightRadius ?? geral,
+    borderBottomLeftRadius: estilo.borderBottomLeftRadius ?? geral,
+    borderBottomRightRadius: estilo.borderBottomRightRadius ?? geral,
+  } as ViewStyle;
+}
 
 /**
  * Estrutura padrão das janelas do app: véu escurecido (`scrim`) separado da
@@ -81,6 +108,40 @@ export default function Sheet({
   const CaixaAnimada = Animated?.View ?? View;
   const painelRef = useRef<View>(null);
   useModalAccessibility(painelRef, ativo, onClose);
+  /* O vidro é IRMÃO do conteúdo, ao fundo do painel, e nunca o fundo do
+     próprio painel: um `backdrop-filter` no painel faria dele raiz de recorte
+     de tudo que abre dentro da janela. */
+  const vidroWeb = Platform.OS === 'web' && !solido;
+  const estiloPainel = [
+    styles.sheet,
+    centered && styles.sheetCentered,
+    flutuanteStyle,
+    sheetStyle,
+  ];
+
+  const conteudo = conteudoFixo ? (
+      <View style={[styles.scroll, styles.content, { paddingBottom: spacing.lg }, contentStyle]}>
+        {children}
+      </View>
+    ) : (
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          /* Nenhuma conta de teclado aqui, e nenhum `insets.bottom`.
+             A janela inteira já é dimensionada e posicionada acima do teclado
+             por `useSheetFlutuante`, então crescer o conteúdo pela altura
+             dele seria compensar duas vezes: o painel ficava mais alto
+             justamente quando a tela disponível encolheu. */
+          { paddingBottom: spacing.lg },
+          contentStyle,
+        ]}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
+    );
 
   return (
     <View
@@ -115,10 +176,8 @@ export default function Sheet({
       <CaixaAnimada
         ref={painelRef}
         style={[
-          styles.sheet,
-          centered && styles.sheetCentered,
-          flutuanteStyle,
-          sheetStyle,
+          ...estiloPainel,
+          vidroWeb && styles.sheetVidro,
           { maxHeight: flutuanteStyle.maxHeight },
           progresso ? { opacity: progresso } : null,
           escalaPainel ? { transform: [{ scale: escalaPainel }] } : null,
@@ -132,28 +191,22 @@ export default function Sheet({
             borda de baixo, e desde 12/09/2026 toda janela do app flutua no
             centro, em qualquer largura: a alcinha passaria a prometer um gesto
             que não existe. */}
-        {conteudoFixo ? (
-          <View style={[styles.scroll, styles.content, { paddingBottom: spacing.lg }, contentStyle]}>
-            {children}
-          </View>
+        {/* Um filho só fora da web: o painel nativo segue com a rolagem como
+            filho direto. Na web o vidro entra antes dela, ao fundo. */}
+        {vidroWeb ? (
+          <>
+            <View
+              pointerEvents="none"
+              testID="sheet-vidro"
+              style={[
+                StyleSheet.absoluteFill,
+                camadaVidroWeb(cantosDe(StyleSheet.flatten(estiloPainel) as ViewStyle)),
+              ]}
+            />
+            {conteudo}
+          </>
         ) : (
-          <ScrollView
-            style={styles.scroll}
-            contentContainerStyle={[
-              styles.content,
-              /* Nenhuma conta de teclado aqui, e nenhum `insets.bottom`.
-                 A janela inteira já é dimensionada e posicionada acima do teclado
-                 por `useSheetFlutuante`, então crescer o conteúdo pela altura
-                 dele seria compensar duas vezes: o painel ficava mais alto
-                 justamente quando a tela disponível encolheu. */
-              { paddingBottom: spacing.lg },
-              contentStyle,
-            ]}
-            keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-            showsVerticalScrollIndicator={false}
-          >
-            {children}
-          </ScrollView>
+          conteudo
         )}
       </CaixaAnimada>
     </View>
@@ -176,6 +229,7 @@ const styles = StyleSheet.create({
     maxWidth: 520,
     borderRadius: radius.xl,
   },
+  sheetVidro: { backgroundColor: 'transparent' },
   scroll: { flexShrink: 1 },
   content: { gap: spacing.md },
 });

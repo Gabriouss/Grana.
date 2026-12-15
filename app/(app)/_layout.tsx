@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState, type ComponentProps, type Ref
 import { Animated, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import TabBlurTarget, { type RegisterTabBlur, type TabBlurRef } from '@/components/TabBlurTarget';
 import TabBarBlur from '@/components/TabBarBlur';
+import CamadaVidro from '@/components/CamadaVidro';
+import AuroraCalma from '@/components/AuroraCalma';
+import IconeGrana, { type NomeIconeGrana } from '@/components/IconeGrana';
 import CenaAnimada from '@/components/CenaAnimada';
 import { acaoInicialPendente, acaoParaParams, parseDeepLink, type AcaoDeepLink } from '@/lib/deep-links';
-import { theme, spacing, sombras, menta } from '@/lib/theme';
+import { theme, spacing, sombras } from '@/lib/theme';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useBreakpoint } from '@/lib/breakpoints';
@@ -38,14 +40,19 @@ type TabBarProps = NonNullable<ComponentProps<typeof Tabs>['tabBar']> extends (p
    entram sem direção, que é o correto: elas não têm posição na fileira. */
 const ORDEM_ABAS = ['index', 'lancamentos', 'credito', 'contas', 'graficos', 'desafios'];
 
-const ICONS: Record<string, { off: keyof typeof Ionicons.glyphMap; on: keyof typeof Ionicons.glyphMap }> = {
-  index: { off: 'home-outline', on: 'home' },
-  lancamentos: { off: 'wallet-outline', on: 'wallet' },
-  credito: { off: 'card-outline', on: 'card' },
-  contas: { off: 'receipt-outline', on: 'receipt' },
-  graficos: { off: 'bar-chart-outline', on: 'bar-chart' },
-  desafios: { off: 'trophy-outline', on: 'trophy' },
+const ICONS: Record<string, NomeIconeGrana> = {
+  index: 'inicio',
+  lancamentos: 'carteira',
+  credito: 'credito',
+  contas: 'boleto',
+  graficos: 'grafico',
+  desafios: 'trofeu',
 };
+
+/* Preenchimento do ícone ativo, igual ao da prévia 2.2.1 aprovada: o traço
+   fica menta cheio e o miolo ganha um véu menta. É a segunda pista do estado
+   ativo, além da cor e da pílula. */
+const PREENCHIMENTO_ATIVO = 'rgba(174,255,227,0.20)';
 
 
 /**
@@ -115,40 +122,21 @@ function FloatingTabBar({ state, descriptors, navigation, blurTarget, chatAberto
       style={[styles.floatWrap, { pointerEvents: 'box-none' }, tecladoAberto && { display: 'none' }]}
     >
       <View ref={pilulaRef} style={[styles.tabBar, { marginBottom: margem }]}>
-        {/* O vidro mora numa camada própria, recortada na pílula, em vez de ser
-            o fundo do container. Duas razões, as duas visíveis: (1) o container
+        {/* O vidro (Vidro B, Design System 2.2.1) mora numa camada própria,
+            recortada na pílula, em vez de ser o fundo do container. Duas razões, as duas visíveis: (1) o container
             tinha `backgroundColor` semiopaco E a camada de vidro repetia o mesmo
             tom por cima — somadas davam ~88% de opacidade, e o desfoque existia
             mas não tinha o que mostrar, que era o sintoma de "o blur não borra
             nada"; agora o tom sai só daqui, uma vez. (2) recortar aqui deixa o
             container com `overflow: visible`, sem o qual o botão central
             elevado seria cortado pela borda da pílula. */}
-        <View style={styles.vidro} pointerEvents="none">
-          {Platform.OS === 'web' ? (
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                styles.webGlass,
-                /* `saturate` compensa a lavagem de cor que todo desfoque grande
-                   provoca: sem ele o que passa por trás chega acinzentado. */
-                { backdropFilter: 'blur(14px) saturate(180%)' } as any,
-              ]}
-            />
-          ) : (
-            <>
-              <TabBarBlur key={state.routes[state.index].key} target={blurTarget} />
-              {/* O `tint="dark"` do BlurView é neutro: sozinho, a barra fica
-                  cinza no meio de um app que é petróleo em todo o resto. Este
-                  véu devolve a cor da marca sem fechar o desfoque. */}
-              <View style={[StyleSheet.absoluteFill, styles.tintaNativa]} />
-            </>
-          )}
-        </View>
-
-        {/* Fio de luz na aresta superior: é o que faz a peça ler como material
-            com espessura, e não como um retângulo pintado. Fica acima do vidro
-            e abaixo dos ícones, na borda que pega a luz. */}
-        <View style={styles.brilhoSuperior} pointerEvents="none" />
+        <CamadaVidro raio={999} nativo="tinta" recuoEspecular={28}>
+          {/* No nativo o desfoque é o do BlurView, com a tela ativa como alvo.
+              O véu `tinta` da camada devolve a cor petróleo da marca sem fechar
+              o desfoque. Com transparência reduzida a camada não monta isto e
+              fica no petróleo sólido. */}
+          {Platform.OS !== 'web' && <TabBarBlur key={state.routes[state.index].key} target={blurTarget} />}
+        </CamadaVidro>
 
         {/* O botão do Granabô é o único item que NÃO é rota: ele abre o
             Granachat por cima da tela atual. Fica sobre a barra, fora da divisão
@@ -182,7 +170,7 @@ function FloatingTabBar({ state, descriptors, navigation, blurTarget, chatAberto
               destaque,
               <TabButton
                 key={route.key}
-                icones={ICONS[route.name]}
+                icone={ICONS[route.name]}
                 focused={focused}
                 label={label}
                 onPress={onPress}
@@ -201,12 +189,12 @@ function FloatingTabBar({ state, descriptors, navigation, blurTarget, chatAberto
  * pílula circular, que é o "quadrado grosseiro" visto ao trocar de aba.
  */
 function TabButton({
-  icones,
+  icone,
   focused,
   label,
   onPress,
 }: {
-  icones: { off: keyof typeof Ionicons.glyphMap; on: keyof typeof Ionicons.glyphMap };
+  icone: NomeIconeGrana;
   focused: boolean;
   label: string;
   onPress: () => void;
@@ -255,7 +243,7 @@ function TabButton({
             { opacity: progress, transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] },
           ]}
         />
-        <Ionicons name={focused ? icones.on : icones.off} size={21} color={color} />
+        <IconeGrana nome={icone} tamanho={21} cor={color} preenchimento={focused ? PREENCHIMENTO_ATIVO : 'none'} />
       </View>
     </AppPressable>
   );
@@ -390,16 +378,16 @@ function useAtalhosDeepLink() {
    "Perfil" continua no rodapé, separado, porque é configuração e não um
    destino de uso diário. */
 const ITENS_LATERAIS: ItemNav[] = [
-  { rota: 'index', rotulo: 'Início', icone: 'home-outline' },
-  { rota: 'lancamentos', rotulo: 'Débito e Pix', icone: 'wallet-outline' },
-  { rota: 'credito', rotulo: 'Crédito', icone: 'card-outline' },
-  { rota: 'assistente', rotulo: 'Granabô', icone: 'sparkles-outline' },
-  { rota: 'contas', rotulo: 'Boletos', icone: 'receipt-outline' },
-  { rota: 'graficos', rotulo: 'Gráficos', icone: 'bar-chart-outline' },
-  { rota: 'desafios', rotulo: 'Desafios', icone: 'trophy-outline' },
+  { rota: 'index', rotulo: 'Início', icone: 'inicio' },
+  { rota: 'lancamentos', rotulo: 'Débito e Pix', icone: 'carteira' },
+  { rota: 'credito', rotulo: 'Crédito', icone: 'credito' },
+  { rota: 'assistente', rotulo: 'Granabô', icone: 'chat' },
+  { rota: 'contas', rotulo: 'Boletos', icone: 'boleto' },
+  { rota: 'graficos', rotulo: 'Gráficos', icone: 'grafico' },
+  { rota: 'desafios', rotulo: 'Desafios', icone: 'trofeu' },
 ];
 
-const RODAPE_LATERAL: ItemNav[] = [{ rota: 'perfil', rotulo: 'Perfil', icone: 'person-circle-outline' }];
+const RODAPE_LATERAL: ItemNav[] = [{ rota: 'perfil', rotulo: 'Perfil', icone: 'perfil' }];
 
 export default function AppTabsLayout() {
   useAtalhosDeepLink();
@@ -502,6 +490,10 @@ function AbasEmJavaScript() {
           <Tabs.Screen name="perfil" options={{ href: null }} />
         </Tabs>
 
+        {/* Atmosfera calma do Fundo B (só web, estática). Por cima das telas,
+            que pintam o próprio petróleo opaco, e sem capturar toque. */}
+        <AuroraCalma />
+
         {/* Irmão das abas, não filho de nenhuma tela: assim o Granachat
             sobrevive à troca de aba por baixo dele e some junto com o layout
             no logout, sem cada tela precisar saber que ele existe. */}
@@ -544,41 +536,9 @@ const styles = StyleSheet.create({
     /* Sem `backgroundColor` e sem `overflow: hidden` de propósito: o tom mora
        na camada `vidro` (senão soma duas vezes e mata o desfoque) e o recorte
        mora nela também (senão o disco elevado do Granabô é cortado). */
-    ...({ boxShadow: sombras.barraAbas } as any),
-  },
-  /* Camada única de material: recorta a pílula, carrega o desfoque, o tom e a
-     borda. É a peça que dá "espessura" à barra. */
-  vidro: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: menta(0.2),
-    overflow: 'hidden',
-  },
-  /* 0.55 em vez dos 0.65 antigos: o suficiente pra manter o contraste do ícone
-     inativo (inkFaint) sobre o que passa por trás, e baixo o bastante pra que
-     o desfoque tenha o que mostrar. */
-  webGlass: {
-    backgroundColor: 'rgba(5,34,41,0.38)',
-  },
-  tintaNativa: {
-    backgroundColor: 'rgba(5,34,41,0.18)',
-  },
-  /* Só a aresta de cima, com 1px: é onde a luz bate num objeto de vidro
-     apoiado sobre o conteúdo. Nas outras três bordas o mesmo fio leria como
-     contorno desenhado. */
-  brilhoSuperior: {
-    position: 'absolute',
-    top: 0,
-    left: 28,
-    right: 28,
-    height: 1,
-    borderRadius: 1,
-    backgroundColor: 'rgba(174,255,227,0.28)',
+    /* Na web a sombra vem com a camada de vidro (com o fio interno de luz).
+       No nativo a camada não tem sombra, então ela fica aqui. */
+    ...(Platform.OS === 'web' ? null : ({ boxShadow: sombras.barraAbas } as any)),
   },
   tabItem: {
     flex: 1,

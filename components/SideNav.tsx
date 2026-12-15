@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, spacing, radius, type, fonts } from '@/lib/theme';
+import { theme, spacing, radius, type, fonts, vidro } from '@/lib/theme';
 import { useBreakpoint } from '@/lib/breakpoints';
 import BrandLogotype from './BrandLogotype';
 import AppPressable from './AppPressable';
 import Granabo3D from './Granabo3D';
-import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
+import IconeGrana, { type NomeIconeGrana } from './IconeGrana';
+import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion, usePrefersReducedTransparency } from '@/lib/motion';
 
 export type ItemNav = {
   /** Nome da rota no expo-router (o mesmo usado em <Tabs.Screen name=...>). */
   rota: string;
   rotulo: string;
-  icone: keyof typeof Ionicons.glyphMap;
+  icone: NomeIconeGrana;
 };
 
 /**
@@ -75,6 +75,7 @@ export default function SideNav({
      instalada/PWA ocupa janela edge-to-edge, e no tablet o inset esquerdo
      cobre o notch em paisagem. */
   const insets = useSafeAreaInsets();
+  const reduzirTransparencia = usePrefersReducedTransparency();
   const duracaoFio = `${TEMPO?.entrada ?? 180}ms`;
   const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
 
@@ -89,6 +90,14 @@ export default function SideNav({
       style={[
         styles.barra,
         limpo && styles.barraLimpa,
+        /* Vidro B sutil no trilho (2.2.1): o fio da direita vira a borda clara
+           do vidro e um reflexo leve desce do topo. Sem `backdropFilter` aqui:
+           o trilho é ancestral do conteúdo da barra e não pode virar raiz de
+           recorte. Com transparência reduzida, fica o fio sólido de antes. */
+        limpo && !reduzirTransparencia && Platform.OS === 'web' && ({
+          borderRightColor: vidro.bordaSutil,
+          backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 38%)',
+        } as object),
         {
           width: (mostrarRotulos ? 232 : 76) + insets.left,
           paddingLeft: spacing.md + insets.left,
@@ -101,7 +110,7 @@ export default function SideNav({
         {mostrarRotulos ? (
           <BrandLogotype width={104} />
         ) : (
-          <Ionicons name="ellipse" size={12} color={theme.accent2} />
+          <View style={styles.pontoMarca} />
         )}
       </View>
 
@@ -223,7 +232,7 @@ function ItemBarra({
       {item.rota === 'assistente' ? (
         <Granabo3D tamanho={24} variante="nav" estado={ativo ? 'feliz' : 'repouso'} />
       ) : (
-        <Ionicons name={item.icone} size={20} color={corVisivel} style={transicaoCor} />
+        <IconeGrana nome={item.icone} tamanho={20} cor={corVisivel} preenchimento={ativo ? 'rgba(174,255,227,0.20)' : 'none'} />
       )}
       {mostrarRotulo && (
         <Text style={[styles.rotulo, { color: corVisivel }, ativo && styles.rotuloAtivo, transicaoCor]} numberOfLines={1}>
@@ -254,6 +263,7 @@ const styles = StyleSheet.create({
   },
   marca: { paddingHorizontal: spacing.sm, paddingBottom: spacing.xs },
   marcaCompacta: { alignItems: 'center', paddingHorizontal: 0 },
+  pontoMarca: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.accent2 },
   grupo: { gap: INTERVALO, flex: 1 },
   rodape: { gap: INTERVALO, borderTopWidth: 1, borderTopColor: theme.rule, paddingTop: spacing.md },
   item: {
