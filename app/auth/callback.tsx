@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   text: {
     color: theme.ink,
     fontFamily: fonts.regular,
-    fontSize: 16, letterSpacing: tracking.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: 22,
     textAlign: 'center',
   },

@@ -62,22 +62,18 @@
   --grana-weight-regular: 400;
 
   /* Espaçamento entre letras por nível (aprovado em 14/12/2026; lib/theme.ts tracking). */
-  --grana-tracking-destaque: 0.2px; /* 24 px ou mais */
+  --grana-tracking-destaque: 0.2px; /* 28 px */
   --grana-tracking-titulo: 0.3px;   /* 20 px */
   --grana-tracking-corpo: 0.5px;    /* 16 px */
   --grana-tracking-rotulo: 0.7px;   /* 14 px */
-  --grana-tracking-pequeno: 0.6px;  /* 12 a 13 px */
+  --grana-tracking-pequeno: 0.6px;  /* 12 px */
 
-  /* Escala PROPOSTA — consolida os 12 tamanhos avulsos do app em 9 degraus. */
-  --grana-size-micro-prop: 9px;
-  --grana-size-legenda-prop: 11px;
-  --grana-size-nota-prop: 12px;
-  --grana-size-apoio-prop: 13px;
-  --grana-size-corpo-prop: 14px;
-  --grana-size-titulo-prop: 17px;
-  --grana-size-destaque-prop: 20px;
-  --grana-size-marca-prop: 26px;
-  --grana-size-valor-prop: 30px;
+  /* Escala única de 5 tamanhos (aprovada em 15/12/2026; lib/theme.ts type). */
+  --grana-size-legenda: 12px;
+  --grana-size-apoio: 14px;
+  --grana-size-corpo: 16px;   /* também título de bloco */
+  --grana-size-titulo: 20px;  /* também valor em destaque de um bloco */
+  --grana-size-valor: 28px;
 
   /* ---- Espaçamento ---- */
   --grana-space-xs: 4px;

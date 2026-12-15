@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.xl,
   },
-  iconeMarcaTexto: { color: theme.paper, fontSize: 28, fontFamily: fonts.regular },
+  iconeMarcaTexto: { color: theme.paper, fontSize: type.valor, fontFamily: fonts.regular },
   eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: 1, fontFamily: fonts.light, marginBottom: spacing.xs },
   title: { color: theme.ink, fontSize: type.cabecalho, lineHeight: lh(type.cabecalho, 'titulo'), fontFamily: fonts.regular, marginBottom: spacing.md },
   subtitle: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light, marginBottom: spacing.xl },

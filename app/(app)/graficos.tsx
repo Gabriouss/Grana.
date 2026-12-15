@@ -543,8 +543,10 @@ const styles = StyleSheet.create({
      ficava "auto" (0 de base) e os 3 rótulos colapsavam uns sobre os
      outros. 240px é o suficiente pros três rótulos com folga, sem esticar
      feito o controle sozinho no celular. */
+  /* 264 e não 240: com 240 "Despesas" ficava a 4 px da borda do botão
+     (pedido do Gerente, 14/12). Cada botão tem agora 12 px de folga. */
   tabsAutoWidth: {
-    width: 240,
+    width: 264,
   },
   /* "Ano a Ano / Mês a Mês / Período" tem rótulos mais longos que
      "Despesas/Renda/Geral" — precisa de mais espaço que `tabsAutoWidth`
@@ -589,7 +591,7 @@ const styles = StyleSheet.create({
     lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   summaryValue: {
     color: theme.ink,
-    fontSize: type.cabecalho, letterSpacing: tracking.destaque,
+    fontSize: type.cabecalho, letterSpacing: tracking.titulo,
     lineHeight: lh(type.cabecalho, 'titulo'), fontFamily: fonts.regular },
   /* Mesma altura de linha do valor, para o cartão não mudar de tamanho quando
      o número chega. */

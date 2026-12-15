@@ -236,24 +236,26 @@ export const sombras = {
   planoDestaqueHover: '0 0 0 1px rgba(255,255,255,0.08), 0 14px 34px -10px rgba(174,255,227,0.8)',
 } as const;
 
-/* Papéis tipográficos semânticos calibrados por plataforma. iOS parte do
-   corpo de 17pt e piso de 11pt; Android usa os equivalentes em sp; web sobe
-   a densidade de leitura para a distância de monitor. Text continua com
-   font scaling habilitado, portanto estes valores são base, não teto. */
-export const type = Platform.select({
-  ios: {
-    micro: 11, legenda: 12, nota: 13, apoio: 15, corpo: 17,
-    titulo: 20, destaque: 22, cabecalho: 24, marca: 28, valor: 32,
-  },
-  android: {
-    micro: 12, legenda: 12, nota: 14, apoio: 14, corpo: 16,
-    titulo: 20, destaque: 22, cabecalho: 24, marca: 28, valor: 32,
-  },
-  default: {
-    micro: 12, legenda: 14, nota: 15, apoio: 16, corpo: 18,
-    titulo: 20, destaque: 22, cabecalho: 24, marca: 28, valor: 32,
-  },
-})!;
+/* Escala tipográfica única de 5 tamanhos (Gabriel aprovou em 14/12/2026,
+   "pode seguir com os 5 tamanhos"). A mesma em iOS, Android e web: antes
+   eram três escalas por aparelho com 10 degraus cada, e a Início chegava a
+   11 tamanhos distintos na tela. Hierarquia entre itens vem do peso (Light e
+   Regular) e da cor, não de um tamanho a mais. Título de bloco usa `corpo`
+   (16) e nunca fica menor que os itens dele. Text segue com font scaling
+   ligado: estes valores são base, não teto. */
+const escala = { legenda: 12, apoio: 14, corpo: 16, titulo: 20, valor: 28 } as const;
+
+/** As chaves antigas viram apelidos dos 5 degraus, para não espalhar troca de
+    nome por 80 arquivos: micro e legenda 12; nota e apoio 14; corpo 16;
+    titulo, destaque e cabecalho 20; marca e valor 28. */
+export const type = {
+  ...escala,
+  micro: escala.legenda,
+  nota: escala.apoio,
+  destaque: escala.titulo,
+  cabecalho: escala.titulo,
+  marca: escala.valor,
+};
 
 /* Neue Machina, carregada via expo-font em app/_layout.tsx — em todo o
    texto operacional, não só em título/assinatura. São os DOIS únicos pesos
@@ -340,8 +342,12 @@ export const textStyles = {
   label: { fontFamily: fonts.medium, fontSize: type.apoio, lineHeight: Math.round(type.apoio * 1.35), letterSpacing: tracking.rotulo },
   body: { fontFamily: fonts.regular, fontSize: type.corpo, lineHeight: Math.round(type.corpo * 1.45), letterSpacing: tracking.corpo },
   title: { fontFamily: fonts.brandRegular, fontSize: type.titulo, lineHeight: Math.round(type.titulo * 1.25), letterSpacing: tracking.titulo },
-  headline: { fontFamily: fonts.brandRegular, fontSize: type.cabecalho, lineHeight: Math.round(type.cabecalho * 1.2), letterSpacing: tracking.destaque },
+  headline: { fontFamily: fonts.brandRegular, fontSize: type.cabecalho, lineHeight: Math.round(type.cabecalho * 1.2), letterSpacing: tracking.titulo },
   amount: { fontFamily: fonts.medium, fontSize: type.valor, lineHeight: Math.round(type.valor * 1.15), fontVariant: ['tabular-nums'], letterSpacing: tracking.destaque },
+  /* Título de bloco (Início, Gráficos, Crédito...): 16 Regular em ink, nunca
+     menor que os itens do bloco (escala de 5 tamanhos aprovada em 15/12).
+     A diferença entre título e item vem do peso e da cor, não do tamanho. */
+  tituloBloco: { fontFamily: fonts.regular, fontSize: type.corpo, lineHeight: Math.round(type.corpo * 1.35), letterSpacing: tracking.corpo, color: theme.ink },
 } satisfies Record<string, TextStyle>;
 
 /** Área física mínima dos controles, preservando a métrica de cada sistema. */

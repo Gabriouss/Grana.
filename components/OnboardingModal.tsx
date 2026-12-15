@@ -749,8 +749,8 @@ const styles = StyleSheet.create({
   progressSegmentDone: { backgroundColor: theme.ink },
   scrollContent: { flexGrow: 1, paddingBottom: spacing.md },
   stepContent: { gap: 12 },
-  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
-  question: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.destaque, fontFamily: fonts.light, lineHeight: lh(type.cabecalho, 'titulo'), marginBottom: spacing.sm },
+  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  question: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.titulo, fontFamily: fonts.light, lineHeight: lh(type.cabecalho, 'titulo'), marginBottom: spacing.sm },
   optionsList: { gap: 10 },
   optionCard: {
     flexDirection: 'row',
@@ -828,7 +828,7 @@ const styles = StyleSheet.create({
   },
   avatarHover: { borderColor: theme.ruleStrong },
   avatarImg: { width: '100%', height: '100%', borderRadius: 999 },
-  avatarInicial: { color: theme.inkFaint, fontSize: 30, letterSpacing: tracking.destaque, fontFamily: fonts.light },
+  avatarInicial: { color: theme.inkFaint, fontSize: type.valor, letterSpacing: tracking.destaque, fontFamily: fonts.light },
   avatarBadge: {
     position: 'absolute',
     right: -2,

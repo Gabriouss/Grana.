@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-n
 import AppModal from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, touchTarget, menta, hitSlopPara, tracking } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, menta, hitSlopPara, tracking, textStyles } from '@/lib/theme';
 import { formatMoney, formatDateLabel, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
 import { semViuva } from '@/lib/sem-viuva';
 import { LIMITS } from '@/lib/limits';
@@ -427,7 +427,7 @@ const CARD_WIDTH_COMPACTO = 256;
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
   levelActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, flexShrink: 1, maxWidth: '70%' },
-  sectionLabel: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  sectionLabel: { ...textStyles.tituloBloco },
   levelPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   cardHover: { borderColor: theme.ruleStrong },
   cardEmCard: { backgroundColor: theme.paper },
   /* Só existe com `emCard` (web larga): mesmo tamanho do rótulo compacto dos outros cards. */
-  cardLabel: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  cardLabel: { ...textStyles.tituloBloco },
   botaoOpcoesFlutuante: { position: 'absolute', top: spacing.md, right: spacing.md, pointerEvents: 'box-none' },
   cardTopFim: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

@@ -371,14 +371,14 @@ const styles = StyleSheet.create({
   progressoPreenchido: { height: 3, backgroundColor: theme.accent2, borderRadius: 2 },
 
   topoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg },
-  rotulo: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  rotulo: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
 
   conteudo: { flex: 1, justifyContent: 'center', gap: spacing.md },
   iconeCirculo: {
     width: 68, height: 68, borderRadius: 34, borderWidth: 1.5,
     alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm,
   },
-  titulo: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.destaque, lineHeight: 30, fontFamily: fonts.regular },
+  titulo: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.titulo, lineHeight: 30, fontFamily: fonts.regular },
   /* O maior número do Wrapped: sem `tabular-nums` os dígitos têm larguras
      diferentes e o valor treme quando a retrospectiva troca de cartão. */
   destaque: { fontSize: type.valor, letterSpacing: tracking.destaque, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
