@@ -61,6 +61,7 @@ import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
 import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara } from '@/lib/theme';
+import { linhaLista } from '@/lib/linhaLista';
 import { percentualDaFatia, percentuaisDaLegenda, prepararFatias, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { CATEGORIES } from '@/lib/types';
 import { usePrivacy } from '@/lib/privacy-context';
@@ -1868,7 +1869,7 @@ export default function InicioScreen() {
           <View style={blocosEmCard ? undefined : styles.listaPadrao}>{walletCashTransactions.slice(0, 5).map((t, i, lista) => (
             <AppPressable
               key={t.id}
-              style={({ hovered }) => [styles.recentRow, blocosEmCard && styles.recentRowCompacta, blocosEmCard && i === lista.length - 1 && styles.semDivisor, hovered && styles.recentRowHover]}
+              style={({ hovered }) => [styles.recentRow, linhaLista.recuo, blocosEmCard && styles.recentRowCompacta, blocosEmCard && i === lista.length - 1 && styles.semDivisor, hovered && linhaLista.hover]}
               /* Ver o comentário equivalente em lancamentos.tsx: o toque longo
                  sozinho deixava editar e excluir fora do alcance de leitor de
                  tela e de teclado. */
@@ -2708,8 +2709,7 @@ const styles = StyleSheet.create({
   lineHeight: lh(type.legenda, 'apoio'), letterSpacing: 0.5, marginTop: spacing.sm, fontFamily: fonts.light },
   seeAllText: { color: theme.inkSoft, fontSize: type.nota,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
-  recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, paddingHorizontal: spacing.sm, borderRadius: radius.sm, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  recentRowHover: { backgroundColor: theme.hover },
+  recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
   semDivisor: { borderBottomWidth: 0 },
   recentIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   recentIconText: { color: theme.ink, fontSize: type.legenda,

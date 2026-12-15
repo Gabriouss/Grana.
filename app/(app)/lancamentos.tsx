@@ -69,6 +69,7 @@ import { marcarLancamentosAlterados } from '@/lib/lancamentos-alterados';
 import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { formatBRL, addMonthsToISO, formatDateLabel, formatMoney, isSameMonth, isCreditTx, parseAmount, todayISO } from '@/lib/format';
 import { theme, radius, spacing, screenRhythm, fonts, type, lh, hitSlopPara } from '@/lib/theme';
+import { linhaLista } from '@/lib/linhaLista';
 import { CATEGORIES } from '@/lib/types';
 import { useDemo } from '@/lib/demo-context';
 import { useWallet } from '@/lib/wallet-context';
@@ -99,7 +100,7 @@ const LinhaLancamento = memo(function LinhaLancamento({
   const abrir = () => aoAbrirAcoes(item);
   return (
     <AppPressable
-      style={({ hovered }) => [styles.row, hovered && styles.rowHover]}
+      style={({ hovered }) => [styles.row, linhaLista.recuo, hovered && linhaLista.hover]}
       /* Toque simples abre a folha, e o toque longo continua como atalho.
          Antes só existia o toque longo: um gesto que leitor de tela não expõe,
          teclado não alcança e, no computador, ninguém descobre. Editar ou
@@ -987,8 +988,7 @@ const styles = StyleSheet.create({
   listContent: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.gap },
   exportWrap: { marginTop: spacing.xl },
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, paddingHorizontal: spacing.xs, borderRadius: radius.sm, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  rowHover: { backgroundColor: theme.hover },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
   icon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   iconText: { color: theme.ink, fontSize: type.legenda,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
