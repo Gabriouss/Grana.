@@ -285,10 +285,20 @@ export function useModalAccessibility(
       const painel = ref.current as unknown as HTMLElement | null;
       if (!painel || typeof painel.querySelectorAll !== 'function') return;
 
+      /* A plateia é o que está FORA do modal deste painel. O que mora dentro
+         da mesma raiz modal (o véu e o Pressable de fundo que fecha ao tocar
+         fora, irmãos do painel no Sheet e no menu Novo lançamento) faz parte
+         da janela. Marcá-lo `inert` tirava o fundo do teste de clique do
+         navegador, e o clique fora parou de fechar a janela na web
+         (14/12/2026). Sem raiz modal acima do painel, a varredura segue como
+         antes. */
+      const raizModal = painel.parentElement?.closest<HTMLElement>('[aria-modal="true"]') ?? null;
       let atual: HTMLElement | null = painel;
       while (atual?.parentElement) {
+        const dentroDoModal = raizModal !== null && raizModal.contains(atual.parentElement);
         for (const irmao of Array.from(atual.parentElement.children)) {
           if (irmao === atual || !(irmao instanceof HTMLElement)) continue;
+          if (dentroDoModal) continue;
           if (contemPainelAtivo(irmao)) continue;
           isolar(irmao);
           meus.push(irmao);
