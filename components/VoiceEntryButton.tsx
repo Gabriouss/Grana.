@@ -13,7 +13,7 @@ import {
   useAudioRecorder,
   type RecordingOptions,
 } from 'expo-audio';
-import { theme, radius, spacing, fonts, type } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import { LOOP_SUAVE, TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
 import { hapticSuccess } from '@/lib/haptics';
 import { MAX_SEGUNDOS_GRAVACAO, mensagemDeErroVoz } from '@/lib/voz';
@@ -634,6 +634,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: theme.accent2,
   },
-  label: { color: theme.inkSoft, fontSize: type.nota, fontFamily: fonts.light },
+  label: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   labelActive: { color: theme.paper },
 });

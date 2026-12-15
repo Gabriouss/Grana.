@@ -20,7 +20,7 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/AppDialog.tsx'
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': { StyleSheet: { create: (s) => s }, Text: 'Text', View: 'View' },
     './IconeGrana': { __esModule: true, default: 'IconeGrana' },
-    '@/lib/theme': {
+    '@/lib/theme': { tracking: {},
       fonts: {}, radius: {}, spacing: {}, type: {}, touchTarget: 48, hitSlopPara: () => 0, lh: (n) => n * 1.4,
       theme: { ink: 'INK', danger: 'DANGER', paper: 'PAPER', inkSoft: 'SOFT', inkFaint: 'FAINT', accent: 'ACCENT', ruleStrong: 'RULE' },
     },

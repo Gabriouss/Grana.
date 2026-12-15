@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet, Text, View } from 'react-native';
 import AppPressable from '@/components/AppPressable';
-import { fonts, lh, radius, spacing, theme, type } from '@/lib/theme';
+import { fonts, lh, radius, spacing, theme, type, tracking } from '@/lib/theme';
 
 export default function NotFound() {
   const router = useRouter();
@@ -38,13 +38,13 @@ const styles = StyleSheet.create({
   },
   codigo: {
     color: theme.accent2,
-    fontSize: type.destaque,
+    fontSize: type.destaque, letterSpacing: tracking.titulo,
     fontFamily: fonts.regular,
     marginBottom: spacing.md,
   },
   titulo: {
     color: theme.ink,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'titulo'),
     fontFamily: fonts.regular,
     textAlign: 'center',
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   texto: {
     maxWidth: 420,
     color: theme.inkSoft,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     fontFamily: fonts.light,
     textAlign: 'center',
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   },
   botaoTexto: {
     color: theme.accent2,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     fontFamily: fonts.regular,
   },
 });

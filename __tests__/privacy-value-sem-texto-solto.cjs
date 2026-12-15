@@ -38,7 +38,7 @@ function ambiente({ hidden }) {
       Animated: { View: 'AnimatedView', Value: class { setValue() {} }, timing: () => ({ start() {} }) }, Easing: { bezier: () => () => {} } },
     'react-native-svg': { __esModule: true, default: 'Svg', Text: 'SvgText', ...Object.fromEntries(svg.map(v => [v, v])) },
     'expo-blur': { BlurView: 'BlurView' },
-    '@/lib/theme': { theme: COR, radius: {}, spacing: { xs: 4, sm: 8, md: 12, lg: 20 }, type: { legenda: 11, nota: 12, apoio: 13, corpo: 14, titulo: 18 }, fonts: { light: 'L', regular: 'R' }, graficoLinha: LINHA },
+    '@/lib/theme': { tracking: {}, theme: COR, radius: {}, spacing: { xs: 4, sm: 8, md: 12, lg: 20 }, type: { legenda: 11, nota: 12, apoio: 13, corpo: 14, titulo: 18 }, fonts: { light: 'L', regular: 'R' }, graficoLinha: LINHA },
     '@/lib/privacy-context': { usePrivacy: () => ({ hidden }) },
     '@/lib/breakpoints': { useBreakpoint: () => ({ ehCompacto: true }) },
     '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },

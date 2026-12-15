@@ -3,7 +3,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, sombras, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, sombras, touchTarget, tracking } from '@/lib/theme';
 import { FAB_TAMANHO, useTabBarInset } from '@/lib/tab-bar';
 import AppPressable from './AppPressable';
 import { useReducedMotion } from '@/lib/motion';
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   menuItemHover: { backgroundColor: theme.paper },
-  menuText: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  menuText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   fabBtn: {
     width: FAB_TAMANHO,
     height: FAB_TAMANHO,

@@ -30,7 +30,7 @@ import { DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import { lancamentosDeExemplo } from '@/lib/lancamentos-teste';
 import { fetchTransactions, fetchTransactionsDoPeriodo } from '@/lib/data';
 import { formatMoney, formatBRLSaldo, isCreditTx, todayISO, formatDateLabel } from '@/lib/format';
-import { theme, radius, spacing, type, screenRhythm, card as cardTokens, fonts, lh } from '@/lib/theme';
+import { theme, radius, spacing, type, screenRhythm, card as cardTokens, fonts, lh, tracking } from '@/lib/theme';
 import { percentualDaFatia, prepararFatias } from '@/lib/chart-colors';
 import type { Transaction } from '@/lib/types';
 
@@ -509,8 +509,8 @@ const styles = StyleSheet.create({
   },
   summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.sm },
   summaryGridItem: { flexGrow: 1, flexBasis: 0, minWidth: 120, gap: spacing.fio },
-  summaryGridLabel: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
-  summaryGridValue: { color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  summaryGridLabel: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  summaryGridValue: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   headerBtn: {
     padding: spacing.icone,
     borderRadius: radius.sm,
@@ -569,11 +569,11 @@ const styles = StyleSheet.create({
   },
   periodoFieldLabel: {
     color: theme.inkFaint,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   periodoFieldValue: {
     color: theme.ink,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   summaryCard: {
     backgroundColor: theme.paperRaised,
@@ -585,11 +585,11 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     color: theme.inkFaint,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   summaryValue: {
     color: theme.ink,
-    fontSize: type.cabecalho,
+    fontSize: type.cabecalho, letterSpacing: tracking.destaque,
     lineHeight: lh(type.cabecalho, 'titulo'), fontFamily: fonts.regular },
   /* Mesma altura de linha do valor, para o cartão não mudar de tamanho quando
      o número chega. */
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
   donutTitle: {
     alignSelf: 'flex-start',
     color: theme.ink,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
   donutRow: {
     flexDirection: 'row',
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   legendName: {
     flex: 1,
     color: theme.ink,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
   /* `minWidth` + `flexShrink: 0`, nunca `width` fixo.
    *
@@ -694,7 +694,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     textAlign: 'right',
     color: theme.inkSoft,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'),
     fontFamily: fonts.regular,
   },
@@ -702,6 +702,6 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     textAlign: 'right',
     color: theme.inkFaint,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
 });

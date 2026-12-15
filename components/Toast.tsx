@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text } from 'react-native';
-import { theme, radius, spacing, fonts, type } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
 import CamadaVidro from './CamadaVidro';
@@ -140,5 +140,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     zIndex: 99,
   },
-  toastText: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  toastText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

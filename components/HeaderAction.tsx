@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 
 /**
@@ -91,6 +91,6 @@ const styles = StyleSheet.create({
   destaque: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
   /* Sobre menta o hover usa a opacidade 0.88 dos outros botões cheios (AppLockGate, ConviteAppAndroid). */
   hoverDestaque: { opacity: 0.88 },
-  texto: { color: theme.inkSoft, fontSize: type.nota, fontFamily: fonts.light },
+  texto: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   textoDestaque: { color: theme.paper },
 });

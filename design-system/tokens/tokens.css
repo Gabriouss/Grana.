@@ -61,6 +61,13 @@
   --grana-weight-light: 300;
   --grana-weight-regular: 400;
 
+  /* Espaçamento entre letras por nível (aprovado em 14/12/2026; lib/theme.ts tracking). */
+  --grana-tracking-destaque: 0.2px; /* 24 px ou mais */
+  --grana-tracking-titulo: 0.3px;   /* 20 px */
+  --grana-tracking-corpo: 0.5px;    /* 16 px */
+  --grana-tracking-rotulo: 0.7px;   /* 14 px */
+  --grana-tracking-pequeno: 0.6px;  /* 12 a 13 px */
+
   /* Escala PROPOSTA — consolida os 12 tamanhos avulsos do app em 9 degraus. */
   --grana-size-micro-prop: 9px;
   --grana-size-legenda-prop: 11px;

@@ -3,7 +3,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensi
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { TEMPO } from '@/lib/motion';
 import { usePresenca } from '@/lib/presenca';
-import { theme, radius, spacing, fonts, type, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, tracking } from '@/lib/theme';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
 import AppModal from './AppModal';
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.ink,
   },
   botaoHover: { backgroundColor: theme.accent2 },
-  botaoTexto: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  botaoTexto: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   menu: {
     position: 'absolute',
     width: LARGURA_MENU,
@@ -183,5 +183,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   itemHover: { backgroundColor: theme.hover },
-  itemTexto: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  itemTexto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

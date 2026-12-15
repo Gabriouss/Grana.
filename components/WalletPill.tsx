@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import { useWallet } from '@/lib/wallet-context';
 import AppPressable from './AppPressable';
 import { ALTURA_CABECALHO } from './HeaderAction';
@@ -55,5 +55,5 @@ const styles = StyleSheet.create({
     minHeight: ALTURA_CABECALHO,
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  texto: { color: theme.inkSoft, fontSize: type.nota, flexShrink: 1, fontFamily: fonts.light },
+  texto: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, flexShrink: 1, fontFamily: fonts.light },
 });

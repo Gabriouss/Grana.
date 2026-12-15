@@ -1,7 +1,7 @@
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import type { PermissionResponse } from 'expo';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts, lh } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, lh, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 
 /**
@@ -62,10 +62,10 @@ export default function PermissaoCamera({
 const styles = StyleSheet.create({
   aguardando: { flex: 1, backgroundColor: '#000' },
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xxl, backgroundColor: theme.paper },
-  titulo: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
-  texto: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), textAlign: 'center', fontFamily: fonts.light },
+  titulo: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  texto: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), textAlign: 'center', fontFamily: fonts.light },
   botaoPrimario: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: spacing.xxl, marginTop: spacing.sm },
-  botaoPrimarioTexto: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  botaoPrimarioTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   linkAlvo: { paddingHorizontal: spacing.lg },
-  linkSecundario: { color: theme.inkFaint, fontSize: type.nota, paddingVertical: spacing.sm, fontFamily: fonts.light },
+  linkSecundario: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, paddingVertical: spacing.sm, fontFamily: fonts.light },
 });

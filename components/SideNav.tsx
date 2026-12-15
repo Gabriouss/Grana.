@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme, spacing, radius, type, fonts, vidro } from '@/lib/theme';
+import { theme, spacing, radius, type, fonts, vidro, tracking } from '@/lib/theme';
 import { useBreakpoint } from '@/lib/breakpoints';
 import BrandLogotype from './BrandLogotype';
 import AppPressable from './AppPressable';
@@ -290,6 +290,6 @@ const styles = StyleSheet.create({
     borderRadius: 1,
     backgroundColor: theme.accent2,
   },
-  rotulo: { fontSize: type.corpo, fontFamily: fonts.regular, flexShrink: 1 },
+  rotulo: { fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular, flexShrink: 1 },
   rotuloAtivo: {},
 });

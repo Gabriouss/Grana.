@@ -50,7 +50,7 @@ import { confirmarExclusaoDeLancamento } from '@/lib/excluir-lancamento';
 import { marcarLancamentosAlterados } from '@/lib/lancamentos-alterados';
 import { useHaJanelaAberta } from '@/lib/janelas-abertas';
 import { semViuva } from '@/lib/sem-viuva';
-import { fonts, lh, radius, spacing, theme, touchTarget, type } from '@/lib/theme';
+import { fonts, lh, radius, spacing, theme, touchTarget, type, tracking } from '@/lib/theme';
 import type { Bill, CreditCard, Transaction, Wallet } from '@/lib/types';
 import { CATEGORIES } from '@/lib/types';
 import {
@@ -1138,26 +1138,26 @@ function Botao({ rotulo, onPress, desligado, destaque }: { rotulo: string; onPre
 
 const styles = StyleSheet.create({
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
-  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo },
-  recibo: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio, marginBottom: spacing.sm },
+  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo, letterSpacing: tracking.titulo },
+  recibo: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, marginBottom: spacing.sm },
   recibos: { gap: spacing.xs, marginBottom: spacing.sm },
   reciboLinha: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   reciboConteudo: { flex: 1, minWidth: 0 },
-  reciboJanela: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo') },
-  reciboTexto: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio') },
+  reciboJanela: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo') },
+  reciboTexto: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio') },
   reciboBotao: { minHeight: touchTarget, minWidth: touchTarget, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  acao: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio },
+  acao: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
   revisarDepois: { minHeight: touchTarget, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, marginTop: spacing.sm },
   carregando: { marginTop: spacing.lg },
   lista: { gap: spacing.md },
   cartao: { backgroundColor: theme.paperRaised, borderRadius: radius.lg, borderWidth: 1, borderColor: theme.rule, padding: spacing.md, gap: spacing.xs },
-  selo: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.legenda },
-  valor: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo },
-  corpo: { color: theme.ink, fontFamily: fonts.light, fontSize: type.apoio, lineHeight: lh(type.apoio, 'apoio') },
-  legenda: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio') },
+  selo: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno },
+  valor: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo, letterSpacing: tracking.titulo },
+  corpo: { color: theme.ink, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio') },
+  legenda: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio') },
   botoes: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   botao: { flex: 1, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: theme.rule, paddingHorizontal: spacing.xs },
   botaoDestaque: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
-  botaoTexto: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio },
+  botaoTexto: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
   botaoTextoDestaque: { color: theme.paper },
 });

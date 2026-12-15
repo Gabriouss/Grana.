@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { TEMPO } from '@/lib/motion';
 import { usePresenca } from '@/lib/presenca';
-import { theme, radius, spacing, fonts, type, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, tracking } from '@/lib/theme';
 import { formatMonthYear } from '@/lib/format';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.paperSelected,
   },
   botaoHover: { backgroundColor: theme.hover },
-  botaoTexto: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
+  botaoTexto: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   painel: {
     position: 'absolute',
     width: LARGURA_PAINEL,
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   painelSemAncora: { top: 120, left: 260 },
   anoLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
   anoSeta: { width: touchTarget, height: touchTarget, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  anoTexto: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.regular },
+  anoTexto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   hover: { backgroundColor: theme.hover },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   mes: {
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   mesAtual: { borderColor: theme.ruleStrong },
   mesSelecionado: { backgroundColor: theme.accent2 },
   mesDesligado: { opacity: 0.35 },
-  mesTexto: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.regular },
+  mesTexto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   mesTextoSelecionado: { color: theme.paper },
   ponto: { width: 4, height: 4, borderRadius: 2, backgroundColor: theme.accent },
   pontoNaGrade: { position: 'absolute', bottom: 6 },
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     borderTopColor: theme.rule,
   },
   legenda: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendaTexto: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
+  legendaTexto: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   irAtual: { minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radius.sm },
-  irAtualTexto: { color: theme.accent2, fontSize: type.legenda, fontFamily: fonts.regular },
+  irAtualTexto: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
 });

@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import AppModal, { JanelaFlutuante } from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { LIMITS } from '@/lib/limits';
 import { enviarFeedback, type FeedbackType } from '@/lib/feedback';
 import { useDemo } from '@/lib/demo-context';
@@ -208,8 +208,8 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
   },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
-  hint: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  hint: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   tiposRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tipoChip: {
     flexDirection: 'row',
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   },
   tipoChipHover: { borderColor: theme.ruleStrong },
   tipoChipSelecionado: { backgroundColor: theme.ink, borderColor: theme.ink },
-  tipoLabel: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  tipoLabel: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   tipoLabelSelecionado: { color: theme.paper },
   estrelasRow: { flexDirection: 'row', gap: 6 },
   mensagemWrap: {
@@ -234,10 +234,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.paper,
     maxHeight: 140,
   },
-  mensagemInput: { color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), padding: spacing.md, minHeight: 100, textAlignVertical: 'top', fontFamily: fonts.regular },
-  contador: { color: theme.inkFaint, fontSize: type.micro, textAlign: 'right', fontFamily: fonts.light },
+  mensagemInput: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), padding: spacing.md, minHeight: 100, textAlignVertical: 'top', fontFamily: fonts.regular },
+  contador: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, textAlign: 'right', fontFamily: fonts.light },
   permissao: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, minHeight: 44, paddingVertical: 4 },
-  permissaoTexto: { flex: 1, color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  permissaoTexto: { flex: 1, color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   enviarBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
-  enviarTexto: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  enviarTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

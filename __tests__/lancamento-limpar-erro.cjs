@@ -16,7 +16,7 @@ const imports = {
   'react/jsx-runtime': { Fragment: 'Fragment', jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
   'react-native': { ActivityIndicator: 'ActivityIndicator', Text: 'Text', TextInput: 'TextInput', View: 'View', ScrollView: 'ScrollView', StyleSheet: { create: (s) => s } },
   './AppModal': 'AppModal', './AppPressable': 'AppPressable', './Sheet': 'Sheet', '@expo/vector-icons/Ionicons': 'Ionicons',
-  '@/lib/theme': { theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, hitSlopPara: () => 0, lh: () => 0 },
+  '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, hitSlopPara: () => 0, lh: () => 0 },
   '@/lib/format': lib('format'), '@/lib/limits': lib('limits'), '@/lib/heuristics': lib('heuristics'),
 };
 function nodes(root) {

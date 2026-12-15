@@ -34,7 +34,7 @@ const stub = (id) => {
   if (id === 'react') return React;
   if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
   if (id === 'react-native') return { ActivityIndicator: 'ActivityIndicator', StyleSheet: { create: (s) => s }, Text: 'Text', TextInput: 'TextInput', View: 'View' };
-  if (id === '@/lib/theme') return { theme: new Proxy({}, { get: () => '#000' }), radius: { md: 8 }, spacing: new Proxy({}, { get: () => 8 }), card: { radius: 8, borderWidth: 1, padding: 16 }, fonts: {}, type: new Proxy({}, { get: () => 14 }), lh: () => 20 };
+  if (id === '@/lib/theme') return { tracking: {}, theme: new Proxy({}, { get: () => '#000' }), radius: { md: 8 }, spacing: new Proxy({}, { get: () => 8 }), card: { radius: 8, borderWidth: 1, padding: 16 }, fonts: {}, type: new Proxy({}, { get: () => 14 }), lh: () => 20 };
   if (id === '@/lib/limits') return { LIMITS: { amount: 14 } };
   if (id === './AppPressable') return 'AppPressable';
   if (id === './AppModal') return 'AppModal';

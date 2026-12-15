@@ -5,7 +5,7 @@ import AppPressable from './AppPressable';
 import { listarOperacoesVozLocais, sincronizarOperacoesVoz } from '@/lib/voice-operations';
 import { contarFalasAguardandoConexao, contarFalasEmRevisao } from '@/lib/voz-pendente-na-lista';
 import { tentarVozesPendentes, ultimoResumoDaFilaDeFalas, type ResumoFilaDeFalas } from '@/lib/widget-voz-task';
-import { fonts, spacing, theme, touchTarget, type } from '@/lib/theme';
+import { fonts, spacing, theme, touchTarget, type, tracking } from '@/lib/theme';
 import { observarDadosDosWidgets } from '@/lib/widgets-home-events';
 import { usePublicarFaixaTopo } from '@/lib/faixa-topo';
 
@@ -128,10 +128,10 @@ const styles = StyleSheet.create({
      respiro depois dele fica menor, e a Início sem faixa não muda. */
   container: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, backgroundColor: theme.paperRaised },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  text: { flex: 1, minWidth: 0, color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, lineHeight: Math.round(type.apoio * 1.4) },
+  text: { flex: 1, minWidth: 0, color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: Math.round(type.apoio * 1.4) },
   /* O alvo vive no PRESSÁVEL, não no texto: `paddingVertical: 8` num texto de
      15px dava ~36dp, abaixo dos 48dp do Android. `justifyContent` centraliza o
      rótulo dentro da altura mínima em vez de esticá-lo. */
   botao: { minHeight: touchTarget, flexShrink: 0, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  action: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio },
+  action: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
-import { theme, type, fonts, graficoLinha } from '@/lib/theme';
+import { theme, type, fonts, graficoLinha, tracking } from '@/lib/theme';
 import { usePrivacy } from '@/lib/privacy-context';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
@@ -264,15 +264,15 @@ const styles = StyleSheet.create({
     width: AXIS_LEFT - 8,
     textAlign: 'left',
     color: theme.inkFaint,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     fontFamily: fonts.light,
   },
-  axisLabelWeb: { fontSize: type.micro, lineHeight: 16, fontFamily: fonts.light },
+  axisLabelWeb: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: 16, fontFamily: fonts.light },
   dateLabel: {
     position: 'absolute',
     bottom: 0,
     color: theme.inkFaint,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     fontFamily: fonts.light,
   },
 });

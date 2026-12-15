@@ -11,7 +11,7 @@ import {
 import AppModal, { JanelaFlutuante } from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { BUDGET_TEMPLATES, type BudgetTemplate } from '@/lib/heuristics';
 import { CATEGORIES } from '@/lib/types';
 import { parseAmount, formatMoneyInput, formatBRL } from '@/lib/format';
@@ -225,11 +225,11 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
   },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
-  hint: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  hint: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 1, borderBottomColor: theme.ruleStrong, paddingBottom: 8 },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
-  amountInput: { color: theme.ink, fontSize: type.marca, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
+  amountInput: { color: theme.ink, fontSize: type.marca, letterSpacing: tracking.destaque, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   templateList: { maxHeight: 280 },
   templateCard: {
     backgroundColor: theme.paper,
@@ -242,14 +242,14 @@ const styles = StyleSheet.create({
   templateCardSelected: { borderColor: theme.ink, backgroundColor: theme.paperRaised },
   templateCardHover: { borderColor: theme.ruleStrong },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  tplName: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
-  tplDesc: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  tplName: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  tplDesc: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   previa: { marginTop: spacing.sm, gap: 6, borderTopWidth: 1, borderTopColor: theme.rule, paddingTop: spacing.sm },
   previaLinha: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   previaPonto: { width: 8, height: 8, borderRadius: 4 },
-  previaNome: { flex: 1, color: theme.inkSoft, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
-  previaValor: { color: theme.ink, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  previaNome: { flex: 1, color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  previaValor: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   aplicarBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
   aplicarBtnDesativado: { opacity: 0.4 },
-  aplicarBtnTexto: { color: theme.paper, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
+  aplicarBtnTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
 });

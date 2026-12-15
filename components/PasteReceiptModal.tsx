@@ -8,7 +8,7 @@ import {
 import AppModal from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, hitSlopPara, tracking } from '@/lib/theme';
 import {
   guessAmountFromText,
   categoriaEscolhida,
@@ -350,15 +350,15 @@ export default function PasteReceiptModal({
 
 const styles = StyleSheet.create({
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
-  hint: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  hint: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   textArea: {
     backgroundColor: theme.paper,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: theme.rule,
     color: theme.ink,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     padding: spacing.md,
     minHeight: 110, fontFamily: fonts.regular,
@@ -372,5 +372,5 @@ const styles = StyleSheet.create({
   },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

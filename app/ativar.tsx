@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/lib/auth-context';
 import { guardarTokenAtivacaoPendente } from '@/lib/assinatura';
 import { supabase } from '@/lib/supabase';
-import { theme, spacing, radius, fonts, type, lh } from '@/lib/theme';
+import { theme, spacing, radius, fonts, type, lh, tracking } from '@/lib/theme';
 import { colunaFormulario } from '@/lib/breakpoints';
 import { obterUrlDownloadAndroid } from '@/lib/download-app';
 import { ehCanalPlay } from '@/lib/canal';
@@ -188,8 +188,8 @@ const styles = StyleSheet.create({
   rolagemConteudo: { flexGrow: 1, justifyContent: 'center' },
   content: { width: '100%', paddingHorizontal: spacing.xl },
   title: { marginBottom: spacing.xl },
-  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: 1, fontFamily: fonts.light, marginBottom: spacing.xs },
-  subtitle: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xl, fontFamily: fonts.light },
+  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light, marginBottom: spacing.xs },
+  subtitle: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xl, fontFamily: fonts.light },
   primaryBtn: {
     backgroundColor: theme.ink,
     borderRadius: radius.md,
@@ -198,9 +198,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   primaryBtnHover: { opacity: 0.88 },
-  primaryBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  primaryBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   secondaryBtn: { paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs, borderRadius: radius.md },
   secondaryBtnHover: { backgroundColor: theme.paperRaised },
-  secondaryBtnText: { color: theme.inkSoft, fontSize: type.corpo, fontFamily: fonts.light },
-  erroDownload: { color: theme.danger, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light, textAlign: 'center', marginTop: spacing.sm },
+  secondaryBtnText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
+  erroDownload: { color: theme.danger, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light, textAlign: 'center', marginTop: spacing.sm },
 });

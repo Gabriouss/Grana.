@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import AppModal, { JanelaFlutuante } from './AppModal';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 import AccessibleModalPanel from './AccessibleModalPanel';
 
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.xs },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular, flex: 1, minWidth: 0 },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular, flex: 1, minWidth: 0 },
   closeBtn: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   actionBtn: {
     flexDirection: 'row',
@@ -89,5 +89,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   actionBtnHover: { backgroundColor: theme.paper },
-  actionText: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
+  actionText: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

@@ -1,7 +1,7 @@
 import { forwardRef, useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 
 /**
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     color: theme.ink, fontFamily: fonts.regular },
   botao: { paddingHorizontal: spacing.md, paddingVertical: 12 },
 });

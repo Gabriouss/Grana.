@@ -12,7 +12,7 @@ import {
   tirarDaRevisao,
   type ItemEmRevisao,
 } from '@/lib/offline-cache';
-import { fonts, lh, radius, screenRhythm, spacing, theme, touchTarget, type } from '@/lib/theme';
+import { fonts, lh, radius, screenRhythm, spacing, theme, touchTarget, type, tracking } from '@/lib/theme';
 import AppModal from './AppModal';
 import AppPressable from './AppPressable';
 import PrivacyValue from './PrivacyValue';
@@ -215,12 +215,12 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     paddingHorizontal: spacing.sm,
   },
-  faixaTexto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
+  faixaTexto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
   /* `center`: com `flex-start` o X (caixa de 48) ficava 13 px abaixo da linha do título. */
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  titulo: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
+  titulo: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
   fechar: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  apoio: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.light },
+  apoio: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.light },
   aviso: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.icone,
   },
-  avisoTexto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.apoio, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
+  avisoTexto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   item: {
     gap: spacing.xs,
     padding: spacing.md,
@@ -242,15 +242,15 @@ const styles = StyleSheet.create({
     backgroundColor: theme.paperRaised,
   },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  itemTitulo: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
-  valor: { color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
-  legenda: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
-  motivo: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.light },
+  itemTitulo: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
+  valor: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  legenda: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
+  motivo: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.light },
   acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
   /* Contornado, não cheio: com vários itens, um botão cheio por item
      disputaria atenção e nenhum leria como a ação principal. */
   descartar: { flexGrow: 1, minHeight: touchTarget, justifyContent: 'center', padding: spacing.sm, borderRadius: radius.md, alignItems: 'center' },
-  descartarTexto: { color: theme.danger, fontSize: type.apoio, fontFamily: fonts.regular },
+  descartarTexto: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   tentar: { flexGrow: 1, minHeight: touchTarget, justifyContent: 'center', padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: theme.ruleStrong, alignItems: 'center' },
-  tentarTexto: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  tentarTexto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

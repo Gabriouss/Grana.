@@ -9,7 +9,7 @@ import { mensagemErro } from '@/lib/erros';
 import { escolherArquivoDeExtrato } from '@/lib/escolher-arquivo';
 import { analisarExtratoPix, confirmarItensPix, type AnalisePix, type ReciboPix, type EscolhaPix } from '@/lib/conciliacao-pix-servico';
 import { formatDateLabel, formatMoney } from '@/lib/format';
-import { fonts, lh, radius, spacing, theme, type } from '@/lib/theme';
+import { fonts, lh, radius, spacing, theme, type, tracking } from '@/lib/theme';
 import AppModal from './AppModal';
 import Sheet from './Sheet';
 import AppPressable from './AppPressable';
@@ -159,14 +159,14 @@ export default function ConciliarPixBotao() {
 }
 const styles = StyleSheet.create({
   botao: { minHeight: 48, padding: spacing.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.rule, borderRadius: radius.md, backgroundColor: theme.paperRaised },
-  titulo: { fontSize: type.titulo, lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular, color: theme.ink },
-  texto: { fontSize: type.apoio, lineHeight: lh(type.apoio), fontFamily: fonts.regular, color: theme.inkSoft },
-  apoio: { fontSize: type.nota, lineHeight: lh(type.nota), fontFamily: fonts.light, color: theme.inkSoft },
-  rotulo: { fontSize: type.nota, fontFamily: fonts.medium, color: theme.inkFaint },
-  input: { minHeight: 48, padding: spacing.md, color: theme.ink, borderColor: theme.rule, borderWidth: 1, borderRadius: radius.md, fontSize: type.apoio, fontFamily: fonts.regular },
+  titulo: { fontSize: type.titulo, letterSpacing: tracking.titulo, lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular, color: theme.ink },
+  texto: { fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio), fontFamily: fonts.regular, color: theme.inkSoft },
+  apoio: { fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota), fontFamily: fonts.light, color: theme.inkSoft },
+  rotulo: { fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.medium, color: theme.inkFaint },
+  input: { minHeight: 48, padding: spacing.md, color: theme.ink, borderColor: theme.rule, borderWidth: 1, borderRadius: radius.md, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   opcao: { minHeight: 48, padding: spacing.md, justifyContent: 'center', borderRadius: radius.md },
   selecionada: { backgroundColor: theme.paperRaised },
   item: { gap: spacing.sm, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: theme.rule },
   primario: { minHeight: 48, padding: spacing.md, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.accent, borderRadius: radius.md },
-  primarioTexto: { fontSize: type.apoio, fontFamily: fonts.regular, color: theme.paper },
+  primarioTexto: { fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular, color: theme.paper },
 });

@@ -23,7 +23,7 @@ const rn = (os) => ({ Platform: { OS: os }, StyleSheet: { create: (x) => x, abso
 const comuns = {
   'react/jsx-runtime': jsx,
   react: { useState: (v) => [v, () => {}], useRef: () => ({ current: null }), useEffect: () => {} },
-  '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: (x) => x, touchTarget: 44, sombras: {} },
+  '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: (x) => x, touchTarget: 44, sombras: {} },
   '@/lib/format': { formatMonthYear: (a, m) => `${['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][m]} ${a}` },
   '@/lib/modal-accessibility': { useModalAccessibility: () => {} },
   // Parte 2A de motion: presença simulada sem animação (movimento reduzido).

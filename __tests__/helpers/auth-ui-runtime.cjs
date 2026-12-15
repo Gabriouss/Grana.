@@ -55,7 +55,7 @@ function runtime(file, options = {}) {
       checarSenhaVazada: method('checarSenhaVazada', async () => ({ status: 'segura' })),
       mensagemSenhaVazada: vezes => `Senha vazada (${vezes}).`,
     },
-    '@/lib/theme': { theme: {}, spacing: {}, radius: {}, fonts: {}, type: {}, lh: () => 20, hitSlopPara: () => 0 },
+    '@/lib/theme': { tracking: {}, theme: {}, spacing: {}, radius: {}, fonts: {}, type: {}, lh: () => 20, hitSlopPara: () => 0 },
     '@/lib/alerta': { Alert: { alert: (...a) => alerts.push(a) } },
     '@/lib/data': {
       reauthenticate: method('reauthenticate', async () => ({ ok: true })),

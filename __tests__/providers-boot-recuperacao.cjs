@@ -6,7 +6,7 @@ const nodes=(n,p,out=[])=>{if(!n||typeof n!=='object')return out;if(Array.isArra
 const text=n=>n==null||n===false?'':typeof n!=='object'?String(n):Array.isArray(n)?n.map(text).join(' '):text(n.props?.children);
 function layoutEnv(options={}){
   const c={fonts:[false,null],splash:[],protegidos:0};
-  const tema={theme:{paper:'#052229',ink:'#fff'},fonts:{},spacing:{},radius:{},type:{},lh:v=>v};
+  const tema={tracking:{},theme:{paper:'#052229',ink:'#fff'},fonts:{},spacing:{},radius:{},type:{},lh:v=>v};
   const Stack=()=>{};Stack.Protected='Protected';Stack.Screen='Screen';
   const mocks={
     '@/lib/data':{},'expo-router':{Stack,usePathname:()=>'/sign-in',useRouter:()=>({replace(){}})},'expo-router/head':'Head','expo-status-bar':{StatusBar:'StatusBar'},
@@ -94,7 +94,7 @@ caso('tela real de nova senha: Cancelar é único e checagem anterior não envia
   const breach=pendente(),saida=pendente();let cancelamentos=0,gravacoes=0;
   const a=ambiente({'react-native':{Platform:{OS:'web'},StyleSheet:{create:s=>s},Text:'Text',View:'View',ScrollView:'ScrollView',KeyboardAvoidingView:'KeyboardAvoidingView'},
     'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0})},'@/lib/auth-context':{useSession:()=>({definirNovaSenha:async()=>{gravacoes++;return{error:null};},cancelarRecuperacao:async()=>{cancelamentos++;await saida.promise;}})},
-    '@/lib/breakpoints':{},'@/lib/theme':{theme:{},spacing:{},radius:{},type:{},fonts:{},lh:v=>v},'@/lib/limits':{LIMITS:{password:72},validatePassword:()=>null},
+    '@/lib/breakpoints':{},'@/lib/theme':{ tracking: {},theme:{},spacing:{},radius:{},type:{},fonts:{},lh:v=>v},'@/lib/limits':{LIMITS:{password:72},validatePassword:()=>null},
     '@/lib/pwned':{checarSenhaVazada:()=>breach.promise},'@/components/AppPressable':'Button','@/components/PasswordInput':'PasswordInput','@/components/BrandLogotype':'BrandLogotype'});
   const p=a.mount(a.load('app/nova-senha.tsx').default);let n=p.render();for(const input of nodes(n,v=>v.type==='PasswordInput'))input.props.onChangeText('senha-audit-nova');n=p.render();
   const salvar=nodes(n,v=>v.type==='Button'&&text(v)==='Salvar senha')[0].props.onPress();

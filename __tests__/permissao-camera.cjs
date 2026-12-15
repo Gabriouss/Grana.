@@ -21,7 +21,7 @@ const imports = {
   },
   expo: {},
   '@expo/vector-icons/Ionicons': 'Ionicons',
-  '@/lib/theme': {
+  '@/lib/theme': { tracking: {},
     theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, lh: () => 0,
   },
   './AppPressable': 'AppPressable',

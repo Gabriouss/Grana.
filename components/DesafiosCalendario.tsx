@@ -11,7 +11,7 @@ import { DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import { formatMoney, isoLocal } from '@/lib/format';
 import { isCreditTx } from '@/lib/transaction-rules';
 import { montarCalendario, podeIrParaMesAnterior, podeIrParaProximoMes } from '@/lib/desafios-calendario';
-import { fonts, radius, spacing, theme, type, lh, touchTarget, card, menta } from '@/lib/theme';
+import { fonts, radius, spacing, theme, type, lh, touchTarget, card, menta, tracking } from '@/lib/theme';
 import { semViuva } from '@/lib/sem-viuva';
 import type { GamificationState } from '@/lib/gamification';
 
@@ -120,17 +120,17 @@ const RECUO_CASA = spacing.fio + BORDA_ANEL;
 
 const s = StyleSheet.create({
   card: { padding: card.padding, borderRadius: card.radius, borderWidth: card.borderWidth, borderColor: theme.rule, backgroundColor: theme.paperRaised, gap: spacing.md },
-  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo') },
-  texto: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo') },
+  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo') },
+  texto: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo') },
   grupo: { gap: spacing.sm }, linha: { flexDirection: 'row' }, coluna: { flex: 1, alignItems: 'center', minWidth: 0, gap: spacing.icone },
   // Mesmo círculo de 26px do Ritmo da semana; o mínimo permite crescer com a fonte.
   circulo: { minWidth: 26, minHeight: 26, padding: spacing.xs, borderRadius: radius.pill, backgroundColor: menta(0.06), alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
   ativo: { backgroundColor: theme.accent2, borderColor: theme.accent2 }, hoje: { borderColor: theme.accent2 },
   ponto: { width: spacing.xs, height: spacing.xs, borderRadius: radius.pill, backgroundColor: theme.inkFaint },
-  numero: { color: theme.inkSoft, fontFamily: fonts.regular, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio') }, numeroAtivo: { color: theme.paper },
+  numero: { color: theme.inkSoft, fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio') }, numeroAtivo: { color: theme.paper },
   grade: { gap: spacing.xs },
   semana: { gap: spacing.xs },
-  diaSemana: { textAlign: 'center', color: theme.inkFaint, fontFamily: fonts.regular, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio') },
+  diaSemana: { textAlign: 'center', color: theme.inkFaint, fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio') },
   celula: { flex: 1, minWidth: 0, minHeight: touchTarget },
   // Anel fora da casa, com um vão sobre o fundo do cartão; sempre reservado para a grade não pular.
   anel: { flex: 1, padding: spacing.fio, borderRadius: radius.sm, borderWidth: BORDA_ANEL, borderColor: 'transparent' },
@@ -146,12 +146,12 @@ const s = StyleSheet.create({
   casaHojeRegistro: { borderColor: theme.paper },
   numeroFuturo: { color: theme.inkFaint },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  total: { color: theme.down, fontFamily: fonts.regular, fontSize: type.apoio, lineHeight: lh(type.apoio, 'valor'), flexShrink: 0 },
+  total: { color: theme.down, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'valor'), flexShrink: 0 },
   // Mesmo desenho da linha de CreditTransactionRow (credito.tsx), sem data nem opções.
   gasto: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: 10 },
   gastoDivisor: { borderBottomWidth: 1, borderBottomColor: theme.rule },
   gastoInfo: { flex: 1, minWidth: 0, gap: spacing.fio },
-  gastoDescricao: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo') },
-  gastoDetalhe: { color: theme.inkFaint, fontFamily: fonts.regular, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio') },
+  gastoDescricao: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo') },
+  gastoDetalhe: { color: theme.inkFaint, fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio') },
   navegacao: { flexDirection: 'row', alignItems: 'center', minHeight: touchTarget },
 });

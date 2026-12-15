@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { fonts, radius, spacing, theme, touchTarget, type, lh } from '@/lib/theme';
+import { fonts, radius, spacing, theme, touchTarget, type, lh, tracking } from '@/lib/theme';
 import {
   assinarAlertas,
   dispensarAlerta,
@@ -64,7 +64,7 @@ export default function AlertaHost() {
 const styles = StyleSheet.create({
   title: {
     color: theme.ink,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     fontFamily: fonts.regular,
   },
   /* Subiu de `apoio` para `corpo`, com entrelinha mais aberta que o padrão
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
      baixo afasta o texto do botão, que ficava encostado nele. */
   message: {
     color: theme.inkSoft,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: Math.round(type.corpo * 1.6),
     fontFamily: fonts.light,
     marginBottom: spacing.sm,
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: theme.paper,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     fontFamily: fonts.regular,
     textAlign: 'center',
   },

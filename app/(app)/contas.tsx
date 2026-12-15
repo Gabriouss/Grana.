@@ -45,7 +45,7 @@ import { guessAmountFromText, categoriaReconhecida, guessDescFromText, parseDiaV
 import { scheduleBillReminders, cancelBillReminders, carregarNotifPrefs } from '@/lib/notifications';
 import { hapticSuccess, hapticTap, hapticDelete } from '@/lib/haptics';
 import { addMonthsToISO, formatDateLabel, formatMoney, isSameMonth, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
-import { theme, radius, spacing, screenRhythm, fonts, type, lh, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, screenRhythm, fonts, type, lh, touchTarget, tracking } from '@/lib/theme';
 import { CATEGORIES } from '@/lib/types';
 import { useDemo } from '@/lib/demo-context';
 import { useWallet } from '@/lib/wallet-context';
@@ -743,7 +743,7 @@ export default function ContasScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.paper },
-  subtitle: { color: theme.inkFaint, fontSize: type.apoio,
+  subtitle: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   subtitleRow: { flexDirection: 'row', alignItems: 'baseline' },
   /* Bloco do corpo da tela: reproduz o espaçamento que o ScreenHeader dava
@@ -751,14 +751,14 @@ const styles = StyleSheet.create({
   filtrosWrap: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.padding, gap: screenRhythm.gap },
   /* paddingBottom vem do useTabBarInset() no JSX — depende da barra flutuante. */
   listContent: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.gap, gap: screenRhythm.gap },
-  emptyText: { color: theme.inkFaint, fontSize: type.apoio, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  emptyText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   vazioLargo: { alignItems: 'center', gap: spacing.lg },
   vazioBotao: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: touchTarget,
     paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: theme.ruleStrong,
   },
   vazioBotaoHover: { backgroundColor: theme.hover },
-  vazioBotaoTexto: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  vazioBotaoTexto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   /* Sem marginBottom aqui: o espaço entre itens já vem do `gap` de
      styles.listContent — somar os dois dobraria a distância entre um card e
      o próximo em relação à distância do primeiro card até o filtro acima. */
@@ -777,9 +777,9 @@ const styles = StyleSheet.create({
      logo abaixo, só que no bloco de cima do card. */
   cardTop: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', rowGap: 2 },
   cardNameRow: { flexDirection: 'row', alignItems: 'center' },
-  cardName: { color: theme.ink, fontSize: type.corpo,
+  cardName: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
-  cardCat: { color: theme.inkFaint, fontSize: type.legenda,
+  cardCat: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), marginTop: spacing.fio, fontFamily: fonts.light },
   /* `flexWrap` + `flexShrink` na data: valor grande ("R$ 1.340,55") somado à
      data+status ("22 set 2026 · toque para pagar") não cabe numa linha só em
@@ -787,17 +787,17 @@ const styles = StyleSheet.create({
      data quebrar pra linha de baixo. Achado num print da landing que mostrava
      o card real do app. */
   cardBottom: { flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', columnGap: spacing.sm },
-  cardAmount: { color: theme.ink, fontSize: type.corpo,
+  cardAmount: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  cardAcao: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  cardDue: { fontVariant: ['tabular-nums'], color: theme.inkFaint, fontSize: type.legenda,
+  cardAcao: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  cardDue: { fontVariant: ['tabular-nums'], color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light, flex: 1, minWidth: 0, textAlign: 'right' },
   pill: { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.pill },
   pillRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pillOk: { backgroundColor: theme.rule },
   pillWarn: { borderWidth: 1, borderColor: theme.ruleStrong },
   pillLate: { backgroundColor: theme.ink },
-  pillText: { color: theme.inkSoft, fontSize: type.micro,
+  pillText: { color: theme.inkSoft, fontSize: type.micro, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },
   // pillLate usa fundo claro (theme.ink) — precisa de texto escuro em vez do
   // pillText claro padrão, senão fica ilegível (claro sobre quase-branco).
@@ -807,20 +807,20 @@ const styles = StyleSheet.create({
   fab: { position: 'absolute', right: spacing.xl, width: 52, height: 52, borderRadius: 26, backgroundColor: theme.ink, alignItems: 'center', justifyContent: 'center' },
   fabHover: { opacity: 0.85 },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo,
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo,
   lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular },
-  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, paddingVertical: spacing.sm, fontFamily: fonts.regular },
+  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, paddingVertical: spacing.sm, fontFamily: fonts.regular },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, borderBottomWidth: 1, borderBottomColor: theme.ruleStrong, paddingBottom: 10 },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
-  amountInput: { color: theme.ink, fontSize: type.valor, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
+  amountInput: { color: theme.ink, fontSize: type.valor, letterSpacing: tracking.destaque, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   fieldRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  fieldKey: { color: theme.inkFaint, fontSize: type.apoio,
+  fieldKey: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.light },
   fieldVal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  fieldValText: { color: theme.ink, fontSize: type.apoio,
+  fieldValText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   dot: { width: 8, height: 8, borderRadius: 4 },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

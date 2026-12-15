@@ -84,7 +84,7 @@ function ambiente(opcoes = {}) {
   }
   const provider=montar(mod.AppLockProvider,{children:'conteudo'});
   const valor=()=>{const anterior=atual;try{return provider.render().props.value;}finally{atual=anterior;}};
-  const tema={theme:{paper:'#052229'},radius:{pill:99},spacing:{lg:20,sm:8,xl:24},fonts:{light:'Neue',regular:'Neue'},type:{corpo:14}};
+  const tema={tracking:{},theme:{paper:'#052229'},radius:{pill:99},spacing:{lg:20,sm:8,xl:24},fonts:{light:'Neue',regular:'Neue'},type:{corpo:14}};
   const registro=carregar('lib/janelas-abertas.ts');
   const gate=carregar('components/AppLockGate.tsx',{'@/lib/app-lock-context':{useAppLock:valor},'@expo/vector-icons/Ionicons':'Icon','@/lib/theme':tema,'./AppPressable':'Botao','./BrandLogotype':'Marca'});
   const modal=carregar('components/AppModal.tsx',{'@/lib/app-lock-context':{useAppLock:valor},'@/lib/motion':{useReducedMotion:()=>false,TEMPO:{painel:240}},

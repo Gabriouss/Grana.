@@ -30,7 +30,7 @@ import { mensagemErro as traduzirErro } from '@/lib/erros';
 import { geometriaDaConversa, type RetanguloNaJanela } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import { registrarJanelaAberta } from '@/lib/janelas-abertas';
-import { theme, spacing, radius, fonts, type, lh, touchTarget, screenRhythm, sombras, menta } from '@/lib/theme';
+import { theme, spacing, radius, fonts, type, lh, touchTarget, screenRhythm, sombras, menta, tracking } from '@/lib/theme';
 import {
   fetchMensagens,
   enviarPergunta,
@@ -962,11 +962,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: type.legenda,
     color: theme.accent2,
-    letterSpacing: 0.5,
+    letterSpacing: tracking.pequeno,
   },
   cabecalhoTitulo: {
     fontFamily: fonts.regular,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'titulo'),
     color: theme.ink,
   },
@@ -1059,7 +1059,7 @@ const styles = StyleSheet.create({
   },
   bolhaTexto: {
     fontFamily: fonts.light,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: lh(type.corpo, 'corpo'),
   },
   bolhaTextoUsuario: {
@@ -1076,7 +1076,7 @@ const styles = StyleSheet.create({
   },
   pensandoTexto: {
     fontFamily: fonts.light,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     color: theme.inkSoft,
     fontStyle: 'italic',
   },
@@ -1116,18 +1116,18 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: type.legenda,
     color: theme.accent2,
-    letterSpacing: 0.2,
+    letterSpacing: tracking.pequeno,
   },
   vazioTitulo: {
     fontFamily: fonts.regular,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'titulo'),
     color: theme.ink,
     textAlign: 'center',
   },
   vazioTexto: {
     fontFamily: fonts.light,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     color: theme.inkSoft,
     textAlign: 'center',
@@ -1153,7 +1153,7 @@ const styles = StyleSheet.create({
   },
   chipTexto: {
     fontFamily: fonts.light,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     color: theme.ink,
   },
 
@@ -1188,6 +1188,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     fontFamily: fonts.light,
     fontSize: TAMANHO_TEXTO_CAMPO,
+    letterSpacing: Platform.OS === 'web' ? tracking.rotulo : tracking.corpo,
     /* Mesma proporção de entrelinha das bolhas: sem ela o campo usava a métrica crua da
        fonte e, em 2 ou mais linhas, o texto digitado ficava colado. */
     lineHeight: lh(TAMANHO_TEXTO_CAMPO, 'corpo'),

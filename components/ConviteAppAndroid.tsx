@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, tracking } from '@/lib/theme';
 import { obterUrlDownloadAndroid } from '@/lib/download-app';
 import { deveConvidarParaAppAndroid, plataformaDoNavegador } from '@/lib/plataforma-web';
 import { MODO_TESTE } from '@/lib/modo-teste';
@@ -151,19 +151,19 @@ const styles = StyleSheet.create({
     color: theme.inkFaint,
     fontSize: type.legenda,
     lineHeight: lh(type.legenda, 'apoio'),
-    letterSpacing: 0.5,
+    letterSpacing: tracking.pequeno,
     fontFamily: fonts.light,
   },
   titulo: {
     color: theme.ink,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     fontFamily: fonts.light,
     lineHeight: lh(type.titulo, 'titulo'),
     marginBottom: spacing.sm,
   },
   mensagem: {
     color: theme.inkSoft,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     fontFamily: fonts.light,
     marginBottom: spacing.md,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
   },
-  botaoTexto: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  botaoTexto: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   botaoSecundario: {
     borderRadius: radius.md,
     paddingVertical: 14,
@@ -185,5 +185,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   botaoSecundarioHover: { backgroundColor: theme.paper },
-  botaoSecundarioTexto: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.light },
+  botaoSecundarioTexto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 });

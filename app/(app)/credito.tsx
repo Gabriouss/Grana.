@@ -83,7 +83,7 @@ import { valorSeguroParaRevisaoVoz } from '@/lib/voz-confiabilidade';
 import { ocorrenciasFaltantes } from '@/lib/recorrencia';
 import { hapticDelete, hapticSuccess, hapticTap } from '@/lib/haptics';
 import { scheduleCardInvoiceReminders, cancelCardInvoiceReminders, cancelarLembretesDeCartoesRemovidos, cancelarLembretesDoCartao, carregarNotifPrefs } from '@/lib/notifications';
-import { fonts, radius, spacing, theme, screenRhythm, card as cardTokens, type, lh, touchTarget, hitSlopPara } from '@/lib/theme';
+import { fonts, radius, spacing, theme, screenRhythm, card as cardTokens, type, lh, touchTarget, hitSlopPara, tracking } from '@/lib/theme';
 import { linhaLista } from '@/lib/linhaLista';
 import { BANKS, CATEGORIES, type BankInfo, type CreditCard, type CreditCardInvoicePayment, type Transaction } from '@/lib/types';
 import { usePrivacy } from '@/lib/privacy-context';
@@ -2182,8 +2182,8 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   filteredSummaryLabel: { color: theme.inkFaint, fontSize: type.legenda,
-  lineHeight: lh(type.legenda, 'apoio'), marginBottom: spacing.fio, letterSpacing: 0.5, fontFamily: fonts.light },
-  filteredSummaryVal: { fontSize: type.nota,
+  lineHeight: lh(type.legenda, 'apoio'), marginBottom: spacing.fio, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  filteredSummaryVal: { fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   screen: { flex: 1, backgroundColor: theme.paper },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.paper },
@@ -2203,7 +2203,7 @@ const styles = StyleSheet.create({
   },
   addCardBtnText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     color: theme.accent2,
   },
   scroll: { flex: 1 },
@@ -2263,26 +2263,26 @@ const styles = StyleSheet.create({
   },
   cardBankName: {
     fontFamily: fonts.regular,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'apoio'),
     color: theme.ink,
   },
   cardDigits: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.inkFaint,
   },
   cardMidRow: { gap: spacing.fio, marginVertical: spacing.xs },
   cardInvoiceLabel: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.inkFaint,
   },
   cardInvoiceValue: { fontVariant: ['tabular-nums'],
     fontFamily: fonts.regular,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'valor'),
     color: theme.down,
   },
@@ -2299,14 +2299,14 @@ const styles = StyleSheet.create({
   },
   cardLimitText: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.inkFaint,
     flexShrink: 1,
   },
   cardLimitPct: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.accent2,
   },
@@ -2334,7 +2334,7 @@ const styles = StyleSheet.create({
   avisoIncompletoTexto: {
     flex: 1,
     color: theme.inkSoft,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'),
     fontFamily: fonts.light,
   },
@@ -2349,13 +2349,13 @@ const styles = StyleSheet.create({
   },
   emptyCardsTitle: {
     fontFamily: fonts.regular,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: lh(type.corpo, 'corpo'),
     color: theme.ink,
   },
   emptyCardsSub: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     color: theme.inkFaint,
     textAlign: 'center',
     /* Texto de estado vazio quebra em duas linhas de verdade — entra em
@@ -2372,7 +2372,7 @@ const styles = StyleSheet.create({
   },
   emptyCardActionText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     color: theme.accent2,
   },
   emptyCardSwitchBtn: {
@@ -2382,7 +2382,7 @@ const styles = StyleSheet.create({
   },
   emptyCardSwitchText: {
     fontFamily: fonts.light,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     color: theme.inkSoft,
   },
   invoiceSummaryCard: {
@@ -2400,10 +2400,10 @@ const styles = StyleSheet.create({
     borderColor: theme.accent2,
     backgroundColor: 'rgba(232, 180, 76, 0.08)',
   },
-  invoicesDueTitle: { color: theme.ink, fontSize: type.nota, fontFamily: fonts.regular },
+  invoicesDueTitle: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   invoiceDueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 40 },
-  invoiceDueCardName: { flex: 1, color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
-  invoiceDueAmount: { fontVariant: ['tabular-nums'], color: theme.accent2, fontSize: type.nota, fontFamily: fonts.regular },
+  invoiceDueCardName: { flex: 1, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  invoiceDueAmount: { fontVariant: ['tabular-nums'], color: theme.accent2, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   invoiceHeadRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -2423,19 +2423,19 @@ const styles = StyleSheet.create({
   invoiceInfoCompact: { width: '100%', minWidth: 0 },
   invoiceLabel: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'corpo'),
     color: theme.inkFaint,
   },
   invoiceTotal: {
     fontFamily: fonts.regular,
-    fontSize: type.destaque,
+    fontSize: type.destaque, letterSpacing: tracking.titulo,
     lineHeight: lh(type.destaque, 'valor'),
     color: theme.down,
   },
   invoiceClosingText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkFaint,
     marginTop: spacing.xs,
@@ -2448,7 +2448,7 @@ const styles = StyleSheet.create({
   },
   invoiceDueText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkFaint,
   },
@@ -2460,7 +2460,7 @@ const styles = StyleSheet.create({
   },
   invoiceStatusText: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
   },
   payInvoiceBtn: {
@@ -2475,7 +2475,7 @@ const styles = StyleSheet.create({
   },
   payInvoiceBtnText: {
     fontFamily: fonts.regular,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     color: theme.paper,
   },
   undoPayBtn: {
@@ -2485,7 +2485,7 @@ const styles = StyleSheet.create({
   },
   undoPayBtnText: {
     fontFamily: fonts.regular,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     color: theme.inkFaint,
     textDecorationLine: 'underline',
   },
@@ -2530,27 +2530,27 @@ const styles = StyleSheet.create({
   },
   cardSectionTitle: {
     fontFamily: fonts.regular,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'titulo'),
     color: theme.ink,
     flexShrink: 1,
   },
   cardSectionPeriod: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.inkFaint,
   },
   cardSectionSubtotal: {
     fontFamily: fonts.regular,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'valor'),
     fontVariant: ['tabular-nums'],
     color: theme.down,
   },
   emptyText: {
     fontFamily: fonts.regular,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'),
     color: theme.inkFaint,
     paddingVertical: spacing.md,
@@ -2574,7 +2574,7 @@ const styles = StyleSheet.create({
   },
   txDesc: {
     fontFamily: fonts.regular,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     color: theme.ink,
     flexShrink: 1,
@@ -2587,19 +2587,19 @@ const styles = StyleSheet.create({
   },
   instBadgeText: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.accent2,
   },
   txDate: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkFaint,
   },
   txAmount: { fontVariant: ['tabular-nums'],
     fontFamily: fonts.regular,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'valor'),
     color: theme.down,
     flexShrink: 0,
@@ -2612,7 +2612,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontFamily: fonts.regular,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'titulo'),
     color: theme.ink,
   },
@@ -2620,13 +2620,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.rule,
     color: theme.ink,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     paddingVertical: spacing.sm,
     fontFamily: fonts.regular,
   },
   inputLabel: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkFaint,
     marginTop: spacing.xs,
@@ -2653,7 +2653,7 @@ const styles = StyleSheet.create({
   bankChipDot: { width: 8, height: 8, borderRadius: 4 },
   bankChipText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkSoft,
   },
@@ -2672,12 +2672,12 @@ const styles = StyleSheet.create({
   },
   amountPrefix: {
     color: theme.inkFaint,
-    fontSize: type.destaque,
+    fontSize: type.destaque, letterSpacing: tracking.titulo,
     fontFamily: fonts.regular,
   },
   amountInput: {
     color: theme.ink,
-    fontSize: type.marca,
+    fontSize: type.marca, letterSpacing: tracking.destaque,
     flex: 1,
     fontFamily: fonts.regular,
     fontVariant: ['tabular-nums'],
@@ -2691,7 +2691,7 @@ const styles = StyleSheet.create({
   },
   fieldKey: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkFaint,
   },
@@ -2702,7 +2702,7 @@ const styles = StyleSheet.create({
   },
   fieldValText: {
     fontFamily: fonts.regular,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'apoio'),
     color: theme.ink,
   },
@@ -2723,7 +2723,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: theme.paper,
     fontFamily: fonts.regular,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
   },
-  formError: { color: theme.danger, fontFamily: fonts.regular, fontSize: type.legenda, marginTop: spacing.xs },
+  formError: { color: theme.danger, fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, marginTop: spacing.xs },
 });

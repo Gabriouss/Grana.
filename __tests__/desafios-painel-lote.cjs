@@ -63,7 +63,7 @@ const DesafiosCalendario = load(arquivo, {
   '@/lib/use-categorias': { useCategorias: () => ({ resultado, erro: null, carregar: async () => {} }) },
   '@/lib/demo-data': { DEMO_TRANSACTIONS: [] }, '@/lib/format': formato, '@/lib/transaction-rules': transacao,
   '@/lib/desafios-calendario': calendario,
-  '@/lib/theme': {
+  '@/lib/theme': { tracking: {},
     theme: new Proxy({}, { get: (_, k) => String(k) }), menta: () => 'menta', fonts: {}, radius: {}, touchTarget: 48, lh: (n) => n,
     card: {}, spacing: new Proxy({}, { get: () => 4 }), type: new Proxy({}, { get: () => 14 }),
   },

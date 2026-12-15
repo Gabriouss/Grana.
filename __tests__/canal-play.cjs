@@ -52,7 +52,7 @@ function montarAssinar(env, estado, gerenciamento) {
     '@/lib/checkout-assinatura': { destinoCompra: 'https://example.test/mensal', destinoGerenciamento: gerenciamento,
       destinoSuporte: 'https://example.test/suporte' },
     '@/lib/resumo-dados-guardados': { obterResumoDadosGuardados: () => { throw new Error('I/O inesperado'); } },
-    '@/lib/theme': { fonts: {}, radius: {}, spacing: {}, theme: {} },
+    '@/lib/theme': { tracking: {}, fonts: {}, radius: {}, spacing: {}, theme: {} },
   };
   for (const nome of ['SafeAreaViewComFaixa', 'BaixarMeusDadosBotao', 'ExcluirContaSheet']) {
     dubles['@/components/' + nome] = { __esModule: true, default: nome };
@@ -116,7 +116,7 @@ function conferirRotas() {
       'expo-router': { useRouter: () => router, usePathname: () => '/termos', useLocalSearchParams: () => ({}) },
       'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
       '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
-      '@/lib/theme': { theme: {}, spacing: {}, radius: {}, fonts: {}, type: {}, hitSlopPara: () => 12, lh: n => n },
+      '@/lib/theme': { tracking: {}, theme: {}, spacing: {}, radius: {}, fonts: {}, type: {}, hitSlopPara: () => 12, lh: n => n },
       '@/lib/breakpoints': { colunaLeitura: {}, colunaFormulario: {}, useBreakpoint: () => ({ ehCompacto: true, ehAmplo: false }) },
       '@/lib/auth-context': { useSession: () => ({ session: { user: { id: 'teste' } }, isLoading: false }) },
       '@/lib/assinatura': { guardarTokenAtivacaoPendente: () => { throw Error('efeito inesperado'); } },

@@ -71,7 +71,7 @@ function ambiente(op = {}) {
     '@/lib/erros': { mensagemErro: (_, fallback) => fallback }, '@/lib/modal-accessibility': { useModalAccessibility() {} },
     '@/lib/janelas-abertas': { registrarJanelaAberta: () => () => {} },
     '@/lib/breakpoints': { geometriaDaConversa: () => ({ altura: 600, largura: 360, top: 0, left: 0 }) },
-    '@/lib/theme': { theme: tokens, spacing: tokens, radius: tokens, fonts: tokens, type: tokens, lh: () => 20, touchTarget: 48, screenRhythm: tokens, sombras: {}, menta: () => '#fff' },
+    '@/lib/theme': { tracking: tokens, theme: tokens, spacing: tokens, radius: tokens, fonts: tokens, type: tokens, lh: () => 20, touchTarget: 48, screenRhythm: tokens, sombras: {}, menta: () => '#fff' },
     'react-native-safe-area-context': { initialWindowMetrics: { insets: { top: 0, bottom: 0 } } },
     'expo-blur': { BlurView: 'BlurView' }, '@expo/vector-icons/Ionicons': visual,
     '@/components/AppPressable': { __esModule: true, default: 'AppPressable' },

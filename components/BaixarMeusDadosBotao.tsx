@@ -7,7 +7,7 @@ import { Alert } from '@/lib/alerta';
 import { useSession } from '@/lib/auth-context';
 import { exportarMeusDados } from '@/lib/exportar-meus-dados';
 import { mensagemErro } from '@/lib/erros';
-import { theme, radius, spacing, fonts, type } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 
 /**
@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     backgroundColor: theme.paperRaised,
   },
-  texto: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.light },
+  texto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 });

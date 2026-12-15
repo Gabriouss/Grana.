@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { theme, spacing, type, fonts } from '@/lib/theme';
+import { theme, spacing, type, fonts, tracking } from '@/lib/theme';
 import { formatMoney, todayISO } from '@/lib/format';
 import type { Transaction } from '@/lib/types';
 import { usePrivacy } from '@/lib/privacy-context';
@@ -195,11 +195,11 @@ const styles = StyleSheet.create({
   selectionValues: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: spacing.sm, flexShrink: 1 },
   selectionLabel: {
     color: theme.ink,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     fontFamily: fonts.regular,
   },
   selectionValor: {
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     fontFamily: fonts.regular,
     /* Este valor muda enquanto o dedo arrasta pelo gráfico — é o caso exato
        que a Tabular Rule existe para evitar: sem largura fixa de dígito, o

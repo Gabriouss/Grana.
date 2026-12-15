@@ -6,7 +6,7 @@ import { isLikelyNetworkError } from '@/lib/offline-cache';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import { MONTH_NAMES } from '@/lib/format';
 import { fetchBills } from '@/lib/data';
 import { conferirOrigemRelatorio, gerarRelatorioPdf, RelatorioPdfCancelado } from '@/lib/pdf-report';
@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     backgroundColor: theme.paperRaised,
   },
-  texto: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.light },
+  texto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 });

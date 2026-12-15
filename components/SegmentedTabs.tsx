@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import { theme, radius, fonts, type, touchTarget, vidro } from '@/lib/theme';
+import { theme, radius, fonts, type, touchTarget, vidro, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   segmentBtn: { flex: 1, minHeight: touchTarget, paddingVertical: 7, borderRadius: radius.sm - 2, alignItems: 'center', justifyContent: 'center' },
   segmentBtnCompacto: { minHeight: 30, paddingVertical: 4 },
   segmentBtnHover: { backgroundColor: theme.rule },
-  segmentText: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
-  segmentTextCompacto: { fontSize: type.micro, fontFamily: fonts.light },
+  segmentText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  segmentTextCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   segmentTextOn: { color: theme.ink },
 });

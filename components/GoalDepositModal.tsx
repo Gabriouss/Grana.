@@ -3,7 +3,7 @@ import { ActivityIndicator, Animated, Easing, Text, TextInput, View, StyleSheet 
 import AppModal from './AppModal';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
-import { theme, radius, spacing, fonts, type, hitSlopPara, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, hitSlopPara, touchTarget, tracking } from '@/lib/theme';
 import { formatMoney, parseAmount, formatMoneyInput } from '@/lib/format';
 import { LIMITS } from '@/lib/limits';
 import type { Goal } from '@/lib/types';
@@ -198,22 +198,22 @@ export default function GoalDepositModal({
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { color: theme.ink, fontSize: type.titulo, flex: 1, marginRight: spacing.sm, fontFamily: fonts.regular },
-  subtitle: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
+  title: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, flex: 1, marginRight: spacing.sm, fontFamily: fonts.regular },
+  subtitle: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
   typeRow: { flexDirection: 'row', gap: spacing.xs },
   typeBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: radius.sm, backgroundColor: theme.paper },
   originChoice: { minHeight: touchTarget, justifyContent: 'center', flex: 0 },
   typeBtnGuardar: { backgroundColor: theme.entradaFundo, borderWidth: 1, borderColor: theme.entradaBorda },
   typeBtnResgatar: { backgroundColor: theme.saidaFundo, borderWidth: 1, borderColor: theme.saidaBorda },
-  typeText: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
+  typeText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   typeTextOn: { color: theme.ink },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 1, borderBottomColor: theme.ruleStrong, paddingBottom: 10 },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
   /* minWidth 0: o <input> da web tem largura minima propria (size=20) e, sem isto, o
      flex: 1 nao deixa a linha encolher; ela passava do painel e o foco do autoFocus
      rolava o conteudo para a esquerda, cortando titulo e textos. */
-  amountInput: { color: theme.ink, fontSize: type.valor, flex: 1, minWidth: 0, fontFamily: fonts.regular },
-  errorText: { color: theme.danger, fontSize: type.nota, fontFamily: fonts.regular },
+  amountInput: { color: theme.ink, fontSize: type.valor, letterSpacing: tracking.destaque, flex: 1, minWidth: 0, fontFamily: fonts.regular },
+  errorText: { color: theme.danger, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   saveBtn: {
     backgroundColor: theme.ink,
     borderRadius: radius.md,
@@ -225,6 +225,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
 });

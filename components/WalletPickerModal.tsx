@@ -14,7 +14,7 @@ import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
 import { createWallet, updateWallet, deleteWallet } from '@/lib/wallets';
 import { formatBRL } from '@/lib/format';
-import { theme, radius, spacing, type, lh, fonts, touchTarget, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, type, lh, fonts, touchTarget, hitSlopPara, tracking } from '@/lib/theme';
 import PrivacyValue from './PrivacyValue';
 import { LIMITS } from '@/lib/limits';
 import AppPressable from './AppPressable';
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: theme.ink,
-    fontSize: type.titulo, fontFamily: fonts.regular },
+    fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
   privacyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -435,10 +435,10 @@ const styles = StyleSheet.create({
   privacyLabel: {
     flex: 1,
     color: theme.inkFaint,
-    fontSize: type.corpo, fontFamily: fonts.light },
-  confirmText: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: type.apoio * 1.45, fontFamily: fonts.light },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
+  confirmText: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: type.apoio * 1.45, fontFamily: fonts.light },
   deleteConfirmBtn: { flex: 1, borderRadius: radius.md, backgroundColor: theme.danger, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center' },
-  deleteConfirmText: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  deleteConfirmText: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   list: {
     gap: 8,
   },
@@ -524,13 +524,13 @@ const styles = StyleSheet.create({
   walletName: {
     flexShrink: 0,
     color: theme.ink,
-    fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
   walletBalance: {
     color: theme.ink,
     /* Saldos empilhados numa lista: alinham na vírgula com dígito de largura
        fixa, e param de saltar quando um valor muda. */
     fontVariant: ['tabular-nums'],
-    fontSize: type.corpo, fontFamily: fonts.regular },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   /* Regra 20 (complemento): o número deixou de ser saldo, e o rótulo abaixo
      dele é o que evita a pessoa ler "entradas do período" como "saldo
      disponível". */
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
   },
   walletValueLabel: {
     color: theme.inkFaint,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     fontFamily: fonts.light,
   },
   addBtn: {
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
   },
   addBtnText: {
     color: theme.accent2,
-    fontSize: type.corpo, fontFamily: fonts.regular },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   createBox: {
     backgroundColor: 'rgba(5,34,41,0.6)',
     borderRadius: radius.md,
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
   },
   createTitle: {
     color: theme.ink,
-    fontSize: type.corpo, fontFamily: fonts.regular },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   input: {
     backgroundColor: theme.paper,
     borderWidth: 1,
@@ -578,10 +578,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     color: theme.ink,
-    fontSize: type.corpo, fontFamily: fonts.regular },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   colorLabel: {
     color: theme.inkFaint,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     marginTop: 2, fontFamily: fonts.light },
   colorRow: {
     flexDirection: 'row',
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
   },
   createCancelText: {
     color: theme.inkFaint,
-    fontSize: type.apoio, fontFamily: fonts.light },
+    fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   createConfirmBtn: {
     backgroundColor: theme.accent2,
     paddingHorizontal: spacing.lg,
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
   },
   createConfirmText: {
     color: theme.paper,
-    fontSize: type.apoio, fontFamily: fonts.regular },
+    fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   footer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
   cancelBtnText: {
     color: theme.inkFaint,
     fontSize: type.apoio,
-    letterSpacing: 0.5, fontFamily: fonts.light },
+    letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   selectBtn: {
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,
@@ -643,5 +643,5 @@ const styles = StyleSheet.create({
   selectBtnText: {
     color: theme.accent2,
     fontSize: type.apoio,
-    letterSpacing: 0.5, fontFamily: fonts.regular },
+    letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

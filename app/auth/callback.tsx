@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import AppPressable from '@/components/AppPressable';
 import { useSession } from '@/lib/auth-context';
-import { fonts, spacing, theme, type } from '@/lib/theme';
+import { fonts, spacing, theme, type, tracking } from '@/lib/theme';
 
 const PRAZO_CALLBACK_MS = 10_000;
 
@@ -52,10 +52,10 @@ const styles = StyleSheet.create({
   text: {
     color: theme.ink,
     fontFamily: fonts.regular,
-    fontSize: 16,
+    fontSize: 16, letterSpacing: tracking.corpo,
     lineHeight: 22,
     textAlign: 'center',
   },
   botao: { paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
-  botaoTexto: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  botaoTexto: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 });

@@ -31,7 +31,7 @@ import { useWidgetPrivacy } from '@/lib/widget-privacy-context';
 import { useDemo } from '@/lib/demo-context';
 import { useAppLock } from '@/lib/app-lock-context';
 import { useScreenCapture } from '@/lib/screen-capture-context';
-import { theme, radius, spacing, screenRhythm, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, screenRhythm, fonts, type, lh, tracking } from '@/lib/theme';
 import {
   fetchBills,
   fetchCreditCards,
@@ -915,7 +915,7 @@ const styles = StyleSheet.create({
   rowKeyDesativado: { color: theme.inkFaint },
   rowColuna: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.rule, gap: spacing.xs },
   rowInterna: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowAjuda: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda), paddingRight: spacing.lg, fontFamily: fonts.light },
+  rowAjuda: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda), paddingRight: spacing.lg, fontFamily: fonts.light },
   avatarFoto: { width: '100%', height: '100%', borderRadius: 999 },
   avatarBadge: {
     position: 'absolute', right: -2, bottom: -2,
@@ -925,7 +925,7 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: theme.paper,
   },
   nomeSalvar: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
-  nomeSalvarTexto: { color: theme.paper, fontSize: type.corpo,
+  nomeSalvarTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
   /* O scrim dos quatro modais do Perfil é um ScrollView, não uma View.
      `justifyContent: 'center'` centraliza enquanto o cartão CABE, e é o que
@@ -938,13 +938,13 @@ const styles = StyleSheet.create({
      centralizado quando cabe, rolável quando não cabe. */
   reauthScrimFundo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
   reauthScrim: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  reauthInput: { borderWidth: 1, borderColor: theme.rule, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: type.corpo, color: theme.ink, backgroundColor: theme.paper, fontFamily: fonts.regular },
+  reauthInput: { borderWidth: 1, borderColor: theme.rule, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: type.corpo, letterSpacing: tracking.corpo, color: theme.ink, backgroundColor: theme.paper, fontFamily: fonts.regular },
   reauthCard: { width: '100%', maxWidth: 400, backgroundColor: theme.paperRaised, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, borderWidth: 1, borderColor: theme.rule },
-  reauthTitle: { color: theme.ink, fontSize: type.titulo,
+  reauthTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo,
   lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular },
-  reauthText: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light },
+  reauthText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light },
   reauthCancel: { paddingVertical: spacing.md, alignItems: 'center' },
-  reauthCancelText: { color: theme.inkSoft, fontSize: type.corpo,
+  reauthCancelText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light },
   container: { flex: 1, backgroundColor: theme.paper },
   /* paddingBottom vem do useTabBarInset() no JSX — depende da barra flutuante. */
@@ -958,14 +958,14 @@ const styles = StyleSheet.create({
   voltarLinha: { alignItems: 'flex-start', marginTop: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
   avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: theme.paperRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.rule },
-  avatarText: { color: theme.ink, fontSize: type.destaque,
+  avatarText: { color: theme.ink, fontSize: type.destaque, letterSpacing: tracking.titulo,
   lineHeight: lh(type.destaque, 'valor'), fontFamily: fonts.regular },
-  name: { color: theme.ink, fontSize: type.corpo,
+  name: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
-  sub: { color: theme.inkFaint, fontSize: type.nota,
+  sub: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'corpo'), marginTop: spacing.fio, fontFamily: fonts.light },
   sectionLabel: { color: theme.inkFaint, fontSize: type.legenda,
-  lineHeight: lh(type.legenda, 'apoio'), letterSpacing: 0.5, marginTop: spacing.sm, fontFamily: fonts.light },
+  lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, marginTop: spacing.sm, fontFamily: fonts.light },
   sectionCard: { backgroundColor: theme.paperRaised, borderRadius: radius.lg, borderWidth: 1, borderColor: theme.rule, paddingHorizontal: spacing.md },
   /* Os `13` daqui NÃO são a escala de espaço esquecida — são ALTURA DE LINHA
      de um item tocável, e cada linha destas é um alvo de toque. Trocar por
@@ -977,23 +977,23 @@ const styles = StyleSheet.create({
   widgetRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.rule },
   ultimaLinha: { borderBottomWidth: 0 },
   widgetRowCopy: { flex: 1, gap: spacing.fio },
-  widgetRowHint: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  widgetRowHint: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   /* `flex: 1` — sem isso, um rótulo mais comprido que os vizinhos não quebra
      linha: cresce pela largura do texto e empurra o Switch da linha para
      fora do eixo dos outros (visto no rótulo do lembrete de almoço).
      Rótulos curtos ficam iguais a antes. */
-  rowKey: { flex: 1, flexShrink: 1, marginRight: spacing.md, color: theme.ink, fontSize: type.apoio,
+  rowKey: { flex: 1, flexShrink: 1, marginRight: spacing.md, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   valorComSeta: { flexDirection: 'row', alignItems: 'center' },
-  rowValue: { color: theme.inkFaint, fontSize: type.nota,
+  rowValue: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   signOutBtn: { borderWidth: 1, borderColor: theme.ruleStrong, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
   signOutBtnHover: { backgroundColor: theme.paperRaised },
-  signOutText: { color: theme.ink, fontSize: type.corpo,
+  signOutText: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
   deleteBtn: { borderWidth: 1, borderColor: `${theme.danger}40`, backgroundColor: `${theme.danger}15`, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
   deleteBtnHover: { backgroundColor: `${theme.danger}30` },
-  deleteText: { color: theme.danger, fontSize: type.corpo,
+  deleteText: { color: theme.danger, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
 });
 

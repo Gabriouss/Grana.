@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { FAIXAS, MODELOS, layoutDoPreset, modeloDoLayout, type HomeBlockConfig, type HomePreset } from '@/lib/home-layout';
 import { semViuva } from '@/lib/sem-viuva';
-import { fonts, lh, radius, spacing, theme, touchTarget, type } from '@/lib/theme';
+import { fonts, lh, radius, spacing, theme, touchTarget, type, tracking } from '@/lib/theme';
 import AppModal from './AppModal';
 import AppPressable from './AppPressable';
 import Sheet from './Sheet';
@@ -121,12 +121,12 @@ const styles = StyleSheet.create({
   saldo: { backgroundColor: theme.accent2 },
   textos: { flex: 1, minWidth: 0, gap: spacing.xs },
   nome: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
-  titulo: { fontFamily: fonts.regular, fontSize: type.titulo, color: theme.ink, flexShrink: 1 },
-  rotulo: { fontFamily: fonts.regular, fontSize: type.apoio, color: theme.ink, flexShrink: 1 },
+  titulo: { fontFamily: fonts.regular, fontSize: type.titulo, letterSpacing: tracking.titulo, color: theme.ink, flexShrink: 1 },
+  rotulo: { fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, color: theme.ink, flexShrink: 1 },
   menta: { color: theme.accent2 },
-  resumo: { fontFamily: fonts.light, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), color: theme.inkSoft },
+  resumo: { fontFamily: fonts.light, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), color: theme.inkSoft },
   botao: { borderRadius: radius.lg, backgroundColor: theme.accent2, minHeight: touchTarget,
     justifyContent: 'center', alignItems: 'center' },
   botaoHover: { backgroundColor: theme.ink },
-  acao: { fontFamily: fonts.regular, fontSize: type.apoio, color: theme.paper },
+  acao: { fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, color: theme.paper },
 });

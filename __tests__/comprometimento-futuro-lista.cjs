@@ -29,7 +29,7 @@ function montar(props, { hidden = false } = {}) {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': { View: 'View', Text: 'Text', StyleSheet: { create: v => v },
       Animated: { View: 'AnimatedView', Value: class { setValue() {} }, timing: () => ({ start() {} }) }, Easing: { bezier: () => () => {} } },
-    '@/lib/theme': { theme: COR, radius: { sm: 6 }, spacing: { xs: 4, sm: 8, md: 12 }, type: { micro: 11, legenda: 12, apoio: 15 }, fonts: { light: 'L', regular: 'R' }, lh: (t) => t + 4 },
+    '@/lib/theme': { tracking: {}, theme: COR, radius: { sm: 6 }, spacing: { xs: 4, sm: 8, md: 12 }, type: { micro: 11, legenda: 12, apoio: 15 }, fonts: { light: 'L', regular: 'R' }, lh: (t) => t + 4 },
     '@/lib/format': { formatMoney, formatBRL: n => `R$${NBSP}${formatMoney(n)}` },
     '@/lib/privacy-context': { usePrivacy: () => ({ hidden }) },
     '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },

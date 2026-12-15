@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useBreakpoint } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { formatMoney, formatBRL } from '@/lib/format';
 import { hapticTap } from '@/lib/haptics';
 import type { MonthlyWrapped } from '@/lib/monthly-wrapped';
@@ -364,34 +364,34 @@ const styles = StyleSheet.create({
   },
   botaoVoltarHover: { backgroundColor: theme.paperSelected },
   botaoInativo: { opacity: 0.4 },
-  botaoVoltarTexto: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
+  botaoVoltarTexto: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 
   progressoRow: { flexDirection: 'row', gap: 4 },
   progressoTrilho: { flex: 1, height: 3, borderRadius: 2, backgroundColor: theme.rule, overflow: 'hidden' },
   progressoPreenchido: { height: 3, backgroundColor: theme.accent2, borderRadius: 2 },
 
   topoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg },
-  rotulo: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 1, fontFamily: fonts.light },
+  rotulo: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 
   conteudo: { flex: 1, justifyContent: 'center', gap: spacing.md },
   iconeCirculo: {
     width: 68, height: 68, borderRadius: 34, borderWidth: 1.5,
     alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm,
   },
-  titulo: { color: theme.ink, fontSize: type.cabecalho, lineHeight: 30, fontFamily: fonts.regular },
+  titulo: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.destaque, lineHeight: 30, fontFamily: fonts.regular },
   /* O maior número do Wrapped: sem `tabular-nums` os dígitos têm larguras
      diferentes e o valor treme quando a retrospectiva troca de cartão. */
-  destaque: { fontSize: type.valor, letterSpacing: -1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
-  apoio: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), marginTop: spacing.xs, fontFamily: fonts.light },
+  destaque: { fontSize: type.valor, letterSpacing: tracking.destaque, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  apoio: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), marginTop: spacing.xs, fontFamily: fonts.light },
 
   zonasToque: { position: 'absolute', left: 0, right: 0, top: 120, bottom: 110, flexDirection: 'row' },
   zona: { height: '100%' },
 
   rodape: { gap: spacing.md, alignItems: 'stretch' },
-  dica: { color: theme.inkFaint, fontSize: type.legenda, textAlign: 'center', fontFamily: fonts.light },
+  dica: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, textAlign: 'center', fontFamily: fonts.light },
   botaoFinal: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14,
   },
-  botaoFinalTexto: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  botaoFinalTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });
