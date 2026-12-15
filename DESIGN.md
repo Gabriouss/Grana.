@@ -211,7 +211,7 @@ Título de bloco nunca é menor que os itens do bloco: a diferença entre títul
 
 Toda plataforma usa classes de janela (`compacto` <768px, `medio` 768–1279px, `amplo` ≥1280px), inclusive iPad Split View, Android multiwindow e aparelhos dobráveis. Compacto permanece em uma coluna; médio pode reestruturar cards em duas colunas ou modal central; amplo comporta até três colunas. A web usa SideNav em médio/amplo. No nativo, a própria navegação do sistema decide tab bar, Navigation Bar ou sidebar adaptável.
 
-Ritmo padrão do corpo de tela: `padding` 16px, `gap` entre cards 12px (token `screenRhythm`). Card de destaque em largura cheia usa `padding` 16px, borda 1px — a mesma receita em toda tela principal, depois de uma consolidação que unificou paddings de 12/16/20 que cada tela tinha herdado de sessões diferentes.
+Ritmo padrão do corpo de tela: `padding` 16px, `gap` entre blocos 16px no celular e na web, 16px dentro do bloco e 24px antes de um título de seção solto (token `screenRhythm`, respiro aprovado em 15/12/2026). Card de destaque em largura cheia usa `padding` 16px, borda 1px — a mesma receita em toda tela principal, depois de uma consolidação que unificou paddings de 12/16/20 que cada tela tinha herdado de sessões diferentes.
 
 Rótulos de botão, chip, aba e seletor não quebram linha (ver The One-Line Rule em Typography). Quando o espaço não cabe o texto, o layout dá o espaço: fluxo flex, rolagem horizontal ou distribuição. Não se reduz a fonte, não se abrevia o texto para caber e nenhuma palavra é cortada no meio (The No-Break-Word Rule).
 

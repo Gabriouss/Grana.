@@ -10,7 +10,9 @@ type Props = { widgets: Widget[]; modelo: HomePreset };
 export default function WidgetGrid({ widgets, modelo }: Props) {
   const { colunas } = useBreakpoint();
   const envolver = (w: Widget) => <View key={w.chave}>{w.conteudo}</View>;
-  if (colunas === 1) return <>{widgets.map(envolver)}</>;
+  /* Celular: pilha com o mesmo respiro da grade. Antes era um fragmento, e
+     como o pai (TransicaoMes) não tem gap, os blocos encostavam (0 px a 360). */
+  if (colunas === 1) return <View style={styles.pilha}>{widgets.map(envolver)}</View>;
   if (Platform.OS === 'web' && colunas === 3) return <GradeCss widgets={widgets} modelo={modelo} />;
   return (
     <View style={styles.linha}>
@@ -138,6 +140,7 @@ function GradeCss({ widgets, modelo }: Props) {
 }
 
 const styles = StyleSheet.create({
+  pilha: { gap: screenRhythm.gap },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: screenRhythm.gap },
   /* flexBasis 0: colunas de largura igual mesmo com conteúdos de larguras
      naturais diferentes. Sem isso o flex reparte a sobra proporcionalmente ao
