@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text } from 'react-native';
-import { theme, radius, spacing, fonts, type, sombras } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type } from '@/lib/theme';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import CamadaVidro from './CamadaVidro';
 
 /* Tempo de LEITURA da mensagem, separado das durações de animação de
    propósito: encurtar a animação é ganho de fluidez, encurtar a leitura é
@@ -119,6 +120,10 @@ export default function Toast({
       role="status"
       accessibilityLiveRegion="polite"
     >
+      {/* Vidro B flutuante como camada irmã (a caixa em si não leva
+          `backdrop-filter`); em transparência reduzida e no nativo a
+          própria camada cai para o sólido `#0b2d35`. */}
+      <CamadaVidro raio={radius.pill} />
       <Text style={styles.toastText}>{message}</Text>
     </Animated.View>
   );
@@ -130,12 +135,10 @@ const styles = StyleSheet.create({
     /* `bottom` vem do useTabBarInset() no JSX: com 90 fixo o toast aparecia
        por cima da barra flutuante (que começa a ~98px do fundo). */
     alignSelf: 'center',
-    backgroundColor: theme.ink,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: radius.pill,
     zIndex: 99,
-    ...({ boxShadow: sombras.toast } as any),
   },
-  toastText: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  toastText: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
 });

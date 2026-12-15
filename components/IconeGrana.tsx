@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import { Platform, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { theme } from '@/lib/theme';
 
@@ -86,6 +86,8 @@ export interface IconeGranaProps {
   tamanho?: number;
   cor?: string;
   espessura?: number;
+  /** Preenchimento translúcido do traço fechado (estado ativo da navegação). */
+  preenchimento?: string;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -95,12 +97,28 @@ function IconeGranaBase({
   tamanho = 20,
   cor = theme.ink,
   espessura,
+  preenchimento = 'none',
   accessibilityLabel,
   style,
 }: IconeGranaProps) {
   const item: DefinicaoIconeGrana = ICONES_GRANA[nome];
   const traco = espessura ?? item.espessura ?? 1.75;
   const decorativo = !accessibilityLabel;
+  /* Na web o `react-native-svg` repassa as props ao `<svg>` do DOM, e as
+     props nativas de acessibilidade viravam atributos desconhecidos (erro no
+     console a cada ícone). Lá o equivalente é `aria-hidden` ou `role`+rótulo. */
+  const acessibilidade =
+    Platform.OS === 'web'
+      ? decorativo
+        ? { 'aria-hidden': true }
+        : { role: 'img', 'aria-label': accessibilityLabel }
+      : {
+          accessible: !decorativo,
+          accessibilityRole: decorativo ? undefined : ('image' as const),
+          accessibilityLabel,
+          accessibilityElementsHidden: decorativo,
+          importantForAccessibility: decorativo ? ('no-hide-descendants' as const) : ('yes' as const),
+        };
   return (
     <Svg
       width={tamanho}
@@ -108,14 +126,11 @@ function IconeGranaBase({
       viewBox="0 0 24 24"
       fill="none"
       style={style}
-      accessible={!decorativo}
-      accessibilityRole={decorativo ? undefined : 'image'}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityElementsHidden={decorativo}
-      importantForAccessibility={decorativo ? 'no-hide-descendants' : 'yes'}
+      {...(acessibilidade as object)}
     >
       <Path
         d={item.d}
+        fill={preenchimento}
         stroke={cor}
         strokeWidth={traco}
         strokeLinecap="round"

@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { fonts, radius, spacing, theme, touchTarget, type } from '@/lib/theme';
 import AppModal from './AppModal';
 import AppPressable from './AppPressable';
+import IconeGrana from './IconeGrana';
 import Sheet from './Sheet';
 
 /** Confirmação ou aviso curto, com o mesmo painel acessível das outras janelas. */
@@ -34,7 +34,7 @@ export default function AppDialog({
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">{title}</Text>
           <AppPressable onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Fechar">
-            <Ionicons name="close" size={22} color={theme.inkFaint} />
+            <IconeGrana nome="fechar" tamanho={22} cor={theme.inkFaint} />
           </AppPressable>
         </View>
         <Text style={styles.message}>{message}</Text>
@@ -63,9 +63,18 @@ const styles = StyleSheet.create({
   closeBtn: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   message: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.light },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  cancel: { flexGrow: 1, padding: spacing.sm, borderRadius: radius.md, alignItems: 'center' },
+  /* Botões no padrão 2.2.1: alvo de toque inteiro, cantos de 12 e o CTA cheio
+     em menta com fio claro, texto escuro do fundo para contraste AA. */
+  cancel: {
+    flexGrow: 1, minHeight: touchTarget, paddingHorizontal: spacing.md, borderRadius: radius.md,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.ruleStrong,
+  },
   cancelText: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.regular },
-  confirm: { flexGrow: 1, padding: spacing.sm, borderRadius: radius.md, backgroundColor: theme.ink, alignItems: 'center' },
+  confirm: {
+    flexGrow: 1, minHeight: touchTarget, paddingHorizontal: spacing.md, borderRadius: radius.md,
+    backgroundColor: theme.accent, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.22)',
+  },
   danger: { backgroundColor: theme.danger },
   confirmText: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
 });

@@ -83,7 +83,7 @@ vm.runInNewContext(
     exports: exportsObject,
     require(nome) {
       if (nome === 'react') return react;
-      if (nome === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }) };
+      if (nome === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
       if (nome === 'react-native') return reactNative;
       if (nome === '@/lib/theme') {
         return { theme: {}, radius: {}, spacing: { sm: 8 }, fonts: {}, type: {}, sombras: {} };
@@ -92,6 +92,7 @@ vm.runInNewContext(
       if (nome === '@/lib/motion') {
         return { UI_OUT: [0.23, 1, 0.32, 1], useReducedMotion: () => reduzirMovimento };
       }
+      if (nome === './CamadaVidro') return { __esModule: true, default: 'CamadaVidro' };
       throw new Error(`import inesperado: ${nome}`);
     },
     setTimeout(fn, ms) {

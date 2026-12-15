@@ -4,6 +4,17 @@ import { theme, touchTarget } from '@/lib/theme';
 import { useReducedMotion } from '@/lib/motion';
 import AppPressable from './AppPressable';
 
+/* Medidas e cores do interruptor aprovado na 2.2.1: trilha 52x28 com recuo
+   de 4, bolinha menta de 20 e curso de 24 (52 - 4 - 4 - 20). As contas fecham
+   em número inteiro, então a bolinha nunca fica meio pixel fora do eixo. */
+const TRILHA_LARGURA = 52;
+const TRILHA_ALTURA = 28;
+const RECUO = 4;
+const BOLINHA = 20;
+const CURSO = TRILHA_LARGURA - RECUO * 2 - BOLINHA;
+const TRILHA_DESLIGADA = '#284147';
+const TRILHA_LIGADA = '#1b695b';
+
 /** Switch on/off com a bolinha deslizando em spring e a trilha esmaecendo
     de cor — em vez de trocar de posição/cor instantaneamente. */
 export default function ToggleSwitch({
@@ -31,9 +42,9 @@ function NativeToggleSwitch({ value, onToggle, label }: { value: boolean; onTogg
       value={value}
       onValueChange={onToggle}
       accessibilityLabel={label}
-      trackColor={{ false: theme.ruleStrong, true: theme.accent }}
-      thumbColor={value ? theme.accent2 : theme.inkSoft}
-      ios_backgroundColor={theme.ruleStrong}
+      trackColor={{ false: TRILHA_DESLIGADA, true: TRILHA_LIGADA }}
+      thumbColor={theme.accent2}
+      ios_backgroundColor={TRILHA_DESLIGADA}
     />
   );
 }
@@ -57,11 +68,13 @@ function WebToggleSwitch({
       progress.setValue(value ? 1 : 0);
       return;
     }
-    Animated.spring(progress, { toValue: value ? 1 : 0, useNativeDriver: false, speed: 22, bounciness: 8 }).start();
+    /* Sem quique: com `bounciness` a bolinha passava do curso e encostava na
+       borda da trilha, o que lia como defeito. */
+    Animated.spring(progress, { toValue: value ? 1 : 0, useNativeDriver: false, speed: 22, bounciness: 0 }).start();
   }, [progress, reduzirMovimento, value]);
 
-  const trackColor = progress.interpolate({ inputRange: [0, 1], outputRange: [theme.ruleStrong, theme.ink] });
-  const thumbTranslate = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 14] });
+  const trackColor = progress.interpolate({ inputRange: [0, 1], outputRange: [TRILHA_DESLIGADA, TRILHA_LIGADA] });
+  const thumbTranslate = progress.interpolate({ inputRange: [0, 1], outputRange: [0, CURSO] });
 
   return (
     <AppPressable
@@ -81,7 +94,17 @@ function WebToggleSwitch({
 }
 
 const styles = StyleSheet.create({
-  alvo: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  track: { width: 34, height: 20, borderRadius: 10, padding: 2 },
-  thumb: { width: 16, height: 16, borderRadius: 8, backgroundColor: theme.paperRaised },
+  alvo: { minWidth: TRILHA_LARGURA + RECUO * 2, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
+  track: {
+    width: TRILHA_LARGURA,
+    height: TRILHA_ALTURA,
+    borderRadius: TRILHA_ALTURA / 2,
+    padding: RECUO,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    flexShrink: 0,
+    ...({ boxSizing: 'border-box' } as any),
+  },
+  thumb: { width: BOLINHA, height: BOLINHA, borderRadius: BOLINHA / 2, flexShrink: 0, backgroundColor: theme.accent2 },
 });

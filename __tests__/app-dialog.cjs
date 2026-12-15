@@ -19,10 +19,10 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/AppDialog.tsx'
   const mods = {
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': { StyleSheet: { create: (s) => s }, Text: 'Text', View: 'View' },
-    '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
+    './IconeGrana': { __esModule: true, default: 'IconeGrana' },
     '@/lib/theme': {
       fonts: {}, radius: {}, spacing: {}, type: {}, touchTarget: 48, hitSlopPara: () => 0, lh: (n) => n * 1.4,
-      theme: { ink: 'INK', danger: 'DANGER', paper: 'PAPER', inkSoft: 'SOFT', inkFaint: 'FAINT' },
+      theme: { ink: 'INK', danger: 'DANGER', paper: 'PAPER', inkSoft: 'SOFT', inkFaint: 'FAINT', accent: 'ACCENT', ruleStrong: 'RULE' },
     },
     './AppModal': { __esModule: true, default: 'AppModal' },
     './AppPressable': { __esModule: true, default: 'AppPressable' },

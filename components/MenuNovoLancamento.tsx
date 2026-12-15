@@ -3,15 +3,19 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensi
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { TEMPO } from '@/lib/motion';
 import { usePresenca } from '@/lib/presenca';
-import { theme, radius, spacing, fonts, type, sombras, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget } from '@/lib/theme';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
 import AppModal from './AppModal';
+import CamadaVidro from './CamadaVidro';
+import IconeGrana, { ICONES_GRANA, type NomeIconeGrana } from './IconeGrana';
 
 export type ItemNovoLancamento = {
   chave: string;
   rotulo: string;
-  icone: keyof typeof Ionicons.glyphMap;
+  /** Nome da biblioteca `IconeGrana` (2.2.1). Nomes Ionicons antigos seguem
+      aceitos e são traduzidos abaixo; um nome sem par cai no Ionicons. */
+  icone: NomeIconeGrana | keyof typeof Ionicons.glyphMap;
   cor?: string;
   /** Primeiro item de um grupo novo: ganha um fio acima. */
   grupoNovo?: boolean;
@@ -19,6 +23,24 @@ export type ItemNovoLancamento = {
 };
 
 const LARGURA_MENU = 248;
+
+/* Ponte dos nomes Ionicons que a Início ainda passa para a biblioteca do
+   Design System 2.2.1. Escolhidos pelo rótulo do item, e não pelo desenho
+   antigo: "Entrada" é dinheiro chegando, "Colar comprovante" é comprovante. */
+const PONTE_IONICONS: Record<string, NomeIconeGrana> = {
+  'arrow-up-circle-outline': 'entrada',
+  'arrow-down-circle-outline': 'saida',
+  'receipt-outline': 'boleto',
+  'card-outline': 'credito',
+  'camera-outline': 'camera',
+  'clipboard-outline': 'recibo',
+  'document-text-outline': 'banco',
+};
+
+function iconeDoItem(icone: ItemNovoLancamento['icone']): NomeIconeGrana | null {
+  if (icone in ICONES_GRANA) return icone as NomeIconeGrana;
+  return PONTE_IONICONS[icone] ?? null;
+}
 
 /**
  * "Novo lançamento" do cabeçalho da Início na web larga (fase 2, 07/12/2026).
@@ -73,10 +95,10 @@ export default function MenuNovoLancamento({ itens }: { itens: ItemNovoLancament
           scaleOnPress={false}
           style={({ hovered }) => [styles.botao, hovered && styles.botaoHover]}
         >
-          <Ionicons name="add" size={18} color={theme.paper} />
+          <IconeGrana nome="novo" tamanho={18} cor={theme.paper} />
           <Text style={styles.botaoTexto}>Novo lançamento</Text>
           <Animated.View style={{ transform: [{ rotate: giro }] }}>
-            <Ionicons name="chevron-down" size={14} color={theme.paper} />
+            <IconeGrana nome="expandir" tamanho={14} cor={theme.paper} />
           </Animated.View>
         </AppPressable>
       </View>
@@ -100,6 +122,8 @@ export default function MenuNovoLancamento({ itens }: { itens: ItemNovoLancament
             role="dialog"
             focusable
           >
+            {/* Vidro B flutuante como camada irmã, ao fundo dos itens. */}
+            <CamadaVidro raio={radius.lg} />
             {itens.map((item) => (
               <View key={item.chave} style={item.grupoNovo ? styles.grupoNovo : null}>
                 <AppPressable
@@ -112,7 +136,11 @@ export default function MenuNovoLancamento({ itens }: { itens: ItemNovoLancament
                     item.onPress();
                   }}
                 >
-                  <Ionicons importantForAccessibility="no" accessibilityElementsHidden name={item.icone} size={18} color={item.cor ?? theme.inkSoft} />
+                  {iconeDoItem(item.icone) ? (
+                    <IconeGrana nome={iconeDoItem(item.icone)!} tamanho={18} cor={item.cor ?? theme.inkSoft} />
+                  ) : (
+                    <Ionicons importantForAccessibility="no" accessibilityElementsHidden name={item.icone as keyof typeof Ionicons.glyphMap} size={18} color={item.cor ?? theme.inkSoft} />
+                  )}
                   <Text style={styles.itemTexto}>{item.rotulo}</Text>
                 </AppPressable>
               </View>
@@ -139,13 +167,10 @@ const styles = StyleSheet.create({
   menu: {
     position: 'absolute',
     width: LARGURA_MENU,
-    backgroundColor: theme.paperRaised,
+    /* Fundo, borda, sombra e desfoque moram na `CamadaVidro` irmã. */
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: theme.rule,
     padding: 6,
     gap: 2,
-    ...({ boxShadow: sombras.menu } as object),
   },
   menuSemAncora: { top: 72, right: spacing.lg },
   grupoNovo: { borderTopWidth: 1, borderTopColor: theme.rule, marginTop: 4, paddingTop: 4 },
