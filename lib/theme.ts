@@ -152,8 +152,9 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 };
 export const screenRhythm = {
   /** Distância da borda do cabeçalho até o primeiro card, e margem lateral do corpo. */
   padding: spacing.lg,
-  /** Espaço entre um card/seção e o próximo. */
-  gap: spacing.md,
+  /** Espaço entre um card/seção e o próximo: 16 no celular e na web
+   *  (respiro aprovado em 15/12/2026; antes 12, e 0 no celular). */
+  gap: spacing.lg,
 };
 
 /* Card de destaque em largura cheia (um por seção da tela — "Fluxo
