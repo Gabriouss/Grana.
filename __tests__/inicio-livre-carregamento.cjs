@@ -37,6 +37,8 @@ const SafeToSpendCard = compile(fs.readFileSync(path.join(root, 'components/Safe
   '@/lib/safe-to-spend': { rotuloDiasRestantes: n => `${n} dias` },
   './PrivacyValue': { default: ({ children }) => jsx('PrivacyValue', { children }) },
     './NumeroAnimado': { default: ({ texto }) => texto },
+    // Parte 2A de motion: o esqueleto de recarga só aparece com carregando; aqui vira marcador.
+    './EsqueletoRecarga': { EsqueletoBarra: 'EsqueletoBarra' },
 }).default;
 const data = { livrePorDia: 10, livreTotal: 150, saldoAtual: 200, entradasPrevistas: 0, reservadoEmMetas: 50, semSaldo: false, diasRestantes: 10 };
 function visible(node) {

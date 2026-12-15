@@ -142,6 +142,8 @@ ok('importação: o aviso "sem categoria" concorda no singular e no plural');
         }],
         useMemo: (fn) => fn(),
         useEffect: () => {},
+        // Parte 2A de motion: a trava de duplo envio e a opacidade do botão usam ref.
+        useRef: (v) => ({ current: v }),
       },
       'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
       'react-native': {

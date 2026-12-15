@@ -87,7 +87,9 @@ function ambiente(opcoes = {}) {
   const tema={theme:{paper:'#052229'},radius:{pill:99},spacing:{lg:20,sm:8,xl:24},fonts:{light:'Neue',regular:'Neue'},type:{corpo:14}};
   const registro=carregar('lib/janelas-abertas.ts');
   const gate=carregar('components/AppLockGate.tsx',{'@/lib/app-lock-context':{useAppLock:valor},'@expo/vector-icons/Ionicons':'Icon','@/lib/theme':tema,'./AppPressable':'Botao','./BrandLogotype':'Marca'});
-  const modal=carregar('components/AppModal.tsx',{'@/lib/app-lock-context':{useAppLock:valor},'@/lib/motion':{useReducedMotion:()=>false},'@/lib/breakpoints':{useSheetFlutuante:()=>({})},'@/lib/janelas-abertas':registro,
+  const modal=carregar('components/AppModal.tsx',{'@/lib/app-lock-context':{useAppLock:valor},'@/lib/motion':{useReducedMotion:()=>false,TEMPO:{painel:240}},
+    // Parte 2A de motion: presença simulada sem animação (abre e fecha na hora, como em movimento reduzido).
+    '@/lib/presenca':{usePresenca:aberto=>({presente:aberto,progresso:null,reduzir:true}),ProgressoModal:{Provider:'ProgressoModal'},useProgressoModal:()=>null},'@/lib/breakpoints':{useSheetFlutuante:()=>({})},'@/lib/janelas-abertas':registro,
     'react-native-safe-area-context':{SafeAreaProvider:'SafeArea',useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}});
   return {valor,provider,gate,modal,registro,montar,relogio,chamadas,logs,erros,avisos,
     async pronto(){await flush();valor();},
