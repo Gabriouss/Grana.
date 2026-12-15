@@ -219,6 +219,12 @@ export const sombras = {
      por terem sido escritos em semanas diferentes. */
   painelFlutuante: '0 18px 44px -14px rgba(0,0,0,0.65)',
 
+  /* Superfícies Liquid Glass do Design System 2.2.1 (Vidro B aprovado). */
+  vidroCartao: 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 12px 26px -18px rgba(0, 0, 0, 0.65)',
+  vidroHeroi: 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 14px 28px -18px rgba(0, 0, 0, 0.72)',
+  vidroFlutuante: 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 18px 36px -14px rgba(0, 0, 0, 0.80)',
+  fioEspecular: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+
   /* ── Persuadir (landing pública) — pode pesar mais, e pode ter cor ────── */
   cardPersuasao: '0 16px 40px -12px rgba(0,0,0,0.5)',
   cardHeroi: '0 32px 80px -16px rgba(0,0,0,0.55), 0 0 0 1px rgba(174,255,227,0.07)',
@@ -334,6 +340,30 @@ export const brand = {
   dot: '#a9f8c8',
   dark: '#052229',
 };
+
+/* Tokens do Vidro B (Vidro translúcido) aprovados na versão 2.2.1 do Design System
+   em conjunto com Fonte A (100% Neue Machina Light e Regular) e Fundo B (#052229).
+   Quando a pessoa ativa redução de transparência no sistema, toda superfície
+   recua para `solidoFallback` (#0b2d35) sem blur. */
+export const vidro = {
+  blur: 28,
+  bgTop: 'rgba(20, 38, 44, 0.44)',
+  bgBot: 'rgba(10, 22, 27, 0.58)',
+  floatTop: 'rgba(22, 42, 48, 0.68)',
+  floatBot: 'rgba(10, 22, 27, 0.78)',
+  cartaoGradiente: 'linear-gradient(165deg, rgba(20, 38, 44, 0.44) 0%, rgba(10, 22, 27, 0.58) 100%)',
+  flutuanteGradiente: 'linear-gradient(165deg, rgba(22, 42, 48, 0.68) 0%, rgba(10, 22, 27, 0.78) 100%)',
+  heroGradiente: 'linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(31, 169, 141, 0.10) 32%, rgba(10, 22, 27, 0.56) 76%)',
+  bordaSutil: 'rgba(255, 255, 255, 0.11)',
+  bordaHeroi: 'rgba(255, 255, 255, 0.14)',
+  bordaForte: 'rgba(255, 255, 255, 0.20)',
+  especular: 'rgba(255, 255, 255, 0.22)',
+  especularHeroi: 'rgba(255, 255, 255, 0.18)',
+  auroraOpacidade: 0.65,
+  saturacaoCartao: 155,
+  saturacaoFlutuante: 165,
+  solidoFallback: '#0b2d35',
+} as const;
 
 /* Alias histórico: já importado por seis componentes da landing. */
 export const sombraCard = { boxShadow: sombras.cardPersuasao } as any;
