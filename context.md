@@ -93,6 +93,17 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Aprovação do espaçamento entre letras, do novo cartão de crédito e da personalização (fase 1) como adendo da Onda 3
+
+- **Aprovação:** o Gabriel aprovou em 14/12 a proposta do espaçamento e a do cartão, com a frase "Ok. Proposta do espaçamento e do cartão aprovados". O registro é adendo da Onda 3 do Design System 2.2.1, que o Front-end executa depois da Onda 2.
+- **Espaçamento entre letras (app e plataforma web; landing fora):** destaque +0,2 px, título +0,3 px, texto corrido +0,5 px, rótulo +0,7 px e texto pequeno +0,6 px. Vira token em `lib/theme.ts` e em `DESIGN.md`, trocando os 48 valores soltos.
+- **Novo cartão de crédito:** proporção real, corpo na cor escura do banco (11 bancos de `lib/types.ts`), traço e fio de limite na cor do banco, chip e `•••• 1234`. Sem brilho, sem logos e sem bandeira.
+- **Personalização, fase 1:** prévia ao vivo no cadastro e paleta de 8 tons sóbrios mais "Cor do banco". Grava no campo `color` que já existe, sem Supabase. Cartões de build antiga voltam à cor do banco ao editar (aceito).
+- **Fase 2 não aprovada:** acabamento e bandeira exigem coluna nova no Supabase, então ficam fora deste registro.
+- **Estado:** aprovado, ainda não implementado. Nada foi aplicado ao app, à web ou à landing.
+- **Gates fechados:** build, push, Supabase e gasto seguem sem ok do Gabriel.
+- **Commit no context.md:** registro na `main`, sem push.
+
 # 2026-12-14 - M1 - Ondas 0 e 1 do Design System 2.2.1: web sem foto da nota e fundação B · A · B na play-store
 
 - **Onda 0 (adendo web, sem foto da nota):** commit `b81b3dca5c582fe64157cbfbbf8f5350e7fe0324` na `play-store`, 11 arquivos. O Gabriel pediu: "Na web não é para ter lançamento por foto da nota". A correção deixa a ação "Fotografar nota", o item de menu "foto-nota" e o FotoNotaModal disponíveis só fora da web: `fotoNotaDisponivel = Platform.OS !== 'web' && ligado('foto_nota')` em `app/(app)/index.tsx`. A flag remota e o Android ficaram como estavam. Dez dublês de teste ganharam suporte a `useRef`.
