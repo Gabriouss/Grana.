@@ -93,6 +93,20 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Correção do clique fora de menus e janelas na web (commit 37567c04 na play-store)
+
+- **Commit:** `37567c04` na `play-store`, `fix(web): clique fora volta a fechar menus e janelas`, só dois arquivos. Local, sem push. O registro vem do recibo do Front-end; o clone não foi conferido pelo Documentador.
+- **Sintoma:** com uma janela aberta na web, clicar fora não fechava nada e a página parecia travada. Foi reportado pelo Gabriel em 14/12 no menu Novo lançamento e na Nova entrada.
+- **Causa:** o hook `useModalAccessibility` marcava como `inert` o fundo que fecha ao toque fora. Esse fundo é irmão do painel, e a marcação vem desde o commit `475879c5`, de 01/11/2026. O navegador deixava de tocar no fundo, e o clique caía num contêiner sem ação.
+- **Correção:** a varredura passa a isolar só a página atrás do modal. Véu e fundo de fechar continuam clicáveis. Fora de um modal com raiz própria, o comportamento antigo fica igual.
+- **Teste novo:** `__tests__/modal-clique-fora-fundo.cjs`, sobre o hook real e um DOM mínimo. Cobre página inerte, fundo clicável, janela sobre janela e painel sem raiz modal.
+- **Conferido no navegador (8083):** Nova entrada a 2560 px, menu do "+", ItemActionSheet, seletor de carteira e seletor de mês a 375 e 1440 px fecham com clique fora. Depois de fechar, nenhum elemento fica `inert`.
+- **Não reproduzido:** a falha exata do print do menu Novo lançamento. Ele já fechava com clique fora antes da correção, na reprodução a 2560 e 1440 px. Fica registrado como coberto pela mesma causa comum.
+- **Sem verificação:** aparelho real. No nativo a varredura não roda, então o toque fora segue igual no aparelho, conferido só pela leitura do código.
+- **Pendências do Front-end:** a suíte tem falhas de mocks de `@/lib/theme` sem `tracking`, vindas do espaçamento da Onda 3 ainda não commitado. Serão tratadas no commit do espaçamento. O `tsc` tem um erro no ícone `aproximacao` do `CartaoCredito`, também da Onda 3.
+- **Skill:** a `impeccable` não foi aplicada nesta correção, que é só de interação. Passa a ser obrigatória a partir do item de margens.
+- **Commit no context.md:** registro na `main`, sem push.
+
 # 2026-12-14 - M1 - Régua única de 1200 px nas telas logadas da web larga e opção A do SegmentedTabs (decisões do Gabriel, ainda não executadas)
 
 - **Régua única:** decisão do Gabriel de 14/12. Todas as telas logadas da web larga passam a ter 1200 px, com recuo lateral de 16 px e cabeçalho alinhado ao corpo. Substitui as duas larguras de 07/12: 1200 px para Início, Gráficos e Crédito, e 900 px para Lançamentos, Contas a pagar, Desafios e Perfil.
