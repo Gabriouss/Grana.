@@ -93,6 +93,16 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Régua única de 1200 px nas telas logadas da web larga e opção A do SegmentedTabs (decisões do Gabriel, ainda não executadas)
+
+- **Régua única:** decisão do Gabriel de 14/12. Todas as telas logadas da web larga passam a ter 1200 px, com recuo lateral de 16 px e cabeçalho alinhado ao corpo. Substitui as duas larguras de 07/12: 1200 px para Início, Gráficos e Crédito, e 900 px para Lançamentos, Contas a pagar, Desafios e Perfil.
+- **Motivo registrado:** o Gabriel disse "todas as telas atualmente ocupam espaços diferentes lateralmente. Precisa padronizar tudo" e "pode seguir com 1200 px". Início, Gráficos e Crédito já foram desenhados para 1200 px.
+- **Escopo do Front-end (ordem `ordem-frontend-regua-unica-telas.md`):** colapsar as réguas em `lib/breakpoints.ts`, um miolo só no cabeçalho, varredura das rotas logadas e teste de `reguasPara`. Modais, sheets, formulários e a landing ficam fora.
+- **SegmentedTabs, opção A (decisão já tomada):** pílula menta em cerca de 13%, borda menta de 1 px em cerca de 35%, texto ativo em tinta, texto inativo em cinza-claro neutro, e "Tudo (0)" vira "Tudo".
+- **Estado:** decidido, ainda não executado. O recibo do Front-end vem depois. Nada foi medido nem verificado em tela.
+- **Gates:** build, push, Supabase e gasto seguem fechados.
+- **Commit no context.md:** registro na `main`, sem push.
+
 # 2026-12-14 - M1 - Onda 2 do Design System 2.2.1: casca com vidro B na web, ícones e switch na play-store 423d16b9
 
 - **Commit:** `423d16b9` na `play-store`, sobre `cc248c80`. Local, sem push, sem build e sem dependência nova. O registro vem do recibo do Front-end; o clone não foi conferido pelo Documentador.
