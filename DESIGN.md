@@ -84,6 +84,13 @@ components:
     textColor: "{colors.sea-foam-white}"
     rounded: "{rounded.xl}"
     padding: "20px"
+  glass-card:
+    blur: "28px"
+    backgroundTop: "rgba(20, 38, 44, 0.44)"
+    backgroundBottom: "rgba(10, 22, 27, 0.58)"
+    borderColor: "rgba(255, 255, 255, 0.11)"
+    specularTop: "rgba(255, 255, 255, 0.22)"
+    solidFallback: "{colors.raised-tide}"
 ---
 
 # Design System: Grana.
@@ -220,6 +227,7 @@ uma é para; o valor está no código, que é onde ele passou a ser verificável
 - `sombras.abaCentral`: a aba do Granabô. Única superfície do app com glow de marca, porque ela não é mais uma aba: é o assistente morando na barra.
 - `sombras.conquista`: o cartão de conquista desbloqueada, que entra por cima de tudo. Valor: `0 10px 28px -12px rgba(0,0,0,0.55)`.
 - `sombras.painelFlutuante`: painel grande sobre tudo: o Granabô em tela e o painel do menu da landing.
+- `sombras.vidroCartao`, `sombras.vidroHeroi`, `sombras.vidroFlutuante` e `sombras.fioEspecular`: receitas do Vidro B aprovado na versão 2.2.1 para cartões, destaque herói e camadas flutuantes em `SuperficieVidro`.
 
 **Persuadir (landing pública), pode pesar mais, e pode ter cor:**
 - `sombras.cardPersuasao`: cards de recurso, cena de dor, FAQ, "Livre para Gastar" (web only). Valor: `0 16px 40px -12px rgba(0,0,0,0.5)`.
@@ -351,3 +359,29 @@ Substituiu uma sequência de 4 "capítulos" trocados por scroll, cada um mostran
 - **Don't** desenhar a interface como planilha utilitária — a voz é a entrada principal; a tela nunca deveria parecer uma ferramenta de contador.
 - **Don't** inventar uma nova sombra ad hoc — as receitas em `sombras` (lib/theme.ts) cobrem todo caso real, e o corpus quebra se aparecer um `boxShadow` literal. Receita nova exige uma linha no catálogo, que é exatamente o momento de perguntar se ela precisa existir.
 - **Don't** emprestar cor de marca de terceiro sem necessidade funcional — a única exceção (verde do WhatsApp) existe porque o botão literalmente abre o WhatsApp, está documentada como tal no código, e hoje esses botões estão ocultos pelo interruptor remoto.
+
+## Design System 2.2.1 (combinação aprovada B · A · B)
+
+Aprovação oficial em 14/12/2026 sobre três eixos complementares que preservam a identidade escura e silenciosa do Grana.:
+
+1. **Vidro B (Vidro translúcido, `vidro` em `lib/theme.ts` e `components/SuperficieVidro.tsx`):**
+   - Desfoque de `28px` com saturação (`155%` em cartões e `165%` em superfícies flutuantes na web; `expo-blur` no nativo para camadas flutuantes e vidro ótico leve com fio especular superior de `1px` para cartões roláveis).
+   - Gradientes translúcidos: cartão de `rgba(20, 38, 44, 0.44)` a `rgba(10, 22, 27, 0.58)`, flutuante de `rgba(22, 42, 48, 0.68)` a `rgba(10, 22, 27, 0.78)` e destaque herói com brilho menta sutil (`rgba(31, 169, 141, 0.10)`).
+   - Bordas e brilho especular: `bordaSutil` (`rgba(255, 255, 255, 0.11)`), `bordaHeroi` (`rgba(255, 255, 255, 0.14)`), `bordaForte` (`rgba(255, 255, 255, 0.20)`) e fio superior `especular` (`rgba(255, 255, 255, 0.22)`).
+   - **Isolamento de camada:** a camada de vidro em `SuperficieVidro` fica posicionada ao fundo como irmã dos filhos (`pointerEvents="none"`), sem `backdrop-filter` nem `overflow: hidden` no contêiner externo, para que menus e janelas filhos continuem borrando o conteúdo real por baixo.
+   - **Acessibilidade (`usePrefersReducedTransparency`):** quando a redução de transparência está ativa, toda superfície recua imediatamente para o fundo sólido `#0b2d35` (`Raised Tide`), sem desfoque e sem gradiente translúcido.
+
+2. **Fonte A (100% Neue Machina):**
+   - Mantém exclusivamente `NeueMachina-Light` (300) e `NeueMachina-Regular` (400) em toda a interface, rótulos, tabelas e valores tabulares, sem `fontWeight` sintético e sem fonte de sistema.
+
+3. **Fundo B (`#052229` atual):**
+   - Mantém o fundo petróleo oficial `theme.paper` (`#052229`), a barra lateral com fio ativo deslizante e a barra inferior de seis destinos com o Granabô 3D central intacto (`components/Granabo3D.tsx`).
+
+4. **Iconografia vetorial própria (60 ícones em grade 24x24):**
+   - Catalogada em `design-system/icones/` (60 arquivos SVG individuais e sprite `grana-icones.svg`) e renderizada no produto por `components/IconeGrana.tsx` via `react-native-svg`.
+   - Traço contínuo com `strokeWidth` `1.75` (`3.2` apenas em `outros`), `strokeLinecap="round"` e `strokeLinejoin="round"`.
+
+5. **Movimento e privacidade (48 interações em 8 grupos):**
+   - Os 8 grupos oficiais de movimento cobrem: `Navegação`, `Lançamentos`, `Gráficos`, `Saldo e metas`, `Formulários`, `Voz e Granabô`, `Respostas` e `Gestos e janelas` (6 interações por grupo, 48 no total).
+   - Toda animação de interface respeita o teto de `300ms` (`TEMPO` em `lib/motion.ts`), usa a curva de desaceleração `UI_OUT` (`cubic-bezier(0.23, 1, 0.32, 1)`), evita `ease-in` e `transition: all`, faz saídas ~20% mais rápidas que entradas e honra `useReducedMotion()`.
+   - A ocultação de valores sensíveis (`components/PrivacyValue.tsx`) preserva a máscara de privacidade com desfoque de `7px`, sem expor os dígitos reais na árvore.

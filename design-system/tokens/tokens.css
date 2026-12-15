@@ -1,8 +1,8 @@
-/* Grana Design System v0.2.0
+/* Grana Design System v2.2.1 (aprovado: B · A · B)
  *
  * Espelho em CSS de tokens/tokens.json, para superfícies web (previews,
  * apresentações, landing). O app em React Native continua consumindo
- * lib/theme.ts — este arquivo não o substitui nem o alimenta.
+ * lib/theme.ts.
  *
  * Sufixo -prop  = token PROPOSTO, ainda não existe no app.
  * Sem sufixo    = token EXTRAÍDO do app.
@@ -56,8 +56,8 @@
   --grana-cat-salario: #4f9483;
   --grana-cat-outros: #8b9198;
 
-  /* ---- Tipografia ---- */
-  --grana-font: 'Neue Machina', system-ui, sans-serif;
+  /* ---- Tipografia (Fonte A: 100% Neue Machina, apenas Light e Regular) ---- */
+  --grana-font: 'NeueMachina', 'Neue Machina';
   --grana-weight-light: 300;
   --grana-weight-regular: 400;
 
@@ -104,6 +104,38 @@
   --grana-duration-toast-hold: 2000ms;
   --grana-duration-hover-web: 150ms;
   --grana-ease-hover-web: ease-out;
+  --grana-ease-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --grana-privacy-blur: 7px;
+
+  /* ---- Liquid Glass (Vidro B: Vidro translúcido + Fundo B #052229) ---- */
+  --grana-glass-blur: 28px;
+  --grana-glass-bg-top: rgba(20, 38, 44, 0.44);
+  --grana-glass-bg-bot: rgba(10, 22, 27, 0.58);
+  --grana-glass-float-top: rgba(22, 42, 48, 0.68);
+  --grana-glass-float-bot: rgba(10, 22, 27, 0.78);
+  --grana-glass-card-bg: linear-gradient(165deg, rgba(20, 38, 44, 0.44) 0%, rgba(10, 22, 27, 0.58) 100%);
+  --grana-glass-float-bg: linear-gradient(165deg, rgba(22, 42, 48, 0.68) 0%, rgba(10, 22, 27, 0.78) 100%);
+  --grana-glass-hero-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(31, 169, 141, 0.10) 32%, rgba(10, 22, 27, 0.56) 76%);
+  --grana-border-subtle: rgba(255, 255, 255, 0.11);
+  --grana-border-hero: rgba(255, 255, 255, 0.14);
+  --grana-border-strong: rgba(255, 255, 255, 0.20);
+  --grana-specular: rgba(255, 255, 255, 0.22);
+  --grana-specular-hero: rgba(255, 255, 255, 0.18);
+  --grana-aurora-opacity: 0.65;
+  --grana-solid-fallback: #0b2d35;
+  --grana-shadow-glass-card: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 12px 26px -18px rgba(0, 0, 0, 0.65);
+  --grana-shadow-glass-hero: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 14px 28px -18px rgba(0, 0, 0, 0.72);
+  --grana-shadow-glass-float: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 18px 36px -14px rgba(0, 0, 0, 0.80);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --grana-glass-blur: 0px;
+    --grana-glass-card-bg: #0b2d35;
+    --grana-glass-float-bg: #0b2d35;
+    --grana-glass-hero-bg: #0b2d35;
+    --grana-aurora-opacity: 0;
+  }
 }
 
 /* Quantias monetárias: sem isto os dígitos dançam a cada atualização. */
