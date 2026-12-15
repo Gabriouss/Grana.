@@ -84,6 +84,7 @@ import { ocorrenciasFaltantes } from '@/lib/recorrencia';
 import { hapticDelete, hapticSuccess, hapticTap } from '@/lib/haptics';
 import { scheduleCardInvoiceReminders, cancelCardInvoiceReminders, cancelarLembretesDeCartoesRemovidos, cancelarLembretesDoCartao, carregarNotifPrefs } from '@/lib/notifications';
 import { fonts, radius, spacing, theme, screenRhythm, card as cardTokens, type, lh, touchTarget, hitSlopPara } from '@/lib/theme';
+import { linhaLista } from '@/lib/linhaLista';
 import { BANKS, CATEGORIES, type BankInfo, type CreditCard, type CreditCardInvoicePayment, type Transaction } from '@/lib/types';
 import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
@@ -2139,7 +2140,7 @@ const CreditTransactionRow = memo(function CreditTransactionRow({
   const abrir = () => onAbrirAcoes(tx);
   return (
     <AppPressable
-      style={({ hovered }) => [styles.txRow, hovered && { backgroundColor: theme.hover }]}
+      style={({ hovered }) => [styles.txRow, linhaLista.recuo, hovered && linhaLista.hover]}
       onPress={abrir}
       onLongPress={abrir}
     >
