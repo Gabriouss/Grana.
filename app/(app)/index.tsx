@@ -145,6 +145,9 @@ const ROSCA_AMPLA_DESDE = 1366;
 
 export default function InicioScreen() {
   const { ligado } = useFlags();
+  /* Foto da nota só no celular (Gabriel, 14/12/2026: "Na web não é para ter
+     lançamento por foto da nota"). A flag `foto_nota` segue valendo no Android. */
+  const fotoNotaDisponivel = Platform.OS !== 'web' && ligado('foto_nota');
   /* Celular estreito (360 a 390): os rótulos dos atalhos 2x2 não cabem no tamanho de tela larga. */
   const larguraJanela = useWindowDimensions().width;
   const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
@@ -1963,7 +1966,7 @@ export default function InicioScreen() {
         )}
       </View>
     ) : null,
-    ligado('foto_nota') ? (
+    fotoNotaDisponivel ? (
       <View key="foto-nota" style={styles.smartActionCell}>
         <AppPressable
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
@@ -2005,7 +2008,7 @@ export default function InicioScreen() {
   ].filter((cell): cell is ReactElement => cell !== null);
   /* A mesma grade no app e na web (autor, 18/10/2026): linha 1 voz e foto da
      nota, linha 2 colar comprovante e importar extrato. Atalho desligado por
-     flag só encurta a grade; a ordem não muda. */
+     flag (ou a foto, ausente na web) só encurta a grade; a ordem não muda. */
   const smartActionRows = Array.from(
     { length: Math.ceil(smartActionCells.length / 2) },
     (_, row) => smartActionCells.slice(row * 2, row * 2 + 2),
@@ -2013,7 +2016,7 @@ export default function InicioScreen() {
   /* Menu do "Novo lançamento" da web larga: os mesmos destinos do "+"
      flutuante e, num segundo grupo, os atalhos de foto, colar e importar. */
   const entradasExtras: ItemNovoLancamento[] = [
-    ...(ligado('foto_nota') ? [{ chave: 'foto-nota', rotulo: 'Fotografar nota', icone: 'camera-outline' as const, onPress: () => setFotoNotaOpen(true) }] : []),
+    ...(fotoNotaDisponivel ? [{ chave: 'foto-nota', rotulo: 'Fotografar nota', icone: 'camera-outline' as const, onPress: () => setFotoNotaOpen(true) }] : []),
     ...(ligado('colar_comprovante') ? [{ chave: 'colar-comprovante', rotulo: 'Colar comprovante', icone: 'clipboard-outline' as const, onPress: () => setPasteModalOpen(true) }] : []),
     ...(ligado('importar_extrato') ? [{ chave: 'importar-extrato', rotulo: 'Importar extrato', icone: 'document-text-outline' as const, onPress: () => setCsvModalOpen(true) }] : []),
   ].map((item, i) => (i === 0 ? { ...item, grupoNovo: true } : item));
@@ -2414,15 +2417,17 @@ export default function InicioScreen() {
         carteira="Total"
       />
 
-      {/* Foto da nota: valor total lido no aparelho (OCR) */}
-      <FotoNotaModal
-        visible={fotoNotaOpen}
-        onClose={() => setFotoNotaOpen(false)}
-        onSuccess={() => {
-          triggerToast('Nota fotografada e lançada');
-          load();
-        }}
-      />
+      {/* Foto da nota: valor total lido no aparelho (OCR). Não monta na web. */}
+      {fotoNotaDisponivel && (
+        <FotoNotaModal
+          visible={fotoNotaOpen}
+          onClose={() => setFotoNotaOpen(false)}
+          onSuccess={() => {
+            triggerToast('Nota fotografada e lançada');
+            load();
+          }}
+        />
+      )}
 
       {/* CSV Import Modal */}
       <ImportarExtratoModal

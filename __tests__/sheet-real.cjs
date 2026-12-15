@@ -9,6 +9,8 @@ module.exports = function sheetReal(imports, DateImpl = Date) {
   const react = {
     useState(initial) { const k = cursor++; if (!(k in cells)) cells[k] = typeof initial === 'function' ? initial() : initial; return [cells[k], (v) => { cells[k] = typeof v === 'function' ? v(cells[k]) : v; }]; },
     useMemo: (fn) => fn(),
+    // Parte 2A de motion: a trava de duplo envio guarda o envio em curso num ref.
+    useRef(initial) { const k = cursor++; if (!(k in cells)) cells[k] = { current: initial }; return cells[k]; },
     useEffect(fn, deps) { const k = cursor++; const old = cells[k]; if (!old || !deps || deps.some((v, i) => v !== old[i])) { cells[k] = deps; fn(); } },
   };
   const mocked = { ...imports, react, './AppModal': imports['./AppModal'], './ToggleSwitch': 'ToggleSwitch',

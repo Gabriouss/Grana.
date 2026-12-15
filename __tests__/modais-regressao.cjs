@@ -93,9 +93,16 @@ const sheet = carregar('components/Sheet.tsx', {
     scrimStyle: {}, sheetStyle: { maxHeight: 308, width: '100%' } }) },
   '@/lib/modal-accessibility': { useModalAccessibility() {} },
   '@/lib/teclado': { useKeyboardHeight: () => 260 },
+  // Parte 2A de motion: fora de um AppModal não há progresso de presença; a folha fica parada.
+  '@/lib/presenca': { useProgressoModal: () => null },
+  '@/lib/motion': { usePrefersReducedTransparency: () => false },
 });
 const tree = sheet.default({ centered: true, sheetStyle: { maxHeight: '90%', maxWidth: 520 }, children: 'conteudo' });
-const [fundo, panel] = tree.props.children;
+// Parte 2A de motion: o véu escurecido virou uma camada própria (animável) na
+// frente da lista; ela não pode receber toque, senão roubaria o fechar e a rolagem.
+const [veu, fundo, panel] = tree.props.children;
+assert.equal(tree.props.children.length, 3);
+assert.equal(veu.props.pointerEvents, 'none', 'o véu não recebe toque');
 assert.equal(fundo.type, 'Pressable'); // fecha, irmão do painel
 const style = Object.assign({}, ...panel.props.style.filter(Boolean));
 assert.equal(style.maxHeight, 308);
@@ -118,7 +125,10 @@ const appModalMod = carregar('components/AppModal.tsx', {
     SafeAreaView: 'SafeAreaView',
     useSafeAreaInsets: () => insetsDoModal,
   },
-  '@/lib/motion': { useReducedMotion: () => false },
+  '@/lib/motion': { useReducedMotion: () => false, TEMPO: { painel: 240 } },
+  // Parte 2A de motion: a presença vira dublê sem animação (abre e fecha na hora).
+  '@/lib/presenca': { usePresenca: (aberto) => ({ presente: aberto, progresso: 'progresso', reduzir: false }),
+    ProgressoModal: { Provider: 'ProgressoModal.Provider' }, useProgressoModal: () => null },
   '@/lib/breakpoints': { useSheetFlutuante: () => ({ janela: 'do modal' }) },
   // 04a1ddfc: o AppModal registra a janela aberta num efeito. O teste chama o
   // componente como função, sem renderizador, então o efeito não roda aqui.
@@ -129,7 +139,12 @@ const modalTree = appModalMod.default({ visible: true, transparent: true, childr
 assert.equal(modalTree.type, 'Modal');
 assert.equal(modalTree.props.statusBarTranslucent, true);
 assert.equal(modalTree.props.children.type, 'SafeAreaProvider');
-assert.equal(modalTree.props.children.props.children, 'conteudo', 'nada recua o conteúdo entre o provider e a tela');
+// Parte 2A de motion: entre o provider e a tela só pode haver o contexto do
+// progresso de presença (sem estilo, sem View), que não recua nada.
+const dentroDoProvider = modalTree.props.children.props.children;
+assert.equal(dentroDoProvider.type, 'ProgressoModal.Provider');
+assert.deepEqual(Object.keys(dentroDoProvider.props).sort(), ['children', 'value'], 'o contexto de presença não leva estilo');
+assert.equal(dentroDoProvider.props.children, 'conteudo', 'nada recua o conteúdo entre o provider e a tela');
 assert.ok(!JSON.stringify(modalTree).includes('SafeAreaView'), 'AppModal não pode envolver o conteúdo em SafeAreaView');
 let recebido = null;
 appModalMod.InsetsDoModal({ children: (insets) => { recebido = insets; return null; } });

@@ -18,6 +18,8 @@ const react = {
   useState: (v) => [typeof v === 'function' ? v() : v, () => {}],
   useMemo: (fn) => fn(),
   useEffect: () => {},
+  // Parte 2A de motion: a trava de duplo envio e a opacidade do botão usam ref.
+  useRef: (v) => ({ current: v }),
 };
 const modulo = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/TransactionSheet.tsx', 'utf8'), {
