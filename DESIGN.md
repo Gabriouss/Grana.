@@ -18,7 +18,7 @@ colors:
 typography:
   display:
     fontFamily: "NeueMachina-Regular, sans-serif"
-    fontSize: "24px"
+    fontSize: "28px"
     lineHeight: 1.2
     letterSpacing: "0.2px"
   title:
@@ -186,12 +186,14 @@ escala texto de qualquer família — então não há trade-off de acessibilidad
 nessa escolha.
 
 ### Hierarchy
-- **Headline** (Neue Machina Regular, 24px nativo, lh 1.2): título principal de tela.
-- **Title** (Neue Machina Regular, 20px, lh 1.25): título de folha, modal ou card autoral.
-- **Body** (Neue Machina Regular, 17pt iOS · 16sp Android · 18px web, lh 1.45): corpo, campo e botão.
-- **Label** (Neue Machina Regular, 15pt iOS · 14sp Android · 16px web, lh 1.35): rótulos e controles.
-- **Metadata** (Neue Machina Light, piso 11pt iOS · 12sp Android): subtítulo de linha e informação auxiliar; nada interativo abaixo desse piso.
-- **Valor monetário** (Neue Machina Regular, 32px, tabular): degrau próprio para quantias em foco.
+Escala única de 5 tamanhos, igual em celular, tablet e web (aprovada pelo Gabriel em 15/12/2026; `type` em `lib/theme.ts`):
+- **Valor** (28px, Regular, tabular): valor principal da tela e entrada de quantia.
+- **Título** (20px, Regular, lh 1.25): título de tela, folha e modal; valor em destaque de um bloco.
+- **Corpo** (16px, Regular, lh 1.45): corpo, campo, botão e título de bloco (`textStyles.tituloBloco`).
+- **Apoio** (14px, Regular ou Light, lh 1.35): texto de apoio, valor de linha, rótulo de controle.
+- **Legenda** (12px, Light, lh 1.4): metadado e selo; piso, nada interativo abaixo dele.
+
+Título de bloco nunca é menor que os itens do bloco: a diferença entre título e item vem do peso (Light/Regular) e da cor, não do tamanho. `fontSize` literal fora da escala é drift.
 - **Display de persuasão** (Neue Machina Regular, fluido, só na landing page): três degraus acima de tudo o que o app usa, porque uma dobra de tela cheia precisa de um título que ocupe a cena, e o corpo de 24px vira um bloquinho perdido no meio de 1080px. `clamp(34px, 2.6vw + 16px, 56px)` no H1 do herói amplo, `clamp(26px, 6vw, 32px)` na variante compacta dele, `clamp(32px, 3.2vw, 52px)` no título do fechamento. Fora da landing este degrau não existe: numa tela de app ele seria drift, não escala.
 
 ### Named Rules
@@ -271,12 +273,14 @@ escala texto de qualquer família — então não há trade-off de acessibilidad
 nessa escolha.
 
 ### Hierarchy
-- **Headline** (Neue Machina Regular, 24px nativo, lh 1.2): título principal de tela.
-- **Title** (Neue Machina Regular, 20px, lh 1.25): título de folha, modal ou card autoral.
-- **Body** (Neue Machina Regular, 17pt iOS · 16sp Android · 18px web, lh 1.45): corpo, campo e botão.
-- **Label** (Neue Machina Regular, 15pt iOS · 14sp Android · 16px web, lh 1.35): rótulos e controles.
-- **Metadata** (Neue Machina Light, piso 11pt iOS · 12sp Android): subtítulo de linha e informação auxiliar; nada interativo abaixo desse piso.
-- **Valor monetário** (Neue Machina Regular, 32px, tabular): degrau próprio para quantias em foco.
+Escala única de 5 tamanhos, igual em celular, tablet e web (aprovada pelo Gabriel em 15/12/2026; `type` em `lib/theme.ts`):
+- **Valor** (28px, Regular, tabular): valor principal da tela e entrada de quantia.
+- **Título** (20px, Regular, lh 1.25): título de tela, folha e modal; valor em destaque de um bloco.
+- **Corpo** (16px, Regular, lh 1.45): corpo, campo, botão e título de bloco (`textStyles.tituloBloco`).
+- **Apoio** (14px, Regular ou Light, lh 1.35): texto de apoio, valor de linha, rótulo de controle.
+- **Legenda** (12px, Light, lh 1.4): metadado e selo; piso, nada interativo abaixo dele.
+
+Título de bloco nunca é menor que os itens do bloco: a diferença entre título e item vem do peso (Light/Regular) e da cor, não do tamanho. `fontSize` literal fora da escala é drift.
 - **Display de persuasão** (Neue Machina Regular, fluido, só na landing page): três degraus acima de tudo o que o app usa, porque uma dobra de tela cheia precisa de um título que ocupe a cena, e o corpo de 24px vira um bloquinho perdido no meio de 1080px. `clamp(34px, 2.6vw + 16px, 56px)` no H1 do herói amplo, `clamp(26px, 6vw, 32px)` na variante compacta dele, `clamp(32px, 3.2vw, 52px)` no título do fechamento. Fora da landing este degrau não existe: numa tela de app ele seria drift, não escala.
 
 ### Named Rules

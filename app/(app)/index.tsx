@@ -60,7 +60,7 @@ import { formatBRL, formatMoney, formatDateLabel, parseAmount, saudacaoDoDia, to
 import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
-import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara, tracking } from '@/lib/theme';
+import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara, tracking, textStyles } from '@/lib/theme';
 import { linhaLista } from '@/lib/linhaLista';
 import { percentualDaFatia, percentuaisDaLegenda, prepararFatias, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { CATEGORIES } from '@/lib/types';
@@ -153,7 +153,9 @@ export default function InicioScreen() {
   const larguraJanela = useWindowDimensions().width;
   const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
   const tamanhoRosca = Math.round(Math.min(larguraJanela * 0.4, 168));
-  const fonteLegenda = Math.min(type.micro, larguraJanela <= 370 ? 10.5 : 11);
+  /* Legenda da rosca no piso da escala (12) em toda largura: a escala de 5 tamanhos
+     não tem degrau menor, e 12 cabe nas duas colunas a 360 (medido em 15/12). */
+  const fonteLegenda = type.legenda;
   const textoLegenda = { fontSize: fonteLegenda, letterSpacing: tracking.pequeno, lineHeight: lh(fonteLegenda, 'titulo') };
   /* Web larga (fase 2, 07/12/2026): as entradas saem da grade de quatro botões
      largos e do "+" flutuante para o cabeçalho, em "Novo lançamento" com menu.
@@ -2612,8 +2614,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     rowGap: 2,
   },
-  cardLabel: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
-  lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
+  cardLabel: { ...textStyles.tituloBloco },
   flowValue: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular, flexShrink: 1, textAlign: 'right' },
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
@@ -2622,7 +2623,7 @@ const styles = StyleSheet.create({
      celular, tablet e janela média seguem com os estilos de cima. */
   contentCompacto: { paddingTop: spacing.xs, gap: spacing.sm },
   cardCompacto: { padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
-  cardLabelCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
+  cardLabelCompacto: { ...textStyles.tituloBloco },
   flowValueCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   textoMicro: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },
   textoMicroRegular: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
@@ -2671,9 +2672,9 @@ const styles = StyleSheet.create({
   pieCompacta: { flexDirection: 'column', alignItems: 'center', gap: spacing.icone },
   legendaDupla: { alignSelf: 'stretch', flexDirection: 'row', gap: spacing.sm },
   legendaDuplaColuna: { flex: 1, minWidth: 0 },
-  legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.xs, borderRadius: radius.pill },
+  legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.fio, borderRadius: radius.pill },
   legendaDuplaAtiva: { backgroundColor: theme.paperSelected },
-  legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: spacing.xs },
+  legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: spacing.fio },
   legendaDuplaNome: { flex: 1, minWidth: 0, color: theme.ink, fontFamily: fonts.regular },
   legendaDuplaPct: { flexShrink: 0, color: theme.inkSoft, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   focoCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
@@ -2705,8 +2706,7 @@ const styles = StyleSheet.create({
   budgetAmountRow: { flexDirection: 'row', alignItems: 'baseline' },
   budgetTrack: { height: 6, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden' },
   budgetFill: { height: '100%', borderRadius: 3 },
-  sectionLabel: { color: theme.inkFaint, fontSize: type.legenda,
-  lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, marginTop: spacing.sm, fontFamily: fonts.light },
+  sectionLabel: { ...textStyles.tituloBloco, marginTop: spacing.sm },
   seeAllText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },

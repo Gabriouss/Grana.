@@ -6,6 +6,7 @@ import {
 } from '@/lib/admin-notificacoes';
 import { Icone } from './PublicacoesEstados.web';
 import './central-notificacoes.css';
+import { type } from '@/lib/theme';
 
 type Props = {
   /** Leitura inicial. Sem fundação remota, o padrão é o dublê (marcado como dados de teste). */
@@ -335,7 +336,7 @@ export default function CentralNotificacoes({ leituraInicial, persistir, recarre
             {prefsAbertas && (
               <div className="cn-dialogo-pref">
                 <div ref={prefsRef} role="dialog" aria-modal="true" aria-labelledby="cn-pref-titulo">
-                  <h2 id="cn-pref-titulo" ref={tituloPrefs} tabIndex={-1} style={{ fontSize: 20 }}>Notificações por tipo</h2>
+                  <h2 id="cn-pref-titulo" ref={tituloPrefs} tabIndex={-1} style={{ fontSize: type.titulo }}>Notificações por tipo</h2>
                   <p className="cn-apoio" style={{ margin: '8px 0 12px' }}>Desligar não apaga a ocorrência do painel nem resolve o incidente.</p>
                   {prefs.map((p) => (
                     <label key={p.id} className="cn-pref">

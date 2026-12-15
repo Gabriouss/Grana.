@@ -11,7 +11,7 @@ import { checkoutComEmail } from '@/lib/checkout';
 import { destinoCompra, destinoGerenciamento, destinoSuporte } from '@/lib/checkout-assinatura';
 import { calcularAvisoAssinatura, textoBloqueioAssinatura } from '@/lib/aviso-assinatura';
 import { obterResumoDadosGuardados, type ResumoDadosGuardados } from '@/lib/resumo-dados-guardados';
-import { fonts, radius, spacing, theme, tracking } from '@/lib/theme';
+import { fonts, radius, spacing, theme, tracking, type } from '@/lib/theme';
 import { useFlags } from '@/lib/feature-flags';
 import { ehCanalPlay } from '@/lib/canal';
 
@@ -307,14 +307,14 @@ export default function AssinarScreen() {
 
 const styles = StyleSheet.create({
   resumo: { gap: spacing.sm },
-  resumoTitulo: { color: theme.inkSoft, fontFamily: fonts.regular, fontSize: 14, letterSpacing: tracking.rotulo, textAlign: 'center' },
+  resumoTitulo: { color: theme.inkSoft, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, textAlign: 'center' },
   resumoItens: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   resumoItem: { width: '44%', flexGrow: 1, alignItems: 'center', gap: spacing.xs },
-  resumoNumero: { color: theme.ink, fontFamily: fonts.regular, fontSize: 22, letterSpacing: tracking.titulo, lineHeight: 28 },
-  resumoRotulo: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: 14, letterSpacing: tracking.rotulo, lineHeight: 20 },
+  resumoNumero: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo, letterSpacing: tracking.titulo, lineHeight: 28 },
+  resumoRotulo: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20 },
   avisoEmail: {
     color: theme.inkFaint,
-    fontSize: 13, letterSpacing: tracking.pequeno,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: 19,
     textAlign: 'center',
     fontFamily: fonts.light,
@@ -333,8 +333,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: theme.rule,
   },
-  saidasTitulo: { color: theme.inkSoft, fontFamily: fonts.regular, fontSize: 15, letterSpacing: tracking.rotulo, lineHeight: 22 },
-  saidasTexto: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: 14, letterSpacing: tracking.rotulo, lineHeight: 21, marginBottom: spacing.xs },
+  saidasTitulo: { color: theme.inkSoft, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 22 },
+  saidasTexto: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 21, marginBottom: spacing.xs },
   saidaBotao: {
     minHeight: 48,
     alignItems: 'center',
@@ -346,8 +346,8 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     backgroundColor: theme.paperRaised,
   },
-  saidaTexto: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: 16, letterSpacing: tracking.corpo, lineHeight: 24 },
-  saidaPerigo: { color: theme.danger, fontFamily: fonts.light, fontSize: 16, letterSpacing: tracking.corpo, lineHeight: 24 },
+  saidaTexto: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: 24 },
+  saidaPerigo: { color: theme.danger, fontFamily: fonts.light, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: 24 },
   card: {
     width: '100%',
     maxWidth: 520,
@@ -362,29 +362,29 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: theme.accent2,
     fontFamily: fonts.regular,
-    fontSize: 12,
+    fontSize: type.legenda,
     lineHeight: 16,
-    letterSpacing: tracking.rotulo,
+    letterSpacing: tracking.pequeno,
     textAlign: 'center',
   },
   title: {
     color: theme.ink,
     fontFamily: fonts.regular,
-    fontSize: 28, letterSpacing: tracking.destaque,
+    fontSize: type.valor, letterSpacing: tracking.destaque,
     lineHeight: 35,
     textAlign: 'center',
   },
   body: {
     color: theme.inkSoft,
     fontFamily: fonts.light,
-    fontSize: 16, letterSpacing: tracking.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: 24,
     textAlign: 'center',
   },
   notice: {
     color: theme.danger,
     fontFamily: fonts.regular,
-    fontSize: 14, letterSpacing: tracking.rotulo,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   billingHelpText: {
     color: theme.inkSoft,
     fontFamily: fonts.light,
-    fontSize: 14, letterSpacing: tracking.rotulo,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   primaryText: {
     color: theme.paper,
     fontFamily: fonts.regular,
-    fontSize: 16, letterSpacing: tracking.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: 22,
   },
   secondary: {
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   secondaryText: {
     color: theme.ink,
     fontFamily: fonts.regular,
-    fontSize: 14, letterSpacing: tracking.rotulo,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: 20,
   },
   planos: { gap: spacing.md },
@@ -442,14 +442,14 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     color: theme.accent2,
     fontFamily: fonts.regular,
-    fontSize: 11,
+    fontSize: type.legenda,
     lineHeight: 15,
-    letterSpacing: tracking.rotulo,
+    letterSpacing: tracking.pequeno,
   },
   // `baseline` para o "/ano" assentar na base do número, não no meio dele.
   destaqueLinha: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
-  destaqueValor: { color: theme.ink, fontFamily: fonts.regular, fontSize: 30, letterSpacing: tracking.destaque, lineHeight: 36 },
-  destaquePeriodo: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: 15, letterSpacing: tracking.rotulo, lineHeight: 20 },
-  destaqueApoio: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: 14, letterSpacing: tracking.rotulo, lineHeight: 20 },
+  destaqueValor: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.valor, letterSpacing: tracking.destaque, lineHeight: 36 },
+  destaquePeriodo: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20 },
+  destaqueApoio: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20 },
   pressed: { opacity: 0.72 },
 });

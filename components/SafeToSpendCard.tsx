@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking } from '@/lib/theme';
+import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking, textStyles } from '@/lib/theme';
 import { formatBRL, formatBRLSaldo, formatBRLSubtraido, formatMoney } from '@/lib/format';
 import { rotuloDaSobraIncluida, rotuloDiasRestantes } from '@/lib/safe-to-spend';
 import type { SafeToSpend } from '@/lib/projections';
@@ -149,10 +149,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   cardCompacto: { borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
-  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
-  labelCompacto: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  label: { ...textStyles.tituloBloco },
+  labelCompacto: { ...textStyles.tituloBloco },
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
-  headline: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.destaque, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  headline: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   headlineDestaque: { fontSize: type.marca, lineHeight: lh(type.marca, 'valor'), fontFamily: fonts.light, letterSpacing: tracking.destaque },
   headlineSuffixDestaque: { fontSize: type.micro, fontFamily: fonts.light, letterSpacing: tracking.pequeno },

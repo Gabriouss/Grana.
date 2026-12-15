@@ -4,6 +4,7 @@ import {
   type DestinoPublicacao, type IconePublicacao, type SeloPublicacao,
 } from '@/lib/admin-notificacoes';
 import './central-notificacoes.css';
+import { type } from '@/lib/theme';
 
 const TRACOS: Record<IconePublicacao | 'sino' | 'fechar', ReactElement> = {
   sino: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />,
@@ -75,7 +76,7 @@ export default function PublicacoesEstados() {
         <p className="cn-apoio" style={{ marginTop: 16 }}>{resumo.texto}</p>
       </article>
 
-      <h3 style={{ marginTop: 28, fontSize: 18 }}>Estados de publicação</h3>
+      <h3 style={{ marginTop: 28, fontSize: type.corpo }}>Estados de publicação</h3>
       <ul className="cn-legenda">
         {ESTADOS_PUBLICACAO.map((e) => {
           const selo = seloDoDestino({ destino: '', estado: e, idRemoto: 'x', confirmadoEm: 'x', consultadoEm: 'x' });

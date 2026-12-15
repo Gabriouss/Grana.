@@ -9,7 +9,7 @@ import { useFlags } from '@/lib/feature-flags';
 import { calcularAvisoAssinatura, formatarDataAssinatura } from '@/lib/aviso-assinatura';
 import { ehCanalPlay } from '@/lib/canal';
 import { linkRenovacaoAssinatura } from '@/lib/checkout-assinatura';
-import { fonts, radius, spacing, theme, tracking } from '@/lib/theme';
+import { fonts, radius, spacing, theme, tracking, type } from '@/lib/theme';
 
 /** No fluxo da Início: nunca cobre o extrato ou tenta abrir a rota protegida assinar. */
 export default function FaixaAssinatura({ estilo }: { estilo?: StyleProp<ViewStyle> } = {}) {
@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
   faixa: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md, padding: spacing.md,
     borderRadius: radius.md, backgroundColor: theme.paperRaised, borderWidth: 1, borderColor: theme.ruleStrong, marginBottom: spacing.md },
   textos: { flexGrow: 1, flexShrink: 1, flexBasis: 180, gap: spacing.xs },
-  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: 14, letterSpacing: tracking.rotulo, lineHeight: 20 },
-  apoio: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: 13, letterSpacing: tracking.pequeno, lineHeight: 19 },
+  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20 },
+  apoio: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 19 },
   acao: { minHeight: 44, paddingHorizontal: spacing.md, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: theme.ruleStrong },
-  acaoTexto: { color: theme.accent2, fontFamily: fonts.regular, fontSize: 14, letterSpacing: tracking.rotulo, lineHeight: 20 },
+  acaoTexto: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20 },
 });

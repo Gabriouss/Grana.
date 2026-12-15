@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking } from '@/lib/theme';
+import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking, textStyles } from '@/lib/theme';
 import { formatMoney, todayISO } from '@/lib/format';
 import { resumoDeFaturas } from '@/lib/creditoFaturas';
 import { dataVencimentoFatura } from '@/lib/faturaCiclo';
@@ -174,8 +174,8 @@ const styles = StyleSheet.create({
   cardCompacto: { padding: spacing.md, gap: spacing.icone },
   cardHover: { borderColor: theme.ruleStrong },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
-  labelCompacto: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  label: { ...textStyles.tituloBloco },
+  labelCompacto: { ...textStyles.tituloBloco },
   total: { color: theme.down, fontSize: type.destaque, letterSpacing: tracking.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   totalCompacto: { fontSize: type.titulo, letterSpacing: tracking.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   totalSecundario: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },

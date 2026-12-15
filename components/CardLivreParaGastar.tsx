@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { theme, radius, spacing, card as cardTokens, fonts, type, sombras } from '@/lib/theme';
+import { theme, radius, spacing, card as cardTokens, fonts, type, sombras, textStyles } from '@/lib/theme';
 import { EXEMPLO_LIVRE, emReais as moeda } from '@/lib/exemplo-landing';
 
 /* Os números saem de `lib/exemplo-landing.ts`, que é a fonte única da página.
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     ...({ boxShadow: sombras.cardPersuasao } as any),
   },
-  label: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
+  label: { ...textStyles.tituloBloco },
   headline: { color: theme.ink, fontSize: type.valor, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   headlineSuffix: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
   breakdown: { gap: spacing.xs, marginTop: spacing.sm },
