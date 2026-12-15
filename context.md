@@ -93,6 +93,19 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-14 - M1 - Escala de letras enxuta em 5 tamanhos e respiro fixo entre blocos (decisão do Gabriel, piloto ainda não executado)
+
+- **Pedido do Gabriel:** "tanto no site, quanto no preview do app temos textos com MUITA variedade de tamanhos de letras" e "no celular, os blocos estão colados". Ele respondeu "pode seguir com os 5 tamanhos".
+- **Escala:** de 10 degraus, em 3 versões por aparelho, para 5 tamanhos iguais em todos os aparelhos: legenda 12, apoio 14, corpo 16 (também o título de bloco), título 20 e valor 28.
+- **Hierarquia:** o título de um bloco nunca fica menor que os itens dentro dele. A diferença entre os itens vem do peso (Light 300 contra Regular 400) e da cor, não de um tamanho novo.
+- **Respiro (padrão do Gerente):** 16 px entre blocos e dentro deles, e 24 px antes de um título de seção. A regra vem do contêiner da tela, não de margens soltas em cada bloco.
+- **Escopo:** app e web logada juntos. A landing fica fora.
+- **Piloto:** a ordem manda aplicar primeiro no Início (web e celular, 1440, 390 e 360 px), parar e esperar o Gabriel olhar ao vivo. Só depois do ok a escala vai às demais telas. A aprovação final do respiro e da hierarquia depende do piloto.
+- **Estado:** decidido, ainda não executado. Nada foi medido nem verificado em tela.
+- **DESIGN.md:** não atualizado nesta rodada. Será atualizado quando chegar o recibo do Front-end.
+- **Gates:** build, push, Supabase e gasto seguem fechados.
+- **Commit no context.md:** registro na `main`, sem push.
+
 # 2026-12-14 - M1 - Correção do clique fora de menus e janelas na web (commit 37567c04 na play-store)
 
 - **Commit:** `37567c04` na `play-store`, `fix(web): clique fora volta a fechar menus e janelas`, só dois arquivos. Local, sem push. O registro vem do recibo do Front-end; o clone não foi conferido pelo Documentador.
