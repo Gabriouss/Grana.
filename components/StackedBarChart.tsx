@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Rect, Line, Text as SvgText, G } from 'react-native-svg';
-import { theme, radius, spacing, type, fonts } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import { formatMoney } from '@/lib/format';
 import AppPressable from './AppPressable';
 import PrivacyValue from './PrivacyValue';
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     color: theme.inkFaint,
-    fontSize: type.corpo, fontFamily: fonts.light },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
   selectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -248,13 +248,13 @@ const styles = StyleSheet.create({
   },
   selectedLabel: {
     color: theme.ink,
-    fontSize: type.corpo, fontFamily: fonts.regular },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   selectedSublabel: {
     color: theme.inkFaint,
-    fontSize: type.nota, fontFamily: fonts.light },
+    fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   selectedTotal: {
     color: theme.accent2,
-    fontSize: type.titulo, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+    fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   breakdownList: {
     gap: 6,
     paddingTop: spacing.xs,
@@ -274,8 +274,8 @@ const styles = StyleSheet.create({
   breakdownCat: {
     flex: 1,
     color: theme.ink,
-    fontSize: type.apoio, fontFamily: fonts.regular },
+    fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   breakdownVal: {
     color: theme.ink,
-    fontSize: type.apoio, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+    fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
 });

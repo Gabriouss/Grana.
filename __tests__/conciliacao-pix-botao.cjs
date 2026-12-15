@@ -13,7 +13,7 @@ function criar(){const c={user:'a',demo:false,slots:[],i:0,effects:[],calls:[],a
     '@/lib/escolher-arquivo':{escolherArquivoDeExtrato:async opts=>{assert.equal(opts.limparCopia,true);return c.cancelPick?null:{texto:'fixture'};}},
     '@/lib/conciliacao-pix-servico':{analisarExtratoPix:async op=>{c.analyzed++;assert.equal(op.carteiraId,'p');return {resultados:rows.map(r=>({...r,linha:{...r.linha,...(c.formato?{formatoData:c.formato}:{})}})),cancelar:()=>{c.canceled++;}};},
       confirmarItensPix:async(a,choices)=>{c.calls.push(choices);await c.pending;return choices.map(e=>({id:e.id,status:c.fail?'erro':'salvo',mensagem:c.fail?'Não confirmado.':'Salvo.'}));}},
-    '@/lib/format':{formatDateLabel:x=>x,formatMoney:x=>String(x)},'@/lib/theme':{fonts:{},radius:{},spacing:{},theme:{},type:{},lh:()=>20},};
+    '@/lib/format':{formatDateLabel:x=>x,formatMoney:x=>String(x)},'@/lib/theme':{ tracking: {},fonts:{},radius:{},spacing:{},theme:{},type:{},lh:()=>20},};
   for(const name of ['AppModal','Sheet','AppPressable','CategoryPickerModal'])imports['./'+name]={__esModule:true,default:name};
   const api={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/ConciliarPixBotao.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,
     {exports:api,Date,console:{warn(){}},require:id=>{if(!(id in imports))throw Error(id);return imports[id];}});

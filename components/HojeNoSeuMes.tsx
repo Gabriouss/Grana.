@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from './AppPressable';
 import { isoLocal } from '@/lib/format';
 import { semViuva } from '@/lib/sem-viuva';
-import { fonts, spacing, theme, radius, type, lh, touchTarget, card } from '@/lib/theme';
+import { fonts, spacing, theme, radius, type, lh, touchTarget, card, tracking } from '@/lib/theme';
 import type { Bill, CreditCard, Goal, Transaction } from '@/lib/types';
 
 export default function HojeNoSeuMes({ bills, cards, goals, tx }: {
@@ -43,7 +43,7 @@ export default function HojeNoSeuMes({ bills, cards, goals, tx }: {
 }
 const s = StyleSheet.create({
   bloco: { gap: spacing.sm },
-  titulo: { fontFamily: fonts.regular, color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo') },
+  titulo: { fontFamily: fonts.regular, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo') },
   acao: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: touchTarget, padding: spacing.md, borderRadius: radius.md, backgroundColor: theme.paperRaised },
-  texto: { flex: 1, color: theme.ink, fontFamily: fonts.light, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo') },
+  texto: { flex: 1, color: theme.ink, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo') },
 });

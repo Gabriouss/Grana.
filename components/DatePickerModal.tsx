@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import AppModal, { JanelaFlutuante } from './AppModal';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, touchTarget, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, hitSlopPara, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 import AccessibleModalPanel from './AccessibleModalPanel';
 
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
   quickDatesRow: { flexDirection: 'row', gap: 8, marginTop: 2 },
   /* A fileira estica os três chips até a altura do mais alto (o `stretch`
      padrão do flex). Quando o terceiro rótulo quebrava em duas linhas (era
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   quickDateChipActive: { backgroundColor: theme.ink + '15', borderColor: theme.ink },
-  quickDateText: { color: theme.inkSoft, fontSize: type.nota, fontFamily: fonts.light, textAlign: 'center' },
+  quickDateText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light, textAlign: 'center' },
   quickDateTextActive: { color: theme.ink },
   calHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 4 },
   calNav: {
@@ -302,10 +302,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  calMonthYear: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
+  calMonthYear: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   weekdaysRow: { flexDirection: 'row', paddingVertical: 4 },
   weekdayCell: { flex: 1, alignItems: 'center' },
-  weekdayText: { color: theme.inkFaint, fontSize: type.legenda, textAlign: 'center', fontFamily: fonts.light },
+  weekdayText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, textAlign: 'center', fontFamily: fonts.light },
   daysGrid: { gap: 4 },
   weekRow: { flexDirection: 'row' },
   dayCell: { flex: 1, alignItems: 'center' },
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   dayBtnMuted: { opacity: 0.35 },
   dayBtnToday: { borderWidth: 1, borderColor: theme.ruleStrong },
   dayBtnSelected: { backgroundColor: theme.ink },
-  dayText: { color: theme.ink, fontSize: type.apoio, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  dayText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   dayTextMuted: { color: theme.inkFaint },
   dayTextSelected: { color: theme.paper},
 });

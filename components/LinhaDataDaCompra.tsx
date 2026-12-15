@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, spacing, type, fonts, touchTarget, lh } from '@/lib/theme';
+import { theme, spacing, type, fonts, touchTarget, lh, tracking } from '@/lib/theme';
 import { formatDateLabel } from '@/lib/format';
 import AppPressable from './AppPressable';
 
@@ -55,8 +55,8 @@ const styles = StyleSheet.create({
      selo desce de linha, no fluxo (achado do P2, 30/09/2026). Sem encolher
      o texto: grow/shrink em Text travaram a quebra no 424dd7a. */
   linhaData: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, rowGap: spacing.xs, minHeight: touchTarget },
-  textoData: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
-  textoSemData: { color: theme.inkFaint, fontSize: type.corpo, fontFamily: fonts.regular },
-  lido: { color: theme.accent2, fontSize: type.legenda, fontFamily: fonts.regular, marginBottom: 2 },
-  hint: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  textoData: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  textoSemData: { color: theme.inkFaint, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  lido: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular, marginBottom: 2 },
+  hint: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
 });

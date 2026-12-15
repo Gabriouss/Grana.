@@ -56,7 +56,7 @@ async function testarFormularioReal() {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id === 'react-native') return { StyleSheet: { create: s => s }, Text: 'Text', View: 'View', TextInput: 'TextInput' };
     if (id === '@expo/vector-icons/Ionicons') return { __esModule: true, default: 'Icon' };
-    if (id === '@/lib/theme') return { theme: token, fonts: token, radius: token, spacing: token, type: token, touchTarget: 48 };
+    if (id === '@/lib/theme') return { tracking: {}, theme: token, fonts: token, radius: token, spacing: token, type: token, touchTarget: 48 };
     if (id === '@/lib/assistente') return {
       MOTIVOS_DENUNCIA: [{ valor: 'incorreta', rotulo: 'Incorreta' }], LIMITE_COMENTARIO_DENUNCIA: 300,
       denunciarResposta: (...args) => new Promise((resolve, reject) => chamadas.push({ args, resolve, reject })),

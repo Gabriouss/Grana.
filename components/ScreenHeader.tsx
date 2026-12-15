@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
-import { fonts, spacing, theme, type, textStyles } from '@/lib/theme';
+import { fonts, spacing, theme, type, textStyles, tracking } from '@/lib/theme';
 import { colunaConteudo, useReguas } from '@/lib/breakpoints';
 import { useFaixaTopoVisivel } from '@/lib/faixa-topo';
 
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: type.legenda,
     color: theme.accent2,
-    letterSpacing: 0.5,
+    letterSpacing: tracking.pequeno,
   },
   /* Era textStyles.headline (24) — grande demais pro papel que essa linha
      cumpre (é uma saudação/rótulo de tela, não um valor em destaque), e ficava
@@ -159,6 +159,7 @@ const styles = StyleSheet.create({
   titleCompacto: {
     fontFamily: fonts.brandRegular,
     fontSize: Platform.OS === 'ios' ? type.legenda + spacing.fio : Platform.OS === 'android' ? type.nota : type.legenda,
+    letterSpacing: Platform.OS === 'android' ? tracking.rotulo : tracking.pequeno,
     lineHeight: Math.round((Platform.OS === 'ios' ? type.legenda + spacing.fio : Platform.OS === 'android' ? type.nota : type.legenda) * 1.25),
   },
 });

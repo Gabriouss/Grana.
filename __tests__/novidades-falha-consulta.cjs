@@ -49,7 +49,7 @@ function plain(value) { return JSON.parse(JSON.stringify(value)); }
       './canal': { ehCanalPlay: () => play },
       'react-native': { Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: { create: value => value } },
       '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
-      '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 12 },
+      '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 12 },
       './AppModal': { __esModule: true, default: 'AppModal' },
       './AppPressable': { __esModule: true, default: 'AppPressable' },
       './AccessibleModalPanel': { __esModule: true, default: 'AccessibleModalPanel' },

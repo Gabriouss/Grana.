@@ -34,7 +34,7 @@ import { calcularPadraoDeGastos, type PadraoDeGastos } from '@/lib/desafios-padr
 import DesafiosCalendario from '@/components/DesafiosCalendario';
 import HojeNoSeuMes from '@/components/HojeNoSeuMes';
 import { hapticTap } from '@/lib/haptics';
-import { fonts, radius, spacing, theme, screenRhythm, card as cardTokens, type, lh, touchTarget } from '@/lib/theme';
+import { fonts, radius, spacing, theme, screenRhythm, card as cardTokens, type, lh, touchTarget, tracking } from '@/lib/theme';
 import { useDemo } from '@/lib/demo-context';
 import { DEMO_BILLS, DEMO_BUDGETS, DEMO_GOALS, DEMO_CREDIT_CARDS, DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import BadgeCard from '@/components/BadgeCard';
@@ -483,7 +483,7 @@ export default function DesafiosScreen() {
 const styles = StyleSheet.create({
   emptyTitulo: {
     color: theme.ink,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'titulo'),
     fontFamily: fonts.light,
     textAlign: 'center',
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   },
   emptyTexto: {
     color: theme.inkSoft,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     fontFamily: fonts.light,
     textAlign: 'center',
@@ -511,12 +511,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  loadingTitle: { color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular, textAlign: 'center' },
-  loadingText: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light, textAlign: 'center' },
+  loadingTitle: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular, textAlign: 'center' },
+  loadingText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light, textAlign: 'center' },
   retryButton: { minHeight: touchTarget, justifyContent: 'center', marginTop: spacing.xs, borderRadius: radius.md, backgroundColor: theme.ink, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  retryButtonText: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  retryButtonText: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   detailsButton: { minHeight: touchTarget, alignItems: 'center', justifyContent: 'center', borderWidth: cardTokens.borderWidth, borderColor: theme.rule, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  detailsButtonText: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light, textAlign: 'center' },
+  detailsButtonText: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light, textAlign: 'center' },
   scroll: { flex: 1 },
   content: { padding: screenRhythm.padding, gap: screenRhythm.gap },
   heroCard: {
@@ -544,26 +544,26 @@ const styles = StyleSheet.create({
   },
   scorePoints: {
     fontFamily: fonts.regular,
-    fontSize: type.destaque,
+    fontSize: type.destaque, letterSpacing: tracking.titulo,
     lineHeight: lh(type.destaque, 'valor'),
     color: theme.accent2,
   },
   scorePointsLabel: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
     color: theme.inkSoft,
   },
   heroInfo: { flex: 1, gap: spacing.fio },
   masteryTitle: {
     fontFamily: fonts.regular,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'titulo'),
     color: theme.ink,
   },
   masteryDesc: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     color: theme.inkFaint,
     /* Era `15` fixo. `type` é Platform.select — `legenda` vale 12 no Android e
        14 na web —, então o pixel cravado dava 1,25× num lugar e 1,07× no
@@ -609,24 +609,24 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   indicadorItem: { gap: spacing.fio },
-  indicadorValor: { color: theme.ink, fontSize: type.apoio,
+  indicadorValor: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   cardTitle: {
     fontFamily: fonts.regular,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     lineHeight: lh(type.corpo, 'corpo'),
     color: theme.ink,
     flexShrink: 1,
   },
   scoreTotalLabel: {
     fontFamily: fonts.regular,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'valor'),
     color: theme.accent2,
   },
   badgeRatioText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkSoft,
   },
@@ -643,14 +643,14 @@ const styles = StyleSheet.create({
   },
   factorLabel: {
     fontFamily: fonts.regular,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'apoio'),
     color: theme.ink,
     flexShrink: 1,
   },
   factorPoints: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkSoft,
   },
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
   },
   factorDesc: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'corpo'),
     color: theme.inkFaint,
   },

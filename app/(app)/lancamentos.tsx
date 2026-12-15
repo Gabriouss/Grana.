@@ -68,7 +68,7 @@ import {
 import { marcarLancamentosAlterados } from '@/lib/lancamentos-alterados';
 import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { formatBRL, addMonthsToISO, formatDateLabel, formatMoney, isSameMonth, isCreditTx, parseAmount, todayISO } from '@/lib/format';
-import { theme, radius, spacing, screenRhythm, fonts, type, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, screenRhythm, fonts, type, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { linhaLista } from '@/lib/linhaLista';
 import { CATEGORIES } from '@/lib/types';
 import { useDemo } from '@/lib/demo-context';
@@ -987,43 +987,43 @@ const styles = StyleSheet.create({
   /* paddingBottom vem do useTabBarInset() no JSX — depende da barra flutuante. */
   listContent: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.gap },
   exportWrap: { marginTop: spacing.xl },
-  emptyText: { color: theme.inkFaint, fontSize: type.apoio, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  emptyText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
   icon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  iconText: { color: theme.ink, fontSize: type.legenda,
+  iconText: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
   /* `lineHeight` explícito: sem ele a Neue Machina entrega o leading
      intrínseco dela, curto, e a descendente do título encostava na linha de
      baixo — o que fazia a lista inteira parecer emendada. */
-  rowTitle: { color: theme.ink, fontSize: type.apoio, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
-  rowSub: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), marginTop: spacing.fio, fontFamily: fonts.light },
-  rowAmount: { fontSize: type.apoio,
+  rowTitle: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
+  rowSub: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), marginTop: spacing.fio, fontFamily: fonts.light },
+  rowAmount: { fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   rowAmountWrap: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'flex-end', flexShrink: 0 },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo,
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo,
   lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular },
   typeRow: { flexDirection: 'row', gap: spacing.xs },
   typeBtn: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center', borderRadius: radius.sm, backgroundColor: theme.paper },
   typeBtnOut: { backgroundColor: theme.saidaFundo, borderWidth: 1, borderColor: theme.saidaBorda },
   typeBtnIn: { backgroundColor: theme.entradaFundo, borderWidth: 1, borderColor: theme.entradaBorda },
-  typeText: { color: theme.inkFaint, fontSize: type.nota,
+  typeText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   typeTextOn: { color: theme.ink},
-  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, paddingVertical: spacing.sm, fontFamily: fonts.regular },
+  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, paddingVertical: spacing.sm, fontFamily: fonts.regular },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, borderBottomWidth: 1, borderBottomColor: theme.ruleStrong, paddingBottom: 10 },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
-  amountInput: { color: theme.ink, fontSize: type.valor, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
+  amountInput: { color: theme.ink, fontSize: type.valor, letterSpacing: tracking.destaque, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   fieldRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  fieldKey: { color: theme.inkFaint, fontSize: type.apoio,
+  fieldKey: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.light },
   fieldVal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  fieldValText: { color: theme.ink, fontSize: type.apoio,
+  fieldValText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   dot: { width: 8, height: 8, borderRadius: 4 },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   categorySummaryCard: { flexWrap: 'wrap', gap: spacing.sm },
   monthSummaryCard: {
     flexDirection: 'row',
@@ -1046,20 +1046,20 @@ const styles = StyleSheet.create({
      115 dp e a coluna tem 109 dp a 411 dp de tela e 92 dp a 360 dp. Quebrando,
      "mês" ficava viúva (regra 29) e o valor descia em relação aos vizinhos. */
   monthSummaryLabel: { color: theme.inkFaint, fontSize: type.legenda,
-  lineHeight: lh(type.legenda, 'apoio'), marginBottom: spacing.fio, letterSpacing: 0.5, fontFamily: fonts.light },
+  lineHeight: lh(type.legenda, 'apoio'), marginBottom: spacing.fio, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   /* `type.nota` e não `type.apoio`: são TRÊS quantias lado a lado numa tela
      de 390px, e a 16px "+ R$ 7.050,00" encostava na vizinha. O
      `adjustsFontSizeToFit` do JSX cobre o caso extremo, mas só existe em
      iOS/Android — na web ele é ignorado, então o tamanho base precisa caber
      por conta própria. */
-  monthSummaryVal: { fontSize: type.nota,
+  monthSummaryVal: { fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   /* Um degrau a menos em tela estreita. Medido: três quantias de ~13
      caracteres dividem ~100px de coluna num aparelho de 390px, e a 15px elas
      encostam no divisor. A 14px sobra respiro. É a mesma razão de o valor já
      ter caído de `apoio` pra `nota`; aqui a conta simplesmente não fecha em
      tela pequena. */
-  monthSummaryValCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio') },
+  monthSummaryValCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio') },
   monthSummaryDivider: { width: 1, height: 24, backgroundColor: theme.rule },
   /* O cartão em pilha ficou da linha da sobra, tirada em 21/11/2026; com uma
      fileira só ele desenha igual ao cartão em linha. */
@@ -1081,7 +1081,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.ink + '15',
     borderColor: theme.ink,
   },
-  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda,
+  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   dateQuickTextActive: { color: theme.ink},
   offlineBanner: {
@@ -1095,7 +1095,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.icone,
   },
-  offlineBannerText: { color: theme.inkFaint, fontSize: type.legenda,
+  offlineBannerText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), flexShrink: 1, fontFamily: fonts.light },
 
 });

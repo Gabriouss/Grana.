@@ -21,7 +21,7 @@ function criarBotao(opcoes = {}) {
     '@/lib/auth-context': { useSession: () => ({ session: ctx.user ? { user: ctx.user } : null }) },
     '@/lib/exportar-meus-dados': core.modulo,
     '@/lib/erros': { mensagemErro: (e, apoio) => e?.message ?? apoio },
-    '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {} },
+    '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {} },
     './AppPressable': { __esModule: true, default: 'AppPressable' },
   };
   const codigo = ts.transpileModule(fs.readFileSync('components/BaixarMeusDadosBotao.tsx', 'utf8'), { fileName: 'components/BaixarMeusDadosBotao.tsx',

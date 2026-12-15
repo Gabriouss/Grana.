@@ -7,7 +7,7 @@ import { useDemo } from '@/lib/demo-context';
 import { Alert } from '@/lib/alerta';
 import { mensagemErro } from '@/lib/erros';
 import { exportarLancamentosCsv } from '@/lib/exportar-lancamentos';
-import { fonts, radius, spacing, theme, type, lh } from '@/lib/theme';
+import { fonts, radius, spacing, theme, type, lh, tracking } from '@/lib/theme';
 import AppModal from './AppModal';
 import Sheet from './Sheet';
 import AppPressable from './AppPressable';
@@ -95,14 +95,14 @@ export default function ExportarLancamentosBotao() {
 const styles = StyleSheet.create({
   botao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 48,
     padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: theme.rule, backgroundColor: theme.paperRaised },
-  texto: { fontSize: type.apoio, fontFamily: fonts.light, color: theme.inkSoft, flexShrink: 1 },
+  texto: { fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light, color: theme.inkSoft, flexShrink: 1 },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  titulo: { fontSize: type.titulo, lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular, color: theme.ink, flexShrink: 1 },
+  titulo: { fontSize: type.titulo, letterSpacing: tracking.titulo, lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular, color: theme.ink, flexShrink: 1 },
   fechar: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  apoio: { fontSize: type.apoio, lineHeight: lh(type.apoio), fontFamily: fonts.light, color: theme.inkSoft },
-  rotulo: { fontSize: type.nota, fontFamily: fonts.medium, color: theme.inkFaint },
+  apoio: { fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio), fontFamily: fonts.light, color: theme.inkSoft },
+  rotulo: { fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.medium, color: theme.inkFaint },
   opcao: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, padding: spacing.md, borderRadius: radius.md },
   selecionada: { backgroundColor: theme.paperRaised },
   primario: { backgroundColor: theme.accent, padding: spacing.md, borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  primarioTexto: { fontSize: type.corpo, fontFamily: fonts.medium, color: theme.paper },
+  primarioTexto: { fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.medium, color: theme.paper },
 });

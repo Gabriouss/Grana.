@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, touchTarget, tracking } from '@/lib/theme';
 import { formatMonthYear } from '@/lib/format';
 import AppPressable from './AppPressable';
 import SeletorMesCompacto from './SeletorMesCompacto';
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     color: theme.ink,
     fontSize: type.corpo,
     lineHeight: lh(type.corpo, 'corpo'),
-    letterSpacing: 0.3, fontFamily: fonts.regular },
+    letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   currentBadge: {
     backgroundColor: theme.accent + '25',
     paddingHorizontal: 6,
@@ -170,5 +170,5 @@ const styles = StyleSheet.create({
   },
   currentBadgeText: {
     color: theme.accent,
-    fontSize: type.micro, fontFamily: fonts.regular },
+    fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
 });

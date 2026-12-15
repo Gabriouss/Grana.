@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import PrivacyValue from './PrivacyValue';
 import { semViuva } from '@/lib/sem-viuva';
-import { fonts, radius, spacing, theme, type, lh, touchTarget, card } from '@/lib/theme';
+import { fonts, radius, spacing, theme, type, lh, touchTarget, card, tracking } from '@/lib/theme';
 import type { PadraoDeGastos } from '@/lib/desafios-padrao-gastos';
 import { formatBRL } from '@/lib/format';
 
@@ -27,6 +27,6 @@ export default function DesafiosPadraoGastos({ padrao }: { padrao: PadraoDeGasto
 }
 const s = StyleSheet.create({
   card: { padding: card.padding, borderRadius: card.radius, borderWidth: card.borderWidth, borderColor: theme.rule, backgroundColor: theme.paperRaised, gap: spacing.sm },
-  titulo: { fontFamily: fonts.regular, color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo') },
-  texto: { fontFamily: fonts.light, color: theme.inkSoft, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontVariant: ['tabular-nums'] },
+  titulo: { fontFamily: fonts.regular, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo') },
+  texto: { fontFamily: fonts.light, color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontVariant: ['tabular-nums'] },
 });

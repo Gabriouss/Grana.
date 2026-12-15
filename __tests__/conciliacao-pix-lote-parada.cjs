@@ -62,7 +62,7 @@ function botao(c){const t={slots:[],i:0,effects:[],alerts:[]};
     '@/lib/wallet-context':{useWallet:()=>({activeWalletId:'p',wallets:[{id:'p',name:'Principal',user_id:'a',is_default:true,created_at:'2026-01-01'}]})},
     '@/lib/demo-context':{useDemo:()=>({isDemoMode:false})},'@/lib/alerta':{Alert:{alert:(...x)=>t.alerts.push(x)}},'@/lib/erros':{mensagemErro:e=>e.message},
     '@/lib/escolher-arquivo':{escolherArquivoDeExtrato:async()=>({texto:CSV})},'@/lib/conciliacao-pix-servico':c.api,
-    '@/lib/format':{formatDateLabel:x=>x,formatMoney:x=>String(x)},'@/lib/theme':{fonts:{},radius:{},spacing:{},theme:{},type:{},lh:()=>20}};
+    '@/lib/format':{formatDateLabel:x=>x,formatMoney:x=>String(x)},'@/lib/theme':{ tracking: {},fonts:{},radius:{},spacing:{},theme:{},type:{},lh:()=>20}};
   for(const name of ['AppModal','Sheet','AppPressable','CategoryPickerModal'])imports['./'+name]={__esModule:true,default:name};
   const api={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(fonte('components/ConciliarPixBotao.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,
     {exports:api,Date,Promise,console:{warn(){}},require:id=>{if(!(id in imports))throw Error(id);return imports[id];}});

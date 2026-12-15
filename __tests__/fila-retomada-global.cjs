@@ -28,7 +28,7 @@ function cenario({dono='A',fila=[],enviar}={}){
     'react-native-safe-area-context':{SafeAreaProvider:'SafeArea'},
     '@/lib/auth-context':{SessionProvider:'SessionProvider',useSession:()=>({session:estado.sessao,isLoading:estado.isLoading,emRecuperacao:estado.emRecuperacao,erroInicializacao:estado.erroInicializacao,recarregarSessao:async()=>{}})},
     '@/lib/privacy-context':{PrivacyProvider:'PrivacyProvider'},'@/lib/widget-privacy-context':{WidgetPrivacyProvider:'WidgetPrivacyProvider'},'@/lib/demo-context':{DemoProvider:'DemoProvider'},'@/lib/feature-flags':{FlagsProvider:'FlagsProvider'},
-    '@/lib/theme':{theme:{paper:'#052229',ink:'#fff'},fonts:{},spacing:{},radius:{},type:{},lh:v=>v},'@/lib/foco-web':{instalarDocumentoWeb(){},instalarAnelDeFoco(){}},'@/lib/modal-accessibility':{acompanharFocoParaModais(){}},
+    '@/lib/theme':{ tracking: {},theme:{paper:'#052229',ink:'#fff'},fonts:{},spacing:{},radius:{},type:{},lh:v=>v},'@/lib/foco-web':{instalarDocumentoWeb(){},instalarAnelDeFoco(){}},'@/lib/modal-accessibility':{acompanharFocoParaModais(){}},
     '@/lib/destino-pos-login':{capturarDestinoProtegido:()=>false,consumirDestinoPosLogin:()=>null,ehRotaDeAdmin:()=>false,restaurarDestino:()=>null},
     '@/lib/entitlement-context':{EntitlementProvider:'EntitlementProvider',useEntitlement:()=>({estado:acesso(estado.allowed)})},
     '@/lib/faixa-topo':{FaixaTopoProvider:'FaixaTopoProvider'},'@/lib/app-lock-context':{AppLockProvider:'AppLockProvider'},'@/lib/screen-capture-context':{ScreenCaptureProvider:'ScreenCaptureProvider'},'@/lib/canal':{ehCanalPlay:()=>true},

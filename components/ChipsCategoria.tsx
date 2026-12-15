@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View, type ScrollViewProps } from 'react-native';
 import AppPressable from './AppPressable';
-import { fonts, radius, spacing, theme, type, lh } from '@/lib/theme';
+import { fonts, radius, spacing, theme, type, lh, tracking } from '@/lib/theme';
 
 export default function ChipsCategoria({ opcoes, selecionada, onSelect, onTodas, keyboardShouldPersistTaps }: {
   opcoes: ReadonlyArray<readonly [string, string]>; selecionada: string | null;
@@ -27,6 +27,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.icone, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
   categoryChipActive: { borderColor: theme.ink, backgroundColor: theme.paperRaised },
   categoryChipDot: { width: 7, height: 7, borderRadius: 3.5 },
-  categoryChipText: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
+  categoryChipText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   categoryChipTextActive: { color: theme.ink },
 });

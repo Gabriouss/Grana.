@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import AppPressable from '@/components/AppPressable';
 import AppModal from '@/components/AppModal';
-import { theme, radius, spacing, fonts, type } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import type { HomeTourStep, HomeTourStepId } from '@/lib/home-tour';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import { useReducedMotion } from '@/lib/motion';
@@ -182,12 +182,12 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.xs,
   },
-  contador: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
-  titulo: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular, marginTop: spacing.xs },
-  texto: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: 20, fontFamily: fonts.light, marginBottom: spacing.sm },
+  contador: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  titulo: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular, marginTop: spacing.xs },
+  texto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20, fontFamily: fonts.light, marginBottom: spacing.sm },
   botoes: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pular: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  pular: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   proximo: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: spacing.lg },
   proximoHover: { opacity: 0.88 },
-  proximoTexto: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  proximoTexto: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

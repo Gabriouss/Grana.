@@ -60,7 +60,7 @@ function textoDoCard(diasRestantes) {
   const { default: Card } = carregar('components/SafeToSpendCard.tsx', {
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': { StyleSheet: { create: (s) => s }, Text: 'Text', View: 'View' },
-    '@/lib/theme': { theme: qualquer, radius: qualquer, spacing: qualquer, card: qualquer, fonts: qualquer, type: qualquer, lh: () => 0 },
+    '@/lib/theme': { tracking: {}, theme: qualquer, radius: qualquer, spacing: qualquer, card: qualquer, fonts: qualquer, type: qualquer, lh: () => 0 },
     '@/lib/format': { formatBRL: String, formatBRLSaldo: String, formatBRLSubtraido: String, formatMoney: String },
     '@/lib/safe-to-spend': app,
     './PrivacyValue': { __esModule: true, default: 'PrivacyValue' },

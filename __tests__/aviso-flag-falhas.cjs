@@ -8,7 +8,7 @@ function preparar({ ler = async () => null, gravar = async () => {}, flags = [fl
   const a = ambiente({
     '@react-native-async-storage/async-storage': { getItem: k => { chamadas.push(['ler', k]); return ler(k); }, setItem: (k, v) => { chamadas.push(['gravar', k, v]); return gravar(k, v); } },
     '@/lib/feature-flags': { useFlags: () => ({ avisosAtivos: flags }) },
-    '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 1 },
+    '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 1 },
     '@expo/vector-icons/Ionicons': 'Icon', './AppModal': 'Modal', './AppPressable': 'Botao', './AccessibleModalPanel': 'Panel',
   });
   const mod = a.carregar('components/AvisoFlagModal.tsx');

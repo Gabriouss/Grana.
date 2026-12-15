@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { envioUnico } from '@/lib/envio-unico';
 import { useSession } from '@/lib/auth-context';
-import { theme, spacing, radius, fonts, type, lh } from '@/lib/theme';
+import { theme, spacing, radius, fonts, type, lh, tracking } from '@/lib/theme';
 import { colunaFormulario } from '@/lib/breakpoints';
 import type { ErroAuth } from '@/lib/auth-errors';
 import AppPressable from '@/components/AppPressable';
@@ -185,25 +185,25 @@ const styles = StyleSheet.create({
      couber e passa a rolar quando não couber. */
   rolagemConteudo: { flexGrow: 1, justifyContent: 'center' },
   content: { width: '100%', paddingHorizontal: spacing.xl },
-  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: 1, fontFamily: fonts.light },
+  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   title: { marginTop: spacing.xs, marginBottom: spacing.sm },
-  subtitle: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xxl, fontFamily: fonts.light },
+  subtitle: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xxl, fontFamily: fonts.light },
   field: { marginBottom: spacing.lg },
-  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, marginBottom: spacing.xs, fontFamily: fonts.light },
+  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, marginBottom: spacing.xs, fontFamily: fonts.light },
   input: {
     borderWidth: 1,
     borderColor: theme.rule,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     color: theme.ink,
     backgroundColor: theme.paperRaised, fontFamily: fonts.regular },
   erroBloco: { marginBottom: spacing.sm, gap: spacing.sm },
-  errorText: { color: theme.danger, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.regular },
-  erroAcao: { color: theme.accent2, fontSize: type.apoio, paddingVertical: 4, fontFamily: fonts.regular },
+  errorText: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.regular },
+  erroAcao: { color: theme.accent2, fontSize: type.apoio, letterSpacing: tracking.rotulo, paddingVertical: 4, fontFamily: fonts.regular },
   esqueciBtn: { alignItems: 'center', paddingVertical: spacing.md },
-  esqueciTexto: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  esqueciTexto: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   primaryBtn: {
     backgroundColor: theme.ink,
     borderRadius: radius.md,
@@ -212,8 +212,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   primaryBtnHover: { opacity: 0.88 },
-  primaryBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  primaryBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   secondaryBtn: { paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs, borderRadius: radius.md },
   secondaryBtnHover: { backgroundColor: theme.paperRaised },
-  secondaryBtnText: { color: theme.inkSoft, fontSize: type.corpo, fontFamily: fonts.light },
+  secondaryBtnText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
 });

@@ -10,7 +10,7 @@ import { dataEscolhidaNoSeletor } from '@/components/LinhaDataDaCompra';
 import CategoryPickerModal from '@/components/CategoryPickerModal';
 import { formatDateLabel, formatMoney, formatMoneyInput, parseAmount, todayISO } from '@/lib/format';
 import { LIMITS } from '@/lib/limits';
-import { theme, radius, spacing, fonts, type, touchTarget, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, lh, hitSlopPara, tracking } from '@/lib/theme';
 import type { CreditCard, TxType, Wallet } from '@/lib/types';
 import { PERGUNTA_CATEGORIA } from '@/lib/heuristics';
 
@@ -641,7 +641,7 @@ export default function TransactionSheet({
 const styles = StyleSheet.create({
   centeredSheet: { width: '100%', maxWidth: 520, borderRadius: radius.xl },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
   ecoVoz: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -653,9 +653,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: spacing.sm,
   },
-  ecoVozTexto: { flex: 1, color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
-  seloData: { color: theme.accent2, fontSize: type.legenda, fontFamily: fonts.regular },
-  acaoSecundaria: { color: theme.inkFaint, fontSize: type.nota, textAlign: 'center', paddingVertical: 4, fontFamily: fonts.light },
+  ecoVozTexto: { flex: 1, color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  seloData: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  acaoSecundaria: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, textAlign: 'center', paddingVertical: 4, fontFamily: fonts.light },
   acaoSecundariaAlvo: { minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
   typeRow: { flexDirection: 'row', gap: spacing.xs },
   typeBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: radius.sm, backgroundColor: theme.paper },
@@ -663,13 +663,13 @@ const styles = StyleSheet.create({
   modoTexto: { textAlign: 'center' },
   typeBtnOut: { backgroundColor: theme.saidaFundo, borderWidth: 1, borderColor: theme.saidaBorda },
   typeBtnIn: { backgroundColor: theme.entradaFundo, borderWidth: 1, borderColor: theme.entradaBorda },
-  typeText: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
+  typeText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   typeTextOn: { color: theme.ink },
   descInput: {
     borderBottomWidth: 1,
     borderBottomColor: theme.rule,
     color: theme.ink,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     paddingVertical: 8,
     fontFamily: fonts.regular,
   },
@@ -681,9 +681,9 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.ruleStrong,
     paddingBottom: 10,
   },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
-  amountInput: { color: theme.ink, fontSize: type.valor, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
-  inputLabel: { fontFamily: fonts.regular, fontSize: type.legenda, color: theme.inkFaint, marginTop: spacing.xs },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
+  amountInput: { color: theme.ink, fontSize: type.valor, letterSpacing: tracking.destaque, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  inputLabel: { fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, color: theme.inkFaint, marginTop: spacing.xs },
   banksRow: { flexDirection: 'row', gap: 6, paddingVertical: 4 },
   bankChip: {
     flexDirection: 'row',
@@ -696,7 +696,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.rule,
   },
-  bankChipText: { fontFamily: fonts.regular, fontSize: type.legenda, color: theme.inkSoft },
+  bankChipText: { fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, color: theme.inkSoft },
   bankDot: { width: 8, height: 8, borderRadius: 4 },
   /* A categoria é escolhida pelo usuário e pode ser mais longa que o rótulo
      fixo "Categoria" — sem `flexWrap`/`flexShrink` os dois coincidiam na
@@ -714,11 +714,11 @@ const styles = StyleSheet.create({
   categoryRow: { flexWrap: 'nowrap', gap: spacing.md },
   categoryValue: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   categoryText: { flexGrow: 1, textAlign: 'right' },
-  fieldKey: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  fieldKey: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   fieldVal: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-  fieldValText: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular, flexShrink: 1 },
+  fieldValText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular, flexShrink: 1 },
   dateFieldVal: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  dateFieldValText: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  dateFieldValText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   dateQuickRow: { flexDirection: 'row', gap: 6, marginTop: 2 },
   dateQuickChip: {
     flex: 1,
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   dateQuickChipActive: { backgroundColor: theme.ink + '15', borderColor: theme.ink },
-  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
+  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   dateQuickTextActive: { color: theme.ink },
   installmentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -746,9 +746,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.rule,
   },
-  stepperVal: { color: theme.ink, fontSize: type.apoio, minWidth: 26, textAlign: 'center', fontFamily: fonts.regular },
-  installmentHint: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda), marginTop: 2, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
-  formError: { color: theme.danger, fontSize: type.legenda, fontFamily: fonts.regular, marginTop: spacing.xs },
+  stepperVal: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, minWidth: 26, textAlign: 'center', fontFamily: fonts.regular },
+  installmentHint: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda), marginTop: 2, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
+  formError: { color: theme.danger, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular, marginTop: spacing.xs },
   saveBtn: {
     backgroundColor: theme.ink,
     borderRadius: radius.md,
@@ -760,6 +760,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   savingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
 });

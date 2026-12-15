@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { theme, radius, spacing, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, tracking } from '@/lib/theme';
 import { formatBRL, formatMoney } from '@/lib/format';
 import type { MesProjetado } from '@/lib/projections';
 import { usePrivacy } from '@/lib/privacy-context';
@@ -148,15 +148,15 @@ const styles = StyleSheet.create({
   listaCompacta: { gap: 3 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   linhaCompacta: { gap: spacing.xs + 2 },
-  mes: { width: LARGURA_MES, color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  mesCompacto: { width: LARGURA_MES_COMPACTO, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio') },
+  mes: { width: LARGURA_MES, color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  mesCompacto: { width: LARGURA_MES_COMPACTO, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio') },
   /* Mês atual: só o tom do texto muda, sem caixa de fundo. */
   mesAtual: { color: theme.accent2, fontFamily: fonts.regular },
   trilha: { flex: 1, height: 8, borderRadius: radius.sm, backgroundColor: theme.superficieInativa, overflow: 'hidden' },
   trilhaCompacta: { height: 6 },
   barra: { height: '100%', flexDirection: 'row', borderRadius: radius.sm, overflow: 'hidden' },
-  valor: { width: LARGURA_VALOR, textAlign: 'right', color: theme.ink, fontSize: type.legenda, lineHeight: lh(type.legenda, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
-  valorCompacto: { width: LARGURA_VALOR_COMPACTO, fontSize: type.micro, lineHeight: lh(type.micro, 'valor') },
+  valor: { width: LARGURA_VALOR, textAlign: 'right', color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  valorCompacto: { width: LARGURA_VALOR_COMPACTO, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'valor') },
   valorZero: { color: theme.inkFaint, fontFamily: fonts.light },
   /* Quebra quando a legenda e o total não cabem lado a lado (celular): o
      total desce para a linha de baixo, ainda à direita, sem encavalar. */
@@ -166,16 +166,16 @@ const styles = StyleSheet.create({
   legendaItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   ponto: { width: 7, height: 7, borderRadius: 3.5 },
   pontoCompacto: { width: 6, height: 6, borderRadius: 3 },
-  legendaTexto: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  legendaTextoCompacto: { fontSize: type.micro, lineHeight: lh(type.micro, 'apoio') },
+  legendaTexto: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  legendaTextoCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio') },
   total: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs + 2, flexShrink: 0, marginLeft: 'auto' },
-  totalRotulo: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  totalRotuloCompacto: { fontSize: type.micro, lineHeight: lh(type.micro, 'apoio') },
-  totalValor: { color: theme.ink, fontSize: type.legenda, lineHeight: lh(type.legenda, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
-  totalValorCompacto: { fontSize: type.micro, lineHeight: lh(type.micro, 'valor') },
+  totalRotulo: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  totalRotuloCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio') },
+  totalValor: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'valor'), fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  totalValorCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'valor') },
   /* Entrelinha explícita: sem ela a Neue Machina usa a dela, curta. */
-  vazio: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light, paddingVertical: spacing.sm },
-  vazioCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), fontFamily: fonts.light, paddingVertical: 0 },
+  vazio: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light, paddingVertical: spacing.sm },
+  vazioCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'corpo'), fontFamily: fonts.light, paddingVertical: 0 },
 });
 
 /* `memo` pelo mesmo motivo do PieChart: a Início re-renderiza por estado que

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, tracking } from '@/lib/theme';
 import { verificarNovidades, marcarNovidadesVistas, type Novidades } from '@/lib/atualizacao';
 import AppModal from './AppModal';
 import AppPressable from './AppPressable';
@@ -94,10 +94,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
+  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   titulo: {
     color: theme.ink,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     fontFamily: fonts.light,
     lineHeight: lh(type.titulo, 'titulo'),
     marginBottom: spacing.sm,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   itemTexto: {
     flex: 1,
     color: theme.inkSoft,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     fontFamily: fonts.light,
   },
@@ -124,5 +124,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
   },
-  botaoTexto: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  botaoTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

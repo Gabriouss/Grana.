@@ -97,7 +97,7 @@ async function montarConvite({ ua, toque = 0, os = 'web', url = 'https://granapo
           default: { getItem: async () => { registro.consultouArmazenamento++; return jaVisto ? '1' : null; }, setItem: async () => {} },
         },
         '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
-        '@/lib/theme': {
+        '@/lib/theme': { tracking: {},
           theme: new Proxy({}, { get: () => '#000' }),
           radius: new Proxy({}, { get: () => 8 }),
           spacing: new Proxy({}, { get: () => 8 }),

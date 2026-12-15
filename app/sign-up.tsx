@@ -14,7 +14,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { envioUnico } from '@/lib/envio-unico';
 import { useSession } from '@/lib/auth-context';
-import { theme, spacing, radius, fonts, type, lh } from '@/lib/theme';
+import { theme, spacing, radius, fonts, type, lh, tracking } from '@/lib/theme';
 import { colunaFormulario } from '@/lib/breakpoints';
 import AppPressable from '@/components/AppPressable';
 import PasswordInput from '@/components/PasswordInput';
@@ -289,27 +289,27 @@ const styles = StyleSheet.create({
      couber e passa a rolar quando não couber. */
   rolagemConteudo: { flexGrow: 1, justifyContent: 'center' },
   content: { width: '100%', paddingHorizontal: spacing.xl },
-  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: 1, fontFamily: fonts.light },
-  title: { color: theme.ink, fontSize: type.valor, fontFamily: fonts.light, marginTop: spacing.xs, marginBottom: spacing.sm },
-  subtitle: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xxl, fontFamily: fonts.light },
+  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  title: { color: theme.ink, fontSize: type.valor, letterSpacing: tracking.destaque, fontFamily: fonts.light, marginTop: spacing.xs, marginBottom: spacing.sm },
+  subtitle: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xxl, fontFamily: fonts.light },
   field: { marginBottom: spacing.lg },
-  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, marginBottom: spacing.xs, fontFamily: fonts.light },
+  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, marginBottom: spacing.xs, fontFamily: fonts.light },
   input: {
     borderWidth: 1,
     borderColor: theme.rule,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     color: theme.ink,
     backgroundColor: theme.paperRaised, fontFamily: fonts.regular },
   requisitos: { gap: 5, marginTop: 8 },
   requisitoItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  requisitoTexto: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
+  requisitoTexto: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   requisitoTextoOk: { color: theme.inkSoft },
-  errorText: { color: theme.danger, fontSize: type.apoio, marginBottom: spacing.sm, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.regular },
+  errorText: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo, marginBottom: spacing.sm, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.regular },
   consentimentoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: spacing.md },
-  consentimentoTexto: { flex: 1, color: theme.inkSoft, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  consentimentoTexto: { flex: 1, color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   consentimentoLink: { color: theme.accent2, fontFamily: fonts.regular },
   primaryBtn: {
     backgroundColor: theme.ink,
@@ -319,8 +319,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   primaryBtnHover: { opacity: 0.88 },
-  primaryBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  primaryBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   secondaryBtn: { paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs, borderRadius: radius.md },
   secondaryBtnHover: { backgroundColor: theme.paperRaised },
-  secondaryBtnText: { color: theme.inkSoft, fontSize: type.corpo, fontFamily: fonts.light },
+  secondaryBtnText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
 });

@@ -13,7 +13,7 @@ import { PrivacyProvider } from '@/lib/privacy-context';
 import { WidgetPrivacyProvider } from '@/lib/widget-privacy-context';
 import { DemoProvider } from '@/lib/demo-context';
 import { FlagsProvider } from '@/lib/feature-flags';
-import { fonts, lh, radius, spacing, theme, type } from '@/lib/theme';
+import { fonts, lh, radius, spacing, theme, type, tracking } from '@/lib/theme';
 import { instalarAnelDeFoco, instalarDocumentoWeb } from '@/lib/foco-web';
 import { acompanharFocoParaModais } from '@/lib/modal-accessibility';
 import { capturarDestinoProtegido, consumirDestinoPosLogin, ehRotaDeAdmin, restaurarDestino } from '@/lib/destino-pos-login';
@@ -506,10 +506,10 @@ export function RootNavigator() {
 function RecuperarAbertura({ mensagem, tentarNovamente }: { mensagem: string; tentarNovamente: () => void }) {
   return (
     <View style={{ flex: 1, backgroundColor: theme.paper, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <Text accessibilityRole="alert" style={{ color: theme.ink, fontSize: 18, textAlign: 'center', maxWidth: 360 }}>{mensagem}</Text>
+      <Text accessibilityRole="alert" style={{ color: theme.ink, fontSize: 18, letterSpacing: tracking.corpo, textAlign: 'center', maxWidth: 360 }}>{mensagem}</Text>
       <Pressable onPress={tentarNovamente} accessibilityRole="button" accessibilityLabel="Tentar abrir novamente"
         style={{ marginTop: 24, minHeight: 48, padding: 16, borderColor: theme.ink, borderWidth: 1, borderRadius: 12 }}>
-        <Text style={{ color: theme.ink, fontSize: 16 }}>Tentar novamente</Text>
+        <Text style={{ color: theme.ink, fontSize: 16, letterSpacing: tracking.corpo }}>Tentar novamente</Text>
       </Pressable>
     </View>
   );
@@ -525,13 +525,13 @@ const styles = StyleSheet.create({
   },
   erroGlobalCodigo: {
     color: theme.accent2,
-    fontSize: type.destaque,
+    fontSize: type.destaque, letterSpacing: tracking.titulo,
     fontFamily: fonts.regular,
     marginBottom: spacing.md,
   },
   erroGlobalTitulo: {
     color: theme.ink,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     lineHeight: lh(type.titulo, 'titulo'),
     fontFamily: fonts.regular,
     textAlign: 'center',
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
   erroGlobalTexto: {
     maxWidth: 420,
     color: theme.inkSoft,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     fontFamily: fonts.light,
     textAlign: 'center',
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
   },
   erroGlobalBotaoTexto: {
     color: theme.accent2,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     fontFamily: fonts.regular,
   },
 });

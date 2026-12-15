@@ -11,7 +11,7 @@ import {
 import AppModal, { JanelaFlutuante } from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, PALETTE_30, fonts, type, hitSlopPara, touchTarget } from '@/lib/theme';
+import { theme, radius, spacing, PALETTE_30, fonts, type, hitSlopPara, touchTarget, tracking } from '@/lib/theme';
 import { CATEGORIES } from '@/lib/types';
 import { categoriaServeAoTipo } from '@/lib/heuristics';
 import type { Category, TxType } from '@/lib/types';
@@ -431,8 +431,8 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
   },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
-  scrollHint: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  scrollHint: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   /* flexShrink: com o teclado aberto o painel encolhe (teto de
      `useSheetFlutuante`), e a lista precisa encolher junto em vez de empurrar
      o fim do painel para baixo do teclado. */
@@ -457,20 +457,20 @@ const styles = StyleSheet.create({
   },
   catRowHover: { backgroundColor: theme.paper },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  catName: { color: theme.inkSoft, fontSize: type.apoio, flex: 1, flexShrink: 1, fontFamily: fonts.light },
-  defaultTag: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: 0.5, fontFamily: fonts.light },
+  catName: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, flex: 1, flexShrink: 1, fontFamily: fonts.light },
+  defaultTag: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   /* Cada botão é uma caixa de `touchTarget` no fluxo da linha, sem `hitSlop`: as
      duas áreas tocáveis nunca se sobrepõem, então errar o lápis não cai na lixeira. */
   rowActions: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.xs },
   rowActionBtn: { minWidth: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  createToggle: { color: theme.inkSoft, fontSize: type.apoio, paddingVertical: 6, fontFamily: fonts.light },
+  createToggle: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, paddingVertical: 6, fontFamily: fonts.light },
   newForm: { gap: 10, paddingVertical: 10, paddingHorizontal: 4 },
-  nomeFixo: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: type.apoio * 1.4, fontFamily: fonts.light },
-  newInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, paddingVertical: 6, fontFamily: fonts.regular },
+  nomeFixo: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: type.apoio * 1.4, fontFamily: fonts.light },
+  newInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, paddingVertical: 6, fontFamily: fonts.regular },
   formActionsRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   cancelBtn: { paddingVertical: 12, paddingHorizontal: 14 },
-  cancelBtnText: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  cancelBtnText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   addBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
   addBtnHover: { opacity: 0.88 },
-  addBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  addBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

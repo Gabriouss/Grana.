@@ -58,7 +58,7 @@ const mocks = {
   'react-native': { Text: 'Text', View: 'View', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', StyleSheet: { create: x => x }, ActivityIndicator: 'ActivityIndicator' },
   'expo-router': { useRouter: () => ({ push: r => routes.push(r) }), useFocusEffect: () => {} },
   '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Icon' },
-  '@/lib/theme': { theme, spacing: token, radius: token, fonts: { light: 'Light', regular: 'Regular' }, type: token, lh: x => x, screenRhythm: token, card: token, touchTarget: 48, menta: a => `rgba(174,255,227,${a})` },
+  '@/lib/theme': { tracking: {}, theme, spacing: token, radius: token, fonts: { light: 'Light', regular: 'Regular' }, type: token, lh: x => x, screenRhythm: token, card: token, touchTarget: 48, menta: a => `rgba(174,255,227,${a})` },
   '@/lib/format': carregar('lib/format.ts'), '@/lib/sem-viuva': { semViuva },
   '@/lib/data': data, '@/lib/goals': { fetchGoals: async () => [] },
   '@/lib/feature-flags': { useFlags: () => ({ ligado: () => true, flag: () => null }) },

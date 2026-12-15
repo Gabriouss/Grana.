@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import { verificarAtualizacao, dispensarAtualizacao, type InfoAtualizacao } from '@/lib/atualizacao';
 import AppPressable from './AppPressable';
 import { usePublicarFaixaTopo } from '@/lib/faixa-topo';
@@ -89,8 +89,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.rule,
   },
-  texto: { flex: 1, color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  texto: { flex: 1, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   botaoBaixar: { backgroundColor: theme.accent2, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   botaoBaixarDesabilitado: { opacity: 0.6 },
-  botaoBaixarTexto: { color: theme.paper, fontSize: type.nota, fontFamily: fonts.regular },
+  botaoBaixarTexto: { color: theme.paper, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

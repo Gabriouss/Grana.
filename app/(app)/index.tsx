@@ -60,7 +60,7 @@ import { formatBRL, formatMoney, formatDateLabel, parseAmount, saudacaoDoDia, to
 import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
-import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, touchTarget, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { linhaLista } from '@/lib/linhaLista';
 import { percentualDaFatia, percentuaisDaLegenda, prepararFatias, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { CATEGORIES } from '@/lib/types';
@@ -154,7 +154,7 @@ export default function InicioScreen() {
   const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
   const tamanhoRosca = Math.round(Math.min(larguraJanela * 0.4, 168));
   const fonteLegenda = Math.min(type.micro, larguraJanela <= 370 ? 10.5 : 11);
-  const textoLegenda = { fontSize: fonteLegenda, lineHeight: lh(fonteLegenda, 'titulo') };
+  const textoLegenda = { fontSize: fonteLegenda, letterSpacing: tracking.pequeno, lineHeight: lh(fonteLegenda, 'titulo') };
   /* Web larga (fase 2, 07/12/2026): as entradas saem da grade de quatro botões
      largos e do "+" flutuante para o cabeçalho, em "Novo lançamento" com menu.
      A voz vira um botão próprio ao lado, com o mesmo componente e as mesmas
@@ -2514,7 +2514,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: type.micro,
     lineHeight: lh(type.micro, 'apoio'),
-    letterSpacing: 0.5,
+    letterSpacing: tracking.pequeno,
     color: theme.inkFaint,
     borderWidth: 1,
     borderColor: theme.ruleStrong,
@@ -2530,10 +2530,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginTop: spacing.sm,
   },
-  customizeBtnText: { color: theme.inkSoft, fontSize: type.nota, fontFamily: fonts.light },
+  customizeBtnText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   avatarBtn: { width: ALTURA_CABECALHO, height: ALTURA_CABECALHO, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, overflow: Platform.OS === 'android' ? 'hidden' : 'visible' },
   avatarImg: { width: ALTURA_CABECALHO, height: ALTURA_CABECALHO, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
-  errorText: { color: theme.danger, fontSize: type.apoio,
+  errorText: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   quickChipsSection: { gap: spacing.icone },
   quickChipsHeadRow: {
@@ -2559,7 +2559,7 @@ const styles = StyleSheet.create({
   quickChipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   /* Dentro do card (paperRaised), o chip desce para o fundo da tela. */
   quickChipEmCard: { backgroundColor: theme.paper },
-  quickChipText: { color: theme.ink, fontSize: type.nota,
+  quickChipText: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
   smartActionsGrid: { gap: spacing.sm, marginBottom: spacing.sm },
   /* Web larga: voz (secundário, contorno) e "Novo lançamento" (principal). */
@@ -2570,7 +2570,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   vozCabecalhoHover: { backgroundColor: theme.hover },
-  vozCabecalhoTexto: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  vozCabecalhoTexto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   smartActionsGridRow: { flexDirection: 'row', gap: spacing.sm },
   smartActionCell: { flex: 1, minWidth: 0 },
   smartActionBtn: {
@@ -2593,13 +2593,13 @@ const styles = StyleSheet.create({
   smartActionBtnHover: { borderColor: theme.ruleStrong },
   smartActionText: {
     color: theme.ink,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     fontFamily: fonts.regular,
     textAlign: 'left',
     flexShrink: 1,
   },
-  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio') },
+  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio') },
   card: { backgroundColor: theme.paperRaised, borderRadius: cardTokens.radius, borderWidth: cardTokens.borderWidth, borderColor: theme.rule, padding: cardTokens.padding, gap: spacing.md },
   /* `flexWrap` + `rowGap`: nos cards de fluxo e de categoria o valor à
      direita (PrivacyValue/flowValue) é dinheiro real, sem limite de tamanho
@@ -2612,22 +2612,22 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     rowGap: 2,
   },
-  cardLabel: { color: theme.ink, fontSize: type.apoio,
+  cardLabel: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
-  flowValue: { color: theme.ink, fontSize: type.apoio,
+  flowValue: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular, flexShrink: 1, textAlign: 'right' },
-  emptyText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  emptyText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
 
   /* Densidade compacta da web larga (07/12/2026). Só entra com blocosEmCard;
      celular, tablet e janela média seguem com os estilos de cima. */
   contentCompacto: { paddingTop: spacing.xs, gap: spacing.sm },
   cardCompacto: { padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
-  cardLabelCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
-  flowValueCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  textoMicro: { fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },
-  textoMicroRegular: { fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
-  textoLegenda: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
-  textoLegendaValor: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  cardLabelCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
+  flowValueCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  textoMicro: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },
+  textoMicroRegular: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
+  textoLegenda: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
+  textoLegendaValor: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   listaPadrao: { gap: spacing.sm },
   faixaChips: {
     flexDirection: 'row',
@@ -2640,7 +2640,7 @@ const styles = StyleSheet.create({
   faixaChipsTrilho: { flex: 1, minWidth: 0 },
   faixaChipsLinha: { gap: spacing.icone, alignItems: 'center' },
   quickChipFaixa: { paddingVertical: 4, paddingHorizontal: 10, backgroundColor: theme.paper, borderColor: theme.rule },
-  quickChipTextFaixa: { color: theme.ink, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
+  quickChipTextFaixa: { color: theme.ink, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular },
   dotFaixa: { width: 6, height: 6, borderRadius: 3 },
   carouselArrowFaixa: { width: 28, height: 28 },
   filtrosLadoALado: { flexDirection: 'row', gap: spacing.sm },
@@ -2648,8 +2648,8 @@ const styles = StyleSheet.create({
   legendaVertical: { flex: 1, minWidth: 0, gap: 4 },
   legendaVerticalLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 2, paddingHorizontal: 4, borderRadius: radius.sm },
   legendaVerticalNome: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
-  legendaVerticalTexto: { color: theme.ink, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular, flexShrink: 1 },
-  legendaVerticalPct: { color: theme.inkFaint, fontSize: type.micro, lineHeight: lh(type.micro, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  legendaVerticalTexto: { color: theme.ink, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular, flexShrink: 1 },
+  legendaVerticalPct: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   budgetLista: { gap: spacing.md },
   budgetListaCompacta: { gap: 4 },
   budgetRowCompacta: { paddingVertical: 4, gap: 4 },
@@ -2661,9 +2661,9 @@ const styles = StyleSheet.create({
   dueRowCompacta: { paddingVertical: 5 },
   recentRowCompacta: { paddingVertical: 4 },
   /* Linha única cada: entrelinha de título, para as cinco linhas caberem em ~260 px. */
-  recentRowTitleCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'titulo'), fontFamily: fonts.regular, flexShrink: 1 },
-  recentRowSubCompacto: { fontSize: type.micro, lineHeight: lh(type.micro, 'titulo'), marginTop: 0, fontFamily: fonts.light, flexShrink: 1 },
-  textoLegendaLight: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  recentRowTitleCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'titulo'), fontFamily: fonts.regular, flexShrink: 1 },
+  recentRowSubCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'titulo'), marginTop: 0, fontFamily: fonts.light, flexShrink: 1 },
+  textoLegendaLight: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   recentIconCompacto: { width: 24, height: 24, borderRadius: 7 },
   recentTextoLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
 
@@ -2677,17 +2677,17 @@ const styles = StyleSheet.create({
   legendaDuplaNome: { flex: 1, minWidth: 0, color: theme.ink, fontFamily: fonts.regular },
   legendaDuplaPct: { flexShrink: 0, color: theme.inkSoft, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   focoCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
-  focoCabNome: { flexShrink: 1, minWidth: 0, fontFamily: fonts.regular, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio') },
+  focoCabNome: { flexShrink: 1, minWidth: 0, fontFamily: fonts.regular, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'apoio') },
   focoCabValor: { flexShrink: 0, marginLeft: spacing.sm },
   categoryLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  categoryName: { color: theme.ink, fontSize: type.nota,
+  categoryName: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
-  categoryAmount: { color: theme.inkFaint, fontSize: type.nota,
+  categoryAmount: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
-  templateBudgetText: { color: theme.inkFaint, fontSize: type.nota,
+  templateBudgetText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
-  addBudgetText: { color: theme.inkSoft, fontSize: type.nota,
+  addBudgetText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   /* O fundo de hover cobre a linha com o mesmo recuo dos dois lados: o
      padding horizontal abre o respiro e a margem negativa devolve o texto
@@ -2706,19 +2706,19 @@ const styles = StyleSheet.create({
   budgetTrack: { height: 6, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden' },
   budgetFill: { height: '100%', borderRadius: 3 },
   sectionLabel: { color: theme.inkFaint, fontSize: type.legenda,
-  lineHeight: lh(type.legenda, 'apoio'), letterSpacing: 0.5, marginTop: spacing.sm, fontFamily: fonts.light },
-  seeAllText: { color: theme.inkSoft, fontSize: type.nota,
+  lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, marginTop: spacing.sm, fontFamily: fonts.light },
+  seeAllText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
   semDivisor: { borderBottomWidth: 0 },
   recentIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  recentIconText: { color: theme.ink, fontSize: type.legenda,
+  recentIconText: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
-  recentRowTitle: { color: theme.ink, fontSize: type.apoio,
+  recentRowTitle: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
-  recentRowSub: { color: theme.inkFaint, fontSize: type.legenda,
+  recentRowSub: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'corpo'), marginTop: spacing.fio, fontFamily: fonts.light },
-  recentRowAmount: { fontSize: type.apoio,
+  recentRowAmount: { fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   recentAmountRow: { flexDirection: 'row', alignItems: 'baseline' },
   /* Mesma causa do `cardBottom` de contas.tsx: descrição do boleto (dado do
@@ -2726,36 +2726,36 @@ const styles = StyleSheet.create({
      tela estreita — sem `flexWrap`/`rowGap` os dois lados se sobrepunham em
      vez do bloco esquerdo quebrar pra linha de baixo. */
   dueRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', rowGap: 2, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  dueName: { color: theme.ink, fontSize: type.apoio,
+  dueName: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
-  dueDate: { color: theme.inkFaint, fontSize: type.legenda,
+  dueDate: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), marginTop: spacing.fio, fontFamily: fonts.light },
-  dueAmount: { color: theme.ink, fontSize: type.apoio,
+  dueAmount: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo,
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo,
   lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular },
   typeRow: { flexDirection: 'row', gap: spacing.xs },
   typeBtn: { flex: 1, paddingVertical: spacing.sm, alignItems: 'center', borderRadius: radius.sm, backgroundColor: theme.paper },
   typeBtnOut: { backgroundColor: theme.saidaFundo, borderWidth: 1, borderColor: theme.saidaBorda },
   typeBtnIn: { backgroundColor: theme.entradaFundo, borderWidth: 1, borderColor: theme.entradaBorda },
-  typeText: { color: theme.inkFaint, fontSize: type.nota,
+  typeText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   typeTextOn: { color: theme.ink},
-  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, paddingVertical: spacing.sm, fontFamily: fonts.regular },
+  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, paddingVertical: spacing.sm, fontFamily: fonts.regular },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, borderBottomWidth: 1, borderBottomColor: theme.ruleStrong, paddingBottom: 10 },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
-  amountInput: { color: theme.ink, fontSize: type.valor, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
+  amountInput: { color: theme.ink, fontSize: type.valor, letterSpacing: tracking.destaque, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   fieldRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  fieldKey: { color: theme.inkFaint, fontSize: type.apoio,
+  fieldKey: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.light },
   fieldVal: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  fieldValText: { color: theme.ink, fontSize: type.apoio,
+  fieldValText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
-  removeBudgetText: { color: theme.inkFaint, fontSize: type.apoio,
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  removeBudgetText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), textAlign: 'center', paddingVertical: spacing.icone, fontFamily: fonts.light },
   dateQuickRow: { flexDirection: 'row', gap: spacing.icone, marginTop: spacing.fio },
   dateQuickChip: {
@@ -2773,7 +2773,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.ink + '15',
     borderColor: theme.ink,
   },
-  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda,
+  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   dateQuickTextActive: { color: theme.ink},
 });

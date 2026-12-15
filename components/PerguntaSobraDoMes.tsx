@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
-import { theme, radius, spacing, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, tracking } from '@/lib/theme';
 import { useHaJanelaAberta } from '@/lib/janelas-abertas';
 import { usePrivacy } from '@/lib/privacy-context';
 import { formatMoney, formatMoneyInput, parseAmount } from '@/lib/format';
@@ -134,8 +134,8 @@ export default function PerguntaSobraDoMes({
 }
 
 const styles = StyleSheet.create({
-  titulo: { color: theme.ink, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.regular },
-  apoio: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  titulo: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.regular },
+  apoio: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -144,13 +144,13 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.ruleStrong,
     paddingBottom: spacing.icone,
   },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.regular },
-  amountInput: { color: theme.ink, fontSize: type.marca, flex: 1, minWidth: 0, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
-  erro: { color: theme.danger, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  amountInput: { color: theme.ink, fontSize: type.marca, letterSpacing: tracking.destaque, flex: 1, minWidth: 0, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  erro: { color: theme.danger, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
   acoes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm },
   secundario: { paddingVertical: 13, paddingHorizontal: spacing.sm },
-  secundarioTexto: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.regular },
+  secundarioTexto: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 13, paddingHorizontal: spacing.lg, alignItems: 'center' },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontFamily: fonts.regular, fontSize: type.apoio },
+  saveBtnText: { color: theme.paper, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
 });

@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, T
 import AppModal, { JanelaFlutuante } from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { parseCsvTextDetalhado, tiposDaFatura } from '@/lib/heuristics';
 import { PERGUNTA_CATEGORIA } from '@/lib/heuristics';
 import { parseOfx, type LancamentoOfx, type OrigemOfx } from '@/lib/ofx-parser';
@@ -545,8 +545,8 @@ const styles = StyleSheet.create({
   },
   sheetCentered: { width: '100%', maxWidth: 640, borderRadius: radius.xl },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular, flex: 1 },
-  hint: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular, flex: 1 },
+  hint: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
 
   botaoArquivo: {
     flexDirection: 'row',
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   botaoArquivoHover: { backgroundColor: theme.hover },
-  botaoArquivoTexto: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  botaoArquivoTexto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 
   avisoPrivacidade: {
     flexDirection: 'row',
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.sm,
   },
-  avisoTexto: { flex: 1, color: theme.inkSoft, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  avisoTexto: { flex: 1, color: theme.inkSoft, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   avisoEntradas: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -586,12 +586,12 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     color: theme.ink,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     fontFamily: fonts.regular,
   },
 
-  separador: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light, textAlign: 'center', marginTop: spacing.md },
+  separador: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light, textAlign: 'center', marginTop: spacing.md },
 
   textArea: {
     minHeight: 120,
@@ -600,17 +600,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.md,
     color: theme.ink,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'),
     fontFamily: fonts.light,
     backgroundColor: theme.paper,
     marginTop: spacing.xs,
   },
 
-  arquivoNome: { color: theme.accent2, fontSize: type.legenda, fontFamily: fonts.light },
+  arquivoNome: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
 
   toggleFaturaLinha: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  toggleFaturaTexto: { color: theme.ink, fontSize: type.legenda, fontFamily: fonts.light, flexShrink: 1 },
+  toggleFaturaTexto: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light, flexShrink: 1 },
 
   blocoCartao: {
     borderWidth: 1,
@@ -620,8 +620,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
   },
-  blocoCartaoTitulo: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
-  blocoCartaoTexto: { color: theme.inkSoft, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  blocoCartaoTitulo: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  blocoCartaoTexto: { color: theme.inkSoft, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   listaCartoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chipCartao: {
     flexDirection: 'row',
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
   },
   chipCartaoHover: { borderColor: theme.ruleStrong },
   chipCartaoAtivo: { borderColor: theme.accent2, backgroundColor: theme.accentDeep },
-  chipCartaoTexto: { color: theme.inkSoft, fontSize: type.legenda, fontFamily: fonts.light },
+  chipCartaoTexto: { color: theme.inkSoft, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   chipCartaoTextoAtivo: { color: theme.ink, fontFamily: fonts.regular },
   pontoCartao: { width: 8, height: 8, borderRadius: 4 },
 
@@ -648,9 +648,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.rule,
   },
-  previewDesc: { color: theme.ink, fontSize: type.nota, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
-  previewSub: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  previewAmount: { fontSize: type.nota, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+  previewDesc: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
+  previewSub: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
+  previewAmount: { fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
 
   saveBtn: {
     minHeight: 50,
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   saveBtnHover: { opacity: 0.9 },
-  saveBtnText: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   progressoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  backLink: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light, textAlign: 'center', marginTop: spacing.sm },
+  backLink: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light, textAlign: 'center', marginTop: spacing.sm },
 });

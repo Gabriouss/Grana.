@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 import AppModal from './AppModal';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, spacing, radius, type, fonts, lh, hitSlopPara } from '@/lib/theme';
+import { theme, spacing, radius, type, fonts, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { useSession } from '@/lib/auth-context';
 import { LIMITS } from '@/lib/limits';
 import AppPressable from './AppPressable';
@@ -126,10 +126,10 @@ export default function RecuperarSenhaModal({
 
 const styles = StyleSheet.create({
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
-  titulo: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
-  texto: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.lg, fontFamily: fonts.light },
+  titulo: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  texto: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.lg, fontFamily: fonts.light },
   destaque: { color: theme.ink},
-  nota: { color: theme.inkFaint, fontSize: type.nota, marginBottom: spacing.lg, fontFamily: fonts.light },
+  nota: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, marginBottom: spacing.lg, fontFamily: fonts.light },
   input: {
     backgroundColor: theme.paper,
     borderWidth: 1,
@@ -138,14 +138,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: 12,
     color: theme.ink,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     marginBottom: spacing.md, fontFamily: fonts.regular },
-  erro: { color: theme.danger, fontSize: type.apoio, marginBottom: spacing.md, fontFamily: fonts.regular },
+  erro: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo, marginBottom: spacing.md, fontFamily: fonts.regular },
   botao: {
     backgroundColor: theme.accent2,
     borderRadius: radius.md,
     paddingVertical: 14,
     alignItems: 'center',
   },
-  botaoTexto: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  botaoTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

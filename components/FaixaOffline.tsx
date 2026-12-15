@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, screenRhythm } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, screenRhythm, tracking } from '@/lib/theme';
 import { assinarDadoNovo, assinarModoOffline, estaServindoDoCache, motivoDoModoOffline, type MotivoOffline } from '@/lib/cache-de-tela';
 
 /**
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   },
   texto: {
     color: theme.inkFaint,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.legenda, 'apoio'),
     flexShrink: 1,
     fontFamily: fonts.light,

@@ -26,7 +26,7 @@ function ambiente(opts = {}) {
     constructor(...args) { super(...(args.length ? args : [new Date(hoje + 'T12:00:00').getTime()])); }
     static now() { return new Date(hoje + 'T12:00:00').getTime(); }
   }
-  const tema = { theme: { accent: '#0af', up: '#0a0', down: '#00a' }, radius: {}, spacing: { lg: 20, sm: 8 }, type: {}, fonts: {}, lh: () => 18,
+  const tema = { tracking: {}, theme: { accent: '#0af', up: '#0a0', down: '#00a' }, radius: {}, spacing: { lg: 20, sm: 8 }, type: {}, fonts: {}, lh: () => 18,
     screenRhythm: { padding: 20 }, card: {}, graficoLinha: { raioPonto: 3, raioPontoSelecionado: 5 } };
   const mods = {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },

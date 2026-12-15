@@ -276,6 +276,34 @@ export const fonts = {
   brandLight: 'NeueMachina-Light',
 };
 
+/* Espaçamento entre letras por nível, aprovado pelo autor em 14/12/2026
+   ("Ok. Proposta do espaçamento e do cartão aprovados"). A Neue Machina é
+   geométrica e fecha demais em tamanho pequeno; o ganho cresce conforme o
+   texto diminui e quase some em destaque. Escolhe-se o nível pelo papel do
+   texto (o degrau de `type`), não pelo pixel de cada plataforma:
+     micro, legenda        -> pequeno  (12 a 13 px)
+     nota, apoio           -> rotulo   (14 px)
+     corpo                 -> corpo    (16 px)
+     titulo, destaque      -> titulo   (20 px)
+     cabecalho, marca, valor -> destaque (24 px ou mais)
+   Nunca reduzir para caber: se o texto não couber, ajusta-se o layout. */
+export const tracking = {
+  destaque: 0.2,
+  titulo: 0.3,
+  corpo: 0.5,
+  rotulo: 0.7,
+  pequeno: 0.6,
+} as const;
+
+/** Nível de espaçamento para um tamanho em px (texto sem degrau de `type`). */
+export function trackingPara(fontSize: number): number {
+  if (fontSize >= 24) return tracking.destaque;
+  if (fontSize >= 20) return tracking.titulo;
+  if (fontSize >= 16) return tracking.corpo;
+  if (fontSize >= 14) return tracking.rotulo;
+  return tracking.pequeno;
+}
+
 /** Papéis completos para componentes-base; nomes descrevem função, não valor. */
 /* Entrelinha por papel do texto.
  *
@@ -308,12 +336,12 @@ export function lh(fontSize: number, papel: keyof typeof leading = 'corpo'): num
 }
 
 export const textStyles = {
-  metadata: { fontFamily: fonts.light, fontSize: type.nota, lineHeight: Math.round(type.nota * 1.4) },
-  label: { fontFamily: fonts.medium, fontSize: type.apoio, lineHeight: Math.round(type.apoio * 1.35) },
-  body: { fontFamily: fonts.regular, fontSize: type.corpo, lineHeight: Math.round(type.corpo * 1.45) },
-  title: { fontFamily: fonts.brandRegular, fontSize: type.titulo, lineHeight: Math.round(type.titulo * 1.25) },
-  headline: { fontFamily: fonts.brandRegular, fontSize: type.cabecalho, lineHeight: Math.round(type.cabecalho * 1.2) },
-  amount: { fontFamily: fonts.medium, fontSize: type.valor, lineHeight: Math.round(type.valor * 1.15), fontVariant: ['tabular-nums'] },
+  metadata: { fontFamily: fonts.light, fontSize: type.nota, lineHeight: Math.round(type.nota * 1.4), letterSpacing: tracking.rotulo },
+  label: { fontFamily: fonts.medium, fontSize: type.apoio, lineHeight: Math.round(type.apoio * 1.35), letterSpacing: tracking.rotulo },
+  body: { fontFamily: fonts.regular, fontSize: type.corpo, lineHeight: Math.round(type.corpo * 1.45), letterSpacing: tracking.corpo },
+  title: { fontFamily: fonts.brandRegular, fontSize: type.titulo, lineHeight: Math.round(type.titulo * 1.25), letterSpacing: tracking.titulo },
+  headline: { fontFamily: fonts.brandRegular, fontSize: type.cabecalho, lineHeight: Math.round(type.cabecalho * 1.2), letterSpacing: tracking.destaque },
+  amount: { fontFamily: fonts.medium, fontSize: type.valor, lineHeight: Math.round(type.valor * 1.15), fontVariant: ['tabular-nums'], letterSpacing: tracking.destaque },
 } satisfies Record<string, TextStyle>;
 
 /** Área física mínima dos controles, preservando a métrica de cada sistema. */

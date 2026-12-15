@@ -3,7 +3,7 @@ import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-nativ
 import { Alert } from '@/lib/alerta';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts, touchTarget, lh } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, touchTarget, lh, tracking } from '@/lib/theme';
 import { categoriaEscolhida, categoriaReconhecida, PERGUNTA_CATEGORIA } from '@/lib/heuristics';
 import { formatMoney, parseAmount, todayISO } from '@/lib/format';
 import { fotografarELer, limparFotosEsquecidas, prepararLeitura } from '@/lib/foto-nota-ocr';
@@ -443,16 +443,16 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
-  dica: { flexShrink: 1, color: theme.ink, fontSize: type.apoio, lineHeight: lh(type.apoio, 'apoio'), textAlign: 'center', fontFamily: fonts.regular },
+  dica: { flexShrink: 1, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), textAlign: 'center', fontFamily: fonts.regular },
   obturador: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, borderColor: theme.ink, alignItems: 'center', justifyContent: 'center' },
   obturadorDesligado: { opacity: 0.4 },
   obturadorMiolo: { width: 54, height: 54, borderRadius: 27, backgroundColor: theme.ink },
-  hint: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
+  hint: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   grupo: { gap: spacing.sm },
-  rotuloGrupo: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
+  rotuloGrupo: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { minHeight: touchTarget, justifyContent: 'center', borderWidth: 1, borderColor: theme.rule, borderRadius: radius.pill, paddingHorizontal: spacing.md },
   chipAtivo: { borderColor: theme.ink, backgroundColor: theme.paperRaised },
-  chipTexto: { color: theme.inkSoft, fontSize: type.nota, fontFamily: fonts.regular },
+  chipTexto: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   chipTextoAtivo: { color: theme.ink },
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, tracking } from '@/lib/theme';
 import { useFlags } from '@/lib/feature-flags';
 import type { Flag } from '@/lib/feature-flags-regras';
 import AppModal from './AppModal';
@@ -154,17 +154,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), letterSpacing: 0.5, fontFamily: fonts.light },
+  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   titulo: {
     color: theme.ink,
-    fontSize: type.titulo,
+    fontSize: type.titulo, letterSpacing: tracking.titulo,
     fontFamily: fonts.light,
     lineHeight: lh(type.titulo, 'titulo'),
     marginBottom: spacing.sm,
   },
   mensagem: {
     color: theme.inkSoft,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.apoio, 'corpo'),
     fontFamily: fonts.light,
     marginBottom: spacing.md,
@@ -175,5 +175,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
   },
-  botaoTexto: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  botaoTexto: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

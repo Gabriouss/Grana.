@@ -95,7 +95,7 @@ async function modal(texto, nome) {
     '@/lib/demo-context': { useDemo: () => ({ isDemoMode: false }) },
     '@/lib/wallet-context': { useWallet: () => ({ activeWallet: null, wallets: [] }) },
     './Sheet': { useKeyboardHeight: () => 0 },
-    '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 20, hitSlopPara: () => ({}) },
+    '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 20, hitSlopPara: () => ({}) },
   };
   const api = {};
   vm.runInNewContext(ts.transpileModule(fonte('components/ImportarExtratoModal.tsx'), { compilerOptions: {

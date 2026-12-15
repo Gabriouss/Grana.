@@ -8,7 +8,7 @@ import Sheet from './Sheet';
 import { Alert } from '@/lib/alerta';
 import { BANCOS_DO_CATALOGO, nomeDoApp } from '@/lib/avisos-banco/catalogo';
 import { interpretarAviso, resumoDoEntendido } from '@/lib/avisos-banco/interpretar';
-import { fonts, lh, radius, spacing, theme, touchTarget, type } from '@/lib/theme';
+import { fonts, lh, radius, spacing, theme, touchTarget, type, tracking } from '@/lib/theme';
 import { semViuva } from '@/lib/sem-viuva';
 import {
   abrirAcessoAvisos,
@@ -302,18 +302,18 @@ function DiarioDoTeste({ aoFechar }: { aoFechar: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  rotulo: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), letterSpacing: 0.5, marginTop: spacing.sm, fontFamily: fonts.light },
+  rotulo: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, marginTop: spacing.sm, fontFamily: fonts.light },
   cartao: { backgroundColor: theme.paperRaised, borderRadius: radius.lg, borderWidth: 1, borderColor: theme.rule, padding: spacing.md, gap: spacing.xs },
   linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, minHeight: touchTarget },
   linhaTitulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
   appTexto: { flex: 1, minWidth: 0 },
-  chave: { flexShrink: 1, color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio },
-  corpo: { color: theme.ink, fontFamily: fonts.light, fontSize: type.apoio, lineHeight: lh(type.apoio, 'apoio') },
-  legenda: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio') },
-  entendido: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio') },
+  chave: { flexShrink: 1, color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
+  corpo: { color: theme.ink, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio') },
+  legenda: { color: theme.inkFaint, fontFamily: fonts.light, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio') },
+  entendido: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio') },
   acaoAlvo: { minHeight: touchTarget, justifyContent: 'center' },
-  acao: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio },
+  acao: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
   tela: { flex: 1, backgroundColor: theme.paper, paddingHorizontal: spacing.lg, gap: spacing.xs },
-  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo },
+  titulo: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo, letterSpacing: tracking.titulo },
   lista: { gap: spacing.md, paddingVertical: spacing.md },
 });

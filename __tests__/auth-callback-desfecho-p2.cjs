@@ -58,7 +58,7 @@ function runtime(options = {}) {
     '@/lib/entitlement-context': { useEntitlement: () => acesso },
     get '@/lib/destino-da-sessao'() { return compile('lib/destino-da-sessao.ts', mocks); },
     '@/components/AppPressable': { __esModule: true, default: 'Button' },
-    '@/lib/theme': { fonts: {}, theme: {}, spacing: {}, type: {} },
+    '@/lib/theme': { tracking: {}, fonts: {}, theme: {}, spacing: {}, type: {} },
   };
   const globals = { console: { warn: (...args) => logs.push(args) },
     setTimeout: (fn, ms) => { const id = ++timerId; timers.set(id, { fn, ms }); return id; },

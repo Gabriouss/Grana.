@@ -20,19 +20,27 @@ typography:
     fontFamily: "NeueMachina-Regular, sans-serif"
     fontSize: "24px"
     lineHeight: 1.2
+    letterSpacing: "0.2px"
   title:
     fontFamily: "NeueMachina-Regular, sans-serif"
     fontSize: "20px"
     lineHeight: 1.25
+    letterSpacing: "0.3px"
   body:
     fontFamily: "NeueMachina-Regular, sans-serif"
     fontSize: "16px"
     lineHeight: 1.45
+    letterSpacing: "0.5px"
   label:
     fontFamily: "NeueMachina-Regular, sans-serif"
     fontSize: "14px"
     lineHeight: 1.35
-    letterSpacing: "0.5px"
+    letterSpacing: "0.7px"
+  small:
+    fontFamily: "NeueMachina-Regular, sans-serif"
+    fontSize: "12px"
+    lineHeight: 1.4
+    letterSpacing: "0.6px"
   display-persuasao:
     fontFamily: "NeueMachina-Regular, sans-serif"
     fontSize: "clamp(34px, 2.6vw + 16px, 56px)"

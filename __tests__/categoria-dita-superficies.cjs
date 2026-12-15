@@ -196,7 +196,7 @@ async function peloTextoColado(frase) {
     './AppPressable': 'AppPressable',
     './Sheet': 'Sheet',
     '@expo/vector-icons/Ionicons': 'Ionicons',
-    '@/lib/theme': { theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, hitSlopPara: () => 0, lh: () => 0 },
+    '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, hitSlopPara: () => 0, lh: () => 0 },
     '@/lib/heuristics': libPaste('heuristics'),
     '@/lib/format': libPaste('format'),
     '@/lib/data-da-fala': libPaste('data-da-fala'),

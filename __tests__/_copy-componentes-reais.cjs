@@ -15,7 +15,7 @@ function componente(arquivo, complemento = '') {
   }).outputText + complemento, { exports: api, console, Date, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
     if (id === 'react-native') return { Text: 'Text', View: 'View', StyleSheet: { create: s => s } };
-    if (id === '@/lib/theme') return { theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, card: {}, lh: () => 1 };
+    if (id === '@/lib/theme') return { tracking: {}, theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, card: {}, lh: () => 1 };
     if (id === '@/lib/format') return carregar('lib/format.ts');
     if (id === '@/lib/sem-viuva') return carregar('lib/sem-viuva.ts');
     if (inertes.has(id)) return {};

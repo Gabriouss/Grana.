@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { theme, radius, spacing, card as cardTokens, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking } from '@/lib/theme';
 import { formatBRL, formatBRLSaldo, formatBRLSubtraido, formatMoney } from '@/lib/format';
 import { rotuloDaSobraIncluida, rotuloDiasRestantes } from '@/lib/safe-to-spend';
 import type { SafeToSpend } from '@/lib/projections';
@@ -149,22 +149,22 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   cardCompacto: { borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
-  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
-  labelCompacto: { color: theme.accent2, fontSize: type.legenda, letterSpacing: 0, fontFamily: fonts.regular },
+  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  labelCompacto: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
-  headline: { color: theme.ink, fontSize: type.cabecalho, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
-  headlineDestaque: { fontSize: type.marca, lineHeight: lh(type.marca, 'valor'), fontFamily: fonts.light, letterSpacing: -0.3 },
-  headlineSuffixDestaque: { fontSize: type.micro, fontFamily: fonts.light, letterSpacing: 0 },
-  zeroText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  headline: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.destaque, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  headlineDestaque: { fontSize: type.marca, lineHeight: lh(type.marca, 'valor'), fontFamily: fonts.light, letterSpacing: tracking.destaque },
+  headlineSuffixDestaque: { fontSize: type.micro, fontFamily: fonts.light, letterSpacing: tracking.pequeno },
+  zeroText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   breakdown: { gap: 4, marginTop: 2 },
   breakdownCompacto: { gap: 2, marginTop: 0 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowKey: { color: theme.inkFaint, fontSize: type.nota, flex: 1, marginRight: spacing.sm, fontFamily: fonts.light },
-  rowKeyCompacto: { fontSize: type.micro, fontFamily: fonts.light },
-  rowVal: { color: theme.inkFaint, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
-  rowValCompacto: { fontSize: type.micro, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
+  rowKey: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, flex: 1, marginRight: spacing.sm, fontFamily: fonts.light },
+  rowKeyCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  rowVal: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  rowValCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
   rowValStrong: { color: theme.ink},
   acimaDaCota: { color: theme.danger },
-  hint: { color: theme.accent2, fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
+  hint: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
 });

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-n
 import AppModal from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, touchTarget, menta, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, menta, hitSlopPara, tracking } from '@/lib/theme';
 import { formatMoney, formatDateLabel, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
 import { semViuva } from '@/lib/sem-viuva';
 import { LIMITS } from '@/lib/limits';
@@ -427,7 +427,7 @@ const CARD_WIDTH_COMPACTO = 256;
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
   levelActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, flexShrink: 1, maxWidth: '70%' },
-  sectionLabel: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
+  sectionLabel: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   levelPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: radius.pill,
   },
-  levelPillText: { color: theme.accent2, fontSize: type.legenda, fontFamily: fonts.regular },
+  levelPillText: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
   carouselArrow: {
     width: touchTarget,
     height: touchTarget,
@@ -451,17 +451,17 @@ const styles = StyleSheet.create({
   cardCompacto: { width: CARD_WIDTH_COMPACTO, padding: 10, gap: 4 },
   cardTopCompacto: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   iconCircleCompacto: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cardTitleCompacto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.legenda, fontFamily: fonts.regular },
+  cardTitleCompacto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
   valoresCompactos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 },
-  cardAmountCompacto: { color: theme.ink, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  cardTargetCompacto: { color: theme.inkFaint, fontSize: type.micro, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  cardAmountCompacto: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  cardTargetCompacto: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   trackCompacta: { height: 4, marginTop: 0 },
-  textoMicro: { fontSize: type.micro, fontFamily: fonts.light },
+  textoMicro: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   botaoOpcoesCompacto: { top: 10, right: 10 },
   addCardCompacto: { width: 120, padding: 10, gap: 4 },
   /* Sem o recuo à direita: dois cofrinhos e o "Nova meta" cabem inteiros a 1280. */
   rowCompacta: { paddingRight: 0 },
-  addCardTextCompacto: { fontSize: type.legenda, fontFamily: fonts.light },
+  addCardTextCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   row: { gap: spacing.sm, paddingVertical: 4, paddingRight: spacing.sm },
   card: {
     width: CARD_WIDTH,
@@ -475,14 +475,14 @@ const styles = StyleSheet.create({
   cardHover: { borderColor: theme.ruleStrong },
   cardEmCard: { backgroundColor: theme.paper },
   /* Só existe com `emCard` (web larga): mesmo tamanho do rótulo compacto dos outros cards. */
-  cardLabel: { color: theme.ink, fontSize: type.legenda, fontFamily: fonts.regular },
+  cardLabel: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
   botaoOpcoesFlutuante: { position: 'absolute', top: spacing.md, right: spacing.md, pointerEvents: 'box-none' },
   cardTopFim: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
-  cardAmount: { color: theme.ink, fontSize: type.corpo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  cardTarget: { color: theme.inkFaint, fontSize: type.legenda, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  cardTitle: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  cardAmount: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  cardTarget: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   track: { height: 5, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden', marginTop: 2 },
   trackEmCard: { backgroundColor: theme.paperRaised },
   fill: { height: '100%', borderRadius: 3 },
@@ -490,20 +490,20 @@ const styles = StyleSheet.create({
   /* Oculto, o % vira a máscara "R$ 0.000,00", bem mais larga que "12%" e
      capaz de empurrar o prazo para fora do card. A caixa encolhe e recorta a
      máscara, e o prazo (flexShrink 0) mantém o lugar dele. */
-  formError: { color: theme.danger, fontSize: type.legenda, fontFamily: fonts.regular, marginTop: spacing.xs },
+  formError: { color: theme.danger, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular, marginTop: spacing.xs },
   cardPctBox: { flexShrink: 1, minWidth: 0, overflow: 'hidden' },
-  cardPct: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
-  cardDeadline: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light, flexShrink: 0 },
+  cardPct: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  cardDeadline: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light, flexShrink: 0 },
   addCard: { alignItems: 'center', justifyContent: 'center', gap: 6 },
-  addCardText: { color: theme.inkSoft, fontSize: type.nota, fontFamily: fonts.light },
+  addCardText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sheetTitle: { color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
-  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, paddingVertical: 8, fontFamily: fonts.regular },
+  sheetTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
+  descInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, paddingVertical: 8, fontFamily: fonts.regular },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 1, borderBottomColor: theme.ruleStrong, paddingBottom: 10 },
-  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
-  amountInput: { color: theme.ink, fontSize: type.valor, flex: 1, fontFamily: fonts.regular },
-  fieldLabel: { color: theme.inkFaint, fontSize: type.nota, fontFamily: fonts.light },
+  amountPrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
+  amountInput: { color: theme.ink, fontSize: type.valor, letterSpacing: tracking.destaque, flex: 1, fontFamily: fonts.regular },
+  fieldLabel: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   iconRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   iconChip: {
     width: touchTarget,
@@ -516,11 +516,11 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   fieldRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  fieldKey: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  fieldKey: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   fieldVal: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  fieldValText: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
-  removeDeadlineText: { color: theme.inkFaint, fontSize: type.nota, paddingVertical: 2, fontFamily: fonts.light },
+  fieldValText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  removeDeadlineText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, paddingVertical: 2, fontFamily: fonts.light },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

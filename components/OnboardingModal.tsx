@@ -13,7 +13,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, touchTarget, lh } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, lh, tracking } from '@/lib/theme';
 import * as Clipboard from 'expo-clipboard';
 import { formatMoney, parseAmount, formatMoneyInput } from '@/lib/format';
 import { upsertBudgetsBatch } from '@/lib/data';
@@ -589,7 +589,7 @@ export default function OnboardingModal({
                 branco e ajustar tudo depois.
               </Text>
 
-              <Text style={[styles.question, { fontSize: type.titulo, marginTop: spacing.lg }]}>
+              <Text style={[styles.question, { fontSize: type.titulo, letterSpacing: tracking.titulo, marginTop: spacing.lg }]}>
                 Quanto você quer conseguir guardar por mês?
               </Text>
               <View style={styles.optionsList}>
@@ -749,8 +749,8 @@ const styles = StyleSheet.create({
   progressSegmentDone: { backgroundColor: theme.ink },
   scrollContent: { flexGrow: 1, paddingBottom: spacing.md },
   stepContent: { gap: 12 },
-  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 1, fontFamily: fonts.light },
-  question: { color: theme.ink, fontSize: type.cabecalho, fontFamily: fonts.light, lineHeight: lh(type.cabecalho, 'titulo'), marginBottom: spacing.sm },
+  eyebrow: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  question: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.destaque, fontFamily: fonts.light, lineHeight: lh(type.cabecalho, 'titulo'), marginBottom: spacing.sm },
   optionsList: { gap: 10 },
   optionCard: {
     flexDirection: 'row',
@@ -764,8 +764,8 @@ const styles = StyleSheet.create({
   },
   optionCardSelected: { borderColor: theme.accent2, backgroundColor: theme.paperRaised },
   optionCardHover: { borderColor: theme.ruleStrong },
-  optionLabel: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
-  optionDesc: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), marginTop: 2, fontFamily: fonts.light },
+  optionLabel: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  optionDesc: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), marginTop: 2, fontFamily: fonts.light },
   /* Antes era só um traço embaixo (sem borda nem fundo), e ficava fácil de
      confundir com um rótulo estático em vez de campo editável — foi
      reportado como "não tem caixa de texto pra digitar". Agora tem a mesma
@@ -782,9 +782,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 14,
   },
-  incomePrefix: { color: theme.inkFaint, fontSize: type.destaque, fontFamily: fonts.light },
-  incomeInput: { color: theme.ink, fontSize: type.marca, flex: 1, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  hint: { color: theme.inkFaint, fontSize: type.nota, lineHeight: lh(type.nota, 'corpo'), marginTop: 8, fontFamily: fonts.light },
+  incomePrefix: { color: theme.inkFaint, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light },
+  incomeInput: { color: theme.ink, fontSize: type.marca, letterSpacing: tracking.destaque, flex: 1, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  hint: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), marginTop: 8, fontFamily: fonts.light },
   hintLink: { color: theme.accent2, textDecorationLine: 'underline' },
 
   laudoCard: {
@@ -796,12 +796,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  laudoEmoji: { fontSize: type.valor, fontFamily: fonts.regular },
-  laudoNome: { color: theme.ink, fontSize: type.destaque, fontFamily: fonts.light, textAlign: 'center' },
-  laudoRetrato: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), textAlign: 'center', marginTop: 4, fontFamily: fonts.light },
+  laudoEmoji: { fontSize: type.valor, letterSpacing: tracking.destaque, fontFamily: fonts.regular },
+  laudoNome: { color: theme.ink, fontSize: type.destaque, letterSpacing: tracking.titulo, fontFamily: fonts.light, textAlign: 'center' },
+  laudoRetrato: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), textAlign: 'center', marginTop: 4, fontFamily: fonts.light },
 
-  secaoTitulo: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, marginTop: spacing.md, fontFamily: fonts.light },
-  laudoMissao: { color: theme.ink, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
+  secaoTitulo: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, marginTop: spacing.md, fontFamily: fonts.light },
+  laudoMissao: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.regular },
 
   planoItem: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   planoNumero: {
@@ -810,8 +810,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     marginTop: 1,
   },
-  planoNumeroTexto: { color: theme.accent2, fontSize: type.legenda, fontFamily: fonts.regular },
-  planoTexto: { flex: 1, color: theme.inkSoft, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  planoNumeroTexto: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  planoTexto: { flex: 1, color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
 
   identidade: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm },
   avatar: {
@@ -828,7 +828,7 @@ const styles = StyleSheet.create({
   },
   avatarHover: { borderColor: theme.ruleStrong },
   avatarImg: { width: '100%', height: '100%', borderRadius: 999 },
-  avatarInicial: { color: theme.inkFaint, fontSize: 30, fontFamily: fonts.light },
+  avatarInicial: { color: theme.inkFaint, fontSize: 30, letterSpacing: tracking.destaque, fontFamily: fonts.light },
   avatarBadge: {
     position: 'absolute',
     right: -2,
@@ -848,13 +848,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
-    fontSize: type.corpo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     color: theme.ink,
     backgroundColor: theme.paper,
     fontFamily: fonts.regular,
   },
-  identidadeAjuda: { color: theme.inkFaint, fontSize: type.legenda, fontFamily: fonts.light },
-  removerFotoTexto: { color: theme.inkSoft, fontSize: type.legenda, fontFamily: fonts.light },
+  identidadeAjuda: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  removerFotoTexto: { color: theme.inkSoft, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   orcamentoBox: { backgroundColor: theme.paperRaised, borderRadius: radius.md, borderWidth: 1, borderColor: theme.rule, padding: spacing.md, gap: 2 },
   /* "Poupança (equilibrar as contas primeiro)" é o texto mais longo que
      `metaPoupanca` devolve — combinado com o valor em R$ ao lado, colidia
@@ -863,11 +863,11 @@ const styles = StyleSheet.create({
   orcamentoRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', rowGap: 2, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.rule },
   orcamentoRotulo: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  orcamentoNome: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular, flexShrink: 1 },
-  orcamentoValor: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.light },
+  orcamentoNome: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular, flexShrink: 1 },
+  orcamentoValor: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   orcamentoTotal: { borderBottomWidth: 0, paddingTop: 10 },
-  orcamentoNomeTotal: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
-  orcamentoValorTotal: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
+  orcamentoNomeTotal: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  orcamentoValorTotal: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   tabular: { fontVariant: ['tabular-nums'] },
 
   applyBtn: {
@@ -880,12 +880,12 @@ const styles = StyleSheet.create({
   },
   applyBtnHover: { backgroundColor: theme.accentDeep },
   applyBtnDisabled: { borderColor: theme.rule, opacity: 0.7 },
-  applyBtnText: { color: theme.ink, fontSize: type.corpo, fontFamily: fonts.regular },
+  applyBtnText: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 
   footer: { gap: 10, paddingTop: spacing.md },
   primaryBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 15, alignItems: 'center' },
   primaryBtnHover: { opacity: 0.88 },
-  primaryBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  primaryBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   skipBtn: { minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  skipBtnText: { color: theme.inkSoft, fontSize: type.apoio, textAlign: 'center', paddingVertical: 6, fontFamily: fonts.regular },
+  skipBtnText: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, textAlign: 'center', paddingVertical: 6, fontFamily: fonts.regular },
 });

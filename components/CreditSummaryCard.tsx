@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, card as cardTokens, fonts, type, lh } from '@/lib/theme';
+import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking } from '@/lib/theme';
 import { formatMoney, todayISO } from '@/lib/format';
 import { resumoDeFaturas } from '@/lib/creditoFaturas';
 import { dataVencimentoFatura } from '@/lib/faturaCiclo';
@@ -162,7 +162,7 @@ function diaEMes(data: Date): string {
 }
 
 const styles = StyleSheet.create({
-  cicloAviso: { color: theme.inkFaint, fontSize: type.micro, lineHeight: lh(type.micro), fontFamily: fonts.light },
+  cicloAviso: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro), fontFamily: fonts.light },
   card: {
     backgroundColor: theme.paperRaised,
     borderRadius: cardTokens.radius,
@@ -174,24 +174,24 @@ const styles = StyleSheet.create({
   cardCompacto: { padding: spacing.md, gap: spacing.icone },
   cardHover: { borderColor: theme.ruleStrong },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: 0.5, fontFamily: fonts.light },
-  labelCompacto: { color: theme.ink, fontSize: type.legenda, letterSpacing: 0, fontFamily: fonts.regular },
-  total: { color: theme.down, fontSize: type.destaque, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  totalCompacto: { fontSize: type.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  totalSecundario: { color: theme.ink, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  totalSecundarioCompacto: { fontSize: type.legenda, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  emptyText: { color: theme.inkFaint, fontSize: type.apoio, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
-  emptyTextCompacto: { fontSize: type.legenda, lineHeight: lh(type.legenda, 'corpo'), fontFamily: fonts.light },
+  label: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  labelCompacto: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  total: { color: theme.down, fontSize: type.destaque, letterSpacing: tracking.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  totalCompacto: { fontSize: type.titulo, letterSpacing: tracking.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  totalSecundario: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  totalSecundarioCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  emptyText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
+  emptyTextCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'corpo'), fontFamily: fonts.light },
   cardBloco: { gap: 2 },
   opcionalGrade: { display: 'none', flexDirection: 'column' },
   cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   dot: { width: 7, height: 7, borderRadius: 3.5 },
   dotCompacto: { width: 6, height: 6, borderRadius: 3 },
-  cardName: { color: theme.ink, fontSize: type.nota, flexShrink: 1, fontFamily: fonts.regular },
-  cardNameCompacto: { fontSize: type.micro, fontFamily: fonts.regular },
-  cardValue: { color: theme.inkFaint, fontSize: type.nota, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
-  cardValueCompacto: { fontSize: type.micro, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
-  cardSub: { color: theme.inkFaint, fontSize: type.micro, fontFamily: fonts.light },
-  cardSubValor: { color: theme.down, fontSize: type.micro, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  cardName: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, flexShrink: 1, fontFamily: fonts.regular },
+  cardNameCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  cardValue: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  cardValueCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  cardSub: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  cardSubValor: { color: theme.down, fontSize: type.micro, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, sombras, hitSlopPara } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, sombras, hitSlopPara, tracking } from '@/lib/theme';
 import { useReducedMotion } from '@/lib/motion';
 import AppPressable from './AppPressable';
 
@@ -110,14 +110,14 @@ const styles = StyleSheet.create({
   rotulo: {
     color: theme.accent2,
     fontSize: type.legenda,
-    letterSpacing: 0.6,
+    letterSpacing: tracking.pequeno,
     textTransform: 'uppercase',
     fontFamily: fonts.light,
   },
-  titulo: { color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  titulo: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   descricao: {
     color: theme.inkSoft,
-    fontSize: type.nota,
+    fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'apoio'),
     fontFamily: fonts.light,
   },

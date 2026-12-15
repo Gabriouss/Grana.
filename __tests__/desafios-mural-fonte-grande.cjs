@@ -26,7 +26,7 @@ function carregar() {
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'react-native': { View: 'View', Text: 'Text', StyleSheet: { create: (v) => v } },
     '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
-    '@/lib/theme': { fonts: {}, radius: {}, spacing: {}, theme: {}, type: {}, lh: () => 1 },
+    '@/lib/theme': { tracking: {}, fonts: {}, radius: {}, spacing: {}, theme: {}, type: {}, lh: () => 1 },
     '@/lib/sem-viuva': realSemViuva(),
   };
   const src = fs.readFileSync(arquivo, 'utf8');

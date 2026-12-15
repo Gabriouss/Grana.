@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { theme, radius, spacing, type, fonts } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import { formatMoney } from '@/lib/format';
 import PrivacyValue from './PrivacyValue';
 import { usePrivacy } from '@/lib/privacy-context';
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     color: theme.inkFaint,
-    fontSize: type.corpo, fontFamily: fonts.light },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
   selectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -177,14 +177,14 @@ const styles = StyleSheet.create({
   },
   selectedLabel: {
     color: theme.ink,
-    fontSize: type.corpo, fontFamily: fonts.regular },
+    fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   selectedSublabel: {
     color: theme.inkFaint,
-    fontSize: type.nota, fontFamily: fonts.light },
+    fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   selectedValores: { alignItems: 'flex-end' },
   selectedTotal: {
     color: theme.down,
-    fontSize: type.titulo, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+    fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   breakdownList: {
     gap: 6,
     paddingTop: spacing.xs,
@@ -204,10 +204,10 @@ const styles = StyleSheet.create({
   breakdownCat: {
     flex: 1,
     color: theme.ink,
-    fontSize: type.apoio, fontFamily: fonts.regular },
+    fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   breakdownVal: {
     color: theme.ink,
-    fontSize: type.apoio, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
+    fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
 });
 
 /* `memo`: Gráficos já passa `columns` memoizado, e redesenhar o path a cada

@@ -82,7 +82,7 @@ function mundo({ lancamentos = 2500 } = {}) {
     '@/lib/checkout-assinatura': { destinoSuporte: 'mailto:suporte@invalid.test' },
     '@/lib/alerta': { Alert: { alert: (...a) => w.alertas.push(a[0]) } },
     '@/lib/erros': { mensagemErro: (e, apoio) => (e && e.message) || apoio },
-    '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 20 },
+    '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: () => 20 },
     '@/lib/demo-context': { useDemo: () => ({ isDemoMode: false }) },
     '@/lib/wallet-context': { useWallet: () => ({ activeWalletId: 'carteira-s', wallets: [{ id: 'carteira-s', user_id: w.dono, name: 'Principal' }] }) },
     'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'Fragment' },

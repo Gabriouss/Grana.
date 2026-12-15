@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { fonts, radius, spacing, theme, touchTarget, type } from '@/lib/theme';
+import { fonts, radius, spacing, theme, touchTarget, type, tracking } from '@/lib/theme';
 import {
   LIMITE_COMENTARIO_DENUNCIA,
   MOTIVOS_DENUNCIA,
@@ -146,9 +146,9 @@ function FormularioDenuncia({
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  title: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.titulo, fontFamily: fonts.regular },
+  title: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, fontFamily: fonts.regular },
   closeBtn: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  message: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.light },
+  message: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   opcao: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   opcaoAtiva: { borderColor: theme.accent2 },
-  opcaoTexto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.apoio, fontFamily: fonts.regular },
+  opcaoTexto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   campo: {
     minHeight: touchTarget * 1.5,
     padding: spacing.sm,
@@ -168,12 +168,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.rule,
     color: theme.ink,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     fontFamily: fonts.light,
     textAlignVertical: 'top',
   },
-  erro: { color: theme.inkSoft, fontSize: type.apoio, fontFamily: fonts.regular },
+  erro: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   confirm: { padding: spacing.sm, borderRadius: radius.md, backgroundColor: theme.ink, alignItems: 'center' },
   desligado: { opacity: 0.4 },
-  confirmText: { color: theme.paper, fontSize: type.apoio, fontFamily: fonts.regular },
+  confirmText: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

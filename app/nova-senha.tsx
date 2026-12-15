@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/lib/auth-context';
 import { colunaFormulario } from '@/lib/breakpoints';
-import { theme, spacing, radius, type, fonts, lh } from '@/lib/theme';
+import { theme, spacing, radius, type, fonts, lh, tracking } from '@/lib/theme';
 import { LIMITS, validatePassword } from '@/lib/limits';
 import { checarSenhaVazada, mensagemSenhaVazada } from '@/lib/pwned';
 import AppPressable from '@/components/AppPressable';
@@ -174,16 +174,16 @@ const styles = StyleSheet.create({
      couber e passa a rolar quando não couber. */
   rolagemConteudo: { flexGrow: 1, justifyContent: 'center' },
   content: { width: '100%', paddingHorizontal: spacing.xl },
-  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: 1, fontFamily: fonts.light },
+  eyebrow: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   title: { marginTop: spacing.xs, marginBottom: spacing.sm },
-  subtitle: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xxl, fontFamily: fonts.light },
+  subtitle: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), marginBottom: spacing.xxl, fontFamily: fonts.light },
   field: { marginBottom: spacing.lg },
   label: {
     color: theme.inkFaint,
     fontSize: type.legenda,
-    letterSpacing: 0.5,
+    letterSpacing: tracking.pequeno,
     marginBottom: spacing.xs, fontFamily: fonts.light },
-  erro: { color: theme.danger, fontSize: type.apoio, marginBottom: spacing.md, fontFamily: fonts.regular },
+  erro: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo, marginBottom: spacing.md, fontFamily: fonts.regular },
   primaryBtn: {
     backgroundColor: theme.accent2,
     borderRadius: radius.md,
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.sm,
   },
-  primaryBtnText: { color: theme.paper, fontSize: type.corpo, fontFamily: fonts.regular },
+  primaryBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   cancelar: { alignItems: 'center', paddingVertical: spacing.lg },
-  cancelarTexto: { color: theme.inkFaint, fontSize: type.apoio, fontFamily: fonts.light },
+  cancelarTexto: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 });

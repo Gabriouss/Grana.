@@ -16,7 +16,7 @@ function botao() {
     '@/lib/wallet-context':{useWallet:()=>({activeWalletId:'p',wallets:[{id:'p',user_id:'a',name:'Principal'},{id:'o',user_id:'a',name:'Viagem'}]})},
     '@/lib/exportar-lancamentos':{exportarLancamentosCsv: async opts=>{c.calls.push(opts);await c.pending;if(c.fail)throw Error('Confira a conexão.');return {quantidade:2};}},
     '@/lib/alerta':{Alert:{alert:(...x)=>c.alerts.push(x)}},'@/lib/erros':{mensagemErro:e=>e.message},
-    '@/lib/theme':{theme:{},fonts:{},radius:{},spacing:{},type:{},lh:()=>20},
+    '@/lib/theme':{ tracking: {},theme:{},fonts:{},radius:{},spacing:{},type:{},lh:()=>20},
   };
   for(const name of ['AppModal','Sheet','AppPressable','MonthSelector','SegmentedTabs'])imports['./'+name]={__esModule:true,default:name};
   const m={exports:{}};

@@ -53,7 +53,7 @@ function ambiente(){
   const mod=carregar('lib/app-lock-context.tsx');let provider=montar(mod.AppLockProvider);provider.render();
   const valor=()=>{const antes=atual;try{return provider.render().props.value;}finally{atual=antes;}};
   const gate=carregar('components/AppLockGate.tsx',{'@/lib/app-lock-context':{useAppLock:valor},'@expo/vector-icons/Ionicons':'Icon','./AppPressable':'Botao','./BrandLogotype':'Marca',
-    '@/lib/theme':{theme:{paper:'#052229'},radius:{pill:100},spacing:{lg:20,sm:8,xl:24},fonts:{light:'Neue',regular:'Neue'},type:{corpo:14}}});
+    '@/lib/theme':{ tracking: {},theme:{paper:'#052229'},radius:{pill:100},spacing:{lg:20,sm:8,xl:24},fonts:{light:'Neue',regular:'Neue'},type:{corpo:14}}});
   return {valor,auth,cancel,logs,gravacoes,tempo,
     abrirSemCerca:()=>local.authenticateAsync({promptMessage:'fixture-calibracao-da-fronteira'}),
     async pronto(){await flush();assert.equal(valor().pronto,true);},

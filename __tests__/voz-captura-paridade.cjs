@@ -187,7 +187,7 @@ function montarBotao({ tamanho = 50_000, stop = async () => {}, metering = () =>
       setAudioModeAsync: async () => {},
       useAudioRecorder: (opcoes) => { reg.opcoes = opcoes; return gravador; },
     },
-    '@/lib/theme': { theme: {}, radius: {}, spacing: {}, fonts: {}, type: {} },
+    '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {} },
     '@/lib/haptics': { hapticSuccess: () => {} },
     // Parte 2A de motion: sem Animated aqui, o pulso de escuta fica parado.
     '@/lib/motion': { LOOP_SUAVE: [0.42, 0, 0.58, 1], TEMPO: { toque: 120 }, UI_OUT: [0.23, 1, 0.32, 1], useReducedMotion: () => true },

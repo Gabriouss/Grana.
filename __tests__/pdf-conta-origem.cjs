@@ -57,7 +57,7 @@ function ambiente(opts = {}) {
     '@/lib/auth-context': { useSession: () => ({ session }) },
     '@/lib/demo-context': { useDemo: () => ({ isDemoMode: demo }) },
     '@/lib/feature-flags': { useFlags: () => ({ ligado: () => true }) },
-    '@/lib/theme': { theme: {}, radius: {}, spacing: {}, type: {}, fonts: {} },
+    '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, type: {}, fonts: {} },
     '@/lib/erros': { mensagemErro: () => 'Sem rede' }, '@/lib/offline-cache': { isLikelyNetworkError: () => false },
     '@/lib/gastos-categoria': { apurarGastosCategoria: () => { chamadas.push(['apurar-demo']); return consumo; } },
     '@/lib/data': { fetchBills: async () => { chamadas.push(['buscar-boletos']); return opts.boletos ? await opts.boletos.promise : [{ user_id: 'A', id: 'b-A' }]; } },

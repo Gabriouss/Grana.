@@ -3,7 +3,7 @@ import { semViuva } from '@/lib/sem-viuva';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from './AppPressable';
-import { fonts, lh, radius, spacing, theme, type } from '@/lib/theme';
+import { fonts, lh, radius, spacing, theme, type, tracking } from '@/lib/theme';
 import type { Badge } from '@/lib/gamification';
 
 type Props = {
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontFamily: fonts.regular,
-    fontSize: type.micro,
+    fontSize: type.micro, letterSpacing: tracking.pequeno,
     lineHeight: lh(type.micro, 'apoio'),
   },
   statusUnlocked: {
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fonts.regular,
-    fontSize: type.apoio,
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
     color: theme.ink,
     lineHeight: type.apoio * 1.35,
   },
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda,
+    fontSize: type.legenda, letterSpacing: tracking.pequeno,
     color: theme.inkFaint,
     lineHeight: type.legenda * 1.4,
   },

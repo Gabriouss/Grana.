@@ -42,7 +42,7 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync(process.env.ARQUIVO || 'co
   './AppModal': { __esModule: true, default: 'AppModal', JanelaFlutuante },
   '@/lib/alerta': { Alert: { alert: () => {} } },
   '@expo/vector-icons/Ionicons': { default: 'Ionicons' },
-  '@/lib/theme': { theme: {}, radius: {}, spacing: { xl: 24, md: 16 }, PALETTE_30: ['#000000'], fonts: {}, type: { apoio: 14 }, hitSlopPara: () => 0 },
+  '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: { xl: 24, md: 16 }, PALETTE_30: ['#000000'], fonts: {}, type: { apoio: 14 }, hitSlopPara: () => 0 },
   '@/lib/types': { CATEGORIES: [] },
   '@/lib/heuristics': { categoriaServeAoTipo: () => true },
   '@/lib/data': {
