@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type Ref, type ReactNode } from 'react';
 import {
   Platform,
   StyleSheet,
@@ -15,6 +15,7 @@ import type { TabBlurRef } from './TabBlurTarget';
 export type VarianteSuperficieVidro = 'cartao' | 'heroi' | 'flutuante';
 
 export interface SuperficieVidroProps extends ViewProps {
+  ref?: Ref<View>;
   /** Nível da superfície: cartão rolável, destaque herói ou camada flutuante. */
   variante?: VarianteSuperficieVidro;
   /** Alvo nativo opcional para desfoque real no Android em superfícies flutuantes. */

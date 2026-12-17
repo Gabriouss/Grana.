@@ -1,3 +1,4 @@
+import IconeGrana from '@/components/IconeGrana';
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-native';
 import AppModal from './AppModal';
@@ -159,8 +160,8 @@ export default function GoalsCarousel({
         <Text style={emCard ? styles.cardLabel : styles.sectionLabel}>Cofrinhos & metas</Text>
         <View style={styles.levelActions}>
           <View style={styles.levelPill}>
-            <Ionicons name="checkmark-circle-outline" size={13} color={theme.accent2} />
-            <Text style={styles.levelPillText} numberOfLines={1}>
+            <IconeGrana nome="pago" tamanho={13} cor={theme.accent2} />
+            <Text style={styles.levelPillText}>
               {semViuva(`${concluidas} ${concluidas === 1 ? 'meta concluída' : 'metas concluídas'}`)}
             </Text>
           </View>
@@ -180,7 +181,7 @@ export default function GoalsCarousel({
                 accessibilityRole="button"
                 accessibilityLabel="Cofrinhos anteriores"
               >
-                <Ionicons name="chevron-back" size={16} color={theme.inkSoft} />
+                <IconeGrana nome="voltar" tamanho={16} cor={theme.inkSoft} />
               </AppPressable>
               <AppPressable
                 style={({ hovered }) => [styles.carouselArrow, emCard && styles.carouselArrowCompacta, hovered && styles.carouselArrowHover]}
@@ -189,7 +190,7 @@ export default function GoalsCarousel({
                 accessibilityRole="button"
                 accessibilityLabel="Próximos cofrinhos"
               >
-                <Ionicons name="chevron-forward" size={16} color={theme.inkSoft} />
+                <IconeGrana nome="avancar" tamanho={16} cor={theme.inkSoft} />
               </AppPressable>
             </View>
           )}
@@ -229,15 +230,15 @@ export default function GoalsCarousel({
                       <Ionicons name={g.icon as any} size={14} color={corVisivel(g.color)} />
                     </View>
                     <Text style={styles.cardTitleCompacto} numberOfLines={1}>{g.title}</Text>
-                    {batida && <Ionicons name="checkmark-circle" size={14} color={theme.up} />}
+                    {batida && <IconeGrana nome="pago" tamanho={14} cor={theme.up} />}
                     <View style={{ width: 28, height: 28 }} />
                   </View>
                   <View style={styles.valoresCompactos}>
                     <PrivacyValue>
-                      <Text style={styles.cardAmountCompacto}>{`R$ ${formatMoney(atual)}`}</Text>
+                      <Text style={styles.cardAmountCompacto}>{`R$${formatMoney(atual)}`}</Text>
                     </PrivacyValue>
                     <PrivacyValue>
-                      <Text style={styles.cardTargetCompacto}>{`de R$ ${formatMoney(alvo)}`}</Text>
+                      <Text style={styles.cardTargetCompacto}>{`de R$${formatMoney(alvo)}`}</Text>
                     </PrivacyValue>
                   </View>
                   <View style={[styles.track, styles.trackEmCard, styles.trackCompacta]}>
@@ -272,7 +273,7 @@ export default function GoalsCarousel({
                     <Ionicons name={g.icon as any} size={18} color={corVisivel(g.color)} />
                   </View>
                   <View style={styles.cardTopFim}>
-                    {batida && <Ionicons name="checkmark-circle" size={16} color={theme.up} />}
+                    {batida && <IconeGrana nome="pago" tamanho={16} cor={theme.up} />}
                     {/* Espaço reservado do tamanho do botão real (28×28), que
                         agora fica fora desta árvore — ver abaixo. */}
                     <View style={{ width: 28, height: 28 }} />
@@ -280,10 +281,10 @@ export default function GoalsCarousel({
                 </View>
                 <Text style={styles.cardTitle} numberOfLines={2}>{g.title}</Text>
                 <PrivacyValue>
-                  <Text style={styles.cardAmount}>{`R$ ${formatMoney(atual)}`}</Text>
+                  <Text style={styles.cardAmount}>{`R$${formatMoney(atual)}`}</Text>
                 </PrivacyValue>
                 <PrivacyValue>
-                  <Text style={styles.cardTarget}>{`de R$ ${formatMoney(alvo)}`}</Text>
+                  <Text style={styles.cardTarget}>{`de R$${formatMoney(alvo)}`}</Text>
                 </PrivacyValue>
                 <View style={[styles.track, emCard && styles.trackEmCard]}>
                   {/* Oculto, o comprimento do preenchimento entregaria o percentual que o
@@ -306,7 +307,7 @@ export default function GoalsCarousel({
           style={({ hovered }) => [styles.card, styles.addCard, emCard && styles.cardEmCard, emCard && styles.addCardCompacto, hovered && styles.cardHover]}
           onPress={() => setCreateOpen(true)}
         >
-          <Ionicons name="add-circle-outline" size={emCard ? 20 : 24} color={theme.inkSoft} />
+          <IconeGrana nome="novo" tamanho={emCard ? 20 : 24} cor={theme.inkSoft} />
           <Text style={[styles.addCardText, emCard && styles.addCardTextCompacto]}>Nova meta</Text>
         </AppPressable>
       </ScrollView>
@@ -317,7 +318,7 @@ export default function GoalsCarousel({
           <View style={styles.header}>
             <Text style={styles.sheetTitle} accessibilityRole="header">{editingGoal ? 'Editar meta' : 'Nova meta'}</Text>
             <AppPressable onPress={() => { setCreateOpen(false); resetCreateForm(); }} hitSlop={hitSlopPara(22)} accessibilityRole="button" accessibilityLabel="Fechar">
-              <Ionicons name="close" size={22} color={theme.inkFaint} />
+              <IconeGrana nome="fechar" tamanho={22} cor={theme.inkFaint} />
             </AppPressable>
           </View>
 
@@ -374,7 +375,7 @@ export default function GoalsCarousel({
             <Text style={styles.fieldKey}>Prazo (opcional)</Text>
             <View style={styles.fieldVal}>
               <Text style={styles.fieldValText}>{deadline ? formatDateLabel(deadline) : 'Sem prazo'}</Text>
-              <Ionicons name="calendar-outline" size={16} color={theme.inkSoft} />
+              <IconeGrana nome="calendario" tamanho={16} cor={theme.inkSoft} />
             </View>
           </AppPressable>
           {deadline && (
@@ -426,7 +427,7 @@ const CARD_WIDTH_COMPACTO = 256;
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
-  levelActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, flexShrink: 1, maxWidth: '70%' },
+  levelActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, flexShrink: 1, maxWidth: '100%' },
   sectionLabel: { ...textStyles.tituloBloco },
   levelPill: {
     flexDirection: 'row',

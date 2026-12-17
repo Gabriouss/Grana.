@@ -43,7 +43,7 @@ const qualquer = new Proxy({}, { get: (_alvo, chave) => (chave === Symbol.toPrim
 const { default: Card } = carregar('components/SafeToSpendCard.tsx', {
   'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
   'react-native': { StyleSheet: { create: (s) => s }, Text: 'Text', View: 'View' },
-  '@/lib/theme': { tracking: {}, theme: qualquer, radius: qualquer, spacing: qualquer, card: qualquer, fonts: qualquer, type: qualquer, lh: () => 0 },
+  '@/lib/theme': { tracking: {}, theme: qualquer, radius: qualquer, spacing: qualquer, card: qualquer, fonts: qualquer, type: qualquer, textStyles: qualquer, lh: () => 0 },
   '@/lib/format': format,
   '@/lib/safe-to-spend': app,
   './PrivacyValue': { __esModule: true, default: 'PrivacyValue' },
