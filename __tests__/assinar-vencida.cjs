@@ -6,7 +6,7 @@ function criarTela(arquivo='app/assinar.tsx'){
  class Clock extends Date{constructor(...a){super(...(a.length?a:[momento]));}static now(){return momento;}}
  const ctx={userId:'conta-A',estado:{enforced:true,active:false,allowed:false,status:'canceled',access_until:'2026-10-31T18:45:00-03:00',grace_until:null},ligado:true,rpc:[],abertos:[],warnings:[],pendentes:[],timers:[],alertas:[],exportacoes:[]};
  const slots=[],effects=[];let cursor=0;
- const react={useState(init){const i=cursor++;if(!(i in slots))slots[i]=typeof init==='function'?init():init;return[slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v;}];},useEffect(fn,deps){const i=cursor++,prev=slots[i];if(!prev||deps.some((x,k)=>x!==prev.deps[k])){effects.push(()=>{prev?.cleanup?.();slots[i]={deps,cleanup:fn()};});}}};
+ const react={useRef(current){return react.useState({current})[0];},useState(init){const i=cursor++;if(!(i in slots))slots[i]=typeof init==='function'?init():init;return[slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v;}];},useEffect(fn,deps){const i=cursor++,prev=slots[i];if(!prev||deps.some((x,k)=>x!==prev.deps[k])){effects.push(()=>{prev?.cleanup?.();slots[i]={deps,cleanup:fn()};});}}};
  const native=new Proxy({StyleSheet:{create:v=>v},Linking:{openURL:async u=>ctx.abertos.push(u)}},{get:(t,k)=>t[k]??String(k)});
  const mCache=new Map();
  function load(file){file=path.resolve(file);if(mCache.has(file))return mCache.get(file).exports;const m={exports:{}};mCache.set(file,m);
@@ -19,7 +19,7 @@ function criarTela(arquivo='app/assinar.tsx'){
   imports['@/lib/erros']={mensagemErro:(_e,v)=>v};imports['@/lib/exportar-meus-dados']={exportarMeusDados:async(...a)=>{ctx.exportacoes.push(a);return{nomeArquivo:'fixture.json',contagem:{transactions:2},indisponiveis:[],compartilhado:true};}};imports['./AppPressable']={__esModule:true,default:'@/components/AppPressable'};imports['@expo/vector-icons/Ionicons']={__esModule:true,default:'Ionicons'};
   const req=id=>{if(id in imports)return imports[id];if(id.startsWith('@/components/'))return{__esModule:true,default:id};if(id.startsWith('@/'))return load(path.resolve(id.slice(2))+'.ts');if(id.startsWith('./'))return load(path.resolve(path.dirname(file),id)+'.ts');throw Error('import nao dublado: '+id);};
   const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
-  vm.runInNewContext(code,{module:m,exports:m.exports,require:req,Date:Clock,console:{warn:(...a)=>ctx.warnings.push(a)},setTimeout:(fn,ms)=>{ctx.timers.push({fn,ms});return ctx.timers.length;},clearTimeout(){},process:{env:{EXPO_PUBLIC_CHECKOUT_URL:'https://checkout.invalid.test/mensal',EXPO_PUBLIC_BILLING_URL:'https://checkout.invalid.test/cobranca'}},URL},{filename:file});return m.exports;
+  vm.runInNewContext(code,{module:m,exports:m.exports,require:req,AbortController,Date:Clock,console:{warn:(...a)=>ctx.warnings.push(a)},setTimeout:(fn,ms)=>{ctx.timers.push({fn,ms});return ctx.timers.length;},clearTimeout(){},process:{env:{EXPO_PUBLIC_CHECKOUT_URL:'https://checkout.invalid.test/mensal',EXPO_PUBLIC_BILLING_URL:'https://checkout.invalid.test/cobranca'}},URL},{filename:file});return m.exports;
  }
  const screen=load(arquivo).default;
  ctx.avancarTempo=ms=>{momento+=ms;};
