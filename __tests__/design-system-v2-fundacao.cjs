@@ -1,5 +1,5 @@
 /* Fundação do Design System 2.2.1 (B · A · B): tokens em lib/theme.ts,
- * 60 ícones vetoriais em IconeGrana + design-system/icones/, e SuperficieVidro
+ * 61 ícones vetoriais em IconeGrana + design-system/icones/, e SuperficieVidro
  * com isolamento de camada e recuo sólido em transparência reduzida.
  *
  *   node __tests__/design-system-v2-fundacao.cjs
@@ -112,7 +112,7 @@ const tokensJson = JSON.parse(fs.readFileSync(path.join(raiz, 'design-system/tok
 const tokensCss = fs.readFileSync(path.join(raiz, 'design-system/tokens/tokens.css'), 'utf8');
 ok(tokensJson.$meta.versao === '2.2.1', 'tokens.json atualizado para 2.2.1');
 ok(tokensJson.vidro.blur.valor === 28 && tokensJson.vidro.solidoFallback.valor === '#0b2d35', 'tokens.json espelha Vidro B');
-ok(tokensJson.iconografia.total === 60, 'tokens.json registra os 60 ícones');
+ok(tokensJson.iconografia.total === 61, 'tokens.json registra os 61 ícones');
 ok(
   tokensJson.movimento.interface221.catalogo.totalInteracoes === 48 &&
     tokensJson.movimento.interface221.catalogo.grupos.length === 8,
@@ -125,7 +125,7 @@ ok(
   'tokens.css espelha Vidro B e Fonte A sem system-ui',
 );
 
-/* 2. Carrega components/IconeGrana.tsx real e confere os 60 SVGs */
+/* 2. Carrega components/IconeGrana.tsx real e confere os 61 SVGs */
 const iconeExports = {};
 vm.runInNewContext(compilar('components/IconeGrana.tsx', true), {
   exports: iconeExports,
@@ -144,11 +144,11 @@ const { default: IconeGrana, ICONES_GRANA, NOMES_ICONE_GRANA, CAMINHOS_ICONE_GRA
 /* As props nativas de acessibilidade valem no Android e no iOS; a web recebe
    o equivalente ARIA (conferido logo abaixo do laço). */
 estadoPlataforma.OS = 'android';
-ok(NOMES_ICONE_GRANA.length === 60, 'IconeGrana exporta exatamente 60 ícones');
+ok(NOMES_ICONE_GRANA.length === 61, 'IconeGrana exporta exatamente 61 ícones');
 
 const pastaSvg = path.join(raiz, 'design-system/icones');
 const spriteSvg = fs.readFileSync(path.join(pastaSvg, 'grana-icones.svg'), 'utf8');
-ok((spriteSvg.match(/<symbol id="/g) || []).length === 60, 'sprite grana-icones.svg contém 60 símbolos');
+ok((spriteSvg.match(/<symbol id="/g) || []).length === 61, 'sprite grana-icones.svg contém 61 símbolos');
 
 for (const nome of NOMES_ICONE_GRANA) {
   const def = ICONES_GRANA[nome];

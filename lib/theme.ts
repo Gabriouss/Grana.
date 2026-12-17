@@ -298,6 +298,24 @@ export const tracking = {
   pequeno: 0.6,
 } as const;
 
+/* Paleta fixa de "Cor do cartão" (personalização fase 1, aprovada em
+   14/12/2026). Oito tons sóbrios; cada um tem o par escuro que pinta o corpo
+   do cartão, como o `bgDark` dos bancos em lib/types.ts. `cor` só aparece em
+   traço, fio de limite e bolinha (nunca como cor de texto). Sem seletor
+   livre: a cor gravada em `credit_cards.color` é sempre uma destas ou a do
+   banco. O oitavo tom, petróleo, é a escolha do design: conversa com o fundo
+   #052229 sem copiar o menta da marca. */
+export const paletaCartao = [
+  { id: 'grafite', nome: 'Grafite', cor: '#8a949c', escuro: '#1d2327' },
+  { id: 'marinho', nome: 'Marinho', cor: '#5a7cc2', escuro: '#101d3a' },
+  { id: 'verde', nome: 'Verde', cor: '#3fa37a', escuro: '#0d2b20' },
+  { id: 'vinho', nome: 'Vinho', cor: '#b04a60', escuro: '#33101a' },
+  { id: 'roxo', nome: 'Roxo', cor: '#8a6bc4', escuro: '#24163d' },
+  { id: 'bronze', nome: 'Bronze', cor: '#b8875a', escuro: '#33231a' },
+  { id: 'prata', nome: 'Prata', cor: '#c3ccd2', escuro: '#2c3338' },
+  { id: 'petroleo', nome: 'Petróleo', cor: '#2fb3a0', escuro: '#06302d' },
+] as const;
+
 /** Nível de espaçamento para um tamanho em px (texto sem degrau de `type`). */
 export function trackingPara(fontSize: number): number {
   if (fontSize >= 24) return tracking.destaque;
