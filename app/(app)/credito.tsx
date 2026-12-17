@@ -1,3 +1,5 @@
+import { bancoDoCartao, corParaSalvar, escolhaDaCor, type EscolhaCorCartao } from '@/lib/cartaoCor';
+import { paletaCartao } from '@/lib/theme';
 import CartaoCredito, { LARGURA_CARTAO_CARROSSEL } from '@/components/CartaoCredito';
 import CampoBusca from '@/components/CampoBusca';
 import ChipsCategoria from '@/components/ChipsCategoria';
@@ -192,6 +194,7 @@ export default function CreditoScreen() {
      lançamento (editingTxId) e do de carteira. */
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
   const [cardName, setCardName] = useState('');
+  const [corCartao, setCorCartao] = useState<EscolhaCorCartao>('banco');
   const [cardBank, setCardBank] = useState<string>(BANKS[0].id);
   const [cardDigits, setCardDigits] = useState('');
   const [cardLimit, setCardLimit] = useState('');
@@ -945,6 +948,7 @@ export default function CreditoScreen() {
   function abrirNovoCartao() {
     setEditingCardId(null);
     setCardName('');
+    setCorCartao('banco');
     setCardBank(BANKS[0].id);
     setCardDigits('');
     setCardLimit('');
@@ -958,6 +962,7 @@ export default function CreditoScreen() {
   function abrirEdicaoCartao(card: CreditCard) {
     setEditingCardId(card.id);
     setCardName(card.name);
+    setCorCartao(escolhaDaCor(card.color));
     setCardBank(card.bank);
     setCardDigits(card.last_digits ?? '');
     setCardLimit(formatMoneyInput(String(Math.round(Number(card.limit_amount || 0) * 100))));
@@ -980,7 +985,6 @@ export default function CreditoScreen() {
     }
     setCardFormError(null);
 
-    const bankObj = BANKS.find((b) => b.id === cardBank) || BANKS[0];
 
     setCardSaving(true);
     try {
@@ -988,7 +992,7 @@ export default function CreditoScreen() {
         const alteracoes = {
           name: cardName.trim(),
           bank: cardBank,
-          color: bankObj.color,
+          color: corParaSalvar(corCartao, cardBank),
           last_digits: cardDigits.trim() || undefined,
           limit_amount: limit,
           closing_day: Number(cardClosingDay) || 15,
@@ -1016,7 +1020,7 @@ export default function CreditoScreen() {
           user_id: 'demo',
           name: cardName.trim(),
           bank: cardBank,
-          color: bankObj.color,
+          color: corParaSalvar(corCartao, cardBank),
           last_digits: cardDigits.trim() || undefined,
           limit_amount: limit,
           closing_day: Number(cardClosingDay) || 15,
@@ -1033,7 +1037,7 @@ export default function CreditoScreen() {
         const criado = await addCreditCard({
           name: cardName.trim(),
           bank: cardBank,
-          color: bankObj.color,
+          color: corParaSalvar(corCartao, cardBank),
           last_digits: cardDigits.trim() || undefined,
           limit_amount: limit,
           closing_day: Number(cardClosingDay) || 15,
@@ -1819,6 +1823,13 @@ export default function CreditoScreen() {
             </AppPressable>
           </View>
 
+          <View style={{ alignItems: 'center' }}>
+            <CartaoCredito previa nome={cardName.trim() || bancoDoCartao(cardBank).name}
+              bankId={cardBank} cor={corParaSalvar(corCartao, cardBank)} ultimosDigitos={cardDigits}
+              rotuloFatura="Prévia da fatura" valorFatura={0} usoDoLimite={0}
+              disponivel={parseAmount(cardLimit) || 0} />
+          </View>
+
           <TextInput
             accessibilityLabel="Nome do cartão"
             maxLength={LIMITS.cardName}
@@ -1847,6 +1858,18 @@ export default function CreditoScreen() {
               </AppPressable>
             ))}
           </ScrollView>
+
+          <Text style={styles.inputLabel}>Cor do cartão</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {[{ id: 'banco' as const, nome: 'Cor do banco', cor: bancoDoCartao(cardBank).color }, ...paletaCartao].map(tom => (
+              <AppPressable key={tom.id} accessibilityRole="radio" accessibilityLabel={tom.nome}
+                accessibilityState={{ checked: corCartao === tom.id }} onPress={() => setCorCartao(tom.id)}
+                style={[styles.bankChip, { minHeight: 44 }, corCartao === tom.id && { borderColor: theme.ink, backgroundColor: theme.paperSelected }]}>
+                <View style={[styles.bankChipDot, { backgroundColor: tom.cor }]} />
+                <Text style={styles.bankChipText}>{tom.nome}</Text>
+              </AppPressable>
+            ))}
+          </View>
 
           <View style={styles.row2Cols}>
             <View style={{ flex: 1 }}>
