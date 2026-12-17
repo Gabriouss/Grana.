@@ -573,7 +573,7 @@ async function tentarDeNovo(requestId) {
   assert.deepEqual(new Set(Object.values(b1)), new Set(['desfeita']), 'B1: tarefa e revisão, app e widget, a mesma decisão (regra 13)');
   /* Contas é a única tela que dá recibo de sucesso sem ser Alert: só a
      conta nova ou pendente diz "Conta salva"; a desfeita dá o recibo dela. */
-  assert.match(ler('app/(app)/contas.tsx'), /if \(desfecho === 'nova' \|\| desfecho === 'pendente'\) triggerToast\(/, 'Contas: "Conta salva" só para conta nova ou pendente');
+  assert.match(ler('app/(app)/contas.tsx'), /if \(desfecho === 'nova' \|\| desfecho === 'pendente'\)\s*\{\s*hapticSuccess\(\);\s*triggerToast\(/, 'Contas: "Conta salva" só para conta nova ou pendente');
   ok('B1: operação desfeita não vira "Fala já lançada" nem "salva", na tarefa e na revisão, nas duas entradas');
 
   /* ── 13. C3 do Lynx (30/09/2026): 22023 DEPOIS de desfazer ──────────────
