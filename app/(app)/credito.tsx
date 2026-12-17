@@ -1,3 +1,5 @@
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { bancoDoCartao, corParaSalvar, escolhaDaCor, type EscolhaCorCartao } from '@/lib/cartaoCor';
 import { paletaCartao } from '@/lib/theme';
 import CartaoCredito, { LARGURA_CARTAO_CARROSSEL } from '@/components/CartaoCredito';
@@ -123,7 +125,7 @@ export default function CreditoScreen() {
   const listaRef = useRef<SectionList<Transaction, any>>(null);
   const campoBuscaY = useRef(0);
   const campoFocado = useRef(false);
-  const { ehCompacto } = useBreakpoint();
+  const { ehCompacto, largura } = useBreakpoint();
   /* Web larga: corpo na régua larga de 1200, centralizada como o cabeçalho, e
      cartões em grade de três (antes, dois cartões de 240 px e 690 px vazios ao lado). */
   const reguas = useReguas();
@@ -985,7 +987,6 @@ export default function CreditoScreen() {
     }
     setCardFormError(null);
 
-
     setCardSaving(true);
     try {
       if (editingCardId) {
@@ -1417,7 +1418,8 @@ export default function CreditoScreen() {
           <>
             <HeaderAction
               icon="card-outline"
-              label="+ Cartão"
+              label={largura < 420 ? undefined : "+ Cartão"}
+              accessibilityLabel="Cadastrar cartão"
               onPress={() => {
                 hapticTap();
                 abrirNovoCartao();
@@ -1442,7 +1444,7 @@ export default function CreditoScreen() {
           menor que o de verdade. Duas frases, porque são dois fatos. */}
       {!intervaloCategoria && parcelaIncerta && (
         <View style={[styles.avisoIncompleto, reguas.conteudo]} accessibilityRole="alert">
-          <Ionicons name="alert-circle-outline" size={16} color={theme.danger} aria-hidden />
+          <IconeGrana nome="aviso" tamanho={16} cor={theme.danger} aria-hidden />
           <Text style={styles.avisoIncompletoTexto}>
             Não achei a compra original de uma parcela desta fatura, então o total pode estar
             errado. Conecte para conferir.
@@ -1451,7 +1453,7 @@ export default function CreditoScreen() {
       )}
       {!intervaloCategoria && faturaIncompleta && (
         <View style={[styles.avisoIncompleto, reguas.conteudo]} accessibilityRole="alert">
-          <Ionicons name="alert-circle-outline" size={16} color={theme.danger} aria-hidden />
+          <IconeGrana nome="aviso" tamanho={16} cor={theme.danger} aria-hidden />
           <Text style={styles.avisoIncompletoTexto}>
             Falta um mês que nunca foi aberto com internet, então o total pode estar menor que o
             real. Conecte para ver a fatura completa.
@@ -1554,7 +1556,7 @@ export default function CreditoScreen() {
               >
                 <Text style={styles.invoiceDueCardName}>{card.name}</Text>
                 <Text style={styles.invoiceDueAmount}>{`Falta ${formatBRL(restante)}`}</Text>
-                <Ionicons name="chevron-forward" size={16} color={theme.accent2} />
+                <IconeGrana nome="avancar" tamanho={16} cor={theme.accent2} />
               </AppPressable>
             ))}
           </View>
@@ -1653,7 +1655,7 @@ export default function CreditoScreen() {
             }}
           />
         ) : erroCarga ? (
-          <View style={styles.emptyCardsCard} accessibilityRole="alert">
+          <SuperficieVidro semPadding variante="cartao" style={styles.emptyCardsCard} accessibilityRole="alert">
             <Ionicons name="cloud-offline-outline" size={32} color={theme.inkFaint} />
             <Text style={styles.emptyCardsTitle}>{erroCarga}</Text>
             <Text style={styles.emptyCardsSub}>
@@ -1668,10 +1670,10 @@ export default function CreditoScreen() {
             >
               <Text style={styles.emptyCardActionText}>Tentar de novo</Text>
             </AppPressable>
-          </View>
+          </SuperficieVidro>
         ) : (
-          <View style={styles.emptyCardsCard}>
-            <Ionicons name="card-outline" size={32} color={theme.inkFaint} />
+          <SuperficieVidro semPadding variante="cartao" style={styles.emptyCardsCard}>
+            <IconeGrana nome="credito" tamanho={32} cor={theme.inkFaint} />
             <Text style={styles.emptyCardsTitle}>
               {carteiraSemCartao ? 'Nenhum cartão nesta carteira' : 'Nenhum cartão cadastrado'}
             </Text>
@@ -1698,11 +1700,11 @@ export default function CreditoScreen() {
                 <Text style={styles.emptyCardSwitchText}>Trocar de carteira</Text>
               </AppPressable>
             )}
-          </View>
+          </SuperficieVidro>
         )}
 
         {/* Resumo da Fatura Consolidada */}
-        <View style={styles.invoiceSummaryCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.invoiceSummaryCard}>
           <View style={[styles.invoiceHeadRow, ehCompacto && styles.invoiceHeadRowCompact]}>
             <View style={[styles.invoiceInfo, ehCompacto && styles.invoiceInfoCompact]}>
               <Text style={styles.invoiceLabel}>
@@ -1759,7 +1761,7 @@ export default function CreditoScreen() {
               paga, que antes escondia os dois botões. */}
           {selectedCard && invoiceStatus !== 'paga' && (invoiceSituacao?.restante ?? 0) > 0 && (
             <AppPressable style={styles.payInvoiceBtn} onPress={abrirPagarFatura}>
-              <Ionicons name="checkmark-circle-outline" size={16} color={theme.paper} />
+              <IconeGrana nome="pago" tamanho={16} cor={theme.paper} />
               <Text style={styles.payInvoiceBtnText}>{pagandoRestante ? 'Pagar restante' : 'Pagar fatura'}</Text>
             </AppPressable>
           )}
@@ -1768,17 +1770,17 @@ export default function CreditoScreen() {
               <Text style={styles.undoPayBtnText}>Desfazer pagamento</Text>
             </AppPressable>
           )}
-        </View>
+        </SuperficieVidro>
 
         </>}
         {/* Lista de Compras no Crédito */}
         {(baseDasCompras.length > 0 || intervaloCategoria) && <View style={styles.buscaBloco} onLayout={(e) => { campoBuscaY.current = e.nativeEvent.layout.y; }}>
           <CampoBusca value={buscaCompra} onChangeText={setBuscaCompra} onFocus={() => { campoFocado.current = true; if (tecladoAberto) rolarAteCampoBusca(); }} onBlur={() => { campoFocado.current = false; }} />
           <ChipsCategoria opcoes={categoriasCompras} selecionada={categoriaEfetiva} onTodas={() => { setCategoriaCompra(null); setIntervaloCategoria(null); }} onSelect={categoria => { setCategoriaCompra(categoria); if (categoria === null) setIntervaloCategoria(null); }} keyboardShouldPersistTaps="handled" />
-          {(categoriaEfetiva || intervaloCategoria || mostrarComprasFiltradas({ filtroAtivo: filtroCompraAtivo, comprasVisiveis: comprasVisiveis.length, cartaoSelecionado: selectedCardId !== 'all', cartoesNaLista: secoesDeLancamentos.length })) && <View style={styles.filteredSummaryCard}>
+          {(categoriaEfetiva || intervaloCategoria || mostrarComprasFiltradas({ filtroAtivo: filtroCompraAtivo, comprasVisiveis: comprasVisiveis.length, cartaoSelecionado: selectedCardId !== 'all', cartoesNaLista: secoesDeLancamentos.length })) && <SuperficieVidro semPadding variante="cartao" style={styles.filteredSummaryCard}>
             <Text style={styles.filteredSummaryLabel}>{semViuva(categoriaEfetiva ? 'Gastos na categoria' : intervaloCategoria ? 'Gastos no crédito' : 'Compras filtradas')}</Text>
             <PrivacyValue><Text style={[styles.filteredSummaryVal, { color: theme.down }]}>{intervaloCategoria && !consultaCategoria.resultado ? 'Indisponível agora' : formatBRL(subtotalFiltrado)}</Text></PrivacyValue>
-          </View>}
+          </SuperficieVidro>}
           {comprasVisiveis.length === 0 && (!intervaloCategoria || consultaCategoria.resultado) && <Text style={styles.emptyText}>{semViuva('Nenhuma compra nesta busca.')}</Text>}
         </View>}
         {!intervaloCategoria && creditTransactions.length === 0 ? (
@@ -1810,7 +1812,7 @@ export default function CreditoScreen() {
         }}
         accessibilityLabel="Lançar compra no crédito"
       >
-        <Ionicons name="add" size={24} color={theme.paper} />
+        <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />
       </AppPressable>}
 
       {/* Modal: Novo/Editar Cartão de Crédito */}
@@ -1819,7 +1821,7 @@ export default function CreditoScreen() {
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle} accessibilityRole="header">{editingCardId ? 'Editar cartão de crédito' : 'Novo cartão de crédito'}</Text>
             <AppPressable onPress={() => setNewCardOpen(false)} hitSlop={hitSlopPara(22)} accessibilityRole="button" accessibilityLabel="Fechar">
-              <Ionicons name="close" size={22} color={theme.inkFaint} />
+              <IconeGrana nome="fechar" tamanho={22} cor={theme.inkFaint} />
             </AppPressable>
           </View>
 
@@ -2009,7 +2011,7 @@ export default function CreditoScreen() {
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle} accessibilityRole="header">{pagandoRestante ? 'Pagar restante' : 'Pagar fatura'}</Text>
             <AppPressable onPress={() => setPayInvoiceOpen(false)} hitSlop={hitSlopPara(22)} accessibilityRole="button" accessibilityLabel="Fechar">
-              <Ionicons name="close" size={22} color={theme.inkFaint} />
+              <IconeGrana nome="fechar" tamanho={22} cor={theme.inkFaint} />
             </AppPressable>
           </View>
 
@@ -2074,7 +2076,7 @@ export default function CreditoScreen() {
               </View>
             ) : !payInvoiceOpen && pagouFaturaNestaAbertura.current ? (
               <View style={styles.savingRow} importantForAccessibility="no-hide-descendants" aria-hidden>
-                <Ionicons name="checkmark" size={18} color={theme.paper} />
+                <IconeGrana nome="ok" tamanho={18} cor={theme.paper} />
                 <Text style={styles.saveBtnText}>Confirmado</Text>
               </View>
             ) : (
@@ -2139,7 +2141,7 @@ const CreditTransactionRow = memo(function CreditTransactionRow({
             </View>
           ) : null}
           {tx.recurring ? (
-            <Ionicons name="repeat" size={13} color={theme.inkFaint} accessibilityLabel="Cobrança recorrente" />
+            <IconeGrana nome="repetir" tamanho={13} cor={theme.inkFaint} accessibilityLabel="Cobrança recorrente" />
           ) : null}
         </View>
         <Text style={styles.txDate}>{`${formatDateLabel(tx.occurred_on)} • ${tx.category}`}</Text>

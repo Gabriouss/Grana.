@@ -1,3 +1,5 @@
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { categoriaDaFatia, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { semViuva } from '@/lib/sem-viuva';
 import { useCategorias, useVisaoCategorias } from '@/lib/use-categorias';
@@ -373,7 +375,7 @@ export default function GraficosScreen() {
               <Text style={styles.periodoFieldLabel}>De</Text>
               <Text style={styles.periodoFieldValue}>{formatDateLabel(periodoInicio)}</Text>
             </AppPressable>
-            <Ionicons name="arrow-forward" size={14} color={theme.inkFaint} />
+            <IconeGrana nome="avancar" tamanho={14} cor={theme.inkFaint} />
             <AppPressable style={styles.periodoField} onPress={() => setPickerAberto('fim')}>
               <Text style={styles.periodoFieldLabel}>Até</Text>
               <Text style={styles.periodoFieldValue}>{formatDateLabel(periodoFim)}</Text>
@@ -396,7 +398,7 @@ export default function GraficosScreen() {
         {/* Total Consolidado do Período. Enquanto nada chegou, ou se a busca
             falhou sem nada guardado, R$ 0,00 seria uma afirmação sobre o
             dinheiro da pessoa que ninguém conferiu. */}
-        <View style={styles.summaryCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>
             {tabModo === 'despesas'
               ? 'Total gasto no período'
@@ -428,11 +430,11 @@ export default function GraficosScreen() {
               <Text style={styles.summaryValue}>R$ {formatMoney(totalPeriodo)}</Text>
             </PrivacyValue>
           )}
-        </View>
+        </SuperficieVidro>
 
         {/* Distribuição por Categorias (Donut) */}
         {(tabModo !== 'renda' || pieSlices.length > 0) && (
-          <View style={styles.donutCard}>
+          <SuperficieVidro semPadding variante="cartao" style={styles.donutCard}>
             <Text style={styles.donutTitle}>Composição por categorias</Text>
             {tabModo !== 'renda' && <CategoriasContexto visao={visao} onChange={mudar} resultado={categorias.resultado} erro={categorias.erro} carregar={categorias.carregar} />}
             {pieSlices.length > 0 ? (
@@ -462,7 +464,7 @@ export default function GraficosScreen() {
               </View>
             </View>
             ) : categorias.resultado && <Text style={styles.summaryLabel}>{semViuva('Nenhum gasto nesta visão.')}</Text>}
-          </View>
+          </SuperficieVidro>
         )}
 
         <ExportPdfButton
