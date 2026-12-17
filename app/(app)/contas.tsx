@@ -1,3 +1,5 @@
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
@@ -78,7 +80,7 @@ function CardConta({ webLarga, corpo, opcoes, onPress, onLongPress, accessibilit
     ? ({ onMouseEnter: () => setSobre(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true), onMouseLeave: () => setSobre(false) } as object)
     : null;
   return (
-    <View
+    <SuperficieVidro semPadding variante="cartao"
       {...ouvintes}
       style={[styles.card, webLarga && sobre && styles.cardHover, webLarga && !reduzirMovimento && styles.cardTransicao]}
     >
@@ -93,7 +95,7 @@ function CardConta({ webLarga, corpo, opcoes, onPress, onLongPress, accessibilit
         {corpo}
       </AppPressable>
       {opcoes}
-    </View>
+    </SuperficieVidro>
   );
 }
 
@@ -603,7 +605,7 @@ export default function ContasScreen() {
                 scaleOnPress={false}
                 style={({ hovered }) => [styles.vazioBotao, hovered && styles.vazioBotaoHover]}
               >
-                <Ionicons name="add" size={18} color={theme.ink} />
+                <IconeGrana nome="novo" tamanho={18} cor={theme.ink} />
                 <Text style={styles.vazioBotaoTexto}>Registrar conta</Text>
               </AppPressable>
             </View>
@@ -645,7 +647,7 @@ export default function ContasScreen() {
                       <View style={styles.cardNameRow}>
                         <Text style={styles.cardName}>{item.description}</Text>
                         {item.recurring && (
-                          <Ionicons name="repeat-outline" size={12} color={theme.inkFaint} style={{ marginLeft: spacing.xs }} />
+                          <IconeGrana nome="repetir" tamanho={12} cor={theme.inkFaint} style={{ marginLeft: spacing.xs }} />
                         )}
                       </View>
                       <Text style={styles.cardCat}>{item.category}</Text>
@@ -654,7 +656,7 @@ export default function ContasScreen() {
                       {microEstado === 'enviando' ? (
                         <ActivityIndicator size={10} color={info.style === styles.pillLate ? theme.paper : theme.inkSoft} />
                       ) : microEstado === 'confirmado' && item.status === 'paid' ? (
-                        <Ionicons name="checkmark" size={11} color={theme.accent2} importantForAccessibility="no" aria-hidden />
+                        <IconeGrana nome="ok" tamanho={11} cor={theme.accent2} />
                       ) : null}
                       <Text style={[styles.pillText, info.style === styles.pillLate && styles.pillLateText]}>
                         {microEstado === 'enviando' ? 'salvando…' : info.text}
@@ -683,7 +685,7 @@ export default function ContasScreen() {
         onPress={openNewModal}
         accessibilityLabel="Nova conta a pagar"
       >
-        <Ionicons name="add" size={24} color={theme.paper} />
+        <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />
       </AppPressable>
 
       {/* Sheet da conta a pagar — mesmo componente das outras telas. */}
