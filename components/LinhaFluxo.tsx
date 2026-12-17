@@ -153,17 +153,31 @@ export function useLinhaFluxo({
   const progress = useRef(new Animated.Value(0)).current;
   const reduzirMovimento = useReducedMotion();
   const { hidden } = usePrivacy();
+  const realce = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (reduzirMovimento) { realce.setValue(1); return; }
+    realce.setValue(0.65);
+    const animacao = Animated.timing(realce, {
+      toValue: 1, duration: 150, easing: CURVA_ENTRADA,
+      useNativeDriver: Platform.OS !== 'web', isInteraction: false,
+    });
+    animacao.start();
+    return () => animacao.stop();
+  }, [selecionado, reduzirMovimento, realce]);
 
   /* O desenho está completo desde o primeiro frame; entra a opacidade do
      conjunto, em 240ms, no driver nativo. O dado nunca aparece pela metade. */
   useEffect(() => {
+    if (reduzirMovimento) { progress.setValue(1); return; }
     progress.setValue(0);
-    Animated.timing(progress, {
+    const entrada = Animated.timing(progress, {
       toValue: 1,
-      duration: reduzirMovimento ? 0 : 240,
+      duration: 240,
       easing: CURVA_ENTRADA,
       useNativeDriver: true,
-    }).start();
+    });
+    entrada.start();
+    return () => entrada.stop();
   }, [progress, reduzirMovimento, assinatura]);
 
   return (
@@ -212,6 +226,16 @@ export function useLinhaFluxo({
           />
         )))}
       </Svg>
+      {desenho.map(({ serie, pts }, i) => {
+        const ponto = pts[selecionado];
+        if (!ponto) return null;
+        const raio = graficoLinha.raioPontoSelecionado + 3;
+        return <Animated.View key={i} pointerEvents="none" style={{
+          position: 'absolute', left: ponto[0] - raio, top: ponto[1] - raio,
+          width: 2 * raio, height: 2 * raio, borderRadius: raio,
+          borderColor: serie.cor, borderWidth: 1, opacity: 0.55, transform: [{ scale: realce }],
+        }} />;
+      })}
 
       {/* O modo privacidade esconde também a escala: um eixo que vai até
           R$ 8 mil entrega quase tanto quanto o número escondido.

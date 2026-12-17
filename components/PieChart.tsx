@@ -1,6 +1,7 @@
-import { memo } from 'react';
+import { createElement, memo } from 'react';
 import { Platform, View, StyleSheet } from 'react-native';
 import Svg, { Path, G, Text as SvgText } from 'react-native-svg';
+import { useReducedMotion, TEMPO, UI_OUT_CSS } from '@/lib/motion';
 import { theme, fonts } from '@/lib/theme';
 
 export type PieSlice = { name: string; color: string; value: number };
@@ -112,6 +113,7 @@ type PieChartProps = {
 
 /** Donut "explodido" com rótulos de porcentagem sempre por fora do anel — mesma lógica do protótipo web. */
 function PieChart({ data, size = 216, rotulos = true, percentuais, destaque = null, onPressFatia }: PieChartProps) {
+  const reduzir = useReducedMotion();
   if (data.length === 0) return null;
 
   const cx = 50, cy = 50, innerR = rotulos ? 22 : 26, outerR = 40, labelR = outerR + 8;
@@ -218,12 +220,20 @@ function PieChart({ data, size = 216, rotulos = true, percentuais, destaque = nu
           if (cabe) ultimoMidComRotulo = mid;
           return (
             <G key={seg.name}>
-              <Path
+              {Platform.OS === 'web' ? createElement('path', {
+                d, fill: seg.color,
+                opacity: destaque && destaque !== seg.name ? OPACIDADE_FORA_DE_FOCO : 1,
+                onClick: onPressFatia ? () => onPressFatia(seg.name) : undefined,
+                style: {
+                  cursor: onPressFatia ? 'pointer' : undefined,
+                  transition: reduzir ? 'none' : `opacity ${TEMPO.menu}ms ${UI_OUT_CSS}, d ${TEMPO.menu}ms ${UI_OUT_CSS}`,
+                },
+              }) : <Path
                 d={d}
                 fill={seg.color}
                 opacity={destaque && destaque !== seg.name ? OPACIDADE_FORA_DE_FOCO : 1}
                 {...(onPressFatia ? { onPress: () => onPressFatia(seg.name) } : {})}
-              />
+              />}
               {cabe && (
                 <SvgText
                   x={labelX}

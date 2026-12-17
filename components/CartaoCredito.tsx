@@ -1,3 +1,4 @@
+import ProgressoAnimado from '@/components/ProgressoAnimado';
 import { useId } from 'react';
 /* Cartão de crédito da tela Crédito (DS 2.2.1, adendo da Onda 3, aprovado em
    14/12/2026: "profissionalizar mais a representação do cartão").
@@ -102,7 +103,7 @@ function Conteudo(props: CartaoCreditoProps & { cores: ReturnType<typeof coresDo
 
       <View style={styles.base}>
         <View style={styles.fio}>
-          <View style={[styles.fioUso, { width: `${uso * 100}%`, backgroundColor: cores.destaque }]} />
+          <ProgressoAnimado fracao={uso} cor={cores.destaque} />
         </View>
         <View style={styles.secundaria}>
           <View style={styles.secundariaItem}>
@@ -235,7 +236,6 @@ const styles = StyleSheet.create({
   },
   base: { gap: spacing.xs + 2 },
   fio: { height: 2, borderRadius: 1, backgroundColor: 'rgba(255, 255, 255, 0.12)', overflow: 'hidden' },
-  fioUso: { height: '100%', borderRadius: 1 },
   secundaria: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: spacing.sm, rowGap: 2 },
   secundariaItem: { flexDirection: 'row', alignItems: 'center' },
   secundariaTexto: {
