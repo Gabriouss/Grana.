@@ -117,6 +117,19 @@ import FadeIn from '@/components/FadeIn';
 import TransicaoMes from '@/components/TransicaoMes';
 import EsqueletoRecarga from '@/components/EsqueletoRecarga';
 
+const DIAMETRO_TOM = 34;
+const GAP_TONS = 10;
+
+function corDoCheck(hex: string) {
+  // Luminância relativa em sRGB linear, com margem para o check escuro translúcido.
+  const [r, g, b] = [1, 3, 5].map(i => {
+    const canal = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+  });
+  const luminancia = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminancia > 0.22 ? 'rgba(5,34,41,0.85)' : theme.ink;
+}
+
 export default function CreditoScreen() {
   const operacaoVoz = useRef<string | null>(null);
   const { paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
@@ -197,7 +210,9 @@ export default function CreditoScreen() {
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
   const [cardName, setCardName] = useState('');
   const [corCartao, setCorCartao] = useState<EscolhaCorCartao>('banco');
+  const [tomEmFoco, setTomEmFoco] = useState<EscolhaCorCartao | null>(null);
   const [cardBank, setCardBank] = useState<string>(BANKS[0].id);
+  const tonsCartao = [{ id: 'banco' as const, nome: 'Cor do banco', cor: bancoDoCartao(cardBank).color }, ...paletaCartao];
   const [cardDigits, setCardDigits] = useState('');
   const [cardLimit, setCardLimit] = useState('');
   const [cardClosingDay, setCardClosingDay] = useState('15');
@@ -1861,14 +1876,23 @@ export default function CreditoScreen() {
             ))}
           </ScrollView>
 
-          <Text style={styles.inputLabel}>Cor do cartão</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            {[{ id: 'banco' as const, nome: 'Cor do banco', cor: bancoDoCartao(cardBank).color }, ...paletaCartao].map(tom => (
+          <Text style={[styles.inputLabel, { fontFamily: fonts.light }]}>
+            Cor do cartão · {tonsCartao.find(tom => tom.id === corCartao)?.nome}
+          </Text>
+          <View style={styles.tonsCartao} accessibilityRole="radiogroup" accessibilityLabel="Cor do cartão">
+            {tonsCartao.map(tom => (
               <AppPressable key={tom.id} accessibilityRole="radio" accessibilityLabel={tom.nome}
                 accessibilityState={{ checked: corCartao === tom.id }} onPress={() => setCorCartao(tom.id)}
-                style={[styles.bankChip, { minHeight: 44 }, corCartao === tom.id && { borderColor: theme.ink, backgroundColor: theme.paperSelected }]}>
-                <View style={[styles.bankChipDot, { backgroundColor: tom.cor }]} />
-                <Text style={styles.bankChipText}>{tom.nome}</Text>
+                hitSlop={5}
+                onHoverIn={() => setTomEmFoco(tom.id)} onHoverOut={() => setTomEmFoco(null)}>
+                {/* A borda no filho preserva os 44 px do hitSlop na web. */}
+                <View style={[
+                  styles.tomCartao, { backgroundColor: tom.cor },
+                  tomEmFoco === tom.id && { borderColor: theme.ruleStrong },
+                  corCartao === tom.id && { borderColor: theme.ink },
+                ]}>
+                  {corCartao === tom.id && <Ionicons name="checkmark" size={16} color={corDoCheck(tom.cor)} />}
+                </View>
               </AppPressable>
             ))}
           </View>
@@ -2526,6 +2550,14 @@ const styles = StyleSheet.create({
     lineHeight: lh(type.legenda, 'apoio'),
     color: theme.inkFaint,
     marginTop: spacing.xs,
+  },
+  tonsCartao: {
+    flexDirection: 'row', flexWrap: 'wrap', gap: GAP_TONS, padding: GAP_TONS / 2,
+  },
+  tomCartao: {
+    width: DIAMETRO_TOM, height: DIAMETRO_TOM, borderRadius: DIAMETRO_TOM / 2,
+    borderWidth: 2, borderColor: 'transparent',
+    alignItems: 'center', justifyContent: 'center',
   },
   banksRow: {
     flexDirection: 'row',
