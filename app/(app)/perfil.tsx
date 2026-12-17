@@ -1,3 +1,5 @@
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { fetchDiasDeAtividade } from '@/lib/data';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { mensagemErro } from '@/lib/erros';
@@ -518,7 +520,7 @@ export default function PerfilScreen() {
                 <Text style={styles.avatarText}>{initial}</Text>
               )}
               <View style={styles.avatarBadge}>
-                <Ionicons name="camera" size={12} color={theme.paper} />
+                <IconeGrana nome="camera" tamanho={12} cor={theme.paper} />
               </View>
             </View>
           </AppPressable>
@@ -534,13 +536,13 @@ export default function PerfilScreen() {
             accessibilityRole="button"
             accessibilityLabel="Editar nome"
           >
-            <Ionicons name="create-outline" size={20} color={theme.inkFaint} />
+            <IconeGrana nome="editar" tamanho={20} cor={theme.inkFaint} />
           </AppPressable>
         </View>
 
         {/* Seção Conta */}
         <Text style={styles.sectionLabel}>Conta</Text>
-        <View style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
           <AppPressable
             style={styles.tappableRow}
             onPress={() => setCategoriasOpen(true)}
@@ -572,7 +574,7 @@ export default function PerfilScreen() {
             <Text style={styles.rowKey}>Enviar feedback ou sugestão</Text>
             <ValorComSeta texto="Abrir" />
           </AppPressable>
-        </View>
+        </SuperficieVidro>
 
         {!isDemoMode && <AvisosBancoSecao />}
 
@@ -604,7 +606,7 @@ export default function PerfilScreen() {
             }}>
               <Text style={styles.rowKey}>Preparar português para voz offline</Text>
             </AppPressable>
-            <View style={styles.sectionCard}>
+            <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
               {WIDGETS_HOME.map((widget, index) => {
                 const vozDesativada = widget.tipo === 'voz' && !ligado('lancamento_voz');
                 const instalado = widgetsInstalados[widget.tipo] > 0;
@@ -627,14 +629,14 @@ export default function PerfilScreen() {
                   </AppPressable>
                 );
               })}
-            </View>
+            </SuperficieVidro>
 
             {/* Widgets de resumo (Livre pra Gastar, Cofrinho, Próximo
                 Compromisso) mostram saldo/fatura na tela inicial sem exigir
                 desbloqueio — exposição diferente da que o modo privacidade
                 do app cobre, por isso nasce OCULTO por padrão (ver
                 lib/widget-privacy-context.tsx) até a pessoa ligar aqui. */}
-            <View style={styles.sectionCard}>
+            <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
               <View style={styles.row}>
                 <Text style={styles.rowKey}>Mostrar valores nos widgets</Text>
                 <ToggleSwitch
@@ -643,22 +645,22 @@ export default function PerfilScreen() {
                   label="Mostrar valores nos widgets"
                 />
               </View>
-            </View>
+            </SuperficieVidro>
           </>
         )}
 
         {/* Seção Preferências */}
         <Text style={styles.sectionLabel}>Preferências</Text>
-        <View style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
           <View style={styles.row}>
             <Text style={styles.rowKey}>Moeda</Text>
             <Text style={styles.rowValue}>Real (R$)</Text>
           </View>
-        </View>
+        </SuperficieVidro>
 
         {/* Seção Notificações */}
         <Text style={styles.sectionLabel}>Notificações</Text>
-        <View style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
           <View style={notifPrefs?.lembreteDiarioAtivo ? styles.rowColuna : styles.row}>
             <View style={styles.rowInterna}>
               <Text style={styles.rowKey}>Lembrete diário de gastos</Text>
@@ -702,11 +704,11 @@ export default function PerfilScreen() {
               label="Lembretes de contas e faturas"
             />
           </View>
-        </View>
+        </SuperficieVidro>
 
         {/* Seção Personalização & Modos */}
         <Text style={styles.sectionLabel}>Personalização</Text>
-        <View style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
           <View style={styles.row}>
             <Text style={styles.rowKey}>Ocultar valores</Text>
             <ToggleSwitch
@@ -776,11 +778,11 @@ export default function PerfilScreen() {
               <ValorComSeta texto="Refazer diagnóstico" />
             </AppPressable>
           )}
-        </View>
+        </SuperficieVidro>
 
         {/* Seção Legal */}
         <Text style={styles.sectionLabel}>Legal</Text>
-        <View style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
           <AppPressable style={styles.tappableRow} onPress={() => router.push('/termos')}>
             <Text style={styles.rowKey}>Termos de Uso</Text>
             <ValorComSeta />
@@ -793,7 +795,7 @@ export default function PerfilScreen() {
             <Text style={styles.rowKey}>Como excluir meus dados</Text>
             <ValorComSeta />
           </AppPressable>
-        </View>
+        </SuperficieVidro>
 
         {/* Ações da Conta: baixar os dados, sair e excluir.
 
