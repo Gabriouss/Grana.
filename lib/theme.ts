@@ -27,6 +27,10 @@ export const theme = {
   inkFaint: '#7fa9a0',
   rule: menta(0.14),
   ruleStrong: menta(0.26),
+  /* Borda da caixa externa de campos de texto em foco (clique ou teclado).
+     Mede ~7,4:1 contra paperRaised e ~4,25:1 de salto sobre ruleStrong, acima
+     do piso 3:1 de contraste não textual e de indicador de foco da WCAG. */
+  bordaFoco: menta(0.72),
   up: '#74e291',
   down: '#00a6ca',
   accent: '#1fa98d',

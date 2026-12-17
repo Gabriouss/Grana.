@@ -20,7 +20,7 @@ import AppPressable from './AppPressable';
  */
 const PasswordInput = forwardRef<TextInput, Pick<
   TextInputProps,
-  'maxLength' | 'placeholder' | 'placeholderTextColor' | 'autoComplete' | 'autoFocus' | 'value' | 'onChangeText' | 'accessibilityLabel' | 'onSubmitEditing' | 'returnKeyType'
+  'maxLength' | 'placeholder' | 'placeholderTextColor' | 'autoComplete' | 'autoFocus' | 'value' | 'onChangeText' | 'accessibilityLabel' | 'onSubmitEditing' | 'returnKeyType' | 'onFocus' | 'onBlur'
 > & { backgroundColor?: string }>(function PasswordInput({
   backgroundColor = theme.paperRaised,
   maxLength,
@@ -37,11 +37,14 @@ const PasswordInput = forwardRef<TextInput, Pick<
   accessibilityLabel,
   onSubmitEditing,
   returnKeyType,
+  onFocus,
+  onBlur,
 }, ref) {
   const [visivel, setVisivel] = useState(false);
+  const [focado, setFocado] = useState(false);
 
   return (
-    <View style={[styles.caixa, { backgroundColor }]}>
+    <View style={[styles.caixa, { backgroundColor }, focado && styles.caixaFocada]}>
       <TextInput
         ref={ref}
         accessibilityLabel={accessibilityLabel}
@@ -56,6 +59,8 @@ const PasswordInput = forwardRef<TextInput, Pick<
         maxLength={maxLength}
         value={value}
         onChangeText={onChangeText}
+        onFocus={(e) => { setFocado(true); onFocus?.(e); }}
+        onBlur={(e) => { setFocado(false); onBlur?.(e); }}
       />
       <AppPressable
         onPress={() => setVisivel((v) => !v)}
@@ -78,6 +83,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.rule,
     borderRadius: radius.md,
+  },
+  caixaFocada: {
+    borderColor: theme.bordaFoco,
   },
   input: {
     flex: 1,

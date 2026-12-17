@@ -72,6 +72,7 @@ function componente(arquivo) {
   const tokens = new Proxy({}, { get: () => 12 });
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(root, arquivo), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText, {
     exports, require(id) {
+      if (id === 'react') return { useState: v => [v, () => {}] };
       if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (id === 'react-native') return { View: 'View', Text: 'Text', TextInput: 'TextInput', ScrollView: 'ScrollView', StyleSheet: { create: x => x } };
       if (id === '@/lib/theme') return { tracking: {}, fonts: tokens, radius: tokens, spacing: tokens, theme: tokens, type: tokens, lh: x => x, hitSlopPara: () => 8 };
