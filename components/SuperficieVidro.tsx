@@ -106,6 +106,8 @@ function SuperficieVidroBase({
         !semPadding && styles.comPadding,
         { borderRadius: raioFinal },
         style,
+        // Os cartões antigos já reservam a borda. Só a camada interna deve pintá-la.
+        variante === 'cartao' && semPadding && styles.integrado,
       ]}
     >
       <View
@@ -149,6 +151,7 @@ const styles = StyleSheet.create({
   container: {
     position: 'relative',
   },
+  integrado: { backgroundColor: 'transparent', borderColor: 'transparent' },
   comPadding: {
     padding: card.padding,
   },
