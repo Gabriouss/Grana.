@@ -87,14 +87,60 @@ export function instalarAnelDeFoco(): void {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   if (document.getElementById('grana-foco')) return;
 
+  const bordaFoco = theme.bordaFoco ?? theme.accent2;
+  const camposTexto = 'input[class*="css-textinput-"], textarea[class*="css-textinput-"]';
+  const semBordaPropria =
+    ':not([class*="r-borderWidth-"]):not([class*="r-borderBottomWidth-"]):not([style*="border-width"]):not([style*="border-bottom-width"])';
+
   const estilo = document.createElement('style');
   estilo.id = 'grana-foco';
   estilo.textContent = `
-    :focus-visible {
+    /* Botões, links, abas, interruptores e demais alvos de teclado continuam
+       com anel externo em :focus-visible (só no Tab, nunca no clique). O
+       :where() mantém especificidade zero para que border-radius: 4px valha
+       apenas onde o elemento não declara o próprio raio nas classes do RN Web. */
+    :where(:focus-visible:not(${camposTexto})) {
       outline: 2px solid ${theme.accent2} !important;
       outline-offset: 2px !important;
       border-radius: 4px;
     }
+
+    /* No RN Web, View nasce com position: relative e TextInput com static; sem
+       isto, camadas irmãs absolutas ao fundo (como SuperficieVidro no Granabô)
+       pintam por cima do campo e borram o texto e a borda de foco. */
+    input[class*="css-textinput-"],
+    textarea[class*="css-textinput-"] {
+      position: relative;
+    }
+
+    /* Em <input> e <textarea>, o navegador ativa :focus-visible também no
+       clique. Em vez de desenhar um retângulo interno que cria borda dupla ou
+       achata o raio do campo, o foco acende a própria borda (ou sublinhado) da
+       caixa externa, preservando o raio real do componente. */
+    input[class*="css-textinput-"]:focus,
+    input[class*="css-textinput-"]:focus-visible,
+    textarea[class*="css-textinput-"]:focus,
+    textarea[class*="css-textinput-"]:focus-visible {
+      outline: none !important;
+      border-color: ${bordaFoco} !important;
+    }
+
+    *:has(> input[class*="css-textinput-"]:focus${semBordaPropria}),
+    *:has(> textarea[class*="css-textinput-"]:focus${semBordaPropria}),
+    *:has(> div${semBordaPropria} > textarea[class*="css-textinput-"]:focus${semBordaPropria}) {
+      border-color: ${bordaFoco} !important;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      input[class*="css-textinput-"],
+      textarea[class*="css-textinput-"],
+      *:has(> input[class*="css-textinput-"]${semBordaPropria}),
+      *:has(> textarea[class*="css-textinput-"]${semBordaPropria}),
+      *:has(> div${semBordaPropria} > textarea[class*="css-textinput-"]${semBordaPropria}) {
+        transition: border-color 120ms ease-out;
+      }
+    }
+
     /* Clique de mouse não deixa anel para trás. */
     :focus:not(:focus-visible) { outline: none; }
   `;

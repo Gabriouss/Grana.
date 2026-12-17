@@ -362,13 +362,6 @@ const styles = StyleSheet.create({
     lineHeight: lh(type.apoio, 'corpo'),
     padding: spacing.md,
     minHeight: 110, fontFamily: fonts.regular,
-    /* Sem isso o navegador desenha o próprio anel de foco azul padrão em
-       cima do card — mantém o foco visível (acessibilidade), só troca a cor
-       pela identidade do app em vez do azul genérico do sistema. */
-    outlineColor: theme.accent2,
-    outlineStyle: 'solid',
-    outlineWidth: 2,
-    outlineOffset: -1,
   },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
   saveBtnHover: { opacity: 0.88 },
