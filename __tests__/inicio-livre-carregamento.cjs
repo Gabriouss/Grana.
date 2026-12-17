@@ -32,7 +32,7 @@ function compile(code, filename, env = {}, mocks = {}) {
 const token = new Proxy({}, { get: () => 16 });
 const SafeToSpendCard = compile(fs.readFileSync(path.join(root, 'components/SafeToSpendCard.tsx'), 'utf8'), 'card.tsx', {}, {
   'react-native': { View: 'View', Text: 'Text', StyleSheet: { create: x => x } },
-  '@/lib/theme': { tracking: {}, theme: token, radius: token, spacing: token, card: token, fonts: token, type: token, lh: () => 20 },
+  '@/lib/theme': { tracking: {}, theme: token, radius: token, spacing: token, card: token, fonts: token, type: token, textStyles: { tituloBloco: {} }, lh: () => 20 },
   '@/lib/format': { formatMoney: n => n.toFixed(2), formatBRL: String, formatBRLSaldo: n => Number(n).toFixed(2), formatBRLSubtraido: String }, // 08/12/2026: o número grande (saldo de hoje) sai de formatBRLSaldo
   '@/lib/safe-to-spend': { rotuloDiasRestantes: n => `${n} dias` },
   './PrivacyValue': { default: ({ children }) => jsx('PrivacyValue', { children }) },
@@ -75,7 +75,7 @@ function scenario(failCore = { on: false }) {
   const load = compile(`exports.load = ${callback.getText(ast)};`, 'load.tsx', env).load;
   function render() {
     const scope = { ...states, SafeToSpendCard, safeToSpend: data, arquetipoSugerido: null, carregandoSobra: false, erroSobra: false, sobraForaDaLista: null, entradasNoCabecalho: false,
-      View: 'View', Text: 'Text', styles: {}, comprometimentoFuturo: [{ total: 10 }],
+      SuperficieVidro: 'View', View: 'View', Text: 'Text', styles: {}, comprometimentoFuturo: [{ total: 10 }],
       /* Densidade compacta (07/12/2026): estilos que a Início escolhe pela web larga; aqui, celular. */
       blocosEmCard: false, estiloCard: {}, estiloRotulo: {},
       FutureTimelineChart: () => jsx('Text', { children: 'PROJECAO 10' }), spacing: token };

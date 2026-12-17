@@ -63,7 +63,7 @@ grupo('celular: rosca sem rótulos com foco e legenda só com nome e %', () => {
   assert.doesNotMatch(ramoCelular, /<AppPressable[^>]*style=\{styles\.pieCompacta\}/, 'sem <button> por fora dos botões na web');
 });
 
-grupo('rosca central acima da legenda de largura cheia, nome e percentual menores', () => {
+grupo('rosca central acima da legenda de largura cheia, nome e percentual na legenda da escala', () => {
   assert.match(inicio, /pieCompacta: .*flexDirection: 'column'.*alignItems: 'center'/);
   assert.match(ramoCelular, /<PieChart .*size=\{tamanhoRosca\}[\s\S]+<View style=\{styles\.legendaDupla\}>/);
   assert.match(inicio, /legendaDupla: .*alignSelf: 'stretch'.*flexDirection: 'row'/);
@@ -73,8 +73,10 @@ grupo('rosca central acima da legenda de largura cheia, nome e percentual menore
   assert.ok(tamanho(390) >= 140 && tamanho(390) <= 168);
   assert.ok(tamanho(360) < tamanho(390) && tamanho(360) >= 130);
   for (const largura of [360, 390]) {
-    const px = fonte(largura, { micro: 12 });
-    assert.ok(px >= 10.5 && px < (largura === 360 ? 11 : 12));
+    /* Escala única de 5 tamanhos (15/12/2026): a legenda fica em 12, o menor
+       degrau, e o nome cabe em uma linha pelo recuo `fio` da célula. */
+    const px = fonte(largura, { legenda: 12, micro: 12 });
+    assert.equal(px, 12);
   }
   assert.match(ramoCelular, /styles\.legendaDuplaNome, textoLegenda/);
   assert.match(ramoCelular, /styles\.legendaDuplaPct, textoLegenda/);

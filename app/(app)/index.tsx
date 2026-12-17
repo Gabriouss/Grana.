@@ -1,3 +1,5 @@
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { categoriaDaFatia } from '@/lib/chart-colors';
 import CategoriasContexto from '@/components/CategoriasContexto';
 import { consumirAvisoCategorias } from '@/lib/categorias-aviso';
@@ -1421,7 +1423,7 @@ export default function InicioScreen() {
           emCard={blocosEmCard}
         />
       );
-      return blocosEmCard ? <View style={estiloCard}>{carrossel}</View> : carrossel;
+      return blocosEmCard ? <SuperficieVidro semPadding variante="cartao" style={estiloCard}>{carrossel}</SuperficieVidro> : carrossel;
     },
     atalhos: () => blocosEmCard ? (
       /* Web larga: faixa fina de 12 colunas em uma linha (escolha do Gabriel,
@@ -1460,7 +1462,7 @@ export default function InicioScreen() {
               accessibilityRole="button"
               accessibilityLabel="Categorias anteriores"
             >
-              <Ionicons name="chevron-back" size={14} color={theme.inkSoft} />
+              <IconeGrana nome="voltar" tamanho={14} cor={theme.inkSoft} />
             </AppPressable>
             <AppPressable
               style={({ hovered }) => [styles.carouselArrow, styles.carouselArrowFaixa, hovered && styles.carouselArrowHover]}
@@ -1469,7 +1471,7 @@ export default function InicioScreen() {
               accessibilityRole="button"
               accessibilityLabel="Próximas categorias"
             >
-              <Ionicons name="chevron-forward" size={14} color={theme.inkSoft} />
+              <IconeGrana nome="avancar" tamanho={14} cor={theme.inkSoft} />
             </AppPressable>
           </View>
         )}
@@ -1490,7 +1492,7 @@ export default function InicioScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Categorias anteriores"
               >
-                <Ionicons name="chevron-back" size={16} color={theme.inkSoft} />
+                <IconeGrana nome="voltar" tamanho={16} cor={theme.inkSoft} />
               </AppPressable>
               <AppPressable
                 style={({ hovered }) => [styles.carouselArrow, hovered && styles.carouselArrowHover]}
@@ -1499,7 +1501,7 @@ export default function InicioScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Próximas categorias"
               >
-                <Ionicons name="chevron-forward" size={16} color={theme.inkSoft} />
+                <IconeGrana nome="avancar" tamanho={16} cor={theme.inkSoft} />
               </AppPressable>
             </View>
           )}
@@ -1526,7 +1528,7 @@ export default function InicioScreen() {
       </>
     ),
     fluxo: () => (
-      <View style={estiloCard}>
+      <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
         <View style={styles.cardHeadRow}>
           <Text style={estiloRotulo}>Fluxo financeiro</Text>
           <PrivacyValue>
@@ -1573,10 +1575,10 @@ export default function InicioScreen() {
           month={selectedMonth}
           altura={blocosEmCard ? 124 : undefined}
         />
-      </View>
+      </SuperficieVidro>
     ),
     categoria: () => (
-      <View
+      <SuperficieVidro semPadding variante="cartao"
         style={estiloCard}
         ref={(n) => {
           tourRefs.current.graficos = n;
@@ -1599,7 +1601,7 @@ export default function InicioScreen() {
             >
               <View style={[styles.dot, styles.dotFaixa, { backgroundColor: fatiaFocada.color }]} />
               <Text style={[estiloRotulo, styles.focoCabNome]}>{semViuva(fatiaFocada.name)}</Text>
-              {categoriaFocada ? <Ionicons name="chevron-forward" size={14} color={theme.inkSoft} /> : null}
+              {categoriaFocada ? <IconeGrana nome="avancar" tamanho={14} cor={theme.inkSoft} /> : null}
             </AppPressable>
           ) : (
             <Text style={estiloRotulo}>Gastos por categoria</Text>
@@ -1704,10 +1706,10 @@ export default function InicioScreen() {
             </View>
           </View>
         )}
-      </View>
+      </SuperficieVidro>
     ),
     orcamento: () => (
-      <View style={estiloCard}>
+      <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
         <View style={styles.cardHeadRow}>
           <Text style={estiloRotulo}>Orçamento do mês</Text>
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
@@ -1757,7 +1759,7 @@ export default function InicioScreen() {
             );
           })}</View> : <Text style={styles.emptyText}>Tetos indisponíveis agora.</Text>
         )}
-      </View>
+      </SuperficieVidro>
     ),
     credito: () => (
       <View
@@ -1804,7 +1806,7 @@ export default function InicioScreen() {
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={[styles.dueName, blocosEmCard && styles.textoLegenda]}>{b.description}</Text>
                   {b.recurring && (
-                    <Ionicons name="repeat-outline" size={11} color={theme.inkFaint} style={{ marginLeft: spacing.xs }} />
+                    <IconeGrana nome="repetir" tamanho={11} cor={theme.inkFaint} style={{ marginLeft: spacing.xs }} />
                   )}
                 </View>
                 <Text style={[styles.dueDate, blocosEmCard && styles.textoMicro]}>{boletoAtrasado(b, new Date()) ? 'venceu' : 'vence'} {formatDateLabel(b.due_date)}</Text>
@@ -1837,7 +1839,7 @@ export default function InicioScreen() {
       </View>
     ),
     timeline: () => (
-      <View style={estiloCard}>
+      <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
         <View style={styles.cardHeadRow}>
           <Text style={estiloRotulo}>Comprometimento futuro</Text>
         </View>
@@ -1852,7 +1854,7 @@ export default function InicioScreen() {
             <FutureTimelineChart meses={comprometimentoFuturo} compacto={blocosEmCard} />
           )}
         </View>
-      </View>
+      </SuperficieVidro>
     ),
     lancamentos: () => (
       <View style={blocosEmCard ? estiloCard : { gap: spacing.sm }}>
@@ -1977,7 +1979,7 @@ export default function InicioScreen() {
           accessibilityRole="button"
           accessibilityLabel="Fotografar nota"
         >
-          <Ionicons name="camera-outline" size={18} color={theme.ink} />
+          <IconeGrana nome="camera" tamanho={18} cor={theme.ink} />
           <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1} adjustsFontSizeToFit>Fotografar nota</Text>
         </AppPressable>
       </View>
@@ -1990,7 +1992,7 @@ export default function InicioScreen() {
           accessibilityRole="button"
           accessibilityLabel="Colar comprovante"
         >
-          <Ionicons name="clipboard-outline" size={18} color={theme.ink} />
+          <IconeGrana nome="copiar" tamanho={18} cor={theme.ink} />
           <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1} adjustsFontSizeToFit>Colar comprovante</Text>
         </AppPressable>
       </View>
@@ -2003,7 +2005,7 @@ export default function InicioScreen() {
           accessibilityRole="button"
           accessibilityLabel="Importar extrato"
         >
-          <Ionicons name="document-text-outline" size={18} color={theme.ink} />
+          <IconeGrana nome="recibo" tamanho={18} cor={theme.ink} />
           <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1} adjustsFontSizeToFit>Importar extrato</Text>
         </AppPressable>
       </View>
@@ -2053,7 +2055,7 @@ export default function InicioScreen() {
                 accessibilityLabel="Foto de perfil"
               />
             ) : (
-              <Ionicons name="person-circle-outline" size={ALTURA_CABECALHO} color={theme.inkFaint} />
+              <IconeGrana nome="perfil" tamanho={ALTURA_CABECALHO} cor={theme.inkFaint} />
             )}
           </AppPressable>
         }
@@ -2161,7 +2163,7 @@ export default function InicioScreen() {
 
         {/* Personalizar Início */}
         <AppPressable style={[styles.customizeBtn, entradasNoCabecalho && { marginTop: 0 }]} onPress={() => setCustomizerOpen(true)}>
-          <Ionicons name="options-outline" size={14} color={theme.inkSoft} />
+          <IconeGrana nome="filtros" tamanho={14} cor={theme.inkSoft} />
           <Text style={styles.customizeBtnText}>Personalizar Início</Text>
         </AppPressable>
 
@@ -2233,7 +2235,7 @@ export default function InicioScreen() {
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle} accessibilityRole="header">Nova conta a pagar</Text>
               <AppPressable onPress={() => setBillSheetOpen(false)} hitSlop={hitSlopPara(22)} accessibilityRole="button" accessibilityLabel="Fechar">
-                <Ionicons name="close" size={22} color={theme.inkFaint} />
+                <IconeGrana nome="fechar" tamanho={22} cor={theme.inkFaint} />
               </AppPressable>
             </View>
 
@@ -2269,7 +2271,7 @@ export default function InicioScreen() {
               <View style={styles.fieldVal}>
                 <View style={[styles.dot, { backgroundColor: billCatColor }]} />
                 <Text style={styles.fieldValText}>{billCategory}</Text>
-                <Ionicons name="chevron-forward" size={14} color={theme.inkFaint} />
+                <IconeGrana nome="avancar" tamanho={14} cor={theme.inkFaint} />
               </View>
             </AppPressable>
 
@@ -2283,7 +2285,7 @@ export default function InicioScreen() {
               <Text style={styles.fieldKey}>Vencimento</Text>
               <View style={styles.fieldVal}>
                 <Text style={styles.fieldValText}>{formatDateLabel(billDueDate)}</Text>
-                <Ionicons name="chevron-forward" size={14} color={theme.inkFaint} />
+                <IconeGrana nome="avancar" tamanho={14} cor={theme.inkFaint} />
               </View>
             </AppPressable>
 
@@ -2312,7 +2314,7 @@ export default function InicioScreen() {
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle} accessibilityRole="header">Orçamento de {budgetCategory}</Text>
               <AppPressable onPress={() => setBudgetModalOpen(false)} hitSlop={hitSlopPara(22)} accessibilityRole="button" accessibilityLabel="Fechar">
-                <Ionicons name="close" size={22} color={theme.inkFaint} />
+                <IconeGrana nome="fechar" tamanho={22} cor={theme.inkFaint} />
               </AppPressable>
             </View>
 
@@ -2589,9 +2591,11 @@ const styles = StyleSheet.create({
     borderWidth: cardTokens.borderWidth,
     borderColor: theme.rule,
   },
-  /* 360 a 390: a célula tem 160 a 175, e "Colar comprovante" a 14px pede 134 só de texto.
-     Recuo `sm` e rótulo `micro` (escala existente) fazem o texto inteiro caber, sem reticências. */
-  smartActionBtnCompacto: { paddingHorizontal: spacing.sm },
+  /* 360 a 390: a célula tem 153 a 168, e "Colar comprovante" a 12px pede 125 só de texto.
+     Lado a lado com o ícone sobravam 111 e o rótulo cortava. Ícone em cima do rótulo
+     devolve os 24 do ícone e do vão: o texto inteiro cabe na escala, sem reticências,
+     e os três atalhos mudam juntos para continuarem iguais entre si. */
+  smartActionBtnCompacto: { paddingHorizontal: spacing.sm, flexDirection: 'column', gap: spacing.fio },
   smartActionBtnHover: { borderColor: theme.ruleStrong },
   smartActionText: {
     color: theme.ink,
@@ -2601,7 +2605,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     flexShrink: 1,
   },
-  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio') },
+  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), textAlign: 'center' },
   card: { backgroundColor: theme.paperRaised, borderRadius: cardTokens.radius, borderWidth: cardTokens.borderWidth, borderColor: theme.rule, padding: cardTokens.padding, gap: spacing.md },
   /* `flexWrap` + `rowGap`: nos cards de fluxo e de categoria o valor à
      direita (PrivacyValue/flowValue) é dinheiro real, sem limite de tamanho
