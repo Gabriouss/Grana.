@@ -1,3 +1,5 @@
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { apurarGastosCategoria } from '@/lib/gastos-categoria';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
@@ -335,7 +337,7 @@ export default function DesafiosScreen() {
 
         {loadError && <Text accessibilityRole="alert" style={styles.factorDesc}>{semViuva(loadError)}</Text>}
         <HojeNoSeuMes bills={acoes.bills} cards={acoes.cards} goals={ligado('cofrinhos') ? goals : []} tx={acoes.tx} />
-        <View style={styles.heroCard}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View style={styles.scoreCircle}>
               <Text style={styles.scorePoints}>{score}</Text>
@@ -349,15 +351,15 @@ export default function DesafiosScreen() {
           <View accessible accessibilityRole="progressbar" accessibilityLabel="Score de hábito" accessibilityValue={{ min: 0, max: 1000, now: score }} style={styles.progressBarBg}>
             <View style={[styles.progressBarFill, { width: `${score / 10}%` }]} />
           </View>
-        </View>
+        </SuperficieVidro>
 
         <DesafiosCalendario dias={dias} weekActivity={weekActivity} streak={streak} demo={isDemoMode} aoPainelMudar={garantirPainelVisivel} />
 
-        <View style={styles.card}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.card}>
           <Text style={styles.cardTitle}>{semViuva('Suas metas')}</Text>
           <Text style={styles.factorLabel}>{semViuva(`${metasConcluidas} ${metasConcluidas === 1 ? 'meta concluída' : 'metas concluídas'}`)}</Text>
           <PrivacyValue><Text style={styles.scoreTotalLabel}>{formatBRL(totalGuardado)} guardados</Text></PrivacyValue>
-        </View>
+        </SuperficieVidro>
 
         <DesafiosPadraoGastos padrao={padrao} />
 
@@ -366,10 +368,10 @@ export default function DesafiosScreen() {
         </AppPressable>
         {detalhes && <>
         {/* Fatores do Score */}
-        <View style={styles.card}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.card}>
           <View style={styles.cardHeadRow}>
             <View style={styles.titleWithIcon}>
-              <Ionicons name="stats-chart-outline" size={17} color={theme.accent2} />
+              <IconeGrana nome="grafico" tamanho={17} cor={theme.accent2} />
               <Text style={styles.cardTitle}>{semViuva('Composição do Score')}</Text>
             </View>
             <Text style={styles.scoreTotalLabel}>{score}/1000 pts</Text>
@@ -398,7 +400,7 @@ export default function DesafiosScreen() {
               </View>
             ))}
           </View>
-        </View>
+        </SuperficieVidro>
 
         {/* Retrato do mês — informação, não nota.
             Superávit, tetos e vencimentos moravam DENTRO do Score e o
@@ -408,10 +410,10 @@ export default function DesafiosScreen() {
             definido nenhum. Continuam visíveis, porque são informação útil, e
             sem pontuação, porque mês apertado não é falha de hábito. */}
         {indicadores.length > 0 && (
-          <View style={styles.card}>
+          <SuperficieVidro semPadding variante="cartao" style={styles.card}>
             <View style={styles.cardHeadRow}>
               <View style={styles.titleWithIcon}>
-                <Ionicons name="eye-outline" size={17} color={theme.accent2} />
+                <IconeGrana nome="ver" tamanho={17} cor={theme.accent2} />
                 <Text style={styles.cardTitle}>{semViuva('Retrato do mês')}</Text>
               </View>
             </View>
@@ -436,16 +438,16 @@ export default function DesafiosScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </SuperficieVidro>
         )}
 
         </>}
 
         {/* Mural de Conquistas */}
-        <View style={styles.card}>
+        <SuperficieVidro semPadding variante="cartao" style={styles.card}>
           <View style={styles.cardHeadRow}>
             <View style={styles.titleWithIcon}>
-              <Ionicons name="ribbon-outline" size={17} color={theme.accent2} />
+              <IconeGrana nome="trofeu" tamanho={17} cor={theme.accent2} />
               <Text style={styles.cardTitle}>{semViuva('Mural de conquistas')}</Text>
             </View>
             <Text style={styles.badgeRatioText}>{`${unlockedBadgesCount} de ${totalBadgesCount}`}</Text>
@@ -473,7 +475,7 @@ export default function DesafiosScreen() {
               </View>
             ))}
           </View>
-        </View>
+        </SuperficieVidro>
 
       </ScrollView>
     </SafeAreaView>

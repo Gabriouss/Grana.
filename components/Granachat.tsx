@@ -1,3 +1,5 @@
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { semViuva } from '@/lib/sem-viuva';
 import { useSession } from '@/lib/auth-context';
@@ -777,7 +779,7 @@ export default function Granachat({
             accessibilityLabel="Fechar conversa"
             hitSlop={10}
           >
-            <Ionicons name="close" size={20} color={theme.inkSoft} />
+            <IconeGrana nome="fechar" tamanho={20} cor={theme.inkSoft} />
           </AppPressable>
         </View>
         <DenunciarRespostaModal mensagem={denunciando} onClose={() => setDenunciando(null)} />
@@ -811,7 +813,7 @@ export default function Granachat({
             tamanho da barra — foi o "tá estranho" desta tela, e é o mesmo
             defeito que `components/Sheet.tsx` já documenta. */}
         <View style={styles.inputWrap}>
-          <View style={styles.inputRow}>
+          <SuperficieVidro semPadding variante="cartao" style={styles.inputRow}>
             <TextInput
               accessibilityLabel="Mensagem para o Granabô"
               ref={inputRef}
@@ -839,12 +841,12 @@ export default function Granachat({
               accessibilityLabel={enviando ? 'Cancelar consulta' : 'Enviar mensagem'}
             >
               {enviando ? (
-                <Ionicons name="close" size={20} color={theme.paper} />
+                <IconeGrana nome="fechar" tamanho={20} cor={theme.paper} />
               ) : (
-                <Ionicons name="arrow-up" size={20} color={theme.paper} />
+                <IconeGrana nome="enviar" tamanho={20} cor={theme.paper} />
               )}
             </AppPressable>
-          </View>
+          </SuperficieVidro>
         </View>
       </View>
       </View>

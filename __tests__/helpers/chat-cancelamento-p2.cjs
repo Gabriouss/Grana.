@@ -75,6 +75,7 @@ function ambiente(op = {}) {
     'react-native-safe-area-context': { initialWindowMetrics: { insets: { top: 0, bottom: 0 } } },
     'expo-blur': { BlurView: 'BlurView' }, '@expo/vector-icons/Ionicons': visual,
     '@/components/AppPressable': { __esModule: true, default: 'AppPressable' },
+    '@/components/IconeGrana': visual, '@/components/SuperficieVidro': visual,
     '@/components/DenunciarRespostaModal': visual, '@/components/Granabo3D': visual,
     '@/components/Sheet': { useKeyboardHeight: () => 0 },
   };
