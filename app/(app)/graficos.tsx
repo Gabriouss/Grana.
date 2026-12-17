@@ -1,3 +1,5 @@
+import FadeIn from '@/components/FadeIn';
+import EntradaRosca from '@/components/EntradaRosca';
 import IconeGrana from '@/components/IconeGrana';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { categoriaDaFatia, TODAS_AS_FATIAS } from '@/lib/chart-colors';
@@ -414,21 +416,21 @@ export default function GraficosScreen() {
             <View style={styles.summaryGrid}>
               <View style={styles.summaryGridItem}>
                 <Text style={styles.summaryGridLabel}>Entradas</Text>
-                <PrivacyValue><Text style={[styles.summaryGridValue, { color: theme.up }]}>R$ {formatMoney(totaisGerais.entradas)}</Text></PrivacyValue>
+                <FadeIn key={totaisGerais.entradas}><PrivacyValue><Text style={[styles.summaryGridValue, { color: theme.up }]}>R${formatMoney(totaisGerais.entradas)}</Text></PrivacyValue></FadeIn>
               </View>
               <View style={styles.summaryGridItem}>
                 <Text style={styles.summaryGridLabel}>Saídas</Text>
-                <PrivacyValue><Text style={[styles.summaryGridValue, { color: theme.down }]}>R$ {formatMoney(totaisGerais.saidas)}</Text></PrivacyValue>
+                <FadeIn key={totaisGerais.saidas}><PrivacyValue><Text style={[styles.summaryGridValue, { color: theme.down }]}>R${formatMoney(totaisGerais.saidas)}</Text></PrivacyValue></FadeIn>
               </View>
               <View style={styles.summaryGridItem}>
                 <Text style={styles.summaryGridLabel}>Saldo</Text>
-                <PrivacyValue><Text style={styles.summaryGridValue}>{formatBRLSaldo(totaisGerais.entradas - totaisGerais.saidas)}</Text></PrivacyValue>
+                <FadeIn key={totaisGerais.entradas - totaisGerais.saidas}><PrivacyValue><Text style={styles.summaryGridValue}>{formatBRLSaldo(totaisGerais.entradas - totaisGerais.saidas)}</Text></PrivacyValue></FadeIn>
               </View>
             </View>
           ) : (
-            <PrivacyValue>
-              <Text style={styles.summaryValue}>R$ {formatMoney(totalPeriodo)}</Text>
-            </PrivacyValue>
+            <FadeIn key={totalPeriodo}>
+              <PrivacyValue><Text style={styles.summaryValue}>R${formatMoney(totalPeriodo)}</Text></PrivacyValue>
+            </FadeIn>
           )}
         </SuperficieVidro>
 
@@ -439,7 +441,7 @@ export default function GraficosScreen() {
             {tabModo !== 'renda' && <CategoriasContexto visao={visao} onChange={mudar} resultado={categorias.resultado} erro={categorias.erro} carregar={categorias.carregar} />}
             {pieSlices.length > 0 ? (
             <View style={[styles.donutRow, ehCompacto && styles.donutRowCompacta, !ehCompacto && styles.donutRowLargo]}>
-              <PieChart data={pieSlices} size={tamanhoDonut} />
+              <EntradaRosca><PieChart data={pieSlices} size={tamanhoDonut} /></EntradaRosca>
               <View style={[styles.legendCol, ehCompacto && styles.legendColCompacta, !ehCompacto && styles.legendColLargo]}>
                 {/* Todas as fatias: desde 08/12/2026 o donut não dobra mais a
                     cauda em "Outros" (TODAS_AS_FATIAS), e a legenda espelha o

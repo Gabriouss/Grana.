@@ -1,3 +1,5 @@
+import ProgressoAnimado from '@/components/ProgressoAnimado';
+import EntradaRosca from '@/components/EntradaRosca';
 import IconeGrana from '@/components/IconeGrana';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { categoriaDaFatia } from '@/lib/chart-colors';
@@ -15,7 +17,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
-  Animated,
   Platform,
   RefreshControl,
   ScrollView,
@@ -131,7 +132,7 @@ import { isSameMonth, isCreditTx } from '@/lib/format';
 import { LIMITS } from '@/lib/limits';
 import { DEMO_CREDIT_CARDS } from '@/lib/demo-data';
 import type { CreditCard, CreditCardInvoicePayment } from '@/lib/types';
-import { atrasoBloco, useReducedMotion } from '@/lib/motion';
+import { atrasoBloco } from '@/lib/motion';
 
 
 type ChartView = 'in' | 'out' | 'both';
@@ -179,7 +180,6 @@ export default function InicioScreen() {
   const { paddingConteudoComFab } = useTabBarInset();
   const router = useRouter();
   const { hidden, toggle } = usePrivacy();
-  const reduzirMovimento = useReducedMotion();
   const { isDemoMode } = useDemo();
   const { session, sessaoNaoConfirmada } = useSession();
   const { activeWalletId, activeWallet, activeWalletName, activeWalletColor, wallets, updateSaldosComTransacoes, refreshSaldos, updateEntradasComTransacoes, refreshEntradas } = useWallet();
@@ -730,9 +730,6 @@ export default function InicioScreen() {
     void refreshEntradas();
   }, [transactions, isDemoMode, sessaoNaoConfirmada, updateSaldosComTransacoes, refreshSaldos, updateEntradasComTransacoes, refreshEntradas]);
 
-  // Entrada animada do gráfico de pizza toda vez que a aba Início ganha
-  // foco (abrir o app ou tocar na tab), não só na primeira montagem.
-  const pieAnim = useRef(new Animated.Value(0)).current;
 
   const quickChipsScrollRef = useRef<ScrollView>(null);
   const quickChipsScrollX = useRef(0);
@@ -771,13 +768,7 @@ export default function InicioScreen() {
       });
       carregarDiagnostico().then(setDiagnostico);
       if (!isDemoMode) void carregarHomeLayout();
-      pieAnim.setValue(0);
-      if (reduzirMovimento) {
-        pieAnim.setValue(1);
-        return;
-      }
-      Animated.spring(pieAnim, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 7 }).start();
-    }, [load, carregarDadosLeves, isDemoMode, pieAnim, reduzirMovimento, carregarHomeLayout])
+    }, [load, carregarDadosLeves, isDemoMode, carregarHomeLayout])
   );
 
   /* ── Valores derivados ──────────────────────────────────────────────────
@@ -1626,14 +1617,9 @@ export default function InicioScreen() {
           /* Web larga: rosca ao lado de uma legenda vertical, no lugar da
              rosca grande com chips embaixo (o bloco tinha 553 px). */
           <View style={styles.pieLadoALado}>
-            <Animated.View
-              style={{
-                opacity: pieAnim,
-                transform: [{ scale: pieAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
-              }}
-            >
+            <EntradaRosca>
               <PieChart data={pieData} size={larguraJanela >= ROSCA_AMPLA_DESDE ? ROSCA_WEB_LARGA_AMPLA : ROSCA_WEB_LARGA} />
-            </Animated.View>
+            </EntradaRosca>
             <View style={styles.legendaVertical}>
               {pieData.map((seg) => {
                 const categoria = categoriaDaFatia(seg, fatiasCategorias, TODAS_AS_FATIAS);
@@ -1668,14 +1654,9 @@ export default function InicioScreen() {
             }}
             onResponderRelease={() => setFatiaEmFoco(null)}
           >
-            <Animated.View
-              style={{
-                opacity: pieAnim,
-                transform: [{ scale: pieAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
-              }}
-            >
+            <EntradaRosca>
               <PieChart data={pieData} size={tamanhoRosca} rotulos={false} percentuais={percentuais} destaque={fatiaFocada?.name ?? null} onPressFatia={alternarFoco} />
-            </Animated.View>
+            </EntradaRosca>
             <View style={styles.legendaDupla}>
               {colunasLegenda.map((coluna, i) => (
                 <View key={i} style={styles.legendaDuplaColuna}>
@@ -1753,7 +1734,7 @@ export default function InicioScreen() {
                   </View>
                 </View>
                 <View style={[styles.budgetTrack, blocosEmCard && styles.budgetTrackCompacta]}>
-                  <View style={[styles.budgetFill, { width: `${pct}%`, backgroundColor: over ? theme.danger : b.color }]} />
+                  <ProgressoAnimado fracao={pct / 100} cor={over ? theme.danger : b.color} />
                 </View>
               </AppPressable>
             );
@@ -2709,7 +2690,6 @@ const styles = StyleSheet.create({
   budgetTopLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm, rowGap: 2 },
   budgetAmountRow: { flexDirection: 'row', alignItems: 'baseline' },
   budgetTrack: { height: 6, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden' },
-  budgetFill: { height: '100%', borderRadius: 3 },
   sectionLabel: { ...textStyles.tituloBloco, marginTop: spacing.sm },
   seeAllText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },

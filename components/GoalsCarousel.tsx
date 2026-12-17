@@ -1,3 +1,4 @@
+import ProgressoAnimado from '@/components/ProgressoAnimado';
 import IconeGrana from '@/components/IconeGrana';
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-native';
@@ -242,7 +243,7 @@ export default function GoalsCarousel({
                     </PrivacyValue>
                   </View>
                   <View style={[styles.track, styles.trackEmCard, styles.trackCompacta]}>
-                    {!hidden && <View style={[styles.fill, { width: `${pct}%`, backgroundColor: corVisivel(g.color) }]} />}
+                    {!hidden && <ProgressoAnimado fracao={pct / 100} cor={corVisivel(g.color)} />}
                   </View>
                   <View style={styles.cardBottomRow}>
                     <PrivacyValue style={styles.cardPctBox}><Text style={[styles.cardPct, styles.textoMicro]} numberOfLines={1}>{pct}%</Text></PrivacyValue>
@@ -289,7 +290,7 @@ export default function GoalsCarousel({
                 <View style={[styles.track, emCard && styles.trackEmCard]}>
                   {/* Oculto, o comprimento do preenchimento entregaria o percentual que o
                       texto acima mascara (V7): a trilha fica vazia. */}
-                  {!hidden && <View style={[styles.fill, { width: `${pct}%`, backgroundColor: corVisivel(g.color) }]} />}
+                  {!hidden && <ProgressoAnimado fracao={pct / 100} cor={corVisivel(g.color)} />}
                 </View>
                 <View style={styles.cardBottomRow}>
                   <PrivacyValue style={styles.cardPctBox}><Text style={styles.cardPct} numberOfLines={1}>{pct}%</Text></PrivacyValue>
@@ -486,7 +487,6 @@ const styles = StyleSheet.create({
   cardTarget: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   track: { height: 5, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden', marginTop: 2 },
   trackEmCard: { backgroundColor: theme.paperRaised },
-  fill: { height: '100%', borderRadius: 3 },
   cardBottomRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', columnGap: spacing.sm },
   /* Oculto, o % vira a máscara "R$ 0.000,00", bem mais larga que "12%" e
      capaz de empurrar o prazo para fora do card. A caixa encolhe e recorta a
