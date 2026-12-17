@@ -751,7 +751,7 @@ export default function CreditoScreen() {
   const invoiceStatus: StatusDaFatura | null = invoiceSituacao?.status ?? null;
   const INVOICE_STATUS_LABEL: Record<StatusDaFatura, { texto: string; cor: string }> = {
     paga: { texto: 'Paga ✓', cor: theme.up },
-    parcial: { texto: `Falta R$ ${formatMoney(invoiceSituacao?.restante ?? 0)}`, cor: theme.accent2 },
+    parcial: { texto: `Falta R$${formatMoney(invoiceSituacao?.restante ?? 0)}`, cor: theme.accent2 },
     atrasada: { texto: 'Atrasada', cor: theme.danger },
     'vence-hoje': { texto: 'Vence hoje', cor: theme.accent2 },
     /* A23: "aberta" no vocabulário de cartão é a fatura que ainda recebe
@@ -1488,7 +1488,7 @@ export default function CreditoScreen() {
               </View>
             </View>
             <PrivacyValue>
-              <Text style={styles.cardSectionSubtotal}>{`R$ ${formatMoney(section.subtotal)}`}</Text>
+              <Text style={styles.cardSectionSubtotal}>{`R$${formatMoney(section.subtotal)}`}</Text>
             </PrivacyValue>
           </View>
         ) : null}
@@ -1715,14 +1715,14 @@ export default function CreditoScreen() {
                   : 'Fatura do cartão selecionado'}
               </Text>
               <PrivacyValue>
-                <Text style={styles.invoiceTotal}>{`R$ ${formatMoney(totalInvoice)}`}</Text>
+                <Text style={styles.invoiceTotal}>{`R$${formatMoney(totalInvoice)}`}</Text>
               </PrivacyValue>
               {/* Parte paga: o total continua sendo o da fatura, e esta linha
                   diz quanto já foi e quanto falta. */}
               {invoiceSituacao && invoiceSituacao.pago > 0 && invoiceSituacao.restante > 0 && (
                 <PrivacyValue>
                   <Text style={styles.invoiceClosingText}>
-                    {`Pago R$ ${formatMoney(invoiceSituacao.pago)} · falta R$ ${formatMoney(invoiceSituacao.restante)}`}
+                    {`Pago R$${formatMoney(invoiceSituacao.pago)} · falta R$${formatMoney(invoiceSituacao.restante)}`}
                   </Text>
                 </PrivacyValue>
               )}
@@ -2207,7 +2207,7 @@ const styles = StyleSheet.create({
      encostados, que foi o "espaçamento quase zero" relatado. Com 12 aqui, a
      folga real abaixo do carrossel vira 24. */
   cardsRow: { gap: spacing.md, paddingVertical: spacing.md },
-  cardsGradeLinha: { gap: spacing.md },
+  cardsGradeLinha: { gap: spacing.md, marginBottom: spacing.md },
   /* Em grade, o FlatList não é rolagem horizontal e a folga de baixo some
      entre a moldura do cartão e o total: devolve os 12 px. */
   cardsGrade: { paddingBottom: spacing.xl },
