@@ -9,7 +9,7 @@ export interface DefinicaoIconeGrana {
   readonly espessura?: number;
 }
 
-/** Biblioteca vetorial oficial do Design System 2.2.1 (60 ícones em grade 24x24). */
+/** Biblioteca vetorial oficial do Design System 2.2.1 (61 ícones em grade 24x24). */
 export const ICONES_GRANA = {
   inicio: { rotulo: "Início", d: "M3 10 10.6 3.6Q12 2.5 13.4 3.6L21 10V19Q21 21 19 21H15V15Q15 14 14 14H10Q9 14 9 15V21H5Q3 21 3 19Z" },
   carteira: { rotulo: "Débito e Pix", d: "M20 9V8Q20 6 18 6H5Q3 6 3 8V18Q3 21 6 21H18Q20 21 20 19V17M4 6 15 3Q17 2.5 17 5V6M21 11H16A2.5 2.5 0 0 0 16 16H21ZM16.7 13.5h.1" },
@@ -55,6 +55,7 @@ export const ICONES_GRANA = {
   copiar: { rotulo: "Copiar", d: "M8 8H21V21H8ZM4 16H3V3H16V4" },
   menu: { rotulo: "Menu", d: "M3 6H21M3 12H17M3 18H21" },
   voltar: { rotulo: "Voltar", d: "M15 5 8 12 15 19" },
+  aproximacao: { rotulo: "Aproximação", d: "M7 8.5Q9.5 12 7 15.5M11 6Q14.5 12 11 18M15 3.5Q20 12 15 20.5" },
   avancar: { rotulo: "Avançar", d: "M9 5 16 12 9 19" },
   expandir: { rotulo: "Expandir", d: "M5 9 12 16 19 9" },
   abrir: { rotulo: "Abrir", d: "M5 19 19 5M7 5H19V17" },

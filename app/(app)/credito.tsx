@@ -1,3 +1,4 @@
+import CartaoCredito, { LARGURA_CARTAO_CARROSSEL } from '@/components/CartaoCredito';
 import CampoBusca from '@/components/CampoBusca';
 import ChipsCategoria from '@/components/ChipsCategoria';
 import CategoriasContexto from '@/components/CategoriasContexto';
@@ -128,7 +129,7 @@ export default function CreditoScreen() {
   /* Mouse e teclado: a dica do leitor de tela diz "clique", não "toque" (auditoria M6a). */
   const webLarga = useWebLarga();
   // A largura útil já desconta navegação, margens e barra de rolagem.
-  const larguraCartao = gradeCartoes ? (`calc((100% - ${2 * spacing.md}px) / 3)` as any) : 240;
+  const larguraCartao = gradeCartoes ? (`calc((100% - ${2 * spacing.md}px) / 3)` as any) : LARGURA_CARTAO_CARROSSEL;
   const router = useRouter();
   const { novaCompra, texto, falaGuardada, referencia, aproximada, editarCompra, compraData, modo, categoria, inicio, fim } = useLocalSearchParams<{ novaCompra?: string; texto?: string; falaGuardada?: string; referencia?: string; aproximada?: string; editarCompra?: string; compraData?: string; modo?: string; categoria?: string; inicio?: string; fim?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
@@ -1570,7 +1571,6 @@ export default function CreditoScreen() {
             initialNumToRender={4}
             windowSize={5}
             renderItem={({ item: card }) => {
-              const bankObj = BANKS.find((b) => b.id === card.bank);
               /* "Fatura atual" de CADA cartão do carrossel, sempre pelo ciclo
                  DAQUELE cartão (mesFaturaDoLancamento com o closing_day dele)
                  — nunca por mês civil, senão um lançamento no fim do ciclo
@@ -1601,6 +1601,7 @@ export default function CreditoScreen() {
                 (inv) => inv.card_id === card.id && inv.year === cicloDoCard.year && inv.month === cicloDoCard.month
               );
               const limiteUsado = situacaoDaFatura(cardSpent, pagamentoDoCard, null).restante;
+              const vence = dataVencimentoFatura(cicloDoCard.year, cicloDoCard.month, card.due_day, card.closing_day);
               const limitPct = Math.min(1, limiteUsado / (card.limit_amount || 1));
 
               return (
@@ -1610,62 +1611,24 @@ export default function CreditoScreen() {
                 // morar DENTRO de outro `<button>` (esta `AppPressable` do
                 // cartão). Vira irmão, posicionado por cima.
                 <View key={card.id} style={{ position: 'relative', width: larguraCartao }}>
-                  <AppPressable
-                    style={({ hovered }) => [
-                      styles.creditCard,
-                      hovered && { backgroundColor: theme.hover },
-                      { borderColor: card.color || theme.rule },
-                      gradeCartoes && { width: '100%' },
-                      selectedCardId === card.id && styles.creditCardSelected,
-                    ]}
+                  <CartaoCredito
+                    largura="100%" reservarOpcoes nome={card.name} bankId={card.bank}
+                    cor={card.color} ultimosDigitos={card.last_digits}
+                    rotuloFatura={ehCicloAtual ? 'Fatura atual' : `Fatura de ${MESES[cicloDoCard.month]}/${String(cicloDoCard.year).slice(2)}`}
+                    valorFatura={cardSpent} disponivel={Math.max(0, card.limit_amount - limiteUsado)}
+                    vence={`${String(vence.getDate()).padStart(2, '0')}/${MESES[vence.getMonth()]}`}
+                    usoDoLimite={limitPct} selecionado={selectedCardId === card.id}
+                    apagado={selectedCardId !== 'all' && selectedCardId !== card.id}
                     onPress={() => {
                       hapticTap();
                       setSelectedCardId((curr) => (curr === card.id ? 'all' : card.id));
                     }}
-                    accessibilityState={{ selected: selectedCardId === card.id }}
                     accessibilityHint={`Filtra as compras por este cartão. ${webLarga ? 'Clique' : 'Toque'} de novo para ver todas.`}
                     onLongPress={() => {
                       setSelectedCardForAction(card);
                       setCardActionSheetOpen(true);
                     }}
-                  >
-                    {/* Dígitos EMBAIXO do apelido, não ao lado. Lado a lado, um
-                        apelido longo ("Itaú Personalité Black") empurrava até
-                        encostar nos números e os dois viravam uma palavra só —
-                        e o cartão do carrossel é estreito demais para caber os
-                        dois na mesma linha com folga confiável. */}
-                    <View style={styles.cardTopRow}>
-                      <View style={[styles.bankDot, { backgroundColor: card.color }]} />
-                      <View style={styles.cardIdentidade}>
-                        <Text style={styles.cardBankName} numberOfLines={2}>{card.name}</Text>
-                        {card.last_digits ? (
-                          <Text style={styles.cardDigits}>{`•••• ${card.last_digits}`}</Text>
-                        ) : null}
-                      </View>
-                      {/* Espaço reservado do tamanho do botão real (28×28),
-                          que agora fica fora desta árvore — ver abaixo. */}
-                      <View style={{ width: 28, height: 28 }} />
-                    </View>
-
-                    <View style={styles.cardMidRow}>
-                      <Text style={styles.cardInvoiceLabel}>
-                        {ehCicloAtual ? 'Fatura atual' : `Fatura de ${MESES[cicloDoCard.month]}/${String(cicloDoCard.year).slice(2)}`}
-                      </Text>
-                      <PrivacyValue>
-                        <Text style={styles.cardInvoiceValue}>{`R$${formatMoney(cardSpent)}`}</Text>
-                      </PrivacyValue>
-                    </View>
-
-                    <View style={styles.cardBottomRow}>
-                      <View style={styles.cardLimitRow}>
-                        <Text style={styles.cardLimitText}>{`Limite: R$ ${formatMoney(card.limit_amount)}`}</Text>
-                        <Text style={styles.cardLimitPct}>{`${Math.round(limitPct * 100)}%`}</Text>
-                      </View>
-                      <View style={styles.limitTrack}>
-                        <View style={[styles.limitFill, { width: `${limitPct * 100}%`, backgroundColor: card.color }]} />
-                      </View>
-                    </View>
-                  </AppPressable>
+                  />
                   {/* Editar/excluir moravam só no toque longo (e excluir
                       direto, sem menu nenhum) — o mesmo defeito das linhas de
                       lançamento, com agravante: era a ÚNICA forma de mexer
@@ -2227,99 +2190,7 @@ const styles = StyleSheet.create({
      que o conteúdo: sem isso a folga de baixo era cortada e os cartões
      encostavam no total (visto nas capturas da fase 2, 07/12/2026). */
   cardsGradeLista: { flexGrow: 0, flexShrink: 0, marginBottom: spacing.md },
-  creditCard: {
-    width: 240,
-    borderRadius: radius.lg,
-    backgroundColor: theme.paperRaised,
-    padding: spacing.md,
-    borderWidth: 1.5,
-    gap: spacing.sm,
-  },
-  creditCardSelected: {
-    backgroundColor: theme.paperSelected,
-    borderColor: theme.accent2,
-    borderWidth: 2.5,
-  },
   botaoOpcoesFlutuanteCartao: { position: 'absolute', top: spacing.md, right: spacing.md, pointerEvents: 'box-none' },
-  cardTopRow: {
-    flexDirection: 'row',
-    /* flex-start, e não center: a coluna ao lado tem duas linhas (apelido e
-       dígitos), então centralizar deixaria a bolinha flutuando entre elas em
-       vez de marcar o início. */
-    alignItems: 'flex-start',
-    gap: spacing.icone,
-  },
-  cardIdentidade: { flexShrink: 1, gap: spacing.fio },
-  cardBankTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.icone,
-  },
-  bankDot: {
-    marginTop: 5,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  cardBankName: {
-    fontFamily: fonts.regular,
-    fontSize: type.nota, letterSpacing: tracking.rotulo,
-    lineHeight: lh(type.nota, 'apoio'),
-    color: theme.ink,
-  },
-  cardDigits: {
-    fontFamily: fonts.regular,
-    fontSize: type.micro, letterSpacing: tracking.pequeno,
-    lineHeight: lh(type.micro, 'apoio'),
-    color: theme.inkFaint,
-  },
-  cardMidRow: { gap: spacing.fio, marginVertical: spacing.xs },
-  cardInvoiceLabel: {
-    fontFamily: fonts.regular,
-    fontSize: type.micro, letterSpacing: tracking.pequeno,
-    lineHeight: lh(type.micro, 'apoio'),
-    color: theme.inkFaint,
-  },
-  cardInvoiceValue: { fontVariant: ['tabular-nums'],
-    fontFamily: fonts.regular,
-    fontSize: type.titulo, letterSpacing: tracking.titulo,
-    lineHeight: lh(type.titulo, 'valor'),
-    color: theme.down,
-  },
-  cardBottomRow: { gap: spacing.xs },
-  /* Cartão do carrossel tem só 240px de largura fixa — "Limite: R$
-     12.345,67" cresce com o valor real cadastrado e colidia com a
-     porcentagem ao lado sem espaço nenhum pra ceder. */
-  cardLimitRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    rowGap: 2,
-  },
-  cardLimitText: {
-    fontFamily: fonts.regular,
-    fontSize: type.micro, letterSpacing: tracking.pequeno,
-    lineHeight: lh(type.micro, 'apoio'),
-    color: theme.inkFaint,
-    flexShrink: 1,
-  },
-  cardLimitPct: {
-    fontFamily: fonts.regular,
-    fontSize: type.micro, letterSpacing: tracking.pequeno,
-    lineHeight: lh(type.micro, 'apoio'),
-    color: theme.accent2,
-  },
-  limitTrack: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: theme.superficieInativa,
-    overflow: 'hidden',
-  },
-  limitFill: {
-    height: '100%',
-    borderRadius: 2,
-  },
   avisoIncompleto: {
     flexDirection: 'row',
     alignItems: 'flex-start',
