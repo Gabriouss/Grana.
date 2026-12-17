@@ -1,3 +1,4 @@
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
@@ -87,44 +88,46 @@ export default function SignIn() {
         </View>
         <Text style={styles.subtitle}>Entre com sua conta para sincronizar seus lançamentos entre aparelhos.</Text>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>E-mail</Text>
-          <TextInput
-            ref={campoEmail}
-            /* O "E-mail" acima é um `Text` irmão: não vira `<label>` na web nem
-               nome acessível no nativo. Medido antes desta correção, a tela
-               tinha zero `label`, zero `aria-label` e zero `id`, e o leitor de
-               tela anunciava os dois campos como "campo de edição". */
-            accessibilityLabel="E-mail"
-            maxLength={LIMITS.email}
-            style={styles.input}
-            placeholder="voce@exemplo.com"
-            placeholderTextColor={theme.inkFaint}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            returnKeyType="next"
-            onSubmitEditing={() => campoSenha.current?.focus()}
-            blurOnSubmit={false}
-            value={email}
-            onChangeText={setEmail}
-          />
-        </View>
+        <SuperficieVidro style={{ gap: spacing.md }}>
+          <View style={styles.field}>
+            <Text style={styles.label}>E-mail</Text>
+            <TextInput
+              ref={campoEmail}
+              /* O "E-mail" acima é um `Text` irmão: não vira `<label>` na web nem
+                 nome acessível no nativo. Medido antes desta correção, a tela
+                 tinha zero `label`, zero `aria-label` e zero `id`, e o leitor de
+                 tela anunciava os dois campos como "campo de edição". */
+              accessibilityLabel="E-mail"
+              maxLength={LIMITS.email}
+              style={styles.input}
+              placeholder="voce@exemplo.com"
+              placeholderTextColor={theme.inkFaint}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              returnKeyType="next"
+              onSubmitEditing={() => campoSenha.current?.focus()}
+              blurOnSubmit={false}
+              value={email}
+              onChangeText={setEmail}
+            />
+          </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Senha</Text>
-          <PasswordInput
-            ref={campoSenha}
-            accessibilityLabel="Senha"
-            maxLength={LIMITS.password}
-            placeholder="Digite sua senha"
-            autoComplete="password"
-            returnKeyType="go"
-            onSubmitEditing={handleSignIn}
-            value={password}
-            onChangeText={setPassword}
-          />
-        </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>Senha</Text>
+            <PasswordInput
+              ref={campoSenha}
+              accessibilityLabel="Senha"
+              maxLength={LIMITS.password}
+              placeholder="Digite sua senha"
+              autoComplete="password"
+              returnKeyType="go"
+              onSubmitEditing={handleSignIn}
+              value={password}
+              onChangeText={setPassword}
+            />
+          </View>
+        </SuperficieVidro>
 
         {error && (
           /* Região de alerta: a mensagem nascia visível mas silenciosa, sem

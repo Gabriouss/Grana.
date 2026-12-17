@@ -52,9 +52,9 @@ function montarAssinar(env, estado, gerenciamento) {
     '@/lib/checkout-assinatura': { destinoCompra: 'https://example.test/mensal', destinoGerenciamento: gerenciamento,
       destinoSuporte: 'https://example.test/suporte' },
     '@/lib/resumo-dados-guardados': { obterResumoDadosGuardados: () => { throw new Error('I/O inesperado'); } },
-    '@/lib/theme': { tracking: {}, fonts: {}, radius: {}, spacing: {}, theme: {} },
+    '@/lib/theme': { tracking: {}, fonts: {}, radius: {}, spacing: {}, theme: {}, type: {}, textStyles: {}, lh: n => n },
   };
-  for (const nome of ['SafeAreaViewComFaixa', 'BaixarMeusDadosBotao', 'ExcluirContaSheet']) {
+  for (const nome of ['SuperficieVidro', 'SafeAreaViewComFaixa', 'BaixarMeusDadosBotao', 'ExcluirContaSheet']) {
     dubles['@/components/' + nome] = { __esModule: true, default: nome };
   }
   const api = {};
@@ -125,6 +125,7 @@ function conferirRotas() {
       '@/lib/feature-flags': { useFlags: () => ({ ligado: () => true }) },
       '@/lib/alerta': { Alert: { alert() {} } },
       '@/components/AppPressable': { __esModule: true, default: 'Pressable' },
+      '@/components/SuperficieVidro': { __esModule: true, default: 'View' },
       '@/components/BrandLogotype': { __esModule: true, default: 'Marca' },
     };
     function real(arquivo) {

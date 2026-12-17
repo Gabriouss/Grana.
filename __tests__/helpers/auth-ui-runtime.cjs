@@ -68,7 +68,7 @@ function runtime(file, options = {}) {
   };
   mock['react-native'].Platform = { OS: 'android' };
   mock['react-native'].StyleSheet = { create: x => x };
-  for (const name of ['AppPressable', 'BrandLogotype', 'PasswordInput', 'TextoComLinks', 'RecuperarSenhaModal', 'AppModal', 'Sheet']) {
+  for (const name of ['SuperficieVidro', 'AppPressable', 'BrandLogotype', 'PasswordInput', 'TextoComLinks', 'RecuperarSenhaModal', 'AppModal', 'Sheet']) {
     mock[`@/components/${name}`] = mock[`./${name}`] = defaultExport(name);
   }
   const Component = compile(file, mock).default;

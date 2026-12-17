@@ -1,3 +1,4 @@
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { useEffect, useState } from 'react';
 import * as Linking from 'expo-linking';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -112,7 +113,7 @@ export default function AssinarScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScrollView contentContainerStyle={styles.rolagem} keyboardShouldPersistTaps="handled">
-      <View style={styles.card}>
+      <SuperficieVidro semPadding variante="cartao" style={styles.card}>
         <Text style={styles.eyebrow}>{explicacao ? 'SUA ASSINATURA' : 'GRANA. COMPLETO'}</Text>
         <Text style={styles.title} accessibilityRole="header">{explicacao?.titulo ?? 'Seu controle financeiro continua.'}</Text>
         <Text style={styles.body}>
@@ -256,7 +257,7 @@ export default function AssinarScreen() {
             <Text style={styles.secondaryText}>Já paguei, verificar acesso</Text>
           )}
         </Pressable>}
-      </View>
+      </SuperficieVidro>
 
       {/* As saídas da conta, fora do cartão de venda e em peso menor: o botão
           de assinar continua sendo a coisa mais visível da tela.

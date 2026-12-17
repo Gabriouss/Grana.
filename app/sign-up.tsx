@@ -1,3 +1,4 @@
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
@@ -178,64 +179,66 @@ export default function SignUp() {
         <Text style={styles.title} accessibilityRole="header">Criar conta</Text>
         <Text style={styles.subtitle}>Seus lançamentos ficam salvos na nuvem e sincronizados entre aparelhos.</Text>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>E-mail</Text>
-          <TextInput
-            ref={campoEmail}
-            /* Nome acessível: o "E-mail" acima é um `Text` irmão e não vira
-               `<label>` na web nem nome no nativo. */
-            accessibilityLabel="E-mail"
-            maxLength={LIMITS.email}
-            style={styles.input}
-            placeholder="voce@exemplo.com"
-            placeholderTextColor={theme.inkFaint}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            returnKeyType="next"
-            onSubmitEditing={() => campoSenha.current?.focus()}
-            blurOnSubmit={false}
-            value={email}
-            onChangeText={setEmail}
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Senha</Text>
-          <PasswordInput
-            ref={campoSenha}
-            accessibilityLabel="Senha"
-            maxLength={LIMITS.password}
-            placeholder="Crie sua senha"
-            autoComplete="password-new"
-            returnKeyType="next"
-            onSubmitEditing={() => campoConfirmar.current?.focus()}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <View style={styles.requisitos}>
-            <RequisitoSenha atende={password.length >= MIN_PASSWORD} texto={`Pelo menos ${MIN_PASSWORD} caracteres`} />
-            <RequisitoSenha
-              atende={/[a-zA-Z]/.test(password) && /[0-9]/.test(password)}
-              texto="Letras e números"
+        <SuperficieVidro style={{ gap: spacing.md }}>
+          <View style={styles.field}>
+            <Text style={styles.label}>E-mail</Text>
+            <TextInput
+              ref={campoEmail}
+              /* Nome acessível: o "E-mail" acima é um `Text` irmão e não vira
+                 `<label>` na web nem nome no nativo. */
+              accessibilityLabel="E-mail"
+              maxLength={LIMITS.email}
+              style={styles.input}
+              placeholder="voce@exemplo.com"
+              placeholderTextColor={theme.inkFaint}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              returnKeyType="next"
+              onSubmitEditing={() => campoSenha.current?.focus()}
+              blurOnSubmit={false}
+              value={email}
+              onChangeText={setEmail}
             />
           </View>
-        </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Confirmar senha</Text>
-          <PasswordInput
-            ref={campoConfirmar}
-            accessibilityLabel="Confirmar senha"
-            maxLength={LIMITS.password}
-            placeholder="digite a senha de novo"
-            autoComplete="password-new"
-            returnKeyType="go"
-            onSubmitEditing={handleSignUp}
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-          />
-        </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>Senha</Text>
+            <PasswordInput
+              ref={campoSenha}
+              accessibilityLabel="Senha"
+              maxLength={LIMITS.password}
+              placeholder="Crie sua senha"
+              autoComplete="password-new"
+              returnKeyType="next"
+              onSubmitEditing={() => campoConfirmar.current?.focus()}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <View style={styles.requisitos}>
+              <RequisitoSenha atende={password.length >= MIN_PASSWORD} texto={`Pelo menos ${MIN_PASSWORD} caracteres`} />
+              <RequisitoSenha
+                atende={/[a-zA-Z]/.test(password) && /[0-9]/.test(password)}
+                texto="Letras e números"
+              />
+            </View>
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>Confirmar senha</Text>
+            <PasswordInput
+              ref={campoConfirmar}
+              accessibilityLabel="Confirmar senha"
+              maxLength={LIMITS.password}
+              placeholder="digite a senha de novo"
+              autoComplete="password-new"
+              returnKeyType="go"
+              onSubmitEditing={handleSignUp}
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+            />
+          </View>
+        </SuperficieVidro>
 
         <AppPressable
           style={styles.consentimentoRow}

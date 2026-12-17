@@ -1,3 +1,7 @@
+import FadeIn from '@/components/FadeIn';
+import ProgressoAnimado from '@/components/ProgressoAnimado';
+import IconeGrana from '@/components/IconeGrana';
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -110,7 +114,7 @@ function SeletorCard({
         <Text style={styles.optionLabel}>{label}</Text>
         <Text style={styles.optionDesc}>{desc}</Text>
       </View>
-      {selecionado && <Ionicons name="checkmark-circle" size={20} color={theme.accent2} />}
+      {selecionado && <IconeGrana nome="pago" tamanho={20} cor={theme.accent2} />}
     </AppPressable>
   );
 }
@@ -423,14 +427,16 @@ export default function OnboardingModal({
         <View style={styles.header}>
           {step > 1 ? (
             <AppPressable disabled={salvandoModelo} onPress={handleBack} hitSlop={10} style={styles.backBtn} accessibilityLabel="Voltar para a etapa anterior">
-              <Ionicons name="chevron-back" size={20} color={theme.inkFaint} />
+              <IconeGrana nome="voltar" tamanho={20} cor={theme.inkFaint} />
             </AppPressable>
           ) : (
             <View style={styles.backBtn} />
           )}
           <View style={styles.progressBar}>
             {Array.from({ length: totalEtapas }).map((_, i) => (
-              <View key={i} style={[styles.progressSegment, i < progresso && styles.progressSegmentDone]} />
+              <View key={i} style={styles.progressSegment}>
+                <ProgressoAnimado fracao={i < progresso ? 1 : 0} cor={theme.ink} />
+              </View>
             ))}
           </View>
           <View style={styles.backBtn} />
@@ -442,6 +448,7 @@ export default function OnboardingModal({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          <FadeIn key={step}>
           {step === PRIMEIRA_ETAPA && (
             <View style={styles.stepContent}>
               <Text style={styles.eyebrow}>{rotuloEtapa(0)} · bem-vindo ao Grana.</Text>
@@ -478,7 +485,7 @@ export default function OnboardingModal({
                     </Text>
                   )}
                   <View style={styles.avatarBadge}>
-                    <Ionicons name="camera" size={13} color={theme.paper} />
+                    <IconeGrana nome="camera" tamanho={13} cor={theme.paper} />
                   </View>
                 </AppPressable>
 
@@ -622,11 +629,11 @@ export default function OnboardingModal({
             <View style={styles.stepContent}>
               <Text style={styles.eyebrow}>Seu diagnóstico</Text>
 
-              <View style={styles.laudoCard}>
+              <SuperficieVidro semPadding variante="cartao" style={styles.laudoCard}>
                 <Text style={styles.laudoEmoji}>{arquetipo.emoji}</Text>
                 <Text style={styles.laudoNome}>{arquetipo.nome}</Text>
                 <Text style={styles.laudoRetrato}>{arquetipo.retrato}</Text>
-              </View>
+              </SuperficieVidro>
 
               <Text style={styles.secaoTitulo}>Missão</Text>
               <Text style={styles.laudoMissao}>{arquetipo.missao}</Text>
@@ -645,7 +652,7 @@ export default function OnboardingModal({
 
               <Text style={styles.secaoTitulo}>Orçamento sugerido</Text>
               {respostas.rendaMensal > 0 ? (
-                <View style={styles.orcamentoBox}>
+                <SuperficieVidro semPadding variante="cartao" style={styles.orcamentoBox}>
                   <View style={styles.orcamentoRow}>
                     <View style={styles.orcamentoRotulo}>
                       <View style={[styles.dot, { backgroundColor: theme.accent2 }]} />
@@ -670,7 +677,7 @@ export default function OnboardingModal({
                       R$ {formatMoney(orcamento.despesaTotal + orcamento.poupancaMensal)}
                     </Text>
                   </View>
-                </View>
+                </SuperficieVidro>
               ) : (
                 <AppPressable onPress={() => setStep(4)} hitSlop={4}>
                   <Text style={[styles.hint, styles.hintLink]}>
@@ -711,6 +718,7 @@ export default function OnboardingModal({
               </AppPressable>
             </View>
           )}
+          </FadeIn>
         </ScrollView>
 
         {/* Footer */}
@@ -746,7 +754,6 @@ const styles = StyleSheet.create({
   backBtn: { width: touchTarget, height: touchTarget, alignItems: 'flex-start', justifyContent: 'center' },
   progressBar: { flex: 1, flexDirection: 'row', gap: 6 },
   progressSegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: theme.rule },
-  progressSegmentDone: { backgroundColor: theme.ink },
   scrollContent: { flexGrow: 1, paddingBottom: spacing.md },
   stepContent: { gap: 12 },
   eyebrow: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
