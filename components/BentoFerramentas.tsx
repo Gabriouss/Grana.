@@ -1,6 +1,7 @@
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { createElement, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import IconeLanding from '@/components/IconeLanding';
 import { fonts as uiFonts, lh, radius, sombraCard, spacing, theme, type } from '@/lib/theme';
 import { corDaCategoria } from '@/lib/chart-colors';
 import { EXEMPLO_CONVERSA, EXEMPLO_LIVRE, emReais } from '@/lib/exemplo-landing';
@@ -196,7 +197,7 @@ function Bloco({
       variante="card"
       style={[styles.celula, layout === 'bento' && (SPAN[bloco.tamanho] as any)]}
     >
-      <View
+      <SuperficieVidro semPadding variante="cartao"
         ref={ref}
         role="listitem"
         style={[
@@ -235,7 +236,7 @@ function Bloco({
             <Text style={styles.texto}>{semViuva(bloco.texto)}</Text>
           </View>
         </View>
-      </View>
+      </SuperficieVidro>
     </RevealOnScroll>
   );
 }
@@ -454,7 +455,7 @@ function VisualBoletos({ ativo, instantaneo, largura }: PropsVisual) {
             <>
               <View style={styles.linhaNome}>
                 <Text style={styles.contaNome}>{c.nome}</Text>
-                <Ionicons name="repeat" size={11} color={theme.inkFaint} />
+                <IconeLanding name="repeat" size={11} color={theme.inkFaint} />
               </View>
               <View style={styles.linhaTopo}>
                 <Text style={styles.chipPrazo}>{c.prazo}</Text>
@@ -466,7 +467,7 @@ function VisualBoletos({ ativo, instantaneo, largura }: PropsVisual) {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={styles.linhaNome}>
                   <Text style={styles.contaNome} numberOfLines={1}>{c.nome}</Text>
-                  <Ionicons name="repeat" size={11} color={theme.inkFaint} />
+                  <IconeLanding name="repeat" size={11} color={theme.inkFaint} />
                 </View>
                 <Text style={styles.miniApoio}>{c.categoria}</Text>
               </View>
@@ -670,7 +671,7 @@ function VisualCofrinhos({ ativo, instantaneo, largura }: PropsVisual) {
               linha própria do ícone deixava o desenho 1px mais alto que a área
               do bloco (medido). A troca é de posição, não de conteúdo. */}
           <View style={styles.linhaNome}>
-            <Ionicons name={m.icone} size={12} color={m.cor} />
+            <IconeLanding name={m.icone} size={12} color={m.cor} />
             <Text style={styles.contaNome} numberOfLines={estreito ? undefined : 1}>{m.nome}</Text>
           </View>
           {estreito ? (

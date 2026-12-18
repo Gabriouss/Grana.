@@ -1,6 +1,8 @@
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
+import IconeLanding from '@/components/IconeLanding';
 import { theme, radius, spacing, fonts, type, lh, sombras } from '@/lib/theme';
 import AppPressable from '@/components/AppPressable';
 import { EXEMPLO_CONVERSA, EXEMPLO_LIVRE, emReais } from '@/lib/exemplo-landing';
@@ -227,10 +229,10 @@ export default function ConversaGranachat({ compacto }: { compacto?: boolean }) 
   };
 
   return (
-    <View ref={janelaRef} style={[styles.janela, compacto && styles.janelaCompacta]}>
+    <SuperficieVidro semPadding variante="cartao" ref={janelaRef} style={[styles.janela, compacto && styles.janelaCompacta]}>
       <View style={styles.cabecalho}>
         <View style={styles.avatar} aria-hidden>
-          <Ionicons name="sparkles" size={15} color={theme.paper} />
+          <IconeLanding name="sparkles" size={15} color={theme.paper} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.eyebrow}>Conversa de exemplo</Text>
@@ -283,12 +285,12 @@ export default function ConversaGranachat({ compacto }: { compacto?: boolean }) 
               pensando && atalhoAtivo !== i && styles.chipDesativado,
             ]}
           >
-            <Ionicons name={comando.icone} size={14} color={theme.accent2} aria-hidden />
+            <IconeLanding name={comando.icone} size={14} color={theme.accent2} aria-hidden />
             <Text style={styles.chipTexto}>{comando.rotulo}</Text>
           </AppPressable>
         ))}
       </View>
-    </View>
+    </SuperficieVidro>
   );
 }
 

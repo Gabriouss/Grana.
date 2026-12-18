@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import IconeLanding from '@/components/IconeLanding';
 import { theme, spacing, fonts, type, lh } from '@/lib/theme';
 import AppPressable from '@/components/AppPressable';
 import { EASE_REVEAL, useReducedMotion } from '@/lib/motion';
@@ -67,7 +67,7 @@ export function FaqItem({ pergunta, resposta, estiloExtra, abertoInicial = false
                   } as any)
             }
           >
-            <Ionicons name="add" size={18} color={aberto ? theme.accent2 : theme.inkSoft} />
+            <IconeLanding name="add" size={18} color={aberto ? theme.accent2 : theme.inkSoft} />
           </View>
         </View>
       </AppPressable>

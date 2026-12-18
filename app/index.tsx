@@ -1,11 +1,13 @@
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Platform, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { useMidia } from '@/lib/janela-hidratavel';
 import { Redirect } from 'expo-router';
 import Head from 'expo-router/head';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, spacing, radius, fonts as uiFonts, type, lh, sombraCard, sombras, brand } from '@/lib/theme';
+import type Ionicons from '@expo/vector-icons/Ionicons';
+import IconeLanding from '@/components/IconeLanding';
+import { theme, spacing, radius, fonts as uiFonts, type, lh, sombraCard, sombras, brand, vidro } from '@/lib/theme';
 import { CORTES, colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
 import AppPressable from '@/components/AppPressable';
 import BrandLogotype from '@/components/BrandLogotype';
@@ -357,7 +359,7 @@ function BotaoCTA({
               primário promete navegação, e prometer a mesma coisa nos dois
               apaga a diferença entre eles. */}
           <View aria-hidden>
-            <Ionicons
+            <IconeLanding
               name={variante === 'secundario' ? 'arrow-down' : 'arrow-forward'}
               size={17}
               color={variante === 'secundario' ? theme.inkFaint : theme.paper}
@@ -550,13 +552,13 @@ function SecaoReconheceIsso() {
             variante="card"
             style={[styles.dorCardPos, ehCompacto && styles.dorCardPosCompacto]}
           >
-            <View style={styles.dorCard}>
+            <SuperficieVidro semPadding variante="cartao" style={styles.dorCard}>
               <View style={styles.dorIcone} aria-hidden>
-                <Ionicons name={momento.icone} size={20} color={theme.accent2} />
+                <IconeLanding name={momento.icone} size={20} color={theme.accent2} />
               </View>
               <Text style={styles.dorTitulo}>{momento.titulo}</Text>
               <Text style={styles.dorTexto}>{momento.texto}</Text>
-            </View>
+            </SuperficieVidro>
           </RevealOnScroll>
         ))}
       </View>
@@ -890,7 +892,7 @@ function HeroStorytelling({
           </View>
           {!reduzirMovimento && (
             <Animated.View style={[[styles.heroScrollHint, heroScrollHintAnimado], { pointerEvents: 'none' }]} >
-              <Ionicons name="chevron-down" size={22} color={theme.accent2} />
+              <IconeLanding name="chevron-down" size={22} color={theme.accent2} />
             </Animated.View>
           )}
         </View>
@@ -1150,7 +1152,7 @@ function ConteudoWeb() {
       </AppPressable>
 
       {/* ───────── Cabeçalho (sticky com blur) ───────── */}
-      <View
+      <SuperficieVidro semPadding variante="flutuante" raio={0}
         role="banner"
         style={[styles.cabecalhoSticky, reduzirTransparencia && styles.cabecalhoStickySolido]}
         onLayout={(e) => setAlturaCabecalho(e.nativeEvent.layout.height)}
@@ -1162,7 +1164,7 @@ function ConteudoWeb() {
             <AppPressable href="/sign-in" style={styles.rodapeLinkAlvo}><Text style={styles.rodapeLink}>Entrar</Text></AppPressable>
           </View>
         </View>
-      </View>
+      </SuperficieVidro>
 
       <View role="main" nativeID="conteudo-principal">
 
@@ -1400,9 +1402,9 @@ function ConteudoWeb() {
                   <View style={styles.notifStatus} aria-hidden>
                     <Text style={styles.notifRelogio}>19:00</Text>
                     <View style={styles.notifStatusIcones}>
-                      <Ionicons name="wifi" size={12} color={theme.inkSoft} />
-                      <Ionicons name="cellular" size={12} color={theme.inkSoft} />
-                      <Ionicons name="battery-full" size={14} color={theme.inkSoft} />
+                      <IconeLanding name="wifi" size={12} color={theme.inkSoft} />
+                      <IconeLanding name="cellular" size={12} color={theme.inkSoft} />
+                      <IconeLanding name="battery-full" size={14} color={theme.inkSoft} />
                     </View>
                   </View>
                   <View style={styles.notifCard}>
@@ -1412,7 +1414,7 @@ function ConteudoWeb() {
                     <View style={styles.notifCorpo}>
                       <View style={styles.notifCabecalhoLinha}>
                         <Text style={styles.notifCabecalho}>Grana. · agora</Text>
-                        <Ionicons name="chevron-down" size={14} color={theme.inkFaint} aria-hidden />
+                        <IconeLanding name="chevron-down" size={14} color={theme.inkFaint} aria-hidden />
                       </View>
                       <Text style={styles.notifTitulo}>{NOTIFICACAO_EXEMPLO.titulo}</Text>
                       <Text style={styles.notifTexto}>{NOTIFICACAO_EXEMPLO.texto}</Text>
@@ -1423,7 +1425,7 @@ function ConteudoWeb() {
                   {PILARES_HABITO.map((pilar) => (
                     <View key={pilar.titulo} style={styles.habitoItem}>
                       <View style={styles.habitoIcone} aria-hidden>
-                        <Ionicons name={pilar.icone} size={17} color={theme.accent2} />
+                        <IconeLanding name={pilar.icone} size={17} color={theme.accent2} />
                       </View>
                       <View style={styles.habitoTexto}>
                         <Text style={styles.habitoTitulo}>{pilar.titulo}</Text>
@@ -1472,12 +1474,12 @@ function ConteudoWeb() {
                 </Text>
                 <View style={[styles.granaboPontos, ehCompacto && styles.granaboPontosCompactos]}>
                   {COMO_O_GRANABO_RESPONDE.map((ponto) => (
-                    <View key={ponto.texto} style={[styles.granaboPonto, ehCompacto && styles.granaboPontoCompacto]}>
+                    <SuperficieVidro semPadding variante="cartao" key={ponto.texto} style={[styles.granaboPonto, ehCompacto && styles.granaboPontoCompacto]}>
                       <View style={styles.granaboPontoIcone} aria-hidden>
-                        <Ionicons name={ponto.icone} size={16} color={theme.accent2} />
+                        <IconeLanding name={ponto.icone} size={16} color={theme.accent2} />
                       </View>
                       <Text style={[styles.granaboPontoTexto, ehCompacto && styles.granaboPontoTextoCompacto]}>{ponto.texto}</Text>
-                    </View>
+                    </SuperficieVidro>
                   ))}
                 </View>
               </View>
@@ -1532,14 +1534,14 @@ function ConteudoWeb() {
                         atraso={i * 45}
                         style={[styles.precoChecklistLinha, ehCompacto && styles.precoChecklistLinhaCompacta]}
                       >
-                        <Ionicons name="checkmark-circle" size={22} color={theme.up} aria-hidden />
+                        <IconeLanding name="checkmark-circle" size={22} color={theme.up} aria-hidden />
                         <Text style={styles.precoChecklistTexto}>{b}</Text>
                       </RevealOnScroll>
                     ))}
                   </View>
                 </View>
 
-                <View style={[styles.cardPreco, ehCompacto && styles.cardPrecoCompacto]}>
+                <SuperficieVidro semPadding variante="heroi" style={[styles.cardPreco, ehCompacto && styles.cardPrecoCompacto, { backgroundColor: 'transparent' }]}>
                   {/* Um plano por vez, escolhido pela pessoa, em vez dos dois
                       botões empilhados que havia antes. Os dois juntos
                       obrigavam a comparar R$ 97,90/ano com R$ 9,90/mês de
@@ -1569,7 +1571,7 @@ function ConteudoWeb() {
                         de apoio logo abaixo, com o número. */}
                     {ehPlanoAnual && (
                       <View style={styles.precoSelo}>
-                        <Ionicons name="star" size={12} color={theme.paper} aria-hidden />
+                        <IconeLanding name="star" size={12} color={theme.paper} aria-hidden />
                         <Text style={styles.precoSeloTexto}>Mais popular</Text>
                       </View>
                     )}
@@ -1613,7 +1615,7 @@ function ConteudoWeb() {
                       quatro telas abaixo. Os sete dias são o que a Cakto
                       pratica (conferido no painel em 13/09/2026). */}
                   <View style={[styles.precoGarantia, ehCompacto && styles.precoGarantiaCentralizada]}>
-                    <Ionicons name="shield-checkmark-outline" size={16} color={theme.accent2} aria-hidden />
+                    <IconeLanding name="shield-checkmark-outline" size={16} color={theme.accent2} aria-hidden />
                     <Text style={styles.precoGarantiaTexto}>Garantia de sete dias: não gostou, reembolso garantido.</Text>
                   </View>
                   {/* Condições confirmadas; detalhes de cancelamento dependem
@@ -1621,7 +1623,7 @@ function ConteudoWeb() {
                   <Text style={[styles.precoConfianca, ehCompacto && styles.precoTextoCentralizado]}>
                     Assinatura recorrente. Sem período de{' '}teste.
                   </Text>
-                </View>
+                </SuperficieVidro>
               </View>
             </RevealOnScroll>
           </View>
@@ -1647,7 +1649,7 @@ function ConteudoWeb() {
         <View style={[colunaConteudo, styles.faixa, ehCompacto && styles.faixaCompacta]}>
           <RevealOnScroll variante="titulo" style={styles.precoIntroCentralizada}>
             <View style={styles.garantiaSelo} aria-hidden>
-              <Ionicons name="shield-checkmark-outline" size={26} color={theme.accent2} />
+              <IconeLanding name="shield-checkmark-outline" size={26} color={theme.accent2} />
             </View>
             <TituloSecao estiloExtra={styles.precoTituloCentralizado}>Sete dias para mudar de ideia.</TituloSecao>
             {/* Uma frase só, por pedido do autor em 17/09/2026: o "como pedir"
@@ -1739,7 +1741,7 @@ function ConteudoWeb() {
                 <View style={[styles.ctaFinalFatos, styles.ctaFinalFatosCompacto]}>
                   {['Voz e Pix colado', 'Lançamentos organizados', 'Celular e computador'].map((fato) => (
                     <View key={fato} style={styles.ctaFinalFato}>
-                      <Ionicons name="checkmark-circle" size={15} color={theme.up} aria-hidden />
+                      <IconeLanding name="checkmark-circle" size={15} color={theme.up} aria-hidden />
                       <Text style={styles.ctaFinalFatoTexto}>{fato}</Text>
                     </View>
                   ))}
@@ -1781,7 +1783,7 @@ function ConteudoWeb() {
                 accessibilityLabel="Abrir Instagram do Grana. em nova aba"
                 style={({ hovered }) => [styles.instagramRodape, hovered && styles.instagramCabecalhoHover]}
               >
-                <Ionicons name="logo-instagram" size={19} color={theme.inkSoft} aria-hidden />
+                <IconeLanding name="logo-instagram" size={19} color={theme.inkSoft} aria-hidden />
               </AppPressable>
             </View>
 
@@ -1887,8 +1889,8 @@ const styles = StyleSheet.create({
   // sutil. `zIndex: 10` garante que fique acima de todas as seções (que
   // têm `zIndex` implícito, nunca explícito).
   cabecalhoSticky: {
-    ...({ position: 'sticky', top: 0, zIndex: 10, backdropFilter: 'blur(20px) saturate(180%)', WebkitBackdropFilter: 'blur(20px) saturate(180%)' } as any),
-    backgroundColor: 'rgba(5,34,41,0.82)',
+    ...({ position: 'sticky', top: 0, zIndex: 10 } as any),
+    backgroundColor: 'transparent',
     borderBottomWidth: 1,
     borderBottomColor: theme.rule,
   },
@@ -1896,7 +1898,7 @@ const styles = StyleSheet.create({
   // vez de deixar o vidro fosco cheio pra quem pediu menos transparência ao
   // sistema — sem isso as superfícies com `backdropFilter` da página (esta,
   // `ctaPrimario`) ignoravam a preferência.
-  cabecalhoStickySolido: { ...({ backdropFilter: 'none', WebkitBackdropFilter: 'none' } as any), backgroundColor: 'rgba(5,34,41,0.97)' },
+  cabecalhoStickySolido: { ...({ backdropFilter: 'none', WebkitBackdropFilter: 'none' } as any), backgroundColor: vidro.solidoFallback },
   // O `paddingBottom` é 1px menor que o topo de propósito: a barra tem
   // `borderBottomWidth: 1`, e a régua que o olho usa é a linha, não o fim da
   // caixa. Com 8/8 o conteúdo ficava 0,5px acima do centro da barra; com

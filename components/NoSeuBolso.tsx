@@ -1,5 +1,6 @@
+import SuperficieVidro from '@/components/SuperficieVidro';
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import IconeLanding from '@/components/IconeLanding';
 import { brand, fonts as uiFonts, lh, radius, sombraCard, spacing, theme, type } from '@/lib/theme';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { EXEMPLO_LIVRE, emReais } from '@/lib/exemplo-landing';
@@ -48,14 +49,14 @@ export default function NoSeuBolso() {
     <View role="list" aria-label="O Grana. no aplicativo de Android" style={styles.grade}>
       {cards.map((card, i) => (
         <RevealOnScroll key={card.chave} atraso={i * 90} variante="card" style={[styles.cardPos, ehCompacto && styles.cardPosCompacto]}>
-          <View role="listitem" style={styles.card}>
+          <SuperficieVidro semPadding variante="cartao" role="listitem" style={styles.card}>
             <View style={styles.cena} aria-hidden>
               {card.cena}
             </View>
             <Text style={styles.rotulo}>{card.rotulo}</Text>
             <Text style={styles.titulo}>{card.titulo}</Text>
             <Text style={styles.texto}>{card.texto}</Text>
-          </View>
+          </SuperficieVidro>
         </RevealOnScroll>
       ))}
     </View>
@@ -71,7 +72,7 @@ function CenaVoz() {
     <View style={styles.cenaCentro}>
       <View style={styles.vozAro}>
         <View style={styles.vozBotao}>
-          <Ionicons name="mic" size={26} color={theme.paper} />
+          <IconeLanding name="mic" size={26} color={theme.paper} />
         </View>
       </View>
       <View style={styles.vozBarras}>
@@ -94,10 +95,10 @@ function CenaNota() {
         <View style={[styles.canto, styles.cantoSupDir]} />
         <View style={[styles.canto, styles.cantoInfEsq]} />
         <View style={[styles.canto, styles.cantoInfDir]} />
-        <Ionicons name="camera-outline" size={44} color={theme.inkFaint} />
+        <IconeLanding name="camera-outline" size={44} color={theme.inkFaint} />
       </View>
       <View style={styles.notaAviso}>
-        <Ionicons name="checkmark-circle" size={14} color={theme.up} />
+        <IconeLanding name="checkmark-circle" size={14} color={theme.up} />
         <Text style={styles.notaAvisoTexto}>Nota lida · confira o valor</Text>
       </View>
     </View>
@@ -111,9 +112,9 @@ function CenaWidgets() {
       <View style={styles.statusBar}>
         <Text style={styles.statusHora}>9:41</Text>
         <View style={styles.statusIcones}>
-          <Ionicons name="cellular" size={9} color={theme.inkSoft} />
-          <Ionicons name="wifi" size={9} color={theme.inkSoft} />
-          <Ionicons name="battery-full" size={11} color={theme.inkSoft} />
+          <IconeLanding name="cellular" size={9} color={theme.inkSoft} />
+          <IconeLanding name="wifi" size={9} color={theme.inkSoft} />
+          <IconeLanding name="battery-full" size={11} color={theme.inkSoft} />
         </View>
       </View>
 
@@ -122,7 +123,7 @@ function CenaWidgets() {
       <View style={styles.fileira}>
         <View style={styles.celulaApp}>
           <View style={styles.widgetVozCirculo}>
-            <Ionicons name="mic" size={16} color={brand.dark} />
+            <IconeLanding name="mic" size={16} color={brand.dark} />
           </View>
           <Text style={styles.rotuloApp} numberOfLines={1}>Lançar por voz</Text>
         </View>

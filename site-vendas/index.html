@@ -37,6 +37,12 @@
   --rule-strong: rgba(174,255,227,0.26);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-card: 0 16px 40px -12px rgba(0,0,0,0.5);
+  --glass-card: linear-gradient(165deg, rgba(20,38,44,.44), rgba(10,22,27,.58));
+  --glass-float: linear-gradient(165deg, rgba(22,42,48,.68), rgba(10,22,27,.78));
+  --glass-hero: linear-gradient(155deg, rgba(255,255,255,.09), rgba(31,169,141,.10) 32%, rgba(10,22,27,.56) 76%);
+  --glass-rule: rgba(255,255,255,.11);
+  --glass-specular: rgba(255,255,255,.22);
+  --glass-solid: #0b2d35;
   --shadow-hero: 0 40px 90px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(174,255,227,0.08);
   --font: 'Neue Machina', ui-sans-serif, system-ui, sans-serif;
   color-scheme: dark;
@@ -422,6 +428,26 @@ button { font-family: inherit; cursor: pointer; }
 .cta-final .ctas { margin-top: 30px; display: flex; justify-content: center; position: relative; z-index: 1; }
 
 footer { border-top: 1px solid var(--rule); padding-block: 32px; text-align: center; font-size: 13px; color: var(--ink-faint); }
+
+.hero-glow { max-width: 100%; inset-inline: 0; }
+.galeria-3d { overflow: clip; }
+/* DS 2.2.1 B · A · B: superfícies, sem alterar o ritmo das seções. */
+.cabecalho { background: var(--glass-float); backdrop-filter: blur(28px) saturate(165%); -webkit-backdrop-filter: blur(28px) saturate(165%); border-color: rgba(255,255,255,.20); }
+.browser-frame, .card-dor, .solucao-caixa, .bento-card:not(.destaque), .mobile-card, .hab-card, .chat-caixa, .plano, .faq-item, .garantia-caixa {
+  background: var(--glass-card);
+  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  border-color: var(--glass-rule);
+  box-shadow: inset 0 1px 0 var(--glass-specular), var(--shadow-card);
+}
+.plano.principal { background: var(--glass-hero); border-color: rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), var(--shadow-hero); }
+.nav-cta { min-height: 44px; display: inline-flex; align-items: center; background: transparent; color: var(--ink-soft); }
+@media (prefers-reduced-transparency: reduce) {
+  .cabecalho, .browser-frame, .card-dor, .solucao-caixa, .bento-card:not(.destaque), .mobile-card, .hab-card, .chat-caixa, .plano, .faq-item, .garantia-caixa {
+    background: var(--glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--shadow-card);
+  }
+}
+
 </style>
 </head>
 <body>

@@ -1,7 +1,7 @@
 import { createElement, useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useJanela } from '@/lib/janela-hidratavel';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import IconeGrana from '@/components/IconeGrana';
 import { fonts, radius, spacing, theme, type } from '@/lib/theme';
 import AppPressable from '@/components/AppPressable';
 import { ROTA_TESTE } from '@/lib/modo-teste';
@@ -119,14 +119,14 @@ export default function TesteInterativo({ compacto = false, cabecalho }: { compa
           return (
             <View key={passo} style={[styles.passo, compacto && styles.passoCompacto]}>
               <View style={[styles.passoNumero, feito && styles.passoFeito]}>
-                {feito ? <Ionicons name="checkmark" size={14} color={theme.paper} /> : <Text style={styles.passoNumeroTexto}>{i + 1}</Text>}
+                {feito ? <IconeGrana nome="ok" tamanho={14} cor={theme.paper} /> : <Text style={styles.passoNumeroTexto}>{i + 1}</Text>}
               </View>
               <Text style={[styles.passoTexto, compacto && styles.passoTextoCompacto]}>{passo}</Text>
             </View>
           );
         })}
         <AppPressable onPress={copiarPix} accessibilityRole="button" style={({ hovered }) => [styles.copiar, compacto && styles.meio, hovered && styles.botaoHover]}>
-          <Ionicons name={copiado ? 'checkmark' : 'copy-outline'} size={16} color={theme.accent2} />
+          <IconeGrana nome={copiado ? 'ok' : 'copiar'} tamanho={16} cor={theme.accent2} />
           <Text style={styles.copiarTexto}>{copiado ? 'Pix de teste copiado' : 'Copiar Pix de teste'}</Text>
         </AppPressable>
         <Text style={[styles.nota, compacto && styles.centro]}>O que você lança aqui fica só neste navegador e some ao fechar.</Text>

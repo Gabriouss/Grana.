@@ -1,6 +1,6 @@
 import { createElement, useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import IconeLanding from '@/components/IconeLanding';
 import { fonts as uiFonts, radius, spacing, theme, type } from '@/lib/theme';
 import { corDaCategoria } from '@/lib/chart-colors';
 import { UI_OUT, useEntradaNaTela } from '@/lib/motion';
@@ -84,11 +84,11 @@ function CenaColar({ ativo, instantaneo, compacto }: Cena) {
           { opacity: mensagem, transform: [{ translateY: mensagem.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: mensagem.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] },
         ]}
       >
-        <Ionicons name="clipboard-outline" size={13} color={theme.inkFaint} aria-hidden />
+        <IconeLanding name="clipboard-outline" size={13} color={theme.inkFaint} aria-hidden />
         <Text style={styles.textoColadoConteudo} numberOfLines={1}>Pix enviado · R$ 32,00 · Mercado Bom Preço</Text>
       </Animated.View>
       <Animated.View style={[styles.setaCena, { opacity: seta }]} aria-hidden>
-        <Ionicons name="arrow-down" size={14} color={theme.accent2} />
+        <IconeLanding name="arrow-down" size={14} color={theme.accent2} />
       </Animated.View>
       <Animated.View
         style={[

@@ -1,11 +1,15 @@
+import SuperficieVidro from './SuperficieVidro';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useJanela } from '@/lib/janela-hidratavel';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
+import IconeLanding from '@/components/IconeLanding';
 import { theme, radius, spacing, fonts, type, lh, sombras } from '@/lib/theme';
 import { CORTES } from '@/lib/breakpoints';
 import { useReducedMotion } from '@/lib/motion';
 import AppPressable from './AppPressable';
+
+const VidroAnimado = Animated.createAnimatedComponent(SuperficieVidro);
 
 const ID_PAINEL = 'nav-secoes-painel';
 const ID_PRIMEIRO_ITEM = 'nav-secoes-primeiro-item';
@@ -88,7 +92,7 @@ export default function NavFlutuanteLanding({
 
       <View style={[styles.ancora, ehCompacto && styles.ancoraCompacta, { pointerEvents: 'box-none' }]} >
         {aberto && (
-          <Animated.View
+          <VidroAnimado semPadding variante="flutuante" raio={radius.lg}
             nativeID={ID_PAINEL}
             /* Sobe alguns pixels enquanto aparece, saindo de perto do botão que
                o abriu. O deslocamento é pequeno de propósito: o painel nasce
@@ -113,11 +117,11 @@ export default function NavFlutuanteLanding({
                 }}
                 style={({ hovered }) => [styles.item, hovered && styles.itemHover]}
               >
-                <Ionicons name={item.icone} size={17} color={theme.accent2} aria-hidden />
+                <IconeLanding name={item.icone} size={17} color={theme.accent2} aria-hidden />
                 <Text style={styles.itemTexto}>{item.rotulo}</Text>
               </AppPressable>
             ))}
-          </Animated.View>
+          </VidroAnimado>
         )}
 
         <AppPressable
@@ -130,9 +134,10 @@ export default function NavFlutuanteLanding({
           aria-expanded={aberto}
           style={({ hovered }) => [styles.botao, ehCompacto && styles.botaoCompacto, ehAmplo && styles.botaoAmplo, hovered && styles.botaoHover]}
         >
+          <SuperficieVidro pointerEvents="none" semPadding variante="flutuante" raio={ehAmplo ? radius.pill : ehCompacto ? 22 : 28} style={StyleSheet.absoluteFill} />
           <View style={styles.botaoConteudo}>
             <Animated.View style={{ transform: [{ rotate: rotacao }] }}>
-              <Ionicons name={aberto ? 'close' : 'menu'} size={22} color={theme.accent2} aria-hidden />
+              <IconeLanding name={aberto ? 'close' : 'menu'} size={22} color={theme.accent2} aria-hidden />
             </Animated.View>
             {ehAmplo ? <Text style={styles.botaoTexto}>{aberto ? 'Fechar' : 'Explorar'}</Text> : null}
           </View>
@@ -156,7 +161,7 @@ const styles = StyleSheet.create({
   ancoraCompacta: { right: spacing.lg, bottom: spacing.xl },
   painel: {
     marginBottom: spacing.md,
-    backgroundColor: theme.paperRaised,
+    backgroundColor: 'transparent',
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: theme.rule,
@@ -169,6 +174,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    minHeight: 44,
     paddingVertical: 11,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
@@ -182,7 +188,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: theme.paperRaised,
+    backgroundColor: 'transparent',
     borderWidth: 1,
     borderColor: theme.ruleStrong,
     alignItems: 'center',

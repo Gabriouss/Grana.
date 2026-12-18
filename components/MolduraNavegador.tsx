@@ -1,3 +1,4 @@
+import SuperficieVidro from './SuperficieVidro';
 import { createElement, useEffect, useId, useRef, useState } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 import { theme, spacing, fonts, sombras, tracking } from '@/lib/theme';
@@ -109,7 +110,7 @@ export default function MolduraNavegador({ src, legenda, largura = 520, proporca
   const estiloInclinado = inclinada && !animacao ? ({ transform: INCLINACAO } as any) : null;
 
   return (
-    <View
+    <SuperficieVidro semPadding variante="cartao" raio={14}
       ref={ref}
       style={[
         estiloSombra,
@@ -165,7 +166,7 @@ export default function MolduraNavegador({ src, legenda, largura = 520, proporca
           style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
         })}
       </View>
-    </View>
+    </SuperficieVidro>
   );
 }
 
