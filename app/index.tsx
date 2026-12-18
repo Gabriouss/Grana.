@@ -1155,14 +1155,11 @@ function ConteudoWeb() {
         style={[styles.cabecalhoSticky, reduzirTransparencia && styles.cabecalhoStickySolido]}
         onLayout={(e) => setAlturaCabecalho(e.nativeEvent.layout.height)}
       >
-        {/* O cabeçalho carrega só a marca. O "Entrar" saiu em 24/10/2026 (autor):
-            por ele, quem vinha do anúncio podia criar conta sem passar pela compra
-            e parar na tela de assinatura. Assinante entra pelo "Entrar" do rodapé.
-            O menu de seções é o botão flutuante do canto inferior (fim deste
-            componente). */}
+        {/* Logo + Entrar; os sete atalhos vivem no menu flutuante. */}
         <View style={[colunaConteudo, styles.faixa, ehCompacto && styles.faixaCompacta]}>
           <View style={[styles.cabecalho, { paddingTop: insets.top + spacing.sm }]}>
             <BrandLogotype width={104} />
+            <AppPressable href="/sign-in" style={styles.rodapeLinkAlvo}><Text style={styles.rodapeLink}>Entrar</Text></AppPressable>
           </View>
         </View>
       </View>
