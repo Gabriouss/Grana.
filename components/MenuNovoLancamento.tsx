@@ -55,7 +55,7 @@ function iconeDoItem(icone: ItemNovoLancamento['icone']): NomeIconeGrana | null 
  * presença até terminar), fecha com Escape, clique fora ou ao escolher, e
  * devolve o foco ao botão.
  */
-export default function MenuNovoLancamento({ itens }: { itens: ItemNovoLancamento[] }) {
+export default function MenuNovoLancamento({ itens, compacto = false }: { itens: ItemNovoLancamento[]; compacto?: boolean }) {
   const [aberto, setAberto] = useState(false);
   const [ancora, setAncora] = useState<{ top: number; right: number; origemX: number } | null>(null);
   const botaoRef = useRef<View>(null);
@@ -93,13 +93,15 @@ export default function MenuNovoLancamento({ itens }: { itens: ItemNovoLancament
           accessibilityLabel="Novo lançamento"
           accessibilityState={{ expanded: aberto }}
           scaleOnPress={false}
-          style={({ hovered }) => [styles.botao, hovered && styles.botaoHover]}
+          style={({ hovered }) => [styles.botao, compacto && styles.compacto, hovered && styles.botaoHover]}
         >
           <IconeGrana nome="novo" tamanho={18} cor={theme.paper} />
+          {!compacto && <>
           <Text style={styles.botaoTexto}>Novo lançamento</Text>
           <Animated.View style={{ transform: [{ rotate: giro }] }}>
             <IconeGrana nome="expandir" tamanho={14} cor={theme.paper} />
           </Animated.View>
+          </>}
         </AppPressable>
       </View>
       {presente && (
@@ -162,6 +164,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: theme.ink,
   },
+  compacto: { paddingHorizontal: 0, width: touchTarget, justifyContent: 'center' },
   botaoHover: { backgroundColor: theme.accent2 },
   botaoTexto: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   menu: {
