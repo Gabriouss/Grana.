@@ -132,7 +132,7 @@ function corDoCheck(hex: string) {
 
 export default function CreditoScreen() {
   const operacaoVoz = useRef<string | null>(null);
-  const { paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
+  const { paddingConteudo, paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
   const alturaTeclado = useKeyboardHeight();
   const tecladoAberto = Platform.OS !== 'web' && alturaTeclado > 0;
   const listaRef = useRef<SectionList<Transaction, any>>(null);
@@ -1449,6 +1449,9 @@ export default function CreditoScreen() {
               accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             />
             <WalletPill onPress={() => setWalletModalOpen(true)} />
+            {Platform.OS === 'web' && (
+              <HeaderAction destaque icon="add" label={webLarga ? "Compra" : undefined} accessibilityLabel="Lançar compra no crédito" onPress={() => { hapticTap(); abrirNovaCompra(); }} />
+            )}
           </>
         }
       />
@@ -1508,7 +1511,7 @@ export default function CreditoScreen() {
           </View>
         ) : null}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: paddingConteudoComFab + (tecladoAberto ? alturaTeclado : 0) }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : paddingConteudoComFab + (tecladoAberto ? alturaTeclado : 0) }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -1819,7 +1822,7 @@ export default function CreditoScreen() {
           não divide espaço com texto nenhum, então nenhuma escala de fonte ou
           resolução consegue espremê-lo. É a mesma posição, o mesmo tamanho e o
           mesmo alvo de toque de `contas.tsx`. */}
-      {!tecladoAberto && <AppPressable
+      {Platform.OS !== 'web' && !tecladoAberto && <AppPressable
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
         onPress={() => {
           hapticTap();

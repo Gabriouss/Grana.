@@ -11,6 +11,7 @@ import { useAberturaPorParametro } from '@/lib/abertura-por-parametro';
 import {
   ActivityIndicator,
   FlatList,
+  Platform,
   Modal,
   RefreshControl,
   StyleSheet,
@@ -105,7 +106,7 @@ export default function ContasScreen() {
   const { novaConta, texto, falaGuardada } = useLocalSearchParams<{ novaConta?: string; texto?: string; falaGuardada?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
   const falaGuardadaDaRevisao = useRef<string | undefined>(undefined);
-  const { paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
+  const { paddingConteudo, paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
   const { isDemoMode } = useDemo();
   const { activeWalletId, activeWallet, wallets } = useWallet();
   const [walletModalOpen, setWalletModalOpen] = useState(false);
@@ -558,6 +559,9 @@ export default function ContasScreen() {
               accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             />
             <WalletPill onPress={() => setWalletModalOpen(true)} />
+            {Platform.OS === 'web' && (
+              <HeaderAction destaque icon="add" label={webLarga ? "Boleto" : undefined} accessibilityLabel="Nova conta a pagar" onPress={openNewModal} />
+            )}
           </>
         }
       />
@@ -593,7 +597,7 @@ export default function ContasScreen() {
           initialNumToRender={12}
           maxToRenderPerBatch={12}
           windowSize={7}
-          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: paddingConteudoComFab }]}
+          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : paddingConteudoComFab }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.ink} />}
           ListEmptyComponent={webLarga ? (
             <View style={styles.vazioLargo}>
@@ -679,13 +683,13 @@ export default function ContasScreen() {
       )}
       </TransicaoMes>
 
-      <AppPressable
+      {Platform.OS !== 'web' && <AppPressable
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
         onPress={openNewModal}
         accessibilityLabel="Nova conta a pagar"
       >
         <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />
-      </AppPressable>
+      </AppPressable>}
 
       {/* Sheet da conta a pagar — mesmo componente das outras telas. */}
       <TransactionSheet

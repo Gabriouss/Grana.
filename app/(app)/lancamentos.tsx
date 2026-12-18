@@ -39,6 +39,7 @@ import { usePrivacy } from '@/lib/privacy-context';
 import Sheet from '@/components/Sheet';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import SegmentedTabs from '@/components/SegmentedTabs';
+import MenuNovoLancamento from '@/components/MenuNovoLancamento';
 import FabButton from '@/components/FabButton';
 import MonthSelector from '@/components/MonthSelector';
 import TransicaoMes from '@/components/TransicaoMes';
@@ -148,7 +149,7 @@ export default function LancamentosScreen() {
   const router = useRouter();
   const { novoLancamento, origem, modo, categoria, inicio, fim } = useLocalSearchParams<{ novoLancamento?: string; origem?: string; modo?: string; categoria?: string; inicio?: string; fim?: string; forma?: string }>();
   const voltarAoInicioDepoisDeSalvar = useRef(false);
-  const { paddingConteudoComFab } = useTabBarInset();
+  const { paddingConteudo, paddingConteudoComFab } = useTabBarInset();
   const { ehCompacto } = useBreakpoint();
   /* Web larga: filtro de tipo na barra compacta (30 px), como na Início. */
   const webLarga = useWebLarga();
@@ -777,6 +778,12 @@ export default function LancamentosScreen() {
               accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             />
             <WalletPill onPress={() => setWalletModalOpen(true)} />
+            {Platform.OS === 'web' && (
+              <MenuNovoLancamento compacto={!webLarga} itens={[
+                { chave: 'entrada', rotulo: 'Entrada', icone: 'arrow-up-circle-outline', cor: theme.up, onPress: () => openNewModal('in') },
+                { chave: 'saida', rotulo: 'Saída', icone: 'arrow-down-circle-outline', cor: theme.down, onPress: () => openNewModal('out') },
+              ]} />
+            )}
           </>
         }
       />
@@ -898,7 +905,7 @@ export default function LancamentosScreen() {
         <FlatList showsVerticalScrollIndicator={!reguas.ativa}
           data={visible}
           keyExtractor={(t) => t.id}
-          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: paddingConteudoComFab }]}
+          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : paddingConteudoComFab }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); void consultaCategoria.carregar(); }} tintColor={theme.ink} />}
           ListEmptyComponent={
             <Text style={styles.emptyText}>
@@ -934,7 +941,7 @@ export default function LancamentosScreen() {
 
 
       {/* FAB — mesmo componente da Home, só sem a opção Boleto (isso fica em Contas) */}
-      <FabButton onAddIncome={() => openNewModal('in')} onAddExpense={() => openNewModal('out')} />
+      {Platform.OS !== 'web' && <FabButton onAddIncome={() => openNewModal('in')} onAddExpense={() => openNewModal('out')} />}
 
       {/* Sheet de lançamento — mesmo componente da tela de Crédito. */}
       <TransactionSheet

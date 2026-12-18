@@ -45,8 +45,8 @@ export default function ScreenHeader({
   /* Com a fonte do sistema bem acima do normal, título e ações não cabem lado
      a lado: sem quebra, a coluna do título estreita até partir a palavra
      ("Credit"/"o"). Nesse caso as ações descem para uma segunda linha. */
-  const { fontScale } = useWindowDimensions();
-  const quebraAcoes = fontScale >= FONTE_GRANDE;
+  const { fontScale, width } = useWindowDimensions();
+  const quebraAcoes = fontScale >= FONTE_GRANDE || (Platform.OS === 'web' && width < 480);
   const reguas = useReguas();
   return (
     <View style={[styles.header, faixaTopoVisivel && styles.headerComFaixa]}>
