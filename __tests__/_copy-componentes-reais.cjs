@@ -9,13 +9,14 @@ function componente(arquivo, complemento = '') {
   const jsx = (type, props) => ({ type, props });
   const inertes = new Set(['react', '@expo/vector-icons/Ionicons', '@/lib/haptics',
     './PrivacyValue', './AppPressable', './AppModal', '@/lib/modal-accessibility',
-    './ExportPdfButton', '@/lib/motion', './SegmentedTabs', '@/lib/breakpoints']);
+    './ExportPdfButton', './SegmentedTabs', '@/lib/breakpoints']);
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText + complemento, { exports: api, console, Date, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
     if (id === 'react-native') return { Text: 'Text', View: 'View', StyleSheet: { create: s => s } };
-    if (id === '@/lib/theme') return { tracking: {}, theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, card: {}, lh: () => 1 };
+    if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => false, useReducedMotion: () => true };
+    if (id === '@/lib/theme') return { vidro: {}, tracking: {}, theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, card: {}, lh: () => 1 };
     if (id === '@/lib/format') return carregar('lib/format.ts');
     if (id === '@/lib/sem-viuva') return carregar('lib/sem-viuva.ts');
     if (inertes.has(id)) return {};

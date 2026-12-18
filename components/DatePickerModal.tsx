@@ -1,3 +1,4 @@
+import { usePrefersReducedTransparency } from '@/lib/motion';
 import { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -7,7 +8,7 @@ import {
 } from 'react-native';
 import AppModal, { JanelaFlutuante } from './AppModal';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, touchTarget, hitSlopPara, tracking } from '@/lib/theme';
+import { vidro, theme, radius, spacing, fonts, type, touchTarget, hitSlopPara, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
 import AccessibleModalPanel from './AccessibleModalPanel';
 
@@ -31,6 +32,7 @@ export default function DatePickerModal({
   onSelectDate: (iso: string) => void;
 }) {
   const initialDate = currentISO ? new Date(currentISO + 'T00:00:00') : new Date();
+  const selecao = usePrefersReducedTransparency() ? theme.seletorSolido : styles.quickDateChipActive;
   const [calYear, setCalYear] = useState<number>(initialDate.getFullYear() || 2026);
   const [calMonth, setCalMonth] = useState<number>(initialDate.getMonth() ?? 7);
   const [selectedDay, setSelectedDay] = useState<number>(initialDate.getDate() || 15);
@@ -242,7 +244,7 @@ export default function DatePickerModal({
               return (
                 <AppPressable
                   key={rotulo}
-                  style={[styles.quickDateChip, marcado && styles.quickDateChipActive]}
+                  style={[styles.quickDateChip, marcado && selecao]}
                   onPress={escolher}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: marcado }}
@@ -290,8 +292,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quickDateChipActive: { backgroundColor: theme.ink + '15', borderColor: theme.ink },
-  quickDateText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light, textAlign: 'center' },
+  quickDateChipActive: { ...theme.seletorAtivo, borderTopColor: vidro.especular },
+  quickDateText: { color: theme.seletorInativo, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light, textAlign: 'center' },
   quickDateTextActive: { color: theme.ink },
   calHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 4 },
   calNav: {

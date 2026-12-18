@@ -394,3 +394,7 @@ Aprovação oficial em 14/12/2026 sobre três eixos complementares que preservam
    - Os 8 grupos oficiais de movimento cobrem: `Navegação`, `Lançamentos`, `Gráficos`, `Saldo e metas`, `Formulários`, `Voz e Granabô`, `Respostas` e `Gestos e janelas` (6 interações por grupo, 48 no total).
    - Toda animação de interface respeita o teto de `300ms` (`TEMPO` em `lib/motion.ts`), usa a curva de desaceleração `UI_OUT` (`cubic-bezier(0.23, 1, 0.32, 1)`), evita `ease-in` e `transition: all`, faz saídas ~20% mais rápidas que entradas e honra `useReducedMotion()`.
    - A ocultação de valores sensíveis (`components/PrivacyValue.tsx`) preserva a máscara de privacidade com desfoque de `7px`, sem expor os dígitos reais na árvore.
+
+### Seletores de opção única
+
+Trilho em `vidro.bgBot` com `vidro.bordaSutil`. A opção ativa usa `theme.seletorAtivo` (menta a 13%, fio de 1 px a 35% e topo em `vidro.especular`), sem halo. Com transparência reduzida, use `theme.seletorSolido`. Texto em `theme.ink` na seleção e `theme.seletorInativo` nas demais opções. O contador de Tudo aparece só acima de zero.

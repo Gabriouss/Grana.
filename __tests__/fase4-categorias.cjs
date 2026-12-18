@@ -43,7 +43,8 @@ function tela(arquivo, params = {}, simulacao = {}) {
     if (id === '@/lib/use-categorias') return { useCategorias: () => ({ resultado, erro: null, carregar() {} }), useVisaoCategorias: () => ({ visao: 'tudo', mudar() {} }) };
     if (id === '@/lib/categorias-cliente') return carregar('lib/categorias-cliente.ts', { './data': {}, './cache-de-tela': {}, './sessao-offline': {} });
     if (id === '@/lib/cartaoCor') return { bancoDoCartao: () => ({name: 'Banco', color: '#222'}), corParaSalvar: () => '#222' };
-    if (id === '@/lib/theme') return { paletaCartao: [], tracking: {}, theme: {}, radius: {}, spacing: {}, screenRhythm: {}, card: {}, fonts: {}, type: {}, lh: () => 1, hitSlopPara: () => ({}) };
+    if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => false };
+    if (id === '@/lib/theme') return { vidro: {}, paletaCartao: [], tracking: {}, theme: {}, radius: {}, spacing: {}, screenRhythm: {}, card: {}, fonts: {}, type: {}, lh: () => 1, hitSlopPara: () => ({}) };
     if (id === '@/lib/wallet-context') return { useWallet: () => ({ activeWalletId: 'total', wallets: [], activeWalletName: 'Total' }) };
     if (id === '@/lib/privacy-context') return { usePrivacy: () => ({ hidden: false, toggle() {} }) };
     if (id === '@/lib/demo-context') return { useDemo: () => ({ isDemoMode: true }) };

@@ -75,7 +75,8 @@ function componente(arquivo) {
       if (id === 'react') return { useState: v => [v, () => {}] };
       if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (id === 'react-native') return { View: 'View', Text: 'Text', TextInput: 'TextInput', ScrollView: 'ScrollView', StyleSheet: { create: x => x } };
-      if (id === '@/lib/theme') return { tracking: {}, fonts: tokens, radius: tokens, spacing: tokens, theme: tokens, type: tokens, lh: x => x, hitSlopPara: () => 8 };
+      if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => false };
+      if (id === '@/lib/theme') return { vidro: {}, tracking: {}, fonts: tokens, radius: tokens, spacing: tokens, theme: tokens, type: tokens, lh: x => x, hitSlopPara: () => 8 };
       if (id === './AppPressable') return { __esModule: true, default: 'AppPressable' };
       if (id === '@expo/vector-icons/Ionicons') return { __esModule: true, default: 'Icon' };
       throw new Error(id);

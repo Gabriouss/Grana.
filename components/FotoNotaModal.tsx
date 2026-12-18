@@ -1,9 +1,10 @@
+import { usePrefersReducedTransparency } from '@/lib/motion';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { Alert } from '@/lib/alerta';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts, touchTarget, lh, tracking } from '@/lib/theme';
+import { vidro, theme, radius, spacing, type, fonts, touchTarget, lh, tracking } from '@/lib/theme';
 import { categoriaEscolhida, categoriaReconhecida, PERGUNTA_CATEGORIA } from '@/lib/heuristics';
 import { formatMoney, parseAmount, todayISO } from '@/lib/format';
 import { fotografarELer, limparFotosEsquecidas, prepararLeitura } from '@/lib/foto-nota-ocr';
@@ -69,6 +70,7 @@ export default function FotoNotaModal({
   const { activeWalletId, wallets } = useWallet();
   const [permissao, pedirPermissao] = useCameraPermissions();
 
+  const selecao = usePrefersReducedTransparency() ? theme.seletorSolido : styles.chipAtivo;
   const [etapa, setEtapa] = useState<Etapa>('camera');
   const [cameraPronta, setCameraPronta] = useState(false);
   const [lanterna, setLanterna] = useState(false);
@@ -367,7 +369,7 @@ export default function FotoNotaModal({
                   setPagamento(f.valor);
                   setLido((l) => ({ ...l, pagamento: false }));
                 }}
-                style={[styles.chip, pagamento === f.valor && styles.chipAtivo]}
+                style={[styles.chip, pagamento === f.valor && selecao]}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: pagamento === f.valor }}
               >
@@ -390,7 +392,7 @@ export default function FotoNotaModal({
                   <AppPressable
                     key={c.id}
                     onPress={() => setCartaoId(c.id)}
-                    style={[styles.chip, cartaoId === c.id && styles.chipAtivo]}
+                    style={[styles.chip, cartaoId === c.id && selecao]}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: cartaoId === c.id }}
                   >
@@ -452,7 +454,7 @@ const styles = StyleSheet.create({
   rotuloGrupo: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { minHeight: touchTarget, justifyContent: 'center', borderWidth: 1, borderColor: theme.rule, borderRadius: radius.pill, paddingHorizontal: spacing.md },
-  chipAtivo: { borderColor: theme.ink, backgroundColor: theme.paperRaised },
-  chipTexto: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  chipAtivo: { ...theme.seletorAtivo, borderTopColor: vidro.especular },
+  chipTexto: { color: theme.seletorInativo, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   chipTextoAtivo: { color: theme.ink },
 });
