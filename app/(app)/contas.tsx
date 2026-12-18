@@ -47,7 +47,7 @@ import { mensagemExcluirBoleto } from '@/lib/excluir-boleto';
 import { guessAmountFromText, categoriaReconhecida, guessDescFromText, parseDiaVencimento, parseRecorrencia, matchWalletByText, limparReferenciaCarteira, citaCarteira } from '@/lib/heuristics';
 import { scheduleBillReminders, cancelBillReminders, carregarNotifPrefs } from '@/lib/notifications';
 import { hapticSuccess, hapticTap, hapticDelete } from '@/lib/haptics';
-import { addMonthsToISO, formatDateLabel, formatMoney, isSameMonth, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
+import { addMonthsToISO, formatDateLabel, formatBRL, formatMoney, isSameMonth, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
 import { theme, radius, spacing, screenRhythm, fonts, type, lh, touchTarget, tracking } from '@/lib/theme';
 import { CATEGORIES } from '@/lib/types';
 import { useDemo } from '@/lib/demo-context';
@@ -572,7 +572,7 @@ export default function ContasScreen() {
       <View style={[styles.filtrosWrap, reguas.lista]}>
         <View style={styles.subtitleRow}>
           <PrivacyValue>
-            <Text style={styles.subtitle}>{`R$ ${formatMoney(openTotal)}`}</Text>
+            <Text style={styles.subtitle}>{formatBRL(openTotal)}</Text>
           </PrivacyValue>
           <Text style={styles.subtitle}> em aberto neste mês</Text>
         </View>
@@ -720,7 +720,7 @@ export default function ContasScreen() {
       {/* Item Action Sheet (Editar / Excluir) */}
       <ItemActionSheet
         visible={actionSheetOpen}
-        title={selectedBill ? `${selectedBill.description} · R$ ${formatMoney(Number(selectedBill.amount))}` : 'Conta a pagar'}
+        title={selectedBill ? `${selectedBill.description} · ${formatBRL(Number(selectedBill.amount))}` : 'Conta a pagar'}
         onClose={() => setActionSheetOpen(false)}
         onEdit={() => {
           if (selectedBill) openEditModal(selectedBill);

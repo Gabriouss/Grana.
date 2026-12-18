@@ -74,7 +74,7 @@ export default function StackedBarChart({
             ) : null}
           </View>
           <PrivacyValue>
-            <Text style={styles.selectedTotal}>R$ {formatMoney(selectedCol.total)}</Text>
+            <Text style={styles.selectedTotal}>R${formatMoney(selectedCol.total)}</Text>
           </PrivacyValue>
         </View>
       )}
@@ -207,7 +207,7 @@ export default function StackedBarChart({
                 {seg.category}
               </Text>
               <PrivacyValue>
-                <Text style={styles.breakdownVal}>R$ {formatMoney(seg.amount)}</Text>
+                <Text style={styles.breakdownVal}>R${formatMoney(seg.amount)}</Text>
               </PrivacyValue>
             </View>
           ))}

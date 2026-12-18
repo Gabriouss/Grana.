@@ -91,7 +91,7 @@ export default function DesafiosCalendario({ dias, weekActivity, streak, demo, a
         {diaEscolhido && <View ref={painelRef} collapsable={false} onLayout={() => { if (painelRef.current) aoPainelMudar?.(painelRef.current); }} accessibilityLiveRegion="polite" style={s.grupo}>
           <View style={s.cabecalho}>
             <Text style={s.titulo}>{semViuva(`${Number(diaEscolhido.slice(8))} de ${new Date(mes.ano, mes.mes, 1).toLocaleDateString('pt-BR', { month: 'long' })}`)}</Text>
-            {gastos && gastos.centavos > 0 && <PrivacyValue><Text style={s.total}>{`− R$ ${formatMoney(gastos.centavos / 100)}`}</Text></PrivacyValue>}
+            {gastos && gastos.centavos > 0 && <PrivacyValue><Text style={s.total}>{`− R$${formatMoney(gastos.centavos / 100)}`}</Text></PrivacyValue>}
           </View>
           {gastos ? <>
             {consulta.erro && <AppPressable accessibilityRole="button" onPress={() => void consulta.carregar()} style={s.navegacao}><Text accessibilityRole="alert" style={s.texto}>{semViuva('Não foi possível carregar os gastos. Toque para tentar novamente.')}</Text></AppPressable>}
@@ -101,7 +101,7 @@ export default function DesafiosCalendario({ dias, weekActivity, streak, demo, a
                   <Text style={s.gastoDescricao}>{t.description}</Text>
                   <Text style={s.gastoDetalhe}>{`${t.category} · ${isCreditTx(t) ? 'Crédito' : 'Débito e Pix'}`}</Text>
                 </View>
-                <PrivacyValue><Text style={s.total}>{`− R$ ${formatMoney(Number(t.amount))}`}</Text></PrivacyValue>
+                <PrivacyValue><Text style={s.total}>{`− R$${formatMoney(Number(t.amount))}`}</Text></PrivacyValue>
               </View>)}
             {gastos.linhas.length > visiveis && <AppPressable accessibilityRole="button" onPress={() => setVisiveis(v => v + LOTE_DO_DIA)} style={s.navegacao}>
               <Text style={s.texto}>{semViuva(`Ver mais itens (${gastos.linhas.length - visiveis} restantes)`)}</Text>

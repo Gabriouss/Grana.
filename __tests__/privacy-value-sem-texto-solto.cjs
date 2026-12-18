@@ -44,7 +44,7 @@ function ambiente({ hidden }) {
     '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },
     '@/lib/format': { formatMoney: n => Number(n).toFixed(2).replace('.', ','), todayISO: () => '2026-11-11' },
     '@/lib/chart-labels': { visibleChartLabels: n => Array.from({ length: n }, (_, i) => i) },
-    './AppPressable': 'AppPressable', './StackedBarChart': {},
+    './AppPressable': 'AppPressable', './SuperficieVidro': 'View', './StackedBarChart': {},
   };
   function carregar(rel) {
     if (cache.has(rel)) return cache.get(rel);
@@ -73,7 +73,7 @@ function ambiente({ hidden }) {
     return { ...no, props: { ...no.props, children: expandir(no.props.children) } };
   }
   function montar(fn, props) { return expandir({ [ELEM]: true, tipo: fn, props }); }
-  return { carregar, montar };
+  return { carregar, montar, jsx };
 }
 
 /* Toda string ou número que não esteja dentro de um <Text> (ou <SvgText>). */
@@ -91,7 +91,7 @@ const estilo = s => [s].flat(3).filter(Boolean).reduce((a, x) => ({ ...a, ...x }
 
 const coluna = (label, entradas, saidas) => ({ label, sublabel: label, total: entradas + saidas, entradas, saidas, segments: [{ category: 'Mercado', amount: saidas, color: '#C' }] });
 const colunas = [coluna('Out/26', 2000, 500), coluna('Nov/26', 800, 1000)];
-const MASCARA = 'R$ 0.000,00';
+const MASCARA = 'R$0.000,00';
 
 const casos = [], caso = (nome, fn) => casos.push([nome, fn]);
 const grafico = (modo, hidden) => { const a = ambiente({ hidden }); return a.montar(a.carregar('components/LineAreaChart.tsx').default, { columns: colunas, modo, width: 300, height: 160 }); };
@@ -110,10 +110,20 @@ caso('Geral com valores visíveis: os dois valores, sem string solta', () => {
   const arv = grafico('ambos', false);
   assert.deepEqual(textosSoltos(arv), []);
   const t = texto(arv);
-  assert.match(t, /\+ R\$ 800,00/); assert.match(t, /− R\$ 1000,00/);
+  assert.match(t, /\+ R\$800,00/); assert.match(t, /− R\$1000,00/);
 });
 caso('Despesas e Renda com valores ocultos continuam sem string solta', () => {
   for (const modo of ['saidas', 'entradas']) assert.deepEqual(textosSoltos(grafico(modo, true)), [], modo);
+});
+
+caso('Indisponível permanece texto ou máscara, sem inventar saldo zero', () => {
+  for (const hidden of [false, true]) {
+    const a = ambiente({ hidden });
+    const valor = a.montar(a.carregar('components/PrivacyValue.tsx').default, {
+      children: a.jsx('Text', { children: 'Indisponível agora' }),
+    });
+    assert.equal(texto(valor), hidden ? MASCARA : 'Indisponível agora');
+  }
 });
 
 let falhas = 0;

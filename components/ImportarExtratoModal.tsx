@@ -485,7 +485,7 @@ export default function ImportarExtratoModal({
                       </Text>
                     </View>
                     <Text style={[styles.previewAmount, { color: item.type === 'in' ? theme.up : theme.down }]}>
-                      {item.type === 'in' ? '+' : '−'} R$ {formatMoney(Number(item.amount))}
+                      {item.type === 'in' ? '+' : '−'} R${formatMoney(Number(item.amount))}
                     </Text>
                   </View>
                 )}

@@ -858,10 +858,10 @@ export default function InicioScreen() {
   );
   const flowSummary =
     chartView === 'in'
-      ? { text: `+ R$ ${formatMoney(totalIn)}`, color: theme.up }
+      ? { text: `+ R$${formatMoney(totalIn)}`, color: theme.up }
       : chartView === 'out'
-      ? { text: `− R$ ${formatMoney(totalOut)}`, color: theme.down }
-      : { text: `no mês ${totalIn - totalOut >= 0 ? '+' : '−'} R$ ${formatMoney(Math.abs(totalIn - totalOut))}`, color: theme.inkFaint };
+      ? { text: `− R$${formatMoney(totalOut)}`, color: theme.down }
+      : { text: `no mês ${totalIn - totalOut >= 0 ? '+' : '−'} R$${formatMoney(Math.abs(totalIn - totalOut))}`, color: theme.inkFaint };
 
   /* `today` entra no memo em vez de ser recalculado a cada render: a tela
      recarrega `bills` a cada foco (useFocusEffect → load()), então a virada
@@ -1709,8 +1709,8 @@ export default function InicioScreen() {
             const { gasto: spent, percentual: pct, excedido: over } = linhaDoTeto(
               categorias.resultado?.consumo.porCategoria.find(c => c.category === b.category), Number(b.amount)
             );
-            const spentFormatted = `R$ ${formatMoney(spent)}`;
-            const limitFormatted = `R$ ${formatMoney(Number(b.amount))}`;
+            const spentFormatted = `R$${formatMoney(spent)}`;
+            const limitFormatted = `R$${formatMoney(Number(b.amount))}`;
             return (
               <AppPressable
                 key={b.category}
@@ -1793,7 +1793,7 @@ export default function InicioScreen() {
                 <Text style={[styles.dueDate, blocosEmCard && styles.textoMicro]}>{boletoAtrasado(b, new Date()) ? 'venceu' : 'vence'} {formatDateLabel(b.due_date)}</Text>
               </View>
               <PrivacyValue>
-                <Text style={[styles.dueAmount, blocosEmCard && styles.textoLegendaValor]}>{`R$ ${formatMoney(Number(b.amount))}`}</Text>
+                <Text style={[styles.dueAmount, blocosEmCard && styles.textoLegendaValor]}>{`R$${formatMoney(Number(b.amount))}`}</Text>
               </PrivacyValue>
             </View>
           ))}</View>
@@ -1811,7 +1811,7 @@ export default function InicioScreen() {
                 <Text style={[styles.dueDate, styles.textoMicro]}>vence {formatDateLabel(b.due_date)}</Text>
               </View>
               <PrivacyValue>
-                <Text style={[styles.dueAmount, styles.textoLegendaValor]}>{`R$ ${formatMoney(Number(b.amount))}`}</Text>
+                <Text style={[styles.dueAmount, styles.textoLegendaValor]}>{`R$${formatMoney(Number(b.amount))}`}</Text>
               </PrivacyValue>
             </View>
           </View>
@@ -1893,7 +1893,7 @@ export default function InicioScreen() {
                 </Text>
                 <PrivacyValue>
                   <Text style={[styles.recentRowAmount, blocosEmCard && styles.textoLegendaValor, { color: t.type === 'in' ? theme.up : theme.down }]}>
-                    {`R$ ${formatMoney(Number(t.amount))}`}
+                    {`R$${formatMoney(Number(t.amount))}`}
                   </Text>
                 </PrivacyValue>
               </View>

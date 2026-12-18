@@ -127,7 +127,7 @@ export default function ConciliarPixBotao() {
             return <View key={id} style={styles.item}>
               <Text style={styles.rotulo}>{salvo ? 'Confirmado' : nomes[r.status]}</Text>
               <Text style={styles.texto}>{r.linha.descricao}</Text>
-              <Text style={styles.texto}>R$ {formatMoney(r.linha.centavos / 100)} · {r.linha.direcao === 'in' ? 'Entrada' : 'Saída'} · {formatDateLabel(r.linha.data)}</Text>
+              <Text style={styles.texto}>R${formatMoney(r.linha.centavos / 100)} · {r.linha.direcao === 'in' ? 'Entrada' : 'Saída'} · {formatDateLabel(r.linha.data)}</Text>
               {r.alvo ? <Text style={styles.apoio}>No app: {formatDateLabel(r.alvo.occurred_on)}. Valor, categoria e carteira serão mantidos.</Text> : null}
               <Text style={styles.apoio}>{r.motivo}</Text>
               {r.status === 'falta' ? <AppPressable onPress={() => setCategoriaId(id)} disabled={ocupado || salvo} accessibilityLabel={`Categoria do item ${Number(id) + 1}`} style={styles.opcao}><Text style={styles.texto}>{escolha?.categoria || 'Escolher categoria'}</Text></AppPressable> : null}

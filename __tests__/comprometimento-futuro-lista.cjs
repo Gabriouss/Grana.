@@ -33,7 +33,7 @@ function montar(props, { hidden = false } = {}) {
     '@/lib/format': { formatMoney, formatBRL: n => `R$${NBSP}${formatMoney(n)}` },
     '@/lib/privacy-context': { usePrivacy: () => ({ hidden }) },
     '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },
-    './PrivacyValue': { __esModule: true, default: ({ children }) => (hidden ? { ...children, props: { ...children.props, children: 'R$ 0.000,00' } } : children) },
+    './PrivacyValue': { __esModule: true, default: ({ children }) => (hidden ? { ...children, props: { ...children.props, children: 'R$0.000,00' } } : children) },
   };
   const rel = 'components/FutureTimelineChart.tsx';
   const exports = {};

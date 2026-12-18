@@ -144,7 +144,7 @@ export default function FlowChart({
     rotuloToque: (i) =>
       hidden
         ? `${buckets[i]?.label ?? ''}: valores ocultos`
-        : `${buckets[i]?.label ?? ''}: entradas R$ ${formatMoney(inTotals[i] ?? 0)}, saídas R$ ${formatMoney(outTotals[i] ?? 0)}`,
+        : `${buckets[i]?.label ?? ''}: entradas R$${formatMoney(inTotals[i] ?? 0)}, saídas R$${formatMoney(outTotals[i] ?? 0)}`,
     assinatura: JSON.stringify([inTotals, outTotals, period, currentYear, currentMonth]),
     idDegrade: 'fluxoAreaFill',
     altura,
@@ -164,10 +164,10 @@ export default function FlowChart({
           <Text style={styles.selectionLabel}>{labelSelecionado}</Text>
           <View style={styles.selectionValues}>
             {inSelecionado > 0 && (
-              <Text style={[styles.selectionValor, { color: theme.up }]}>+ R$ {formatMoney(inSelecionado)}</Text>
+              <Text style={[styles.selectionValor, { color: theme.up }]}>+ R${formatMoney(inSelecionado)}</Text>
             )}
             {outSelecionado > 0 && (
-              <Text style={[styles.selectionValor, { color: theme.down }]}>− R$ {formatMoney(outSelecionado)}</Text>
+              <Text style={[styles.selectionValor, { color: theme.down }]}>− R${formatMoney(outSelecionado)}</Text>
             )}
             {inSelecionado === 0 && outSelecionado === 0 && (
               <Text style={[styles.selectionValor, { color: theme.inkFaint }]}>Sem movimentação</Text>

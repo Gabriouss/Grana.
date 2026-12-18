@@ -101,14 +101,14 @@ export default function CreditSummaryCard({
             <View>
               <Text style={styles.cicloAviso}>A pagar agora</Text>
               <PrivacyValue>
-                <Text style={[styles.total, compacto && styles.totalCompacto]}>{`R$ ${formatMoney(resumo.totalAPagarAgora)}`}</Text>
+                <Text style={[styles.total, compacto && styles.totalCompacto]}>{`R$${formatMoney(resumo.totalAPagarAgora)}`}</Text>
               </PrivacyValue>
             </View>
           )}
           <View>
             {outraFatura && <Text style={styles.cicloAviso}>{outraFatura}</Text>}
             <PrivacyValue>
-              <Text style={mostrarAPagar ? [styles.totalSecundario, compacto && styles.totalSecundarioCompacto] : [styles.total, compacto && styles.totalCompacto]}>{`R$ ${formatMoney(totalMes)}`}</Text>
+              <Text style={mostrarAPagar ? [styles.totalSecundario, compacto && styles.totalSecundarioCompacto] : [styles.total, compacto && styles.totalCompacto]}>{`R$${formatMoney(totalMes)}`}</Text>
             </PrivacyValue>
           </View>
           <View style={{ gap: compacto ? 4 : 6 }}>
@@ -122,7 +122,7 @@ export default function CreditSummaryCard({
                       <Text style={[styles.cardName, compacto && styles.cardNameCompacto]} numberOfLines={1}>{card.name}</Text>
                     </View>
                     <PrivacyValue>
-                      <Text style={[styles.cardValue, compacto && styles.cardValueCompacto]}>{`R$ ${formatMoney(valor)}`}</Text>
+                      <Text style={[styles.cardValue, compacto && styles.cardValueCompacto]}>{`R$${formatMoney(valor)}`}</Text>
                     </PrivacyValue>
                   </View>
                   {/* Opcional da grade da web larga: só aparece se couber no
@@ -144,7 +144,7 @@ export default function CreditSummaryCard({
                         <Text style={styles.cardSub}>{compacto && venceAPagar ? `A pagar agora, vence ${venceAPagar}` : 'A pagar agora'}</Text>
                       </View>
                       <PrivacyValue>
-                        <Text style={styles.cardSubValor}>{`R$ ${formatMoney(aPagar)}`}</Text>
+                        <Text style={styles.cardSubValor}>{`R$${formatMoney(aPagar)}`}</Text>
                       </PrivacyValue>
                     </View>
                   )}
