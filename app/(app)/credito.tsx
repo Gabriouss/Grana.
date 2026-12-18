@@ -1883,9 +1883,9 @@ export default function CreditoScreen() {
             {tonsCartao.map(tom => (
               <AppPressable key={tom.id} accessibilityRole="radio" accessibilityLabel={tom.nome}
                 accessibilityState={{ checked: corCartao === tom.id }} onPress={() => setCorCartao(tom.id)}
-                hitSlop={5}
+                style={styles.alvoTomCartao}
                 onHoverIn={() => setTomEmFoco(tom.id)} onHoverOut={() => setTomEmFoco(null)}>
-                {/* A borda no filho preserva os 44 px do hitSlop na web. */}
+
                 <View style={[
                   styles.tomCartao, { backgroundColor: tom.cor },
                   tomEmFoco === tom.id && { borderColor: theme.ruleStrong },
@@ -2552,10 +2552,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   tonsCartao: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: GAP_TONS, padding: GAP_TONS / 2,
+    flexDirection: 'row', flexWrap: 'nowrap',
+  },
+  alvoTomCartao: {
+    flex: 1, minWidth: 0, maxWidth: DIAMETRO_TOM + GAP_TONS, height: DIAMETRO_TOM + GAP_TONS,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3,
   },
   tomCartao: {
-    width: DIAMETRO_TOM, height: DIAMETRO_TOM, borderRadius: DIAMETRO_TOM / 2,
+    width: '100%', maxWidth: DIAMETRO_TOM, aspectRatio: 1, borderRadius: DIAMETRO_TOM / 2,
     borderWidth: 2, borderColor: 'transparent',
     alignItems: 'center', justifyContent: 'center',
   },
