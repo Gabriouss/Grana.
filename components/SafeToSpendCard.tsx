@@ -1,3 +1,4 @@
+import SuperficieVidro from './SuperficieVidro';
 import { StyleSheet, Text, View } from 'react-native';
 import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking, textStyles } from '@/lib/theme';
 import { formatBRL, formatBRLSaldo, formatBRLSubtraido, formatMoney } from '@/lib/format';
@@ -41,7 +42,7 @@ export default function SafeToSpendCard({
      antes ele dividia peso com outros dez tamanhos de fonte. */
 
   return (
-    <View style={[styles.card, destaque && styles.cardCompacto]}>
+    <SuperficieVidro semPadding style={[styles.card, destaque && styles.cardCompacto]}>
       <Text style={[styles.label, destaque && styles.labelCompacto]}>Livre para gastar</Text>
 
       <View>
@@ -135,7 +136,7 @@ export default function SafeToSpendCard({
           Seu comportamento recente lembra o perfil {sugestaoArquetipo.nome}. Vale refazer o diagnóstico no Perfil.
         </Text>
       )}
-    </View>
+    </SuperficieVidro>
   );
 }
 

@@ -1,3 +1,4 @@
+import SuperficieVidro from './SuperficieVidro';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking, textStyles } from '@/lib/theme';
@@ -79,6 +80,7 @@ export default function CreditSummaryCard({
 
   return (
     <AppPressable style={({ hovered }) => [styles.card, compacto && styles.cardCompacto, hovered && styles.cardHover]} onPress={onPress}>
+      <SuperficieVidro pointerEvents="none" semPadding style={StyleSheet.absoluteFill} />
       <View style={styles.headRow}>
         <Text style={[styles.label, compacto && styles.labelCompacto]}>Faturas de crédito</Text>
         <Ionicons name="chevron-forward" size={14} color={theme.inkFaint} />
@@ -164,10 +166,10 @@ function diaEMes(data: Date): string {
 const styles = StyleSheet.create({
   cicloAviso: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro), fontFamily: fonts.light },
   card: {
-    backgroundColor: theme.paperRaised,
+    backgroundColor: 'transparent',
     borderRadius: cardTokens.radius,
     borderWidth: cardTokens.borderWidth,
-    borderColor: theme.rule,
+    borderColor: 'transparent',
     padding: cardTokens.padding,
     gap: spacing.sm,
   },

@@ -31,6 +31,7 @@ function compile(code, filename, env = {}, mocks = {}) {
 }
 const token = new Proxy({}, { get: () => 16 });
 const SafeToSpendCard = compile(fs.readFileSync(path.join(root, 'components/SafeToSpendCard.tsx'), 'utf8'), 'card.tsx', {}, {
+  './SuperficieVidro': { __esModule: true, default: 'View' },
   'react-native': { View: 'View', Text: 'Text', StyleSheet: { create: x => x } },
   '@/lib/theme': { tracking: {}, theme: token, radius: token, spacing: token, card: token, fonts: token, type: token, textStyles: { tituloBloco: {} }, lh: () => 20 },
   '@/lib/format': { formatMoney: n => n.toFixed(2), formatBRL: String, formatBRLSaldo: n => Number(n).toFixed(2), formatBRLSubtraido: String }, // 08/12/2026: o número grande (saldo de hoje) sai de formatBRLSaldo

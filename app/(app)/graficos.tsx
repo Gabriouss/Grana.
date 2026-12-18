@@ -299,7 +299,7 @@ export default function GraficosScreen() {
   }), [filteredTransactions]);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: theme.paper }}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
       <ScreenHeader
         eyebrow="Relatórios"
         title="Gráficos"

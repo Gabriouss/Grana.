@@ -101,7 +101,7 @@ export default function NavFlutuanteLanding({
                `translateY` não atrapalha o toque durante a animação: o
                navegador testa o clique na caixa já transformada, então o que
                se vê e o que recebe o dedo são a mesma coisa em qualquer quadro. */
-            style={[styles.painel, { opacity: progresso, transform: [{ translateY: deslocamento }] }]}
+            style={[styles.painel, { transform: [{ translateY: deslocamento }] }]}
             role="navigation"
             accessibilityLabel="Seções da página"
           >

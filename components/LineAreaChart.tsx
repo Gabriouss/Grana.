@@ -1,3 +1,4 @@
+import SuperficieVidro from './SuperficieVidro';
 import { memo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
@@ -81,7 +82,7 @@ function LineAreaChart({
     /* Mesmo contêiner e mesma altura nos três casos, para o conteúdo abaixo
        não pular quando a carga termina. */
     return (
-      <View style={[styles.emptyContainer, { height }]}>
+      <SuperficieVidro semPadding raio={radius.lg} style={[styles.emptyContainer, { height }]}>
         {carregando ? (
           <ActivityIndicator color={theme.inkFaint} accessibilityLabel="Carregando o gráfico" />
         ) : (
@@ -89,14 +90,14 @@ function LineAreaChart({
             {erro ?? 'Sem dados suficientes para o período.'}
           </Text>
         )}
-      </View>
+      </SuperficieVidro>
     );
   }
 
   const selectedCol = columns[Math.min(selecionado, columns.length - 1)];
 
   return (
-    <View style={styles.container}>
+    <SuperficieVidro semPadding raio={radius.lg} style={styles.container}>
       {selectedCol && (
         <View style={styles.selectionHeader}>
           <View>
@@ -142,7 +143,7 @@ function LineAreaChart({
           ))}
         </View>
       )}
-    </View>
+    </SuperficieVidro>
   );
 }
 

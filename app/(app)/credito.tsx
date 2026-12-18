@@ -2197,7 +2197,7 @@ const styles = StyleSheet.create({
   lineHeight: lh(type.legenda, 'apoio'), marginBottom: spacing.fio, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   filteredSummaryVal: { fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
-  screen: { flex: 1, backgroundColor: theme.paper },
+  screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.paper },
   addCardBtn: {
     flexDirection: 'row',

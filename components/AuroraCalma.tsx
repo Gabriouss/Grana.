@@ -15,17 +15,7 @@ const AURORA_WEB = {
   ].join(', '),
 } as unknown as ViewStyle;
 
-/**
- * Atmosfera calma da casca autenticada (Design System 2.2.1, Fundo B #052229).
- *
- * Fica por cima das telas, irmã delas, com `pointerEvents="none"`: as telas
- * pintam o próprio fundo petróleo, então uma camada atrás delas nunca
- * apareceria. Sem `backdropFilter` e sem `overflow: 'hidden'`, para não virar
- * contexto de empilhamento de menu nenhum. Com transparência reduzida no
- * sistema, não monta. No nativo também não monta nesta onda: o gradiente
- * radial ainda não foi conferido no aparelho e o fundo sólido segue fiel ao
- * Fundo B.
- */
+/** Fundo web da cena, atrás do conteúdo e fora dos cartões. */
 function AuroraCalmaBase() {
   const reduzirTransparencia = usePrefersReducedTransparency();
   if (Platform.OS !== 'web' || reduzirTransparencia) return null;

@@ -23,6 +23,7 @@ export interface CamadaVidroProps {
   nativo?: 'solido' | 'tinta';
   /** Camadas nativas extras, como o BlurView da barra de abas. */
   children?: ReactNode;
+  testID?: string;
   /** Inset do fio especular nas laterais (pílulas pedem recuo da curva). */
   recuoEspecular?: number;
   style?: StyleProp<ViewStyle>;
@@ -38,7 +39,7 @@ export interface CamadaVidroProps {
  * desfoque real da tela e pode ficar preso na borda. Com transparência
  * reduzida no sistema, tudo recua para o petróleo sólido `#0b2d35`.
  */
-function CamadaVidroBase({ raio, nativo = 'solido', children, recuoEspecular = 0, style }: CamadaVidroProps) {
+function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', children, recuoEspecular = 0, style }: CamadaVidroProps) {
   const reduzirTransparencia = usePrefersReducedTransparency();
   const ehWeb = Platform.OS === 'web';
   const raios: ViewStyle =
@@ -60,7 +61,7 @@ function CamadaVidroBase({ raio, nativo = 'solido', children, recuoEspecular = 0
         : styles.solido;
 
   return (
-    <View pointerEvents="none" testID="camada-vidro" style={[StyleSheet.absoluteFill, styles.camada, raios, fundo, style]}>
+    <View pointerEvents="none" testID={testID} style={[StyleSheet.absoluteFill, styles.camada, raios, fundo, style]}>
       {!reduzirTransparencia && !ehWeb ? children : null}
       {/* Fio de luz na aresta de cima. Na web ele já vem no `inset` da sombra;
           no nativo, que não tem sombra interna, é uma linha de 1 px. */}

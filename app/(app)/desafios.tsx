@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 420,
   },
-  screen: { flex: 1, backgroundColor: theme.paper },
+  screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.paper },
   loadingCardWrap: { paddingHorizontal: screenRhythm.padding },
   loadingCard: {

@@ -199,6 +199,19 @@ const rotuladoWeb = IconeGrana({ nome: 'voz', accessibilityLabel: 'Lançar por v
 ok(rotuladoWeb.props.role === 'img' && rotuladoWeb.props['aria-label'] === 'Lançar por voz', 'IconeGrana na web anuncia role img com aria-label');
 
 /* 3. Carrega components/SuperficieVidro.tsx real */
+let fundoDaCena = null;
+const camadaExports = {};
+vm.runInNewContext(compilar('components/CamadaVidro.tsx', true), {
+  exports: camadaExports,
+  require(id) {
+    if (id === 'react') return reactMock;
+    if (id === 'react/jsx-runtime') return jsxRuntime;
+    if (id === 'react-native') return rnMock;
+    if (id === '@/lib/theme') return themeExports;
+    if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => preferenciaReduzirTransparencia };
+    throw new Error(id);
+  },
+});
 const vidroExports = {};
 vm.runInNewContext(compilar('components/SuperficieVidro.tsx', true), {
   exports: vidroExports,
@@ -207,7 +220,9 @@ vm.runInNewContext(compilar('components/SuperficieVidro.tsx', true), {
     if (id === 'react') return reactMock;
     if (id === 'react/jsx-runtime') return jsxRuntime;
     if (id === 'react-native') return rnMock;
-    if (id === 'expo-blur') return { BlurView: 'BlurView' };
+    if (id === './CamadaVidro') return camadaExports;
+    if (id === './TabBarBlur') return { __esModule: true, default: 'TabBarBlur' };
+    if (id === './FundoDosBlocos') return { useFundoDosBlocos: () => fundoDaCena };
     if (id === '@/lib/theme') return themeExports;
     if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => preferenciaReduzirTransparencia };
     throw new Error('Import inesperado em SuperficieVidro.tsx: ' + id);
@@ -231,8 +246,8 @@ function filhosLista(no) {
 estadoPlataforma.OS = 'web';
 preferenciaReduzirTransparencia = false;
 for (const [variante, saturacao, sombra, borda] of [
-  ['cartao', '155%', sombras.vidroCartao, vidro.bordaSutil],
-  ['heroi', '155%', sombras.vidroHeroi, vidro.bordaHeroi],
+  ['cartao', '165%', sombras.vidroFlutuante, vidro.bordaForte],
+  ['heroi', '165%', sombras.vidroFlutuante, vidro.bordaForte],
   ['flutuante', '165%', sombras.vidroFlutuante, vidro.bordaForte],
 ]) {
   const marcadorFilho = { type: 'ConteudoFilho' };
@@ -269,53 +284,33 @@ for (const variante of ['cartao', 'heroi', 'flutuante']) {
   );
 }
 
-/* Nativo Android: cartão usa vidro ótico + fio especular sem BlurView; flutuante monta BlurView com alvo */
-estadoPlataforma.OS = 'android';
-preferenciaReduzirTransparencia = false;
-{
-  const cartao = SuperficieVidro({ variante: 'cartao', children: { type: 'Filho' } });
-  const [camadaCartao] = filhosLista(cartao);
-  const internosCartao = filhosLista(camadaCartao);
-  ok(
-    internosCartao.length === 1 && achatarEstilo(internosCartao[0].props.style).height === 1,
-    'android cartao: apenas fio especular de 1px, sem BlurView em área rolável',
-  );
-
-  const flutuanteSemAlvo = SuperficieVidro({ variante: 'flutuante', children: { type: 'Filho' } });
-  const [camadaSemAlvo] = filhosLista(flutuanteSemAlvo);
-  ok(
-    !filhosLista(camadaSemAlvo).some((n) => n.type === 'BlurView'),
-    'android flutuante sem alvo nativo: não monta BlurView órfão',
-  );
-
-  const alvo = { current: { nativeTag: 7 } };
-  const flutuanteComAlvo = SuperficieVidro({ variante: 'flutuante', alvoBlurNativo: alvo, children: { type: 'Filho' } });
-  const [camadaComAlvo] = filhosLista(flutuanteComAlvo);
-  const blurNode = filhosLista(camadaComAlvo).find((n) => n.type === 'BlurView');
-  ok(
-    blurNode &&
-      blurNode.props.intensity === 28 &&
-      blurNode.props.blurMethod === 'dimezisBlurView' &&
-      blurNode.props.blurTarget === alvo,
-    'android flutuante com alvo: monta BlurView 28 com dimezisBlurView',
-  );
+// O ciclo interno de TabBarBlur é executado em tab-bar-blur.cjs.
+const alvo = { current: { nativeTag: 7 } };
+for (const variante of ['cartao', 'heroi', 'flutuante']) {
+  const camada = () => filhosLista(SuperficieVidro({ variante }))[0];
+  const blur = () => filhosLista(camada()).find(n => n.type === 'TabBarBlur');
+  preferenciaReduzirTransparencia = false;
+  estadoPlataforma.OS = 'android';
+  fundoDaCena = null;
+  ok(!blur() && achatarEstilo(camada().props.style).backgroundColor === vidro.solidoFallback, variante + ' sem alvo usa sólido');
+  fundoDaCena = alvo;
+  ok(blur()?.props.target === alvo, variante + ' usa apenas o fundo da cena');
+  ok(filhosLista(camada()).some(n => achatarEstilo(n.props.style).height === 1), variante + ' preserva o fio');
+  fundoDaCena = false;
+  ok(!blur(), variante + ' sem captura fora de foco');
+  estadoPlataforma.OS = 'ios';
+  ok(!blur(), variante + ' fora de foco no iOS');
+  fundoDaCena = null;
+  ok(blur()?.props.target === null, variante + ' iOS usa o fundo nativo');
+  preferenciaReduzirTransparencia = true;
+  ok(!blur(), variante + ' sem captura com transparência reduzida');
 }
-
-/* Nativo iOS com redução de transparência: também recua para #0b2d35 sem BlurView */
-estadoPlataforma.OS = 'ios';
-preferenciaReduzirTransparencia = false;
-{
-  const flutuanteIos = SuperficieVidro({ variante: 'flutuante', children: { type: 'Filho' } });
-  const [camadaIos] = filhosLista(flutuanteIos);
-  ok(filhosLista(camadaIos).some((n) => n.type === 'BlurView'), 'ios flutuante: monta BlurView 28');
-}
-preferenciaReduzirTransparencia = true;
 {
   const flutuanteIosReduzido = SuperficieVidro({ variante: 'flutuante', children: { type: 'Filho' } });
   const [camadaReduzida] = filhosLista(flutuanteIosReduzido);
   const estilo = achatarEstilo(camadaReduzida.props.style);
   ok(
-    estilo.backgroundColor === '#0b2d35' && !filhosLista(camadaReduzida).some((n) => n.type === 'BlurView'),
+    estilo.backgroundColor === '#0b2d35' && !filhosLista(camadaReduzida).some((n) => n.type === 'TabBarBlur'),
     'ios transparência reduzida: recua para #0b2d35 sólido e desmonta BlurView',
   );
 }
