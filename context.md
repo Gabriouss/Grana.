@@ -93,6 +93,15 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-17 - M1 - Onda 4 do DS 2.2.1 e início da auditoria
+
+- **Onda 4 concluída localmente:** segundo o recibo da Landing Page Grana, os commits `388c2b09` e `d3a5d41c` na play-store entregaram cabeçalho com logo e Entrar e aplicaram o DS 2.2.1 às duas landings, com vidro, ícones, fallback e contenção da galeria. Sem publicação, build ou push.
+- **Validação relatada:** web local em 1440, 390 e 360 px, 18 cenários sem rolagem horizontal ou exceções JavaScript; passaram `tsc`, parser, motion, blur e 42 verificações de exemplo da landing. Na landing Expo foram testados sete atalhos e demonstração. No HTML estático já não havia esses atalhos, demonstração embutida ou destino ativo de checkout desde a base; não se declara equivalência funcional.
+- **Limites:** detector impeccable em modo regex com 53 avisos e saída 2 por falta de módulos opcionais, sem auditoria integral; telemetria externa bloqueada no ensaio, com recurso Clarity abortado na Expo; sem teste em aparelho físico ou checkout remoto.
+- **Onda 5:** ordem de auditoria de 100% do front-end com `impeccable audit` enviada ao Auditor Grana, base informada `d3a5d41c`; execução e resultado pendentes. O espaço após `R$` segue para auditoria. Fonte: `relatorio-landing-onda4-ds221.md` e ordem em `2026-12-17-auditoria-impeccable-100`. O clone não foi aberto pelo Documentador.
+
+---
+
 # 2026-12-17 - M1 - Seletores opção A (3d55d4bf) e régua única de 1200 px (e3df3112) na play-store
 
 - **Seletores opção A e contador vazio (`3d55d4bf`, 17/12 21:45):** commit local na `play-store` (`"Seletores: aplicar opção petróleo e ocultar contador vazio"`), tocando 17 arquivos (`lib/theme.ts`, `DESIGN.md`, `components/SegmentedTabs.tsx`, `components/ChipsCategoria.tsx`, `components/TransactionSheet.tsx`, `components/DatePickerModal.tsx`, `components/FotoNotaModal.tsx`, `app/(app)/lancamentos.tsx` e 9 arquivos de teste), sem push, build, gasto ou escrita no Supabase (registro pelos recibos do Front-end; o clone não foi aberto pelo Documentador). O véu branco anterior ficava cinza sobre o fundo, o texto verde nos inativos sugeria links e o contador dependia apenas do carregamento. Foram aplicados menta a 13% (`rgba(174,255,227,0.13)`), fio de 1 px a 35%, topo especular, inativos neutros e alternativa sólida em transparência reduzida, compartilhados entre os cinco componentes; em `app/(app)/lancamentos.tsx`, a quantidade em `"Tudo"` só aparece acima de zero (`"Tudo (11)"` com itens e `"Tudo"` quando zerado). Mantidos o trilho, a mola, o movimento reduzido e a semântica dos botões, sem halo nem mudança nos indicadores de entrada e saída.
