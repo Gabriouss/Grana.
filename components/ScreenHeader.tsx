@@ -20,7 +20,6 @@ export default function ScreenHeader({
   right,
   children,
   coluna = colunaConteudo,
-  largura = 'ampla',
 }: {
   left?: ReactNode;
   eyebrow?: string;
@@ -41,10 +40,6 @@ export default function ScreenHeader({
      de grade; Lançamentos e Boletos passam `colunaLista`, mais estreita, e é
      justamente por isso que este prop existe. */
   coluna?: StyleProp<ViewStyle>;
-  /* Na web larga: `ampla` alinha com o corpo de 1200 (Início, Gráficos,
-     Crédito); `lista` alinha com o corpo de 900 (Lançamentos, Contas a pagar,
-     Desafios, Perfil). Fora da web larga não muda nada: vale o `coluna`. */
-  largura?: 'ampla' | 'lista';
 }) {
   const faixaTopoVisivel = useFaixaTopoVisivel();
   /* Com a fonte do sistema bem acima do normal, título e ações não cabem lado
@@ -52,13 +47,10 @@ export default function ScreenHeader({
      ("Credit"/"o"). Nesse caso as ações descem para uma segunda linha. */
   const { fontScale } = useWindowDimensions();
   const quebraAcoes = fontScale >= FONTE_GRANDE;
-  /* Na web larga as abas usam as réguas centralizadas de lib/breakpoints.ts
-     (1200 ou 900, conforme `largura`): o `coluna` de cada tela vale só fora dela. */
   const reguas = useReguas();
-  const miolo = largura === 'lista' ? reguas.cabecalhoLista : reguas.cabecalho;
   return (
     <View style={[styles.header, faixaTopoVisivel && styles.headerComFaixa]}>
-      <View style={[styles.interno, reguas.ativa ? miolo : coluna]}>
+      <View style={[styles.interno, reguas.ativa ? reguas.cabecalho : coluna]}>
         <View style={[styles.row, quebraAcoes && styles.rowQuebra]}>
           <View style={[styles.leftCol, saudacaoCompacta && styles.leftColCompacta]}>
             {left}

@@ -764,7 +764,6 @@ export default function LancamentosScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScreenHeader
-        largura="lista"
         coluna={colunaLista}
         title="Lançamentos"
         right={
@@ -896,7 +895,7 @@ export default function LancamentosScreen() {
       {loading ? (
         <EsqueletoRecarga variante="lista" estilo={reguas.lista} />
       ) : (
-        <FlatList
+        <FlatList showsVerticalScrollIndicator={!reguas.ativa}
           data={visible}
           keyExtractor={(t) => t.id}
           contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: paddingConteudoComFab }]}

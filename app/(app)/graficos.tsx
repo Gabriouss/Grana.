@@ -318,7 +318,7 @@ export default function GraficosScreen() {
       />
       <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
 
-      <ScrollView
+      <ScrollView showsVerticalScrollIndicator={!reguas.ativa}
         contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: paddingConteudo }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >

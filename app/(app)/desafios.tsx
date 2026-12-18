@@ -233,7 +233,6 @@ export default function DesafiosScreen() {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
         <ScreenHeader
-          largura="lista"
           eyebrow="Todas as carteiras"
           title="Desafios"
           right={
@@ -289,7 +288,6 @@ export default function DesafiosScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScreenHeader
-        largura="lista"
         eyebrow="Todas as carteiras"
         title="Desafios"
         right={

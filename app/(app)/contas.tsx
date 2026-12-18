@@ -544,7 +544,6 @@ export default function ContasScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScreenHeader
-        largura="lista"
         coluna={colunaLista}
         eyebrow="Pagamentos"
         title="Contas a pagar"
@@ -588,7 +587,7 @@ export default function ContasScreen() {
       {loading ? (
         <EsqueletoRecarga variante="lista" estilo={reguas.lista} />
       ) : (
-        <FlatList
+        <FlatList showsVerticalScrollIndicator={!reguas.ativa}
           data={monthBills}
           keyExtractor={(b) => b.id}
           initialNumToRender={12}

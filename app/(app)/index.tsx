@@ -2080,7 +2080,7 @@ export default function InicioScreen() {
 
       <WalletPickerModal visible={walletModalOpen} onClose={() => setWalletModalOpen(false)} />
 
-      <ScrollView
+      <ScrollView showsVerticalScrollIndicator={!reguas.ativa}
         style={styles.container}
         contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : paddingConteudoComFab }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}

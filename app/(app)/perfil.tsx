@@ -479,7 +479,7 @@ export default function PerfilScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: theme.paper }}>
-      <ScrollView style={styles.container} contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudo }]}>
+      <ScrollView showsVerticalScrollIndicator={!reguas.ativa} style={styles.container} contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudo }]}>
         {/* Saída explícita.
             O Perfil é registrado com `href: null` em `_layout.tsx`, então ele
             não aparece na barra de abas: entra-se por um `router.push` (avatar

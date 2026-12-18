@@ -1476,7 +1476,7 @@ export default function CreditoScreen() {
         </View>
       )}
 
-      <SectionList
+      <SectionList showsVerticalScrollIndicator={!reguas.ativa}
         ref={listaRef}
         style={styles.scroll}
         sections={secoesDeLancamentos}
