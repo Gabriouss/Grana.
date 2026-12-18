@@ -169,6 +169,6 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   currentBadgeText: {
-    color: theme.accent,
+    color: theme.accent2,
     fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
 });
