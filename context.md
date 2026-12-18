@@ -93,6 +93,12 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-18 - M1 - Marco parcial de layout da Onda 5
+
+- Segundo retorno parcial conferido pela Gerência, o commit local `9e270e70` move as ações de adicionar para o cabeçalho web em Crédito, Boletos e Lançamentos. Em Crédito havia sobreposição do valor pelo botão flutuante em 1440 × 967.
+- As evidências antes e depois em 1919 mostram conteúdo centralizado na área útil. Os 479 px de sobra foram reproduzidos apenas impondo uma área limitada a 1440 px. A causa na janela original de Gabriel segue em aberto, assim como comparação após o ajuste em 1440 e validação das sete abas. Sem aceite antecipado; recibo completo do Front-end pendente.
+- Fontes: `ordem-frontend-ajustes-onda5.md`, evidências `antes-1440-no-quadro.png`, `antes-1919.png` e `depois-1919.png`, na pasta da auditoria. O parecer original permanece preservado.
+
 # 2026-12-18 - M1 - Esclarecimento de W1 sobre oferta
 
 - O recibo da Landing Page limita W1 ao HTML de referência interna `site-vendas/index.html`: os dois planos mantêm destino `#`. O histórico `6ec7a17d` e a configuração local de publicação distinguem esse arquivo da página principal Expo. Não cabe ativar vendas nesse HTML de referência.
