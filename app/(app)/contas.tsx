@@ -743,7 +743,7 @@ export default function ContasScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.paper },
+  container: { flex: 1 },
   subtitle: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   subtitleRow: { flexDirection: 'row', alignItems: 'baseline' },

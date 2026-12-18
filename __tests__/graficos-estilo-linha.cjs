@@ -31,6 +31,7 @@ function ambiente({ hidden = false } = {}) {
   const svg = ['Circle', 'Defs', 'G', 'Line', 'LinearGradient', 'Path', 'Stop'];
   const mods = {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    './SuperficieVidro': { __esModule: true, default: 'View' },
     'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', ActivityIndicator: 'ActivityIndicator', StyleSheet: { create: v => v, absoluteFill: {} },
       Animated: { View: 'AnimatedView', Value: class { setValue() {} }, timing: () => ({ start() {} }) }, Easing: { bezier: () => () => {} } },
     'react-native-svg': { __esModule: true, default: 'Svg', Text: 'SvgText', ...Object.fromEntries(svg.map(v => [v, v])) },

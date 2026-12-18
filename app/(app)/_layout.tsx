@@ -5,7 +5,6 @@ import * as Linking from 'expo-linking';
 import TabBlurTarget, { type RegisterTabBlur, type TabBlurRef } from '@/components/TabBlurTarget';
 import TabBarBlur from '@/components/TabBarBlur';
 import CamadaVidro from '@/components/CamadaVidro';
-import AuroraCalma from '@/components/AuroraCalma';
 import IconeGrana, { type NomeIconeGrana } from '@/components/IconeGrana';
 import CenaAnimada from '@/components/CenaAnimada';
 import { acaoInicialPendente, acaoParaParams, parseDeepLink, type AcaoDeepLink } from '@/lib/deep-links';
@@ -490,9 +489,6 @@ function AbasEmJavaScript() {
           <Tabs.Screen name="perfil" options={{ href: null }} />
         </Tabs>
 
-        {/* Atmosfera calma do Fundo B (só web, estática). Por cima das telas,
-            que pintam o próprio petróleo opaco, e sem capturar toque. */}
-        <AuroraCalma />
 
         {/* Irmão das abas, não filho de nenhuma tela: assim o Granachat
             sobrevive à troca de aba por baixo dele e some junto com o layout

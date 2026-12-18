@@ -2015,7 +2015,7 @@ export default function InicioScreen() {
   ];
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: theme.paper }}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
       {/* Fora do ScrollView de propósito: a marca fica fixa na tela em vez de
           rolar junto com o conteúdo, para reforçar a identidade visual. */}
       <ScreenHeader
@@ -2483,7 +2483,7 @@ export default function InicioScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.paper },
+  container: { flex: 1 },
   content: { padding: screenRhythm.padding, gap: screenRhythm.gap },
   center: { flex: 1, backgroundColor: theme.paper, alignItems: 'center', justifyContent: 'center' },
   demoFlag: {

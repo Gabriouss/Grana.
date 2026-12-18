@@ -1,3 +1,4 @@
+import FundoDosBlocos from './FundoDosBlocos';
 import { useEffect, useRef, type PropsWithChildren } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
@@ -103,7 +104,7 @@ export default function CenaAnimada({ indice, children }: PropsWithChildren<{ in
           { opacity: progresso, transform: [{ translateX: deslocamento }] },
         ]}
       >
-        {children}
+        <FundoDosBlocos ativa={focada}>{children}</FundoDosBlocos>
       </Animated.View>
     </View>
   );

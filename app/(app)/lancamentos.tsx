@@ -979,7 +979,7 @@ export default function LancamentosScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.paper },
+  container: { flex: 1 },
   /* Bloco de filtros do corpo da tela: reproduz o espaçamento que o
      ScreenHeader dava quando eles moravam dentro dele. */
   filtrosWrap: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.padding, gap: screenRhythm.gap },

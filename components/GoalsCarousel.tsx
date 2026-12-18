@@ -1,3 +1,4 @@
+import SuperficieVidro from './SuperficieVidro';
 import ProgressoAnimado from '@/components/ProgressoAnimado';
 import IconeGrana from '@/components/IconeGrana';
 import { useRef, useState } from 'react';
@@ -264,11 +265,12 @@ export default function GoalsCarousel({
             // fechando o de fora antes da hora. Vira irmão, por cima.
             <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH }}>
               <AppPressable
-                style={({ hovered }) => [styles.card, emCard && styles.cardEmCard, hovered && styles.cardHover]}
+                style={({ hovered }) => [styles.card, emCard ? styles.cardEmCard : styles.cardVidro, hovered && styles.cardHover]}
                 onPress={() => onAbrirDeposito(g)}
                 onLongPress={() => abrirAcoes(g)}
                 accessibilityHint="Abre o depósito neste cofrinho. Para excluir, use o botão de opções."
               >
+                {!emCard && <SuperficieVidro pointerEvents="none" semPadding raio={radius.lg} style={StyleSheet.absoluteFill} />}
                 <View style={styles.cardTop}>
                   <View style={[styles.iconCircle, { backgroundColor: g.color + '30' }]}>
                     <Ionicons name={g.icon as any} size={18} color={corVisivel(g.color)} />
@@ -474,6 +476,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: 6,
   },
+  cardVidro: { backgroundColor: 'transparent', borderColor: 'transparent' },
   cardHover: { borderColor: theme.ruleStrong },
   cardEmCard: { backgroundColor: theme.paper },
   /* Só existe com `emCard` (web larga): mesmo tamanho do rótulo compacto dos outros cards. */

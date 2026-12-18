@@ -478,7 +478,7 @@ export default function PerfilScreen() {
 
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: theme.paper }}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
       <ScrollView showsVerticalScrollIndicator={!reguas.ativa} style={styles.container} contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudo }]}>
         {/* Saída explícita.
             O Perfil é registrado com `href: null` em `_layout.tsx`, então ele
@@ -949,7 +949,7 @@ const styles = StyleSheet.create({
   reauthCancel: { paddingVertical: spacing.md, alignItems: 'center' },
   reauthCancelText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo,
   lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light },
-  container: { flex: 1, backgroundColor: theme.paper },
+  container: { flex: 1 },
   /* paddingBottom vem do useTabBarInset() no JSX — depende da barra flutuante. */
   /* Era 20/16 — um degrau acima das outras seis telas, que usam 16/12. O
      Perfil foi a única que nunca entrou no `screenRhythm`, e dava pra ver
