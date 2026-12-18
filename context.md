@@ -93,6 +93,14 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-18 - M1 - Parecer da auditoria da Onda 5
+
+- A revisão independente com impeccable audit examinou a base local `03b72dda`. As cinco frentes entraram no parecer, sem aceite integral: web 12/20, integridade reprovada; celular 10/20 provisório, conformidade de plataforma insuficiente para aceite.
+- Cobertura: landing Expo e site HTML estático na web; área logada em demonstração fictícia nas sete abas; admin local simulado e acesso do admin Expo, sem integração; widgets e iOS por leitura de código. Chromium em 1440, 390 e 360 px não comprova execução nativa. No Pixel 8 com Expo Go, apenas o login foi observado nas escalas 1,0 e 1,3. Ensaio Android isolado de vidro inconclusivo; área autenticada nativa não executada. Sem aparelho físico.
+- Liquid Glass: medições indicaram perda da assinatura da grade dentro dos cartões Entradas + saídas e Composição por categorias, com traço mantido no vão. Amostras web também verificaram o material em Início e no menu da landing Expo. Não comprovam rolagem ou troca de aba nativa.
+- Achados confirmados: W1 P1, dois planos do HTML estático apontam para `#`; checkout Cakto da landing Expo visto apenas no código e recibo, sem confirmar configuração ou rede. W2 P2, selo Atual com contraste 3,91:1 em Lançamentos a 390 px. W3 P2, espaço após `R$` nos totais de Lançamentos e no total e ação da rota contas, chamada Boletos na interface; listas usam forma colada. W4 P3, documentação de vidro divergente da decisão posterior. C1 P2 reproduz o desvio monetário por leitura do código nativo; C2 P2 aponta rótulos de widgets Android declarados em 8 a 9 sp, com corte e contraste ainda hipóteses.
+- Pendências: corrigir achados, conferir checkout em ambiente de teste, sessão autenticada nativa, widgets, voz, leitores de tela, escala ampliada e efeito em rolagem e troca de abas; iOS depende de dispositivo ou simulador. Detector parcial por dependências ausentes; TypeScript e 2.201 verificações dirigidas passaram segundo o parecer, não a suíte integral. Fonte: `E:\Grana\temporarios\Testes e QA\2026-12-17-auditoria-impeccable-100\auditoria-impeccable-100.md`.
+
 # 2026-12-18 - M1 - Liquid Glass nos blocos e reenvio da auditoria
 
 - Gabriel pediu “eu quero aquele mesmo liquid glass aplicado nos blocos, como deveria”; a barra permanece como referência. Segundo o recibo do Front-end, a grade atravessava os cartões na web porque AuroraCalma era pintada sobre as telas; havia gradientes divergentes e fundos opacos. A correção local `03b72dda` na play-store move o fundo para trás das abas e compartilha o material de vidro.
