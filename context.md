@@ -93,6 +93,11 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-18 - M1 - Esclarecimento de W1 sobre oferta
+
+- O recibo da Landing Page limita W1 ao HTML de referência interna `site-vendas/index.html`: os dois planos mantêm destino `#`. O histórico `6ec7a17d` e a configuração local de publicação distinguem esse arquivo da página principal Expo. Não cabe ativar vendas nesse HTML de referência.
+- A compra em produção e os destinos comerciais ativos não foram testados nem validados. O esclarecimento não encerra a auditoria nem altera seus demais achados e pendências. Fonte: `E:\Grana\temporarios\Testes e QA\2026-12-17-auditoria-impeccable-100\relatorio-landing-oferta-onda5.md`.
+
 # 2026-12-18 - M1 - Parecer da auditoria da Onda 5
 
 - A revisão independente com impeccable audit examinou a base local `03b72dda`. As cinco frentes entraram no parecer, sem aceite integral: web 12/20, integridade reprovada; celular 10/20 provisório, conformidade de plataforma insuficiente para aceite.
