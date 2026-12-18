@@ -42,9 +42,9 @@ for (const nome of ['cabecalho', 'cabecalhoLista', 'conteudo', 'lista', 'leitura
 }
 assert.equal(ativa.conteudo.maxWidth, 1200);
 assert.equal(ativa.cabecalho.maxWidth, 1200 - 2 * RECUO);
-assert.equal(ativa.lista.maxWidth, 900);
-assert.equal(ativa.leitura.maxWidth, 900);
-assert.equal(ativa.cabecalhoLista.maxWidth, 900 - 2 * RECUO);
+assert.equal(ativa.lista.maxWidth, 1200);
+assert.equal(ativa.leitura.maxWidth, 1200);
+assert.equal(ativa.cabecalhoLista.maxWidth, 1200 - 2 * RECUO);
 
 // Simetria e alinhamento cabeçalho x corpo, na largura útil de 1280, 1440 e
 // 1920 (janela menos o trilho de 232). O corpo tem o recuo de 16 POR DENTRO;

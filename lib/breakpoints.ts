@@ -49,34 +49,24 @@ export const LARGURA_MAXIMA_CONTEUDO = 1440;
  * nativo segue 1440, e nenhum aparelho em pé chega perto dele).
  */
 export const REGUA_WEB = 1200;
-/**
- * Régua contida da web larga: listas e leitura (Lançamentos, Contas a pagar,
- * Desafios, Perfil). Centralizada como a de 1200, com margens iguais dos dois
- * lados; o cabeçalho dessas abas usa `cabecalhoLista`, com a mesma borda.
- */
-export const REGUA_LISTA_WEB = 900;
 
 export type Reguas = {
   /** `true` só na web `amplo`; fora dela, as colunas de sempre. */
   ativa: boolean;
   /** Miolo do cabeçalho das abas largas (o recuo de 16 px fica no ScreenHeader, por fora). */
   cabecalho: object;
-  /** Miolo do cabeçalho das abas de lista e leitura: alinha com o corpo de 900 px. */
+  /** Miolo do cabeçalho das abas de lista e leitura: alinha com o corpo de 1200 px. */
   cabecalhoLista: object;
   /** Caixa do corpo das abas largas: Início, Gráficos, Crédito. */
   conteudo: object;
-  /** Corpo de lista cronológica (extrato, boletos): centralizado, até 900 px. */
+  /** Corpo de lista cronológica (extrato, boletos): centralizado, até 1200 px. */
   lista: object;
-  /** Corpo de leitura (Perfil, Desafios): centralizado, até 900 px. */
+  /** Corpo de leitura (Perfil, Desafios): centralizado, até 1200 px. */
   leitura: object;
 };
 
 /**
- * Pura, para testar fora do React. Na web larga, duas réguas centralizadas
- * com margens iguais dos dois lados (polimento de 07/12/2026): a ancoragem à
- * esquerda dentro dos 1200 empurrava as listas ~300 px para a esquerda e
- * deixava o vazio todo à direita. A caixa do corpo conta o recuo de 16 px dos
- * dois lados; o miolo do cabeçalho, que recebe o recuo por fora, tem 32 a menos.
+ * Corpo com recuo interno e cabeçalho com o mesmo recuo externo.
  */
 export function reguasPara(ativa: boolean): Reguas {
   if (!ativa) {
@@ -87,10 +77,10 @@ export function reguasPara(ativa: boolean): Reguas {
   return {
     ativa: true,
     cabecalho: centrada(REGUA_WEB - 2 * recuo),
-    cabecalhoLista: centrada(REGUA_LISTA_WEB - 2 * recuo),
+    cabecalhoLista: centrada(REGUA_WEB - 2 * recuo),
     conteudo: centrada(REGUA_WEB),
-    lista: centrada(REGUA_LISTA_WEB),
-    leitura: centrada(REGUA_LISTA_WEB),
+    lista: centrada(REGUA_WEB),
+    leitura: centrada(REGUA_WEB),
   };
 }
 
