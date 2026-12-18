@@ -93,6 +93,15 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-18 - M1 - Liquid Glass nos blocos e reenvio da auditoria
+
+- Gabriel pediu “eu quero aquele mesmo liquid glass aplicado nos blocos, como deveria”; a barra permanece como referência. Segundo o recibo do Front-end, a grade atravessava os cartões na web porque AuroraCalma era pintada sobre as telas; havia gradientes divergentes e fundos opacos. A correção local `03b72dda` na play-store move o fundo para trás das abas e compartilha o material de vidro.
+- Na web, a comparação em Gráficos mostrou o traço desaparecer dentro dos cartões Entradas + saídas e Composição por categorias. Na landing, o ajuste removeu a opacidade animada do painel durante a abertura; a falha persistente com o menu já aberto não foi reproduzida.
+- Segundo o recibo, TypeScript e dez testes direcionados passaram. No Android via Expo Go, chegou ao login; cartões autenticados, rolagem, bloqueio e fluidez aguardam confirmação, assim como iOS e aparelhos físicos. Prints web não comprovam o resultado nativo. Suíte completa pendente.
+- A auditoria integral da Onda 5 foi reenviada ao Auditor Grana conforme a Gerência; parecer pendente. Fonte: `relatorio-frontend-liquid-glass-da-barra-nos-blocos.md`. O Documentador não abriu a play-store.
+
+---
+
 # 2026-12-17 - M1 - Onda 4 do DS 2.2.1 e início da auditoria
 
 - **Onda 4 concluída localmente:** segundo o recibo da Landing Page Grana, os commits `388c2b09` e `d3a5d41c` na play-store entregaram cabeçalho com logo e Entrar e aplicaram o DS 2.2.1 às duas landings, com vidro, ícones, fallback e contenção da galeria. Sem publicação, build ou push.
