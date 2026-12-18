@@ -166,10 +166,10 @@ const stub = {
   '@/lib/erros': { mensagemErro: (e) => e.message },
   '@/lib/alerta': { Alert: { alert: (...args) => alertas.push(args) } },
   '@/lib/lancamentos-alterados': { marcarLancamentosAlterados: () => chamadas.push(['alterados']) },
-  '@/lib/theme': { tracking: {}, fonts: { light: 'Light', regular: 'Regular' }, type: { apoio: 14, titulo: 20, legenda: 12 },
+  '@/lib/theme': { vidro: {}, tracking: {}, fonts: { light: 'Light', regular: 'Regular' }, type: { apoio: 14, titulo: 20, legenda: 12 },
     theme: {}, spacing: {}, radius: {}, screenRhythm: {}, sombras: {}, menta: () => '#123456',
     PALETTE_30: ['#123456'], lh: (n) => n * 1.4, hitSlopPara: () => 12, touchTarget: 48 },
-  '@/lib/motion': { useReducedMotion: () => true, UI_OUT: [0, 0, 1, 1] },
+  '@/lib/motion': { usePrefersReducedTransparency: () => false, useReducedMotion: () => true, UI_OUT: [0, 0, 1, 1] },
   '@expo/vector-icons/Ionicons': { default: 'Ionicons', __esModule: true },
   'expo-clipboard': { setStringAsync: async (s) => { copiado = s; } },
 };

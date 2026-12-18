@@ -92,9 +92,7 @@ export default function SegmentedTabs<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  /* Trilho do Vidro B: fundo escuro translúcido com fio sutil. A pílula é um
-     véu branco a 8% com fio forte e brilho no topo, como na 2.2.1. Com
-     transparência reduzida os dois voltam ao par sólido paper/paperRaised. */
+  /* O fio especular fica só no topo da seleção translúcida. */
   segmented: {
     flexDirection: 'row', backgroundColor: vidro.bgBot, borderRadius: radius.sm, padding: PAD, gap: GAP,
     borderWidth: BORDA, borderColor: vidro.bordaSutil,
@@ -105,17 +103,16 @@ const styles = StyleSheet.create({
     top: PAD,
     bottom: PAD,
     left: PAD,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    ...theme.seletorAtivo,
     borderWidth: 1,
-    borderColor: vidro.bordaForte,
     borderTopColor: vidro.especular,
     borderRadius: radius.sm - 2,
   },
-  pillSolida: { backgroundColor: theme.paperRaised, borderColor: theme.ruleStrong },
+  pillSolida: { ...theme.seletorSolido, borderTopColor: theme.seletorSolido.borderColor },
   segmentBtn: { flex: 1, minHeight: touchTarget, paddingVertical: 7, paddingHorizontal: spacing.md, borderRadius: radius.sm - 2, alignItems: 'center', justifyContent: 'center' },
   segmentBtnCompacto: { minHeight: 30, paddingVertical: 4 },
   segmentBtnHover: { backgroundColor: theme.rule },
-  segmentText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  segmentText: { color: theme.seletorInativo, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   segmentTextCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   segmentTextOn: { color: theme.ink },
 });

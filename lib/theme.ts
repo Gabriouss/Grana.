@@ -31,6 +31,9 @@ export const theme = {
      Mede ~7,4:1 contra paperRaised e ~4,25:1 de salto sobre ruleStrong, acima
      do piso 3:1 de contraste não textual e de indicador de foco da WCAG. */
   bordaFoco: menta(0.72),
+  seletorInativo: '#a4acae',
+  seletorAtivo: { backgroundColor: menta(0.13), borderColor: menta(0.35) },
+  seletorSolido: { backgroundColor: '#1b3f41', borderColor: '#407069' },
   up: '#74e291',
   down: '#00a6ca',
   accent: '#1fa98d',

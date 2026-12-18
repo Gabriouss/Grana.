@@ -1,3 +1,4 @@
+import { usePrefersReducedTransparency } from '@/lib/motion';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Easing, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import AppModal from './AppModal';
@@ -10,7 +11,7 @@ import { dataEscolhidaNoSeletor } from '@/components/LinhaDataDaCompra';
 import CategoryPickerModal from '@/components/CategoryPickerModal';
 import { formatDateLabel, formatMoney, formatMoneyInput, parseAmount, todayISO } from '@/lib/format';
 import { LIMITS } from '@/lib/limits';
-import { theme, radius, spacing, fonts, type, touchTarget, lh, hitSlopPara, tracking } from '@/lib/theme';
+import { vidro, theme, radius, spacing, fonts, type, touchTarget, lh, hitSlopPara, tracking } from '@/lib/theme';
 import type { CreditCard, TxType, Wallet } from '@/lib/types';
 import { PERGUNTA_CATEGORIA } from '@/lib/heuristics';
 
@@ -134,6 +135,7 @@ export default function TransactionSheet({
   categoriasLocais,
   ocultarCarteira = false,
 }: Props) {
+  const selecao = usePrefersReducedTransparency() ? theme.seletorSolido : styles.dateQuickChipActive;
   const [type, setType] = useState<TxType | null>(inicial.type);
   const [desc, setDesc] = useState(inicial.description);
   const [amount, setAmount] = useState(inicial.amount);
@@ -483,7 +485,7 @@ export default function TransactionSheet({
 
             <View style={styles.dateQuickRow}>
               <AppPressable
-                style={[styles.dateQuickChip, occurredOn === todayISO() && styles.dateQuickChipActive]}
+                style={[styles.dateQuickChip, occurredOn === todayISO() && selecao]}
                 onPress={() => escolherData(todayISO())}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: occurredOn === todayISO() }}
@@ -492,7 +494,7 @@ export default function TransactionSheet({
                 <Text style={[styles.dateQuickText, occurredOn === todayISO() && styles.dateQuickTextActive]}>Hoje</Text>
               </AppPressable>
               <AppPressable
-                style={[styles.dateQuickChip, occurredOn === yISO && styles.dateQuickChipActive]}
+                style={[styles.dateQuickChip, occurredOn === yISO && selecao]}
                 onPress={() => escolherData(yISO)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: occurredOn === yISO }}
@@ -501,7 +503,7 @@ export default function TransactionSheet({
                 <Text style={[styles.dateQuickText, occurredOn === yISO && styles.dateQuickTextActive]}>Ontem</Text>
               </AppPressable>
               <AppPressable
-                style={[styles.dateQuickChip, dataCustomizada && styles.dateQuickChipActive]}
+                style={[styles.dateQuickChip, dataCustomizada && selecao]}
                 onPress={() => setDatePickerOpen(true)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: dataCustomizada }}
@@ -731,8 +733,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.rule,
   },
-  dateQuickChipActive: { backgroundColor: theme.ink + '15', borderColor: theme.ink },
-  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  dateQuickChipActive: { ...theme.seletorAtivo, borderTopColor: vidro.especular },
+  dateQuickText: { color: theme.seletorInativo, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   dateQuickTextActive: { color: theme.ink },
   installmentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
