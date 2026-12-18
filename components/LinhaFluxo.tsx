@@ -43,9 +43,9 @@ export function formatEixo(n: number): string {
   if (n <= 0) return 'R$ 0';
   if (n >= 1000) {
     const mil = n / 1000;
-    return `R$ ${(mil % 1 === 0 ? mil.toFixed(0) : mil.toFixed(1)).replace('.', ',')} mil`;
+    return `R$${(mil % 1 === 0 ? mil.toFixed(0) : mil.toFixed(1)).replace('.', ',')} mil`;
   }
-  return `R$ ${Math.round(n)}`;
+  return `R$${Math.round(n)}`;
 }
 
 function decimalCurto(v: number): string {
@@ -56,10 +56,10 @@ function decimalCurto(v: number): string {
 export function formatEixoCurto(n: number): string {
   if (n <= 0) return 'R$ 0';
   const mil = Math.round(n / 100) / 10;
-  if (mil >= 999.5) return `R$ ${decimalCurto(Math.round(n / 100_000) / 10)} mi`;
-  if (mil >= 100) return `R$ ${Math.round(mil)} mil`;
-  if (n >= 1000) return `R$ ${decimalCurto(mil)} mil`;
-  return `R$ ${Math.round(n)}`;
+  if (mil >= 999.5) return `R$${decimalCurto(Math.round(n / 100_000) / 10)} mi`;
+  if (mil >= 100) return `R$${Math.round(mil)} mil`;
+  if (n >= 1000) return `R$${decimalCurto(mil)} mil`;
+  return `R$${Math.round(n)}`;
 }
 
 /* Linha reta entre os baldes, de propósito: uma curva suave interpola um

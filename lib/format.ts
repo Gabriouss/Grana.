@@ -12,7 +12,7 @@ export function formatMoney(n: number): string {
  * Escrito como `+ R$ 7.050,00` com espaços comuns, o texto é livre pra quebrar
  * em qualquer um deles — e quebra, assim que a coluna aperta: sai "+ R$" numa
  * linha e "7.050,00" na outra, que é uma quantia partida ao meio. Num app de
- * dinheiro isso não é só feio, é ilegível. Os espaços aqui são U+00A0
+ * dinheiro isso não é só feio, é ilegível. O espaço após o sinal é U+00A0
  * (inquebrável), então o conjunto se comporta como uma palavra só: ou cabe
  * inteiro, ou o `Text` que o mostra encolhe/elide — nunca parte.
  *
@@ -24,7 +24,7 @@ export function formatMoney(n: number): string {
 export function formatBRL(n: number, sinal?: '+' | '−'): string {
   const NBSP = '\u00A0';
   const prefixo = sinal ? `${sinal}${NBSP}` : '';
-  return `${prefixo}R$${NBSP}${formatMoney(n)}`;
+  return `${prefixo}R$${formatMoney(n)}`;
 }
 
 /**

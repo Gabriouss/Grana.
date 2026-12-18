@@ -69,8 +69,8 @@ function LineAreaChart({
       const c = columns[i];
       if (hidden) return `${c?.label ?? ''}: ${modo === 'ambos' ? 'valores ocultos' : 'valor oculto'}`;
       return modo === 'ambos'
-        ? `${c?.label ?? ''}: entradas R$ ${formatMoney(c?.entradas ?? 0)}, saídas R$ ${formatMoney(c?.saidas ?? 0)}`
-        : `${c?.label ?? ''}: R$ ${formatMoney(c?.total ?? 0)}`;
+        ? `${c?.label ?? ''}: entradas R$${formatMoney(c?.entradas ?? 0)}, saídas R$${formatMoney(c?.saidas ?? 0)}`
+        : `${c?.label ?? ''}: R$${formatMoney(c?.total ?? 0)}`;
     },
     assinatura: JSON.stringify([modo, columns.map((c) => [c.label, c.total, c.entradas, c.saidas])]),
     idDegrade: 'graficosAreaFill',
@@ -112,15 +112,15 @@ function LineAreaChart({
                <Text> ficaria com texto solto (achado 53-A, 21/11/2026). */
             <View style={styles.selectedValores}>
               <PrivacyValue>
-                <Text style={[styles.selectedTotal, { color: theme.up }]}>+ R$ {formatMoney(selectedCol.entradas ?? 0)}</Text>
+                <Text style={[styles.selectedTotal, { color: theme.up }]}>+ R${formatMoney(selectedCol.entradas ?? 0)}</Text>
               </PrivacyValue>
               <PrivacyValue>
-                <Text style={[styles.selectedTotal, { color: theme.down }]}>− R$ {formatMoney(selectedCol.saidas ?? 0)}</Text>
+                <Text style={[styles.selectedTotal, { color: theme.down }]}>− R${formatMoney(selectedCol.saidas ?? 0)}</Text>
               </PrivacyValue>
             </View>
           ) : (
             <PrivacyValue>
-              <Text style={[styles.selectedTotal, { color: corDaSerie }]}>R$ {formatMoney(selectedCol.total)}</Text>
+              <Text style={[styles.selectedTotal, { color: corDaSerie }]}>R${formatMoney(selectedCol.total)}</Text>
             </PrivacyValue>
           )}
         </View>
@@ -137,7 +137,7 @@ function LineAreaChart({
                 {seg.category}
               </Text>
               <PrivacyValue>
-                <Text style={styles.breakdownVal}>R$ {formatMoney(seg.amount)}</Text>
+                <Text style={styles.breakdownVal}>R${formatMoney(seg.amount)}</Text>
               </PrivacyValue>
             </View>
           ))}

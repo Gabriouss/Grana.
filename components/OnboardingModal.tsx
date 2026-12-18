@@ -659,7 +659,7 @@ export default function OnboardingModal({
                       <Text style={styles.orcamentoNome}>Poupança ({rotuloMeta})</Text>
                     </View>
                     <Text style={[styles.orcamentoValor, styles.tabular]}>
-                      R$ {formatMoney(orcamento.poupancaMensal)}
+                      R${formatMoney(orcamento.poupancaMensal)}
                     </Text>
                   </View>
                   {orcamento.linhas.map((l) => (
@@ -668,13 +668,13 @@ export default function OnboardingModal({
                         <View style={[styles.dot, { backgroundColor: l.color }]} />
                         <Text style={styles.orcamentoNome}>{l.category}</Text>
                       </View>
-                      <Text style={[styles.orcamentoValor, styles.tabular]}>R$ {formatMoney(l.amount)}</Text>
+                      <Text style={[styles.orcamentoValor, styles.tabular]}>R${formatMoney(l.amount)}</Text>
                     </View>
                   ))}
                   <View style={[styles.orcamentoRow, styles.orcamentoTotal]}>
                     <Text style={styles.orcamentoNomeTotal}>Total do mês</Text>
                     <Text style={[styles.orcamentoValorTotal, styles.tabular]}>
-                      R$ {formatMoney(orcamento.despesaTotal + orcamento.poupancaMensal)}
+                      R${formatMoney(orcamento.despesaTotal + orcamento.poupancaMensal)}
                     </Text>
                   </View>
                 </SuperficieVidro>

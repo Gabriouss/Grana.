@@ -117,7 +117,7 @@ export default function GoalDepositModal({
         </View>
 
         <Text style={styles.subtitle}>
-          R$ {formatMoney(atual)} de R$ {formatMoney(alvo)} guardados
+          R${formatMoney(atual)} de R${formatMoney(alvo)} guardados
         </Text>
 
         <View style={styles.typeRow}>
@@ -147,7 +147,7 @@ export default function GoalDepositModal({
         <Text style={styles.subtitle}>
           {origem === 'anterior' ? 'Fica fora das entradas, saídas e do Livre deste mês.'
             : modo === 'guardar' ? 'Reduz o Livre deste mês, sem criar uma saída em Débito e Pix.' : 'Devolve ao Livre o que foi guardado neste mês.'}
-          {modo === 'resgatar' ? ` Disponível: R$ ${formatMoney(disponivel)}.` : ''}
+          {modo === 'resgatar' ? ` Disponível: R$${formatMoney(disponivel)}.` : ''}
         </Text>
 
         <View style={styles.amountRow}>
