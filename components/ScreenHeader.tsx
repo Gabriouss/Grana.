@@ -148,10 +148,12 @@ const styles = StyleSheet.create({
        pro caminho normal: cabe em uma linha, cabe em duas, ou elide. */
     ...({ wordBreak: 'keep-all', overflowWrap: 'normal' } as any),
   },
+  /* Saudação: 20 na web e 16 no celular (era 12 a 14, pequena demais). O
+     adjustsFontSizeToFit continua encolhendo se o nome for longo. */
   titleCompacto: {
     fontFamily: fonts.brandRegular,
-    fontSize: Platform.OS === 'ios' ? type.legenda + spacing.fio : Platform.OS === 'android' ? type.nota : type.legenda,
-    letterSpacing: Platform.OS === 'android' ? tracking.rotulo : tracking.pequeno,
-    lineHeight: Math.round((Platform.OS === 'ios' ? type.legenda + spacing.fio : Platform.OS === 'android' ? type.nota : type.legenda) * 1.25),
+    fontSize: Platform.OS === 'web' ? type.titulo : type.corpo,
+    letterSpacing: Platform.OS === 'web' ? tracking.titulo : tracking.rotulo,
+    lineHeight: Math.round((Platform.OS === 'web' ? type.titulo : type.corpo) * 1.25),
   },
 });
