@@ -93,6 +93,12 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-19 - M1 - Retomada parcial da Onda 5
+
+- Gabriel pediu “Continue o trabalho” e a auditoria das margens de todo o Grana. Além de `9e270e70`, o recibo do Front-end registra `deff45a8` para contraste do selo Atual e `c6939d7c` para formatação do real, sem mudança de cálculo.
+- Na web local com dados sintéticos, `scroll.json` registra 42 combinações de sete abas em seis larguras, sem excesso horizontal da página, corte de valores detectado ou rolagem restante. Não comprova todos os estados e ações. O recibo completo complementa a pendência anterior de validação das sete abas, sem encerrá-la integralmente.
+- O reteste de privacidade passou; o último `test:voz` teve saída 1, sem causa confirmada. Não houve suíte integral verde. Além do login anterior, o Android teve apenas ensaio isolado de componentes, sem área autenticada.
+- Permanecem abertas a causa da faixa à direita no print original, a junção entre aviso e cartões em Crédito, as margens das demais frentes, validação nativa e teste de voz. Sem aceite. Fonte: `relatorio-frontend-ajustes-onda5.md`, `adendo-margens-grana-inteiro.md` e `evidencias/front-onda5/testes.txt`, na pasta da auditoria.
 # 2026-12-18 - M1 - Marco parcial de layout da Onda 5
 
 - Segundo retorno parcial conferido pela Gerência, o commit local `9e270e70` move as ações de adicionar para o cabeçalho web em Crédito, Boletos e Lançamentos. Em Crédito havia sobreposição do valor pelo botão flutuante em 1440 × 967.
