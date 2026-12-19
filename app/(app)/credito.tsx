@@ -793,6 +793,7 @@ export default function CreditoScreen() {
     return situacao.restante > 0 ? [{ card, year, month, restante: situacao.restante }] : [];
   }), [hojeISO, invoicePayments, walletCards, walletTransactions, datasDasCompras]);
 
+  const temFaturaFechada = faturasFechadasPendentes.length > 0;
   const pagouFaturaNestaAbertura = useRef(false);
 
   function abrirPagarFatura() {
@@ -1556,7 +1557,7 @@ export default function CreditoScreen() {
         />
 
         {/* Carrossel de Cartões */}
-        {faturasFechadasPendentes.length > 0 && (
+        {temFaturaFechada && (
           <View style={styles.invoicesDueBanner} accessibilityRole="alert">
             <Text style={styles.invoicesDueTitle}>Faturas fechadas aguardando pagamento</Text>
             {faturasFechadasPendentes.map(({ card, year, month, restante }) => (
@@ -1589,8 +1590,12 @@ export default function CreditoScreen() {
             data={walletCards}
             keyExtractor={(card) => card.id}
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={[styles.cardsRow, gradeCartoes && styles.cardsGrade]}
-            style={gradeCartoes ? styles.cardsGradeLista : undefined}
+            contentContainerStyle={[
+              styles.cardsRow,
+              gradeCartoes && styles.cardsGrade,
+              !gradeCartoes && temFaturaFechada && styles.aposFaturas,
+            ]}
+            style={gradeCartoes ? [styles.cardsGradeLista, temFaturaFechada && styles.aposFaturas] : undefined}
             scrollEnabled={!gradeCartoes}
             initialNumToRender={4}
             windowSize={5}
@@ -2227,12 +2232,9 @@ const styles = StyleSheet.create({
      sem esta margem a busca encostava no cartão "Total das faturas"
      (pedido do autor de 09/11/2026). */
   buscaBloco: { gap: screenRhythm.gap, marginTop: screenRhythm.gap },
-  /* `paddingVertical` maior que o resto das seções de propósito. O ritmo
-     padrão (`screenRhythm.gap`, 12) separa bem um rótulo de um card, mas aqui
-     o vizinho de baixo é OUTRO card, e o de cima pode estar com a borda de
-     seleção acesa — dois blocos sólidos a 12+4 de distância leem como
-     encostados, que foi o "espaçamento quase zero" relatado. Com 12 aqui, a
-     folga real abaixo do carrossel vira 24. */
+  /* A grade vertical aninhada vira View na web e ignora contentContainerStyle.
+     No carrossel, substitua apenas o recuo superior, sem somar ao paddingVertical. */
+  aposFaturas: { paddingTop: screenRhythm.gap },
   cardsRow: { gap: spacing.md, paddingVertical: spacing.md },
   cardsGradeLinha: { gap: spacing.md, marginBottom: spacing.md },
   /* Em grade, o FlatList não é rolagem horizontal e a folga de baixo some
