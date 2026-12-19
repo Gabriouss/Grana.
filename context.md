@@ -93,6 +93,12 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-19 - M1 - Crédito e cadastro, marco parcial
+
+- Segundo o recibo do Front-end, `84db2c3a` separou aviso de faturas e cartões na web: grade de 0 para 16 px e carrossel de 12 para 16 px, sem mover cartões na ausência do aviso. Em 1279 e 1280 px, inclusive na volta, o vão permaneceu 16 px.
+- `5dd1b06f` ajustou o espaço entre formulário e consentimento para 16 px na web em 360, 390 e 1440 px, com erro e texto ampliado a 130%. No cadastro Android em Pixel 8, após a mudança, foram medidos 16 dp. TypeScript e oito cenários dirigidos de Crédito passaram conforme o recibo. Crédito nativo, iOS e aparelho físico não foram verificados; sem aceite global.
+- `test:voz` já saía com código 1 em `c6939d7c`, antes das edições. O caso “vence dia 15” usa relógio real e espera 15/12/2026 fixo; em 19/12 retornou 15/01/2027. A paridade entre app e widget passou antes da comparação de data. Isso não demonstra defeito de produção nem sucesso da suíte; voz não foi alterada.
+- A causa da faixa à direita no print original segue sem confirmação, assim como as demais pendências de margens e validação. Fonte: `relatorio-frontend-margens-credito.md` na pasta da auditoria.
 # 2026-12-19 - M1 - Retomada parcial da Onda 5
 
 - Gabriel pediu “Continue o trabalho” e a auditoria das margens de todo o Grana. Além de `9e270e70`, o recibo do Front-end registra `deff45a8` para contraste do selo Atual e `c6939d7c` para formatação do real, sem mudança de cálculo.
