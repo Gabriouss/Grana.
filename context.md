@@ -93,6 +93,11 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-19 - M1 - Onda 5, ensaio Android e teste de voz
+
+- Segundo o recibo do Front-end, `92fd9d0a` alterou somente o teste de voz, com relógio controlado em 6, 15, 16 e 31 de dezembro, virada de ano e paridade app/widget. Cinco casos e `test:voz` passaram com saída 0. Fica encerrada a falha de data do teste, sem alteração da voz de produção.
+- No Pixel 8 via Expo Go, ensaio isolado com dados sintéticos e fonte normal e 130% mediu 42 px (16 dp) entre aviso e cartão; sem aviso, 63 px (24 dp) entre seletor e cartão, soma de dois recuos de 12 dp. São pares distintos, sem espaço residual do aviso. Ícones e valor foram corrigidos apenas na montagem do ensaio, sem correção adicional no aplicativo.
+- A área autenticada e as sete telas completas não foram executadas. TalkBack, widgets atuais no launcher, aparelho físico e iOS seguem sem validação. A faixa à direita e o parecer geral permanecem abertos, sem aceite integral. Fonte: `relatorio-frontend-onda5-nativo-testes.md` na pasta da auditoria.
 # 2026-12-19 - M1 - Crédito e cadastro, marco parcial
 
 - Segundo o recibo do Front-end, `84db2c3a` separou aviso de faturas e cartões na web: grade de 0 para 16 px e carrossel de 12 para 16 px, sem mover cartões na ausência do aviso. Em 1279 e 1280 px, inclusive na volta, o vão permaneceu 16 px.
