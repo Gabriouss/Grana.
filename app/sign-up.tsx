@@ -15,7 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { envioUnico } from '@/lib/envio-unico';
 import { useSession } from '@/lib/auth-context';
-import { theme, spacing, radius, fonts, type, lh, tracking } from '@/lib/theme';
+import { theme, spacing, screenRhythm, radius, fonts, type, lh, tracking } from '@/lib/theme';
 import { colunaFormulario } from '@/lib/breakpoints';
 import AppPressable from '@/components/AppPressable';
 import PasswordInput from '@/components/PasswordInput';
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   requisitoTexto: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   requisitoTextoOk: { color: theme.inkSoft },
   errorText: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo, marginBottom: spacing.sm, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.regular },
-  consentimentoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: spacing.md },
+  consentimentoRow: { marginTop: screenRhythm.gap, flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: spacing.md },
   consentimentoTexto: { flex: 1, color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   consentimentoLink: { color: theme.accent2, fontFamily: fonts.regular },
   primaryBtn: {
