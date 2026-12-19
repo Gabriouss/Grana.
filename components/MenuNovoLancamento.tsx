@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { TEMPO } from '@/lib/motion';
 import { usePresenca } from '@/lib/presenca';
 import { theme, radius, spacing, fonts, type, touchTarget, tracking } from '@/lib/theme';
+import { ALTURA_CABECALHO } from './HeaderAction';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
 import AppModal from './AppModal';
@@ -95,7 +96,7 @@ export default function MenuNovoLancamento({ itens, compacto = false }: { itens:
           scaleOnPress={false}
           style={({ hovered }) => [styles.botao, compacto && styles.compacto, hovered && styles.botaoHover]}
         >
-          <IconeGrana nome="novo" tamanho={18} cor={theme.paper} />
+          <IconeGrana nome="novo" tamanho={16} cor={theme.paper} />
           {!compacto && <>
           <Text style={styles.botaoTexto}>Novo lançamento</Text>
           <Animated.View style={{ transform: [{ rotate: giro }] }}>
@@ -155,18 +156,22 @@ export default function MenuNovoLancamento({ itens, compacto = false }: { itens:
 }
 
 const styles = StyleSheet.create({
+  /* Mesma peça do HeaderAction destaque (Compra, Boleto): pílula menta de 36,
+     texto Light em paper. Os botões de novo lançamento têm um só visual. */
   botao: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    height: touchTarget,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    backgroundColor: theme.ink,
+    gap: 4,
+    height: ALTURA_CABECALHO,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: theme.accent2,
+    backgroundColor: theme.accent2,
   },
-  compacto: { paddingHorizontal: 0, width: touchTarget, justifyContent: 'center' },
-  botaoHover: { backgroundColor: theme.accent2 },
-  botaoTexto: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  compacto: { paddingHorizontal: 0, width: ALTURA_CABECALHO, justifyContent: 'center' },
+  botaoHover: { opacity: 0.88 },
+  botaoTexto: { color: theme.paper, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   menu: {
     position: 'absolute',
     width: LARGURA_MENU,

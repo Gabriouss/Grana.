@@ -1420,7 +1420,7 @@ export default function InicioScreen() {
       /* Web larga: faixa fina de 12 colunas em uma linha (escolha do Gabriel,
          07/12/2026). As 8 categorias padrão cabem inteiras; quem cadastrar
          muitas extras ganha rolagem com setas, que só aparecem com overflow. */
-      <View style={[styles.card, styles.faixaChips]}>
+      <SuperficieVidro semPadding variante="cartao" style={[styles.card, styles.faixaChips]}>
         <Text style={[styles.cardLabel, styles.cardLabelCompacto, styles.faixaChipsRotulo]}>Categorias rápidas</Text>
         <ScrollView
           ref={quickChipsScrollRef}
@@ -1466,7 +1466,7 @@ export default function InicioScreen() {
             </AppPressable>
           </View>
         )}
-      </View>
+      </SuperficieVidro>
     ) : (
       <>
         <View style={styles.quickChipsHeadRow}>
@@ -2549,13 +2549,14 @@ const styles = StyleSheet.create({
   smartActionsGrid: { gap: spacing.sm, marginBottom: spacing.sm },
   /* Web larga: voz (secundário, contorno) e "Novo lançamento" (principal). */
   entradasCabecalho: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginLeft: spacing.sm },
+  /* Par do HeaderAction: pílula de 36, contorno e fundo de bloco, texto Light. */
   vozCabecalho: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: touchTarget,
-    paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: theme.ruleStrong,
-    backgroundColor: 'transparent',
+    flexDirection: 'row', alignItems: 'center', gap: 4, height: 36,
+    paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule,
+    backgroundColor: theme.paperRaised,
   },
-  vozCabecalhoHover: { backgroundColor: theme.hover },
-  vozCabecalhoTexto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  vozCabecalhoHover: { borderColor: theme.accent2 },
+  vozCabecalhoTexto: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   smartActionsGridRow: { flexDirection: 'row', gap: spacing.sm },
   smartActionCell: { flex: 1, minWidth: 0 },
   smartActionBtn: {

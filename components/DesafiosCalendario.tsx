@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from './AppPressable';
 import MonthSelector from './MonthSelector';
 import PrivacyValue from './PrivacyValue';
+import SuperficieVidro from './SuperficieVidro';
 import { fetchDiasComRegistro } from '@/lib/data';
 import { gastosDoDia } from '@/lib/categorias-cliente';
 import { useCategorias } from '@/lib/use-categorias';
@@ -52,7 +53,7 @@ export default function DesafiosCalendario({ dias, weekActivity, streak, demo, a
   const carregado = atual || demo || historico !== null;
   const calendario = montarCalendario(atual || demo ? dias : historico ?? new Set(), mes.ano, mes.mes, hoje);
   const nome = new Date(mes.ano, mes.mes, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-  return <View style={s.card}>
+  return <SuperficieVidro semPadding variante="cartao" style={s.card}>
     <Text style={s.titulo}>{semViuva('Constância')}</Text>
     {atual && <View style={s.grupo}>
       <Text style={s.texto}>{semViuva(`Ritmo da semana: ${ativosNaSemana} ${ativosNaSemana === 1 ? 'dia' : 'dias'} com registro`)}</Text>
@@ -110,7 +111,7 @@ export default function DesafiosCalendario({ dias, weekActivity, streak, demo, a
             : <ActivityIndicator color={theme.ink} />}
         </View>}
       </View>}
-  </View>;
+  </SuperficieVidro>;
 }
 /* Recuo da casa dentro da célula: o vão e a borda do anel de seleção. A
    amostra da legenda usa o mesmo recuo para começar na borda da primeira

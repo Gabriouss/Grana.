@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import PrivacyValue from './PrivacyValue';
+import SuperficieVidro from './SuperficieVidro';
 import { semViuva } from '@/lib/sem-viuva';
 import { fonts, radius, spacing, theme, type, lh, touchTarget, card, tracking } from '@/lib/theme';
 import type { PadraoDeGastos } from '@/lib/desafios-padrao-gastos';
@@ -18,12 +19,12 @@ export default function DesafiosPadraoGastos({ padrao }: { padrao: PadraoDeGasto
     frases.push(`A semana de ${data(periodo.inicio)} a ${data(periodo.fim)} teve a maior média diária: ${formatBRL(periodo.mediaPorDia)} por dia.`);
   } else if (padrao.semana) frases.push('As semanas tiveram gastos parecidos por dia.');
   if (padrao.dia) frases.push(`O dia de maior gasto foi ${data(padrao.dia.iso)}, com ${formatBRL(padrao.dia.total)}.`);
-  return <View style={s.card}>
+  return <SuperficieVidro semPadding variante="cartao" style={s.card}>
     <Text style={s.titulo}>{semViuva('Padrão de gastos')}</Text>
     <Text style={s.texto}>{semViuva(new Date(padrao.ano, padrao.mes, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }))}</Text>
     {frases.map(frase => <PrivacyValue key={frase}><Text style={s.texto}>{semViuva(frase)}</Text></PrivacyValue>)}
     <Text style={s.texto}>{semViuva('As comparações entre semanas e quinzenas usam a média por dia. Compras no crédito contam no dia da compra. O pagamento da fatura fica fora.')}</Text>
-  </View>;
+  </SuperficieVidro>;
 }
 const s = StyleSheet.create({
   card: { padding: card.padding, borderRadius: card.radius, borderWidth: card.borderWidth, borderColor: theme.rule, backgroundColor: theme.paperRaised, gap: spacing.sm },
