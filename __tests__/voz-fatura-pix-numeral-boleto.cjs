@@ -368,14 +368,26 @@ test('4. Carteira "Boleto" ausente pede carteira em vez de criar conta a pagar (
     assert.equal(lado.e.revisoes[0]?.rascunho.vencimento, undefined);
     assert.equal(lado.e.revisoes[0]?.rascunho.valor, 34.57);
   }
+});
 
+test('5. Boleto com dia sem mês segue o próximo vencimento no app e widget', async (t) => {
+  // parseDiaVencimento consulta o dia local. Apenas este cenário controla o relógio.
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 6, 12) });
   // Controle: boleto real fora da referência de carteira continua sendo boleto com vencimento
   const falaBoletoReal = 'boleto de luz 120 reais vence dia 15 casa na carteira Boleto';
-  const appBoleto = await executarFala('app', falaBoletoReal);
-  const widgetBoleto = await executarFala('widget', falaBoletoReal);
-  assert.deepEqual(instantaneoParidade(appBoleto), instantaneoParidade(widgetBoleto));
-  assert.equal(appBoleto.e.salvos.length, 0);
-  assert.equal(appBoleto.e.revisoes[0]?.titulo, 'Qual carteira?');
-  assert.equal(appBoleto.e.revisoes[0]?.rascunho.modo, 'boleto');
-  assert.equal(appBoleto.e.revisoes[0]?.rascunho.vencimento, '2026-12-15');
+  for (const [dia, esperado] of [
+    [6, '2026-12-15'],
+    [15, '2026-12-15'],
+    [16, '2027-01-15'],
+    [31, '2027-01-15'],
+  ]) {
+    t.mock.timers.setTime(new Date(2026, 11, dia, 12).getTime());
+    const appBoleto = await executarFala('app', falaBoletoReal);
+    const widgetBoleto = await executarFala('widget', falaBoletoReal);
+    assert.deepEqual(instantaneoParidade(appBoleto), instantaneoParidade(widgetBoleto));
+    assert.equal(appBoleto.e.salvos.length, 0);
+    assert.equal(appBoleto.e.revisoes[0]?.titulo, 'Qual carteira?');
+    assert.equal(appBoleto.e.revisoes[0]?.rascunho.modo, 'boleto');
+    assert.equal(appBoleto.e.revisoes[0]?.rascunho.vencimento, esperado);
+  }
 });
