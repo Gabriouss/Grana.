@@ -65,7 +65,7 @@ export default function DesafiosCalendario({ dias, weekActivity, streak, demo, a
       </View>)}</View>
       <Text style={s.texto}>{semViuva(`${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'} com registro`)}</Text>
     </View>}
-    <MonthSelector year={mes.ano} month={mes.mes} onChange={(ano, mes) => { escolherDia(null); setMes({ ano, mes }); }}
+    <MonthSelector embutido year={mes.ano} month={mes.mes} onChange={(ano, mes) => { escolherDia(null); setMes({ ano, mes }); }}
       anteriorDesabilitado={!podeIrParaMesAnterior(mes.ano, mes.mes, hoje)} proximoDesabilitado={!podeIrParaProximoMes(mes.ano, mes.mes, hoje)} />
     {erro ? <AppPressable accessibilityRole="button" onPress={() => setTentativa(t => t + 1)} style={s.navegacao}><Text accessibilityRole="alert" style={s.texto}>{semViuva('Não foi possível carregar o mês. Toque para tentar novamente.')}</Text></AppPressable>
       : !carregado ? <ActivityIndicator color={theme.ink} /> : <View style={s.grupo}>

@@ -31,9 +31,13 @@ type MonthSelectorProps = {
       margem padrão do controle. Separado de `margemInferior` porque a Início
       zera a margem da web larga e não pode zerar a do celular. */
   margemInferiorSetas?: number;
+  /** Dentro de um cartão: sem caixa própria (fundo, borda e recuo) e com as
+      setas no recuo do cartão. Evita cartão dentro de cartão e devolve a
+      largura que faltava para o período inteiro numa linha a 130%. */
+  embutido?: boolean;
 };
 
-export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas }: MonthSelectorProps) {
+export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas, embutido = false }: MonthSelectorProps) {
   const { ehAmplo } = useBreakpoint();
   const now = new Date();
   const anoAtual = currentYear ?? now.getFullYear();
@@ -78,7 +82,7 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
   }
 
   return (
-    <View style={[styles.container, margemInferiorSetas !== undefined && { marginBottom: margemInferiorSetas }]}>
+    <View style={[styles.container, embutido && styles.containerEmbutido, margemInferiorSetas !== undefined && { marginBottom: margemInferiorSetas }]}>
       <AppPressable
         style={({ hovered }) => [styles.arrowBtn, hovered && styles.btnHover]}
         onPress={handlePrev}
@@ -95,7 +99,10 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
         accessibilityLabel={`${periodoLabel}. Voltar para ${mode === 'invoice' ? 'a fatura atual' : 'o mês atual'}`}
       >
         <TransicaoMes ano={year} mes={month} style={styles.centerRow}>
-          <Text style={[styles.monthText, { flexShrink: 1 }]}>{periodoLabel}</Text>
+          {/* Mês e ano sempre na mesma linha (pedido do Gabriel, 20/12/2026:
+              "Dezembro / 2026" quebrava a 130%). Espaço não separável entre as
+              palavras; se faltar largura, quem desce é o selo, nunca o ano. */}
+          <Text numberOfLines={1} style={styles.monthText}>{periodoLabel.replace(/ /g, '\u00A0')}</Text>
           {isCurrentMonth ? (
             <View style={styles.currentBadge}>
               <Text style={styles.currentBadgeText}>Atual</Text>
@@ -132,6 +139,15 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     marginBottom: spacing.md,
   },
+  /* Recuo negativo: o chevron (20 no centro de um alvo de toque) fica
+     alinhado ao texto do cartão, sem perder a área de toque. */
+  containerEmbutido: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    paddingHorizontal: 0,
+    marginHorizontal: -spacing.md,
+    marginBottom: 0,
+  },
   arrowBtn: {
     width: touchTarget,
     height: touchTarget,
@@ -140,24 +156,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  /* Com a fonte do sistema grande o texto do período não cabe ao lado das duas
-     setas; a pílula cede (quebra o texto) em vez de empurrar a seta da direita
-     para fora do cartão. */
+  /* A pílula ocupa todo o espaço entre as setas (flex 1) e centraliza o
+     período. Antes ela só encolhia, e "Dezembro 2026" quebrava em duas
+     linhas com espaço livre sobrando ao lado. */
   centerPill: {
+    flex: 1,
     minHeight: touchTarget,
-    flexShrink: 1,
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.sm,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
     paddingVertical: 6,
     borderRadius: radius.sm,
   },
+  /* Sem largura para período e selo lado a lado, o selo desce (flexWrap). */
   centerRow: {
     flexShrink: 1,
     minWidth: 0,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'center',
+    rowGap: spacing.fio,
   },
   btnHover: {
     backgroundColor: theme.hover,
