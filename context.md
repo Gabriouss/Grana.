@@ -93,6 +93,12 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Gabriel decide a pendência (a): "2 contas vencem esta semana" pode ocupar 2 linhas na web a 360 px e 130%
+
+- Decisão do Gabriel, 20/12 (pedido do Gerente b6b52bee): a frase é aviso, não rótulo de botão, então pode ocupar 2 linhas na web a 360 px e 130%. Decidido; não há mudança de código pedida por este registro.
+- Nome do papel: "Apoio" no DESIGN.md é o mesmo papel `type.acaoSecundaria` (14) do código. Registrado nos dois nomes, com o do código em primeiro lugar.
+- Continua aberto: (b) a frase nova ainda não apareceu no aparelho, porque a conta de teste não tem conta vencendo nesta semana. Os itens de fonte e os demais pontos da entrada anterior seguem como estavam.
+
 # 2026-12-20 - M1 - Decisões do Gabriel no Front-end de 20/12 (N contas vencem, Relatório do período, ações secundárias e título compacto em 14) e pendências
 
 - Fonte: recibo do Front-end `relatorio-frontend-decisoes-20-12.md` (pasta de transferências do Shared), pedido do Gerente c2e02455. As decisões são do Gabriel, de 20/12. Commits locais no clone play-store, sem push e sem build. Relatados pelo Front-end e não conferidos pelo Gerente. Nenhum dos hashes abaixo existe em `E:\Grana\codigo` (main) nesta data; a branch play-store também não existe aqui. Não verificado.
