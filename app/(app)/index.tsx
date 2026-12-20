@@ -187,7 +187,7 @@ export default function InicioScreen() {
   const estiloValorCab = blocosEmCard ? [styles.flowValue, styles.flowValueCompacto] : styles.flowValue;
   /* Corpo na régua de 1200 da web larga; fora dela, o teto de sempre (auditoria I1). */
   const reguas = useReguas();
-  const { paddingConteudoComFab } = useTabBarInset();
+  const { paddingConteudoComFab, medirFab } = useTabBarInset();
   const fabRolagem = useFabRolagem();
   const router = useRouter();
   const { hidden, toggle } = usePrivacy();
@@ -2097,7 +2097,7 @@ export default function InicioScreen() {
 
       <ScrollView onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         style={styles.container}
-        contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : paddingConteudoComFab }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : 0 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}
       >
         <FaixaAssinatura />
@@ -2164,8 +2164,8 @@ export default function InicioScreen() {
           <Text style={styles.customizeBtnText}>Personalizar Início</Text>
         </AppPressable>
 
-        {!entradasNoCabecalho && <View style={{ height: 100 }} />}
       </ScrollView>
+      {!entradasNoCabecalho && <View style={{ height: paddingConteudoComFab }} />}
 
       {/* Floating Action Button.
 
@@ -2179,7 +2179,7 @@ export default function InicioScreen() {
           Contas, Crédito para Cartões. Cada destino lê o parâmetro e abre o
           próprio formulário — ver o efeito de trava única em cada tela. */}
       {!entradasNoCabecalho && <FabAnimado.View {...fabRolagem.props} style={[StyleSheet.absoluteFill, fabRolagem.props.style]}>
-      <FabButton
+      <FabButton medirFab={medirFab}
         onAddIncome={() => router.push('/(app)/lancamentos?novoLancamento=in&origem=inicio')}
         onAddExpense={() => router.push('/(app)/lancamentos?novoLancamento=out&origem=inicio')}
         onAddBill={() => router.push('/(app)/contas?novaConta=1')}

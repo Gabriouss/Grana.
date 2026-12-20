@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing } from './theme';
 import { useBreakpoint } from './breakpoints';
@@ -33,6 +35,8 @@ export const FAB_TAMANHO = 52;
 const FAB_FOLGA = spacing.md;
 
 export function useTabBarInset() {
+  const [alturaFab, setAlturaFab] = useState(FAB_TAMANHO);
+  const medirFab = ({ nativeEvent }: LayoutChangeEvent) => setAlturaFab(nativeEvent.layout.height);
   const insets = useSafeAreaInsets();
   const { temBarraLateral } = useBreakpoint();
 
@@ -43,10 +47,11 @@ export function useTabBarInset() {
      de uma vez. Sobra só a folga de respiro, que continua fazendo sentido. */
   if (temBarraLateral) {
     return {
+      medirFab,
       margem: 0,
       total: 0,
       paddingConteudo: spacing.xl,
-      paddingConteudoComFab: spacing.xl + FAB_FOLGA + FAB_TAMANHO,
+      paddingConteudoComFab: spacing.xl + FAB_FOLGA + alturaFab,
     };
   }
 
@@ -58,6 +63,7 @@ export function useTabBarInset() {
 
   return {
     /** Margem inferior da própria barra. */
+    medirFab,
     margem,
     /** Espaço total que a barra ocupa a partir do fundo da tela. */
     total: TAB_BAR_ALTURA + margem,
@@ -65,6 +71,6 @@ export function useTabBarInset() {
     paddingConteudo: TAB_BAR_ALTURA + margem + spacing.lg,
     /** Reserva para tela que TAMBÉM tem FAB: precisa limpar o botão inteiro,
         senão o último item da lista fica embaixo dele. */
-    paddingConteudoComFab: TAB_BAR_ALTURA + margem + FAB_FOLGA + FAB_TAMANHO + spacing.lg,
+    paddingConteudoComFab: TAB_BAR_ALTURA + margem + FAB_FOLGA + alturaFab + spacing.lg,
   };
 }

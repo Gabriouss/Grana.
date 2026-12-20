@@ -11,11 +11,13 @@ import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppModal from './AppModal';
 
 export default function FabButton({
+  medirFab,
   onAddIncome,
   onAddExpense,
   onAddBill,
   onAddCredit,
 }: {
+  medirFab: (e: import('react-native').LayoutChangeEvent) => void;
   onAddIncome: () => void;
   onAddExpense: () => void;
   /** Omitido em telas que não lidam com contas/boletos (ex: Lançamentos) — o item "Boleto" só aparece quando informado. */
@@ -160,6 +162,7 @@ export default function FabButton({
       )}
 
       <AppPressable
+        onLayout={medirFab}
         style={({ hovered }) => [styles.fabBtn, open && styles.fabBtnOpen, hovered && styles.fabBtnHover]}
         onPress={() => setOpen((prev) => !prev)}
         accessibilityRole="button"

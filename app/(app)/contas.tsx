@@ -106,7 +106,7 @@ export default function ContasScreen() {
   const { novaConta, texto, falaGuardada } = useLocalSearchParams<{ novaConta?: string; texto?: string; falaGuardada?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
   const falaGuardadaDaRevisao = useRef<string | undefined>(undefined);
-  const { paddingConteudo, paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
+  const { paddingConteudo, paddingConteudoComFab, medirFab, total: tabBarTotal } = useTabBarInset();
   const { isDemoMode } = useDemo();
   const { activeWalletId, activeWallet, wallets } = useWallet();
   const [walletModalOpen, setWalletModalOpen] = useState(false);
@@ -591,13 +591,13 @@ export default function ContasScreen() {
       {loading ? (
         <EsqueletoRecarga variante="lista" estilo={reguas.lista} />
       ) : (
-        <FlatList showsVerticalScrollIndicator={!reguas.ativa}
+        <FlatList style={Platform.OS !== 'web' ? { marginBottom: paddingConteudoComFab } : undefined} showsVerticalScrollIndicator={!reguas.ativa}
           data={monthBills}
           keyExtractor={(b) => b.id}
           initialNumToRender={12}
           maxToRenderPerBatch={12}
           windowSize={7}
-          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : paddingConteudoComFab }]}
+          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : 0 }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.ink} />}
           ListEmptyComponent={webLarga ? (
             <View style={styles.vazioLargo}>
@@ -684,6 +684,7 @@ export default function ContasScreen() {
       </TransicaoMes>
 
       {Platform.OS !== 'web' && <AppPressable
+        onLayout={medirFab}
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
         onPress={openNewModal}
         accessibilityLabel="Nova conta a pagar"
