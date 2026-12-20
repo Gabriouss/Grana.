@@ -107,7 +107,7 @@ desconectado.
 - O preço **já foi validado** comercialmente e no fluxo real de compra. Nos
   criativos, anúncios, capas e legendas, porém, não divulgar os valores exatos
   mensal ou anual. A única formulação de preço permitida nessas peças é
-  **"menos de R$ 0,37 por dia"**. Os valores completos ficam na landing, no
+  **"menos de R$0,37 por dia"**. Os valores completos ficam na landing, no
   checkout e na documentação interna.
 - O parcelamento do plano anual **não fecha no preço cheio**: a Cakto cobra o
   juro-base dela do comprador (23,94% em 12x), e a interface pública só
@@ -188,7 +188,7 @@ afrouxar asserções, e a paridade usa os módulos reais.
 - Preço validado: R$ 9,90/mês e R$ 97,90/ano, exibidos como números reais na
   dobra de preços da landing page e confirmados no fluxo da Cakto. O anual
   lidera o cartão. Para criativos, anúncios, capas e legendas vale a restrição
-  acima: sem preço exato; no máximo, "menos de R$ 0,37 por dia".
+  acima: sem preço exato; no máximo, "menos de R$0,37 por dia".
 
 ## Product Principles
 
