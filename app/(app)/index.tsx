@@ -1,3 +1,5 @@
+import { Animated as FabAnimado } from 'react-native';
+import { useFabRolagem } from '@/lib/useFabRolagem';
 import ProgressoAnimado from '@/components/ProgressoAnimado';
 import EntradaRosca from '@/components/EntradaRosca';
 import IconeGrana from '@/components/IconeGrana';
@@ -186,6 +188,7 @@ export default function InicioScreen() {
   /* Corpo na régua de 1200 da web larga; fora dela, o teto de sempre (auditoria I1). */
   const reguas = useReguas();
   const { paddingConteudoComFab } = useTabBarInset();
+  const fabRolagem = useFabRolagem();
   const router = useRouter();
   const { hidden, toggle } = usePrivacy();
   const { isDemoMode } = useDemo();
@@ -2094,7 +2097,7 @@ export default function InicioScreen() {
 
       <WalletPickerModal visible={walletModalOpen} onClose={() => setWalletModalOpen(false)} />
 
-      <ScrollView showsVerticalScrollIndicator={!reguas.ativa}
+      <ScrollView onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         style={styles.container}
         contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : paddingConteudoComFab }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}
@@ -2177,12 +2180,13 @@ export default function InicioScreen() {
           Entrada e Saída vão para Movimentações (débito e Pix), Boleto para
           Contas, Crédito para Cartões. Cada destino lê o parâmetro e abre o
           próprio formulário — ver o efeito de trava única em cada tela. */}
-      {!entradasNoCabecalho && <FabButton
+      {!entradasNoCabecalho && <FabAnimado.View {...fabRolagem.props} style={[StyleSheet.absoluteFill, fabRolagem.props.style]}>
+      <FabButton
         onAddIncome={() => router.push('/(app)/lancamentos?novoLancamento=in&origem=inicio')}
         onAddExpense={() => router.push('/(app)/lancamentos?novoLancamento=out&origem=inicio')}
         onAddBill={() => router.push('/(app)/contas?novaConta=1')}
         onAddCredit={() => router.push('/(app)/credito?novaCompra=1')}
-      />}
+      /></FabAnimado.View>}
 
       {/* Sheet de lançamento — mesmo componente das telas de Lançamentos e Crédito. */}
       {/* Sobra do mês passado (autor, 07/11/2026): janela flutuante, nunca bloco
