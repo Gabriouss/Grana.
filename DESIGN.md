@@ -188,6 +188,8 @@ nessa escolha.
 
 **The No-Break-Word Rule.** Nenhuma palavra é cortada no meio, em lugar nenhum do app (por exemplo, "financ / eiro"). Não se usa `break-all` nem qualquer quebra forçada de palavra. Se faltar espaço, a solução vem do layout ou de um texto mais curto aprovado pelo Gabriel.
 
+**The Mês-Ano Rule.** Todo seletor de mês e de fatura do app mostra mês e ano por extenso, no formato "Janeiro 2027" (o mesmo de "Dezembro 2026"), em todos os meses e em todos os seletores, nunca só em alguns. "Fatura" fica como sobretítulo pequeno ou só no rótulo de acessibilidade. Mudou o padrão de um mês, muda o de todos. Decisão do Gabriel, 20/12/2026.
+
 ## Layout
 
 Toda plataforma usa classes de janela (`compacto` <768px, `medio` 768–1279px, `amplo` ≥1280px), inclusive iPad Split View, Android multiwindow e aparelhos dobráveis. Compacto permanece em uma coluna; médio pode reestruturar cards em duas colunas ou modal central; amplo comporta até três colunas. A web usa SideNav em médio/amplo. No nativo, a própria navegação do sistema decide tab bar, Navigation Bar ou sidebar adaptável.
