@@ -580,7 +580,7 @@ export default function PerfilScreen() {
             <Text style={styles.rowValue}>{ligado('lembretes') ? 'Ativados' : 'Instável'}</Text>
           </View>
           <AppPressable style={[styles.tappableRow, { borderBottomWidth: 0 }]} onPress={() => setFeedbackOpen(true)}>
-            <RotuloComSeta rotulo="Enviar feedback ou sugestão" texto="Abrir" />
+            <RotuloComSeta rotulo="Enviar feedback" texto="Abrir" />
           </AppPressable>
         </SuperficieVidro>
 
@@ -801,7 +801,7 @@ export default function PerfilScreen() {
             <ValorComSeta />
           </AppPressable>
           <AppPressable style={[styles.tappableRow, { borderBottomWidth: 0 }]} onPress={() => router.push('/exclusao-de-dados')}>
-            <Text style={styles.rowKey}>Como excluir meus dados</Text>
+            <Text style={styles.rowKey}>Excluir meus dados</Text>
             <ValorComSeta />
           </AppPressable>
         </SuperficieVidro>
