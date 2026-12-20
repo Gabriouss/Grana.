@@ -20,7 +20,7 @@ export default function NumeroAnimado({ valor, texto }: { valor: number; texto: 
       value={valor}
       locales="pt-BR"
       format={FORMATO}
-      prefix={'R$ '}
+      prefix={'R$'}
       style={{ fontVariantNumeric: 'tabular-nums' }}
     />
   );
