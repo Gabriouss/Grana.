@@ -1,3 +1,5 @@
+import { Animated as FabAnimado } from 'react-native';
+import { useFabRolagem } from '@/lib/useFabRolagem';
 import IconeGrana from '@/components/IconeGrana';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { bancoDoCartao, corParaSalvar, escolhaDaCor, type EscolhaCorCartao } from '@/lib/cartaoCor';
@@ -134,6 +136,7 @@ function corDoCheck(hex: string) {
 export default function CreditoScreen() {
   const operacaoVoz = useRef<string | null>(null);
   const { paddingConteudo, paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
+  const fabRolagem = useFabRolagem();
   const alturaTeclado = useKeyboardHeight();
   const tecladoAberto = Platform.OS !== 'web' && alturaTeclado > 0;
   const listaRef = useRef<SectionList<Transaction, any>>(null);
@@ -1481,7 +1484,7 @@ export default function CreditoScreen() {
         </View>
       )}
 
-      <SectionList showsVerticalScrollIndicator={!reguas.ativa}
+      <SectionList onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         ref={listaRef}
         style={styles.scroll}
         sections={secoesDeLancamentos}
@@ -1839,7 +1842,8 @@ export default function CreditoScreen() {
           não divide espaço com texto nenhum, então nenhuma escala de fonte ou
           resolução consegue espremê-lo. É a mesma posição, o mesmo tamanho e o
           mesmo alvo de toque de `contas.tsx`. */}
-      {Platform.OS !== 'web' && !tecladoAberto && <AppPressable
+      {Platform.OS !== 'web' && !tecladoAberto && <FabAnimado.View {...fabRolagem.props} style={[StyleSheet.absoluteFill, fabRolagem.props.style]}>
+      <AppPressable
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
         onPress={() => {
           hapticTap();
@@ -1848,7 +1852,7 @@ export default function CreditoScreen() {
         accessibilityLabel="Lançar compra no crédito"
       >
         <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />
-      </AppPressable>}
+      </AppPressable></FabAnimado.View>}
 
       {/* Modal: Novo/Editar Cartão de Crédito */}
       <AppModal visible={newCardOpen} transparent onRequestClose={() => setNewCardOpen(false)}>
