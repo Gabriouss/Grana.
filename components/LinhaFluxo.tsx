@@ -40,7 +40,7 @@ const CURVA_ENTRADA = Easing.bezier(...UI_OUT);
 
 /** Formato compacto do eixo Y ("R$ 3 mil"). */
 export function formatEixo(n: number): string {
-  if (n <= 0) return 'R$ 0';
+  if (n <= 0) return 'R$0';
   if (n >= 1000) {
     const mil = n / 1000;
     return `R$${(mil % 1 === 0 ? mil.toFixed(0) : mil.toFixed(1)).replace('.', ',')} mil`;
@@ -54,7 +54,7 @@ function decimalCurto(v: number): string {
 
 /** Formato curto do eixo na web: "R$ 9,3 mil", "R$ 120 mil", "R$ 1,2 mi", "R$ 0". */
 export function formatEixoCurto(n: number): string {
-  if (n <= 0) return 'R$ 0';
+  if (n <= 0) return 'R$0';
   const mil = Math.round(n / 100) / 10;
   if (mil >= 999.5) return `R$${decimalCurto(Math.round(n / 100_000) / 10)} mi`;
   if (mil >= 100) return `R$${Math.round(mil)} mil`;
