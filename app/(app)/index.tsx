@@ -2532,7 +2532,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginTop: spacing.sm,
   },
-  customizeBtnText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
+  customizeBtnText: { color: theme.inkSoft, fontSize: type.acaoSecundaria, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   avatarBtn: { width: ALTURA_CABECALHO, height: ALTURA_CABECALHO, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, overflow: Platform.OS === 'android' ? 'hidden' : 'visible' },
   avatarImg: { width: ALTURA_CABECALHO, height: ALTURA_CABECALHO, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
   errorText: { color: theme.danger, fontSize: type.apoio, letterSpacing: tracking.rotulo,

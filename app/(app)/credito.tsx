@@ -2434,7 +2434,7 @@ const styles = StyleSheet.create({
   },
   undoPayBtnText: {
     fontFamily: fonts.regular,
-    fontSize: type.corpo, letterSpacing: tracking.corpo,
+    fontSize: type.acaoSecundaria, letterSpacing: tracking.rotulo,
     color: theme.inkFaint,
     textDecorationLine: 'underline',
   },

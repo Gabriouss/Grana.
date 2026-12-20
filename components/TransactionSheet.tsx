@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   },
   ecoVozTexto: { flex: 1, color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.light },
   seloData: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
-  acaoSecundaria: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, textAlign: 'center', paddingVertical: 4, fontFamily: fonts.light },
+  acaoSecundaria: { color: theme.inkFaint, fontSize: type.acaoSecundaria, letterSpacing: tracking.rotulo, textAlign: 'center', paddingVertical: 4, fontFamily: fonts.light },
   acaoSecundariaAlvo: { minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
   typeRow: { flexDirection: 'row', gap: spacing.xs },
   typeBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: radius.sm, backgroundColor: theme.paper },
