@@ -93,6 +93,14 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Faixa de 494 px na Crédito encerrada como não reproduzível no uso normal
+
+- Decisão da Gerência, depois de o Gabriel dizer que não lembra onde tirou o print: o caso fecha como "não reproduzível no uso normal". Nenhuma correção nesta rodada. O caso reabre se o Gabriel voltar a ver a faixa no navegador normal.
+- A faixa só aparece quando a cena de Crédito fica limitada a cerca de 1425 a 1440 px úteis dentro de um quadro mais largo, o que sugere prévia ou painel estreito. Com janela cheia, zoom de 80% a 200% e redimensionamento, ela não aparece. Comparativo de 35 cenários em `evidencias/faixa-494/comparativo.csv`.
+- A causa de origem não foi identificada. Falta a janela ou a prévia que gerou o print. A reprodução geométrica em 1425 px úteis continua registrada; ela não prova a origem.
+- Pendência "faixa de 494 px sem causa" dada como encerrada com esse motivo. Sem mudança no clone da play-store e sem push. Sem aceite global.
+- Fonte: `relatorio-auditor-faixa-494.md`, na pasta da auditoria.
+
 # 2026-12-20 - M1 - Ajustes de layout da Início e dos seletores de mês, Android autenticado segue 0 de 7
 
 - Segundo o recibo do Front-end (Onda 5), o commit local da play-store `565578a5`, sobre `a07488df`, traz só três ajustes de layout: `margemInferior={0}` no seletor da Início, a prop `margemInferior` em `MonthSelector` e `SeletorMesCompacto`, e `contentCompacto.paddingTop` de `spacing.xs` para `spacing.lg`. Segundo o mesmo recibo, os SHA-256 dos três arquivos conferem com `originais.csv`, e `tsc` e `test:blur` saíram com 0. O clone não foi aberto por este registro.
