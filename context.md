@@ -93,6 +93,15 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Regra de texto em uma linha para botões, chips, abas e seletores
+
+- Regra nova do Gabriel, pedida em 20/12 com ênfase: o texto de botão, e também o rótulo de chip, aba e seletor do app, fica sempre em uma linha só. Os exemplos foram "Débito e Pix" e "Dezembro 2026" no seletor de mês.
+- A solução vem do layout (fluxo flex, rolagem ou distribuição). Não se diminui a fonte abaixo do design system e não se abrevia texto sem aprovação.
+- Segunda regra, no mesmo pedido: nenhuma palavra é cortada no meio, em lugar nenhum do app (exemplo: "financ / eiro"), sem `break-all`. Se faltar espaço, a solução vem do layout ou de texto mais curto aprovado pelo Gabriel.
+- Registrada em `DESIGN.md` (seções de texto e de layout) e, no vault, em `02 - Design System\Tokens - Tipografia.md`.
+- A correção no código está com o Front-end. Este registro não verificou a correção no código nem no aparelho.
+- Fonte: pedido da Gerência (ordem de registro de regra nova), sem recibo de código anexo.
+
 # 2026-12-20 - M1 - Reexecução do Android autenticado: 7 de 7 rotas a 100% e 130%, achados L1 a L4 e S1 e S2 abertos
 
 - Reexecução autorizada pela Gerência (dc9e74a6). Serviu a `565578a5` na play-store, com árvore limpa e sem alteração local. Sem commit, push, build ou escrita no Supabase. O recibo do Front-end relata isso; este registro não reabriu o clone.

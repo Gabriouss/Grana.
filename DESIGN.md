@@ -184,11 +184,17 @@ nessa escolha.
 
 **The Tabular Rule.** Todo valor monetário usa `fontVariant: ['tabular-nums']`. Sem isso, dígitos de largura variável fazem o número "dançar" visualmente a cada atualização — inaceitável numa tela que existe pra mostrar dinheiro.
 
+**The One-Line Rule.** Sempre em uma linha só: o texto de botão, e também o rótulo de chip, aba e seletor do app, nunca quebra de linha. Os exemplos que motivaram a regra foram "Débito e Pix" e "Dezembro 2026" no seletor de mês. A solução vem do layout (fluxo flex, rolagem horizontal ou distribuição do espaço disponível), sem diminuir a fonte abaixo dos degraus desta seção e sem abreviar texto sem aprovação do Gabriel.
+
+**The No-Break-Word Rule.** Nenhuma palavra é cortada no meio, em lugar nenhum do app (por exemplo, "financ / eiro"). Não se usa `break-all` nem qualquer quebra forçada de palavra. Se faltar espaço, a solução vem do layout ou de um texto mais curto aprovado pelo Gabriel.
+
 ## Layout
 
 Toda plataforma usa classes de janela (`compacto` <768px, `medio` 768–1279px, `amplo` ≥1280px), inclusive iPad Split View, Android multiwindow e aparelhos dobráveis. Compacto permanece em uma coluna; médio pode reestruturar cards em duas colunas ou modal central; amplo comporta até três colunas. A web usa SideNav em médio/amplo. No nativo, a própria navegação do sistema decide tab bar, Navigation Bar ou sidebar adaptável.
 
 Ritmo padrão do corpo de tela: `padding` 16px, `gap` entre cards 12px (token `screenRhythm`). Card de destaque em largura cheia usa `padding` 16px, borda 1px — a mesma receita em toda tela principal, depois de uma consolidação que unificou paddings de 12/16/20 que cada tela tinha herdado de sessões diferentes.
+
+Rótulos de botão, chip, aba e seletor não quebram linha (ver The One-Line Rule em Typography). Quando o espaço não cabe o texto, o layout dá o espaço: fluxo flex, rolagem horizontal ou distribuição. Não se reduz a fonte, não se abrevia o texto para caber e nenhuma palavra é cortada no meio (The No-Break-Word Rule).
 
 ## Elevation & Depth
 
@@ -268,11 +274,17 @@ nessa escolha.
 
 **The Tabular Rule.** Todo valor monetário usa `fontVariant: ['tabular-nums']`. Sem isso, dígitos de largura variável fazem o número "dançar" visualmente a cada atualização — inaceitável numa tela que existe pra mostrar dinheiro.
 
+**The One-Line Rule.** Sempre em uma linha só: o texto de botão, e também o rótulo de chip, aba e seletor do app, nunca quebra de linha. Os exemplos que motivaram a regra foram "Débito e Pix" e "Dezembro 2026" no seletor de mês. A solução vem do layout (fluxo flex, rolagem horizontal ou distribuição do espaço disponível), sem diminuir a fonte abaixo dos degraus desta seção e sem abreviar texto sem aprovação do Gabriel.
+
+**The No-Break-Word Rule.** Nenhuma palavra é cortada no meio, em lugar nenhum do app (por exemplo, "financ / eiro"). Não se usa `break-all` nem qualquer quebra forçada de palavra. Se faltar espaço, a solução vem do layout ou de um texto mais curto aprovado pelo Gabriel.
+
 ## Layout
 
 Toda plataforma usa classes de janela (`compacto` <768px, `medio` 768–1279px, `amplo` ≥1280px), inclusive iPad Split View, Android multiwindow e aparelhos dobráveis. Compacto permanece em uma coluna; médio pode reestruturar cards em duas colunas ou modal central; amplo comporta até três colunas. A web usa SideNav em médio/amplo. No nativo, a própria navegação do sistema decide tab bar, Navigation Bar ou sidebar adaptável.
 
 Ritmo padrão do corpo de tela: `padding` 16px, `gap` entre cards 12px (token `screenRhythm`). Card de destaque em largura cheia usa `padding` 16px, borda 1px — a mesma receita em toda tela principal, depois de uma consolidação que unificou paddings de 12/16/20 que cada tela tinha herdado de sessões diferentes.
+
+Rótulos de botão, chip, aba e seletor não quebram linha (ver The One-Line Rule em Typography). Quando o espaço não cabe o texto, o layout dá o espaço: fluxo flex, rolagem horizontal ou distribuição. Não se reduz a fonte, não se abrevia o texto para caber e nenhuma palavra é cortada no meio (The No-Break-Word Rule).
 
 ## Elevation & Depth
 
