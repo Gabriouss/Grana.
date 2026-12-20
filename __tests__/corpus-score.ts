@@ -152,12 +152,12 @@ const mesTipico: Transaction[] = [
 
   checar(
     'compra no crédito não entra no resultado do mês',
-    valor(resultado([salario, almoco, compraNoCredito]), 'Resultado do mês') === '+ R$ 900,00',
+    valor(resultado([salario, almoco, compraNoCredito]), 'Resultado do mês') === '+ R$900,00',
     String(valor(resultado([salario, almoco, compraNoCredito]), 'Resultado do mês'))
   );
   checar(
     'com a fatura paga, o dinheiro sai uma vez só (o pagamento)',
-    valor(resultado([salario, almoco, compraNoCredito, pagamentoDaFatura]), 'Resultado do mês') === '+ R$ 600,00',
+    valor(resultado([salario, almoco, compraNoCredito, pagamentoDaFatura]), 'Resultado do mês') === '+ R$600,00',
     String(valor(resultado([salario, almoco, compraNoCredito, pagamentoDaFatura]), 'Resultado do mês'))
   );
   checar(

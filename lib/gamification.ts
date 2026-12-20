@@ -301,7 +301,7 @@ export function calculateScoreBreakdown(
   const saldo = totalIn - totalOut;
   indicadores.push({
     label: "Resultado do mês",
-    valor: `${saldo >= 0 ? "+" : "−"} R$ ${formatMoney(Math.abs(saldo))}`,
+    valor: `${saldo >= 0 ? "+" : "−"} R$${formatMoney(Math.abs(saldo))}`,
     descricao:
       totalIn > 0
         ? `${Math.round((saldo / totalIn) * 100)}% do que entrou ainda está com você.`
@@ -477,7 +477,7 @@ export function evaluateBadges(
     {
       id: 'savings_5k',
       title: 'Cinco mil em receitas',
-      description: 'Acumulou mais de R$\u00a05.000,00 em receitas registradas.',
+      description: 'Acumulou mais de R$5.000,00 em receitas registradas.',
       icone: 'business-outline',
       category: 'saving',
       unlocked: incomeTotal >= 5000,

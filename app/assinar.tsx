@@ -37,7 +37,7 @@ const destinoAnual = anualConfigurado?.startsWith('https://') ? anualConfigurado
    que foi exatamente o defeito corrigido em 11/09/2026. */
 const PRECO_MENSAL = 9.9;
 const PRECO_ANUAL = 97.9;
-const reais = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+const reais = (v: number) => `R$${v.toFixed(2).replace('.', ',')}`;
 const economiaAnual = reais(PRECO_MENSAL * 12 - PRECO_ANUAL);
 
 export default function AssinarScreen() {
