@@ -12,7 +12,7 @@ const CURVA_ENTRADA = Easing.bezier(...UI_OUT);
 const MESES_EXTENSO = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 /** "R$ 0" no mês sem nada, como pede a lista; os demais com centavos. */
-const valorDoMes = (total: number) => (total > 0 ? formatBRL(total) : 'R$ 0');
+const valorDoMes = (total: number) => (total > 0 ? formatBRL(total) : 'R$0');
 
 /**
  * Comprometimento futuro (contas recorrentes + parcelas já lançadas) dos
