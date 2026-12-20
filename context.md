@@ -93,6 +93,21 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Reexecução do Android autenticado: 7 de 7 rotas a 100% e 130%, achados L1 a L4 e S1 e S2 abertos
+
+- Reexecução autorizada pela Gerência (dc9e74a6). Serviu a `565578a5` na play-store, com árvore limpa e sem alteração local. Sem commit, push, build ou escrita no Supabase. O recibo do Front-end relata isso; este registro não reabriu o clone.
+- Cobertura autenticada: 7 de 7 rotas, a 100% e a 130%. Segundo o recibo, o R$ ficou colado ao número em todas as abas, nas duas escalas, com 0 falhas. A margem lateral mediu 16 a 17 dp nas sete abas. Início e Crédito foram medidas por pixel, porque a árvore de tela não expõe os blocos.
+- O app carregou sem `babel.config.js`. Com isso, o adendo sobre o arquivo temporário fica fechado: o app versionado não depende dele.
+- Achados abertos, sem correção nesta rodada:
+  - L1: o painel do gradiente no cartão de crédito termina cerca de 28 dp antes da borda (`components/CartaoCredito.tsx:62-75`). A causa provável é o tamanho em porcentagem do Svg no Android, ainda não verificada.
+  - L2: o placeholder da busca, "Buscar por descrição ou categoria", é cortado a 130% (`components/CampoBusca.tsx:12`).
+  - L3: o espaço entre blocos na Crédito fica entre 12 e 14 dp, contra o alvo de 16 dp. Na Início, o espaço entre seletor, atalhos e "Livre para gastar" fica entre 26 e 29 dp.
+  - L4 (menor): o botão flutuante (+) cobre "Sem movimento" no fim da lista da Início.
+- S1: o prazo de 10 s da sessão a frio (`lib/controle-sessao-local.ts:24`, `:59`, `:133`) apareceu em 1 de 2 aberturas a frio no emulador, com Expo Go em modo dev. Não apareceu nesta execução e não foi observado em uso normal. Sem correção.
+- S2: aviso "registro guardado ilegível" (`lib/sessao-offline.ts:62`, `console.warn`). O app seguiu autenticado pela sessão principal. Causa não verificada.
+- Sem cobertura: telas fora das sete abas (Assinatura, Retrospectiva, formulários de lançamento), modo escuro e o instante exato em que o prazo de 10 s se esgota. Os números desta entrada vêm do recibo do Front-end e não foram remedidos aqui.
+- Fonte: `relatorio-frontend-onda5-android-autenticado.md`, seção "Reexecução autorizada", na pasta da auditoria.
+
 # 2026-12-20 - M1 - Faixa de 494 px na Crédito encerrada como não reproduzível no uso normal
 
 - Decisão da Gerência, depois de o Gabriel dizer que não lembra onde tirou o print: o caso fecha como "não reproduzível no uso normal". Nenhuma correção nesta rodada. O caso reabre se o Gabriel voltar a ver a faixa no navegador normal.
