@@ -183,21 +183,13 @@ export default function DesafiosScreen() {
     }, [loadData])
   );
 
-  /* Estes dois hooks moram ACIMA do `if (loading)` porque hook não pode vir
-     depois de early return: na primeira renderização (carregando) eles não
-     rodariam, na seguinte sim, e o React quebra com "rendered more hooks than
-     during the previous render". Por isso `filteredBadges` lê de `state?.` em
-     vez do `badges` desestruturado, que só existe depois da guarda.
-
-     As badges ficavam em `width: '48%'` fixo — duas colunas em QUALQUER
-     largura. Com o teto de conteúdo em 1440px, num monitor cada badge esticava
-     para ~690px: o "layout de celular esticado" que o Material cita como erro
-     de tablet. As larguras deixam folga pro `gap` de 8px entre colunas. */
+  /* Mantenha os hooks antes do retorno de carregamento. */
+  /* Uma coluna no celular preserva os nomes das conquistas com fonte ampliada. */
   const { ehAmplo, ehMedio } = useBreakpoint();
   /* Web larga: corpo em coluna de leitura (a semana e o calendário espalhavam
      7 pontos por 1176 px). */
   const reguas = useReguas();
-  const larguraBadge = ehAmplo ? '23.5%' : ehMedio ? '32%' : '48%';
+  const larguraBadge = ehAmplo ? '23.5%' : ehMedio ? '32%' : '100%';
 
   const filteredBadges = useMemo(
     () =>
