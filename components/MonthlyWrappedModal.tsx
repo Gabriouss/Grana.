@@ -71,7 +71,7 @@ function montarSlides(w: MonthlyWrapped): Slide[] {
       titulo: estavel ? 'Um mês parecido com o anterior' : variacao > 0 ? 'Um mês mais pesado' : 'Um mês mais leve',
       destaque: `${variacao > 0 ? '+' : '−'} ${Math.abs(variacao).toFixed(0)}%`,
       destaqueCor: variacao > 0 ? theme.down : theme.up,
-      apoio: `As saídas foram de R$${formatMoney(w.saidasMesAnterior)} para R$${formatMoney(w.saidas)}. ${
+      apoio: `As saídas foram de\u00A0R$${formatMoney(w.saidasMesAnterior)} para R$${formatMoney(w.saidas)}. ${
         estavel ? 'Praticamente o mesmo ritmo dos dois meses.' : 'A diferença aparece na divisão por categoria, na tela de Gráficos.'
       }`,
       icone: variacao > 0 ? 'arrow-up-outline' : 'arrow-down-outline',
