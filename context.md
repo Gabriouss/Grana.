@@ -93,6 +93,15 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Parecer parcial de margens do Auditor, Onda 5
+
+- Segundo o recibo do Auditor, a matriz de margens tem 19.461 registros, incluídas as 17.377 linhas originais. Base congelada `4ee863e3`, histórico em `9e270e70` e amostra local separada sobre `4ee863e3`. Não há aceite integral. Web 13/20 e celular 10/20, esta última nota provisória.
+- Crédito e Cadastro foram confirmados em 16 px no reteste web (`84db2c3a` e `5dd1b06f`). Cadastro também mede 16 dp no Pixel 8.
+- Achados em aberto: P2 no corte do CTA do Design System do admin local a 360 px com zoom CSS de 130% (`tools/admin-local/web/estilo.css:654`, `telas/design-system.js:739`); a Gerência registrou que o admin e a landing estão suspensos por ordem do Gabriel. P2 no espaço após `R$` no Início (`components/NumeroAnimado.web.tsx:23`, `components/LinhaFluxo.tsx:43,57`), achado novo conferido pela Gerência e já encaminhado ao Front-end. P3 no vão do seletor do Início: 28 px no commit congelado e 16 px na amostra local.
+- Faixa direita de Crédito: o print original de 1919 × 967 mostra cerca de 494 px à direita do limite do cabeçalho e da grade. A janela controlada de 1919 × 967 não reproduz esse efeito (régua de 1200 px centralizada, 259,5 px livres de cada lado do aviso). Causa não fechada: falta repetir na janela original, com `innerWidth`, `visualViewport.width`, DPR, zoom e caixas dos ancestrais.
+- Pendências: validação nativa Android, área autenticada, widgets no launcher, TalkBack, iOS e aparelho físico. Teste de voz: `92fd9d0a` fixou a data e o caso passou isoladamente, mas a suíte `test:voz` integral não foi reexecutada.
+- Fonte: `relatorio-auditor-margens.md`, `auditoria-impeccable-100-continuacao.md` e `matriz-margens-atual.csv`, na pasta da auditoria.
+
 # 2026-12-19 - M1 - Onda 5, ensaio Android e teste de voz
 
 - Segundo o recibo do Front-end, `92fd9d0a` alterou somente o teste de voz, com relógio controlado em 6, 15, 16 e 31 de dezembro, virada de ano e paridade app/widget. Cinco casos e `test:voz` passaram com saída 0. Fica encerrada a falha de data do teste, sem alteração da voz de produção.
