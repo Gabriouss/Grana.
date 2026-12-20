@@ -1541,7 +1541,6 @@ export default function InicioScreen() {
 
         <View style={blocosEmCard ? styles.filtrosLadoALado : { gap: spacing.sm }}>
           <SegmentedTabs
-            compacto={blocosEmCard}
             style={blocosEmCard ? { flex: 1 } : undefined}
             options={[
               { key: 'month', label: 'Mês' },
@@ -1553,7 +1552,6 @@ export default function InicioScreen() {
           />
 
           <SegmentedTabs
-            compacto={blocosEmCard}
             style={blocosEmCard ? { flex: 1 } : undefined}
             options={[
               { key: 'in', label: 'Entradas' },
