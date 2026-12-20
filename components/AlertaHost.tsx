@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: theme.paper,
-    fontSize: type.apoio, letterSpacing: tracking.rotulo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     fontFamily: fonts.regular,
     textAlign: 'center',
   },

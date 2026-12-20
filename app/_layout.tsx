@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
   },
   erroGlobalBotaoTexto: {
     color: theme.accent2,
-    fontSize: type.apoio, letterSpacing: tracking.rotulo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     fontFamily: fonts.regular,
   },
 });

@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
   },
-  botaoTexto: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  botaoTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   botaoSecundario: {
     borderRadius: radius.md,
     paddingVertical: 14,
@@ -185,5 +185,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   botaoSecundarioHover: { backgroundColor: theme.paper },
-  botaoSecundarioTexto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  botaoSecundarioTexto: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
 });

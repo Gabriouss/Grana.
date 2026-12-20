@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   botaoArquivoHover: { backgroundColor: theme.hover },
-  botaoArquivoTexto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  botaoArquivoTexto: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 
   avisoPrivacidade: {
     flexDirection: 'row',
@@ -620,7 +620,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
   },
-  blocoCartaoTitulo: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  blocoCartaoTitulo: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   blocoCartaoTexto: { color: theme.inkSoft, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   listaCartoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chipCartao: {
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   saveBtnHover: { opacity: 0.9 },
-  saveBtnText: { color: theme.paper, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  saveBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   progressoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   backLink: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light, textAlign: 'center', marginTop: spacing.sm },
 });

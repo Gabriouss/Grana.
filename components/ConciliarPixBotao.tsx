@@ -160,7 +160,7 @@ export default function ConciliarPixBotao() {
 const styles = StyleSheet.create({
   botao: { minHeight: 48, padding: spacing.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.rule, borderRadius: radius.md, backgroundColor: theme.paperRaised },
   titulo: { fontSize: type.titulo, letterSpacing: tracking.titulo, lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular, color: theme.ink },
-  texto: { fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio), fontFamily: fonts.regular, color: theme.inkSoft },
+  texto: { fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo), fontFamily: fonts.regular, color: theme.inkSoft },
   apoio: { fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota), fontFamily: fonts.light, color: theme.inkSoft },
   rotulo: { fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.medium, color: theme.inkFaint },
   input: { minHeight: 48, padding: spacing.md, color: theme.ink, borderColor: theme.rule, borderWidth: 1, borderRadius: radius.md, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
@@ -168,5 +168,5 @@ const styles = StyleSheet.create({
   selecionada: { backgroundColor: theme.paperRaised },
   item: { gap: spacing.sm, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: theme.rule },
   primario: { minHeight: 48, padding: spacing.md, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.accent, borderRadius: radius.md },
-  primarioTexto: { fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular, color: theme.paper },
+  primarioTexto: { fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular, color: theme.paper },
 });

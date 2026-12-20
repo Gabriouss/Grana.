@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   },
   botaoTexto: {
     color: theme.accent2,
-    fontSize: type.apoio, letterSpacing: tracking.rotulo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     fontFamily: fonts.regular,
   },
 });

@@ -71,5 +71,5 @@ const styles = StyleSheet.create({
     maxWidth: 420,
   },
   botao: { paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
-  botaoTexto: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  botaoTexto: { color: theme.inkFaint, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
 });

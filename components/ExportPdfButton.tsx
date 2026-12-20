@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     backgroundColor: theme.paperRaised,
   },
-  texto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  texto: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
 });

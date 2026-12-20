@@ -1158,6 +1158,6 @@ const styles = StyleSheet.create({
   botoes: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   botao: { flex: 1, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: theme.rule, paddingHorizontal: spacing.xs },
   botaoDestaque: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
-  botaoTexto: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
+  botaoTexto: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.corpo, letterSpacing: tracking.corpo },
   botaoTextoDestaque: { color: theme.paper },
 });

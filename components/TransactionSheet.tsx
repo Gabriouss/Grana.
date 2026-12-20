@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.rule,
   },
-  bankChipText: { fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, color: theme.inkSoft },
+  bankChipText: { fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, color: theme.inkSoft },
   bankDot: { width: 8, height: 8, borderRadius: 4 },
   /* A categoria é escolhida pelo usuário e pode ser mais longa que o rótulo
      fixo "Categoria" — sem `flexWrap`/`flexShrink` os dois coincidiam na

@@ -2239,7 +2239,7 @@ const styles = StyleSheet.create({
   },
   addCardBtnText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda, letterSpacing: tracking.pequeno,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     color: theme.accent2,
   },
   scroll: { flex: 1 },
@@ -2344,7 +2344,7 @@ const styles = StyleSheet.create({
     borderColor: theme.accent2,
     backgroundColor: 'rgba(232, 180, 76, 0.08)',
   },
-  invoicesDueTitle: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  invoicesDueTitle: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   /* Nome do cartão inteiro numa linha; sem largura, o valor desce como bloco
      (20/12/2026: "Cartão / Principal" quebrava a 130% com espaço sobrando). */
   invoiceDueRow: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
@@ -2423,7 +2423,7 @@ const styles = StyleSheet.create({
   },
   payInvoiceBtnText: {
     fontFamily: fonts.regular,
-    fontSize: type.apoio, letterSpacing: tracking.rotulo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     color: theme.paper,
   },
   undoPayBtn: {
@@ -2433,7 +2433,7 @@ const styles = StyleSheet.create({
   },
   undoPayBtnText: {
     fontFamily: fonts.regular,
-    fontSize: type.nota, letterSpacing: tracking.rotulo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
     color: theme.inkFaint,
     textDecorationLine: 'underline',
   },
@@ -2478,8 +2478,8 @@ const styles = StyleSheet.create({
   },
   cardSectionTitle: {
     fontFamily: fonts.regular,
-    fontSize: type.apoio, letterSpacing: tracking.rotulo,
-    lineHeight: lh(type.apoio, 'titulo'),
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
+    lineHeight: lh(type.corpo, 'titulo'),
     color: theme.ink,
     flexShrink: 1,
   },
@@ -2613,8 +2613,8 @@ const styles = StyleSheet.create({
   bankChipDot: { width: 8, height: 8, borderRadius: 4 },
   bankChipText: {
     fontFamily: fonts.regular,
-    fontSize: type.legenda, letterSpacing: tracking.pequeno,
-    lineHeight: lh(type.legenda, 'apoio'),
+    fontSize: type.apoio, letterSpacing: tracking.rotulo,
+    lineHeight: lh(type.apoio, 'apoio'),
     color: theme.inkSoft,
   },
   row2Cols: {
@@ -2683,7 +2683,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: theme.paper,
     fontFamily: fonts.regular,
-    fontSize: type.apoio, letterSpacing: tracking.rotulo,
+    fontSize: type.corpo, letterSpacing: tracking.corpo,
   },
   formError: { color: theme.danger, fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno, marginTop: spacing.xs },
 });

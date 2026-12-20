@@ -894,5 +894,5 @@ const styles = StyleSheet.create({
   primaryBtnHover: { opacity: 0.88 },
   primaryBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   skipBtn: { minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  skipBtnText: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, textAlign: 'center', paddingVertical: 6, fontFamily: fonts.regular },
+  skipBtnText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, textAlign: 'center', paddingVertical: 6, fontFamily: fonts.regular },
 });

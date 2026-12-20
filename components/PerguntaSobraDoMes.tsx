@@ -149,8 +149,8 @@ const styles = StyleSheet.create({
   erro: { color: theme.danger, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
   acoes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm },
   secundario: { paddingVertical: 13, paddingHorizontal: spacing.sm },
-  secundarioTexto: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  secundarioTexto: { color: theme.inkFaint, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   saveBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 13, paddingHorizontal: spacing.lg, alignItems: 'center' },
   saveBtnHover: { opacity: 0.88 },
-  saveBtnText: { color: theme.paper, fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo },
+  saveBtnText: { color: theme.paper, fontFamily: fonts.regular, fontSize: type.corpo, letterSpacing: tracking.corpo },
 });
