@@ -25,7 +25,11 @@ const casos = [
   ['Contas com vencimento', `Contas com${NBSP}vencimento`],
   ['...com uma categoria sugerida que você ajusta se precisar.', `...com uma categoria sugerida que você ajusta se${NBSP}precisar.`],
   // espaço no fim não vira o ponto de união
-  ['O que já está comprometido ', `O que já está${NBSP}comprometido`],
+  ['Tudo o que já foi pago ', `Tudo o que já foi${NBSP}pago`],
+  // par acima de 14 caracteres não une: no cartão estreito ele partia a
+  // palavra no meio ("definid / os", 20/12/2026). Só tira o espaço do fim.
+  ['O que já está comprometido ', 'O que já está comprometido'],
+  ['Três limites definidos', 'Três limites definidos'],
   // quebra de linha ou mais de um espaço antes da última palavra também une
   ['Cada lançamento\n na sua  categoria', `Cada lançamento\n na sua${NBSP}categoria`],
   // uma palavra só fica como está

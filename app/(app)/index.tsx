@@ -59,7 +59,7 @@ import { useSobraDoMes } from '@/lib/use-sobra-do-mes';
 import { sugerirSobraDoMesAnterior } from '@/lib/safe-to-spend';
 import { notificarDadosDosWidgetsAlterados } from '@/lib/widgets-home-events';
 import { ARQUETIPOS, carregarDiagnostico, type DiagnosticoCarregado } from '@/lib/diagnostico';
-import { formatBRL, formatMoney, formatDateLabel, parseAmount, saudacaoDoDia, todayISO, formatMoneyInput } from '@/lib/format';
+import { formatBRL, formatMoney, formatDateLabel, formatDateLabelInteira, parseAmount, saudacaoDoDia, todayISO, formatMoneyInput } from '@/lib/format';
 import { hapticDelete, hapticSuccess } from '@/lib/haptics';
 import { carregarPerfil, nomeDeExibicao, type Perfil } from '@/lib/profile';
 import PrivacyValue from '@/components/PrivacyValue';
@@ -147,13 +147,21 @@ const ROSCA_WEB_LARGA = 160;
 const ROSCA_WEB_LARGA_AMPLA = 176;
 const ROSCA_AMPLA_DESDE = 1366;
 
+/** Largura útil (dp ÷ escala da fonte) a partir da qual a legenda da rosca usa duas colunas. */
+const LEGENDA_DUAS_COLUNAS_DESDE = 340;
+
 export default function InicioScreen() {
   const { ligado } = useFlags();
   /* Foto da nota só no celular (Gabriel, 14/12/2026: "Na web não é para ter
      lançamento por foto da nota"). A flag `foto_nota` segue valendo no Android. */
   const fotoNotaDisponivel = Platform.OS !== 'web' && ligado('foto_nota');
   /* Celular estreito (360 a 390): os rótulos dos atalhos 2x2 não cabem no tamanho de tela larga. */
-  const larguraJanela = useWindowDimensions().width;
+  const { width: larguraJanela, fontScale: escalaFonte } = useWindowDimensions();
+  /* Legenda da rosca em uma coluna quando a largura útil, descontada a escala
+     da fonte, fica abaixo de 340: a 130% na menor largura cada coluna tinha
+     54 px e partia "Alimentação" e "Moradia" no meio (20/12/2026). A ordem
+     não muda: a primeira metade vem antes da segunda. */
+  const legendaUmaColuna = larguraJanela / (escalaFonte || 1) < LEGENDA_DUAS_COLUNAS_DESDE;
   const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
   const tamanhoRosca = Math.round(Math.min(larguraJanela * 0.4, 168));
   /* Legenda da rosca no piso da escala (12) em toda largura: a escala de 5 tamanhos
@@ -1657,9 +1665,9 @@ export default function InicioScreen() {
             <EntradaRosca>
               <PieChart data={pieData} size={tamanhoRosca} rotulos={false} percentuais={percentuais} destaque={fatiaFocada?.name ?? null} onPressFatia={alternarFoco} />
             </EntradaRosca>
-            <View style={styles.legendaDupla}>
+            <View style={[styles.legendaDupla, legendaUmaColuna && styles.legendaUmaColuna]}>
               {colunasLegenda.map((coluna, i) => (
-                <View key={i} style={styles.legendaDuplaColuna}>
+                <View key={i} style={[styles.legendaDuplaColuna, legendaUmaColuna && styles.legendaColunaInteira]}>
                   {coluna.map((seg, j) => {
                     const ativa = fatiaFocada?.name === seg.name;
                     const pct = percentuais[i * metadeLegenda + j];
@@ -1872,7 +1880,7 @@ export default function InicioScreen() {
                 <Text style={[styles.recentIconText, blocosEmCard && styles.textoMicroRegular]}>{t.category.slice(0, 2).toUpperCase()}</Text>
               </View>
               {/* Web larga: título e categoria/data na mesma linha (adendo 13). */}
-              <View style={blocosEmCard ? styles.recentTextoLinha : { flex: 1 }}>
+              <View style={blocosEmCard ? styles.recentTextoLinha : linhaLista.textoQuebra}>
                 <Text style={[styles.recentRowTitle, blocosEmCard && styles.recentRowTitleCompacto]} numberOfLines={1}>
                   {t.description && t.description.trim() ? t.description : t.category}
                 </Text>
@@ -1883,11 +1891,11 @@ export default function InicioScreen() {
                     carrega a identidade da categoria na linha é o avatar
                     colorido à esquerda, que não depende de leitura. */}
                 <Text style={[styles.recentRowSub, blocosEmCard && styles.recentRowSubCompacto]} numberOfLines={blocosEmCard ? 1 : undefined}>
-                  {t.category} · {formatDateLabel(t.occurred_on)}
+                  {t.category} · {formatDateLabelInteira(t.occurred_on)}
                   {t.id.startsWith('local-') ? ' · aguardando envio' : ''}
                 </Text>
               </View>
-              <View style={styles.recentAmountRow}>
+              <View style={[styles.recentAmountRow, linhaLista.valorQuebra]}>
                 <Text style={[styles.recentRowAmount, blocosEmCard && styles.textoLegendaValor, { color: t.type === 'in' ? theme.up : theme.down }]}>
                   {t.type === 'in' ? '+ ' : '− '}
                 </Text>
@@ -1961,7 +1969,7 @@ export default function InicioScreen() {
           accessibilityLabel="Fotografar nota"
         >
           <IconeGrana nome="camera" tamanho={18} cor={theme.ink} />
-          <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1} adjustsFontSizeToFit>Fotografar nota</Text>
+          <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1}>Fotografar nota</Text>
         </AppPressable>
       </View>
     ) : null,
@@ -1974,7 +1982,7 @@ export default function InicioScreen() {
           accessibilityLabel="Colar comprovante"
         >
           <IconeGrana nome="copiar" tamanho={18} cor={theme.ink} />
-          <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1} adjustsFontSizeToFit>Colar comprovante</Text>
+          <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1}>Colar comprovante</Text>
         </AppPressable>
       </View>
     ) : null,
@@ -1987,7 +1995,7 @@ export default function InicioScreen() {
           accessibilityLabel="Importar extrato"
         >
           <IconeGrana nome="recibo" tamanho={18} cor={theme.ink} />
-          <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1} adjustsFontSizeToFit>Importar extrato</Text>
+          <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1}>Importar extrato</Text>
         </AppPressable>
       </View>
     ) : null,
@@ -2561,8 +2569,13 @@ const styles = StyleSheet.create({
   },
   vozCabecalhoHover: { borderColor: theme.accent2 },
   vozCabecalhoTexto: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
-  smartActionsGridRow: { flexDirection: 'row', gap: spacing.sm },
-  smartActionCell: { flex: 1, minWidth: 0 },
+  /* Rótulo inteiro numa linha e sem encolher a fonte (regra de 20/12/2026).
+     Cada atalho parte da largura do próprio rótulo (flexBasis auto) e divide a
+     sobra; quando os dois de uma linha não cabem lado a lado (ex.: 277 px a
+     130%, "Colar comprovante" cortava em reticências), o segundo desce e cada
+     um ocupa a linha inteira. */
+  smartActionsGridRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  smartActionCell: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0 },
   smartActionBtn: {
     flex: 1,
     flexDirection: 'row',
@@ -2662,6 +2675,8 @@ const styles = StyleSheet.create({
   pieCompacta: { flexDirection: 'column', alignItems: 'center', gap: spacing.icone },
   legendaDupla: { alignSelf: 'stretch', flexDirection: 'row', gap: spacing.sm },
   legendaDuplaColuna: { flex: 1, minWidth: 0 },
+  legendaUmaColuna: { flexDirection: 'column', gap: 0 },
+  legendaColunaInteira: { flex: 0, alignSelf: 'stretch' },
   legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.fio, borderRadius: radius.pill },
   legendaDuplaAtiva: { backgroundColor: theme.paperSelected },
   legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: spacing.fio },

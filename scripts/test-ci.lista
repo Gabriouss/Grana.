@@ -2,6 +2,7 @@
 # Para incluir uma suíte no CI, acrescente a linha aqui, não no package.json.
 node __tests__/consentimento-marketing.cjs
 node __tests__/sem-viuva.cjs
+node __tests__/rotulos-sem-quebra.cjs
 node __tests__/varrer-segredos.cjs
 node __tests__/app-geral.cjs
 node __tests__/app-geral-revisao.cjs

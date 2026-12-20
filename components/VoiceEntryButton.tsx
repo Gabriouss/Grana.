@@ -571,7 +571,7 @@ export default function VoiceEntryButton({
         )}
       </CaixaAnimada>
       {label && (
-        <Text style={[styles.label, textStyle, gravando && styles.labelActive]} numberOfLines={1} adjustsFontSizeToFit>{rotulo}</Text>
+        <Text style={[styles.label, textStyle, gravando && styles.labelActive]} numberOfLines={1}>{rotulo}</Text>
       )}
       </AppPressable>
       <AppDialog
