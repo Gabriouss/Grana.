@@ -3,7 +3,7 @@ import { apurarGastosCategoria } from '@/lib/gastos-categoria';
 import { useEffect, useRef, useState } from 'react';
 import { mensagemErro } from '@/lib/erros';
 import { isLikelyNetworkError } from '@/lib/offline-cache';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
@@ -52,6 +52,11 @@ export default function ExportPdfButton({
   periodo?: { inicio: string; fim: string };
 }) {
   const { ligado } = useFlags();
+  /* Largura útil em unidades de fonte: abaixo de 300 (360 px a 130% na web,
+     celular de 360 dp a 130%) o ícone sai e o rótulo cabe numa linha sem
+     diminuir a fonte. O ícone é decorativo; o rótulo já diz a ação. */
+  const { width, fontScale } = useWindowDimensions();
+  const comIcone = width / (fontScale || 1) >= 300;
   const { isDemoMode } = useDemo();
   const { session } = useSession();
   const [gerando, setGerando] = useState(false);
@@ -149,9 +154,9 @@ export default function ExportPdfButton({
     <AppPressable style={styles.botao} onPress={exportar} disabled={gerando}>
       {gerando ? (
         <ActivityIndicator size="small" color={theme.inkSoft} />
-      ) : (
+      ) : comIcone ? (
         <Ionicons name="document-outline" size={16} color={theme.inkSoft} />
-      )}
+      ) : null}
       <Text style={styles.texto}>
         {gerando ? 'Gerando PDF…' : (rotulo ?? `Relatório de ${MONTH_NAMES[mes]}`)}
       </Text>
@@ -166,7 +171,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     paddingVertical: 12,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: theme.rule,
