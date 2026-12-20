@@ -1658,7 +1658,7 @@ export default function CreditoScreen() {
                   <CartaoCredito
                     largura="100%" reservarOpcoes nome={card.name} bankId={card.bank}
                     cor={card.color} ultimosDigitos={card.last_digits}
-                    rotuloFatura={ehCicloAtual ? 'Fatura atual' : `Fatura de ${MESES[cicloDoCard.month]}/${String(cicloDoCard.year).slice(2)}`}
+                    rotuloFatura={ehCicloAtual ? 'Fatura atual' : `Fatura de ${formatMonthYear(cicloDoCard.year, cicloDoCard.month)}`}
                     valorFatura={cardSpent} disponivel={Math.max(0, card.limit_amount - limiteUsado)}
                     vence={`${String(vence.getDate()).padStart(2, '0')}/${MESES[vence.getMonth()]}`}
                     usoDoLimite={limitPct} selecionado={selectedCardId === card.id}
