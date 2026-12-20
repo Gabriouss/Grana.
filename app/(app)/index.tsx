@@ -1730,15 +1730,19 @@ export default function InicioScreen() {
                     <View style={[styles.dot, { backgroundColor: b.color }]} />
                     <Text style={[styles.categoryName, blocosEmCard && styles.textoMicroRegular]}>{b.category}</Text>
                   </View>
+                  {/* "R$Y de R$X" é um bloco que não parte; sem largura, quem
+                      desce é o "· excedido", e nada passa da borda do cartão. */}
                   <View style={styles.budgetAmountRow}>
-                    <PrivacyValue>
-                      <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{spentFormatted}</Text>
-                    </PrivacyValue>
-                    <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}> de </Text>
-                    <PrivacyValue>
-                      <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{limitFormatted}</Text>
-                    </PrivacyValue>
-                    {over && <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.danger }]}> · excedido</Text>}
+                    <View style={styles.budgetAmountPar}>
+                      <PrivacyValue>
+                        <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{spentFormatted}</Text>
+                      </PrivacyValue>
+                      <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{'\u00A0de\u00A0'}</Text>
+                      <PrivacyValue>
+                        <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{limitFormatted}</Text>
+                      </PrivacyValue>
+                    </View>
+                    {over && <Text numberOfLines={1} style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.danger }]}>{'\u00A0·\u00A0excedido'}</Text>}
                   </View>
                 </View>
                 <View style={[styles.budgetTrack, blocosEmCard && styles.budgetTrackCompacta]}>
@@ -2708,7 +2712,8 @@ const styles = StyleSheet.create({
      grandes, "· excedido") e sem `flexWrap`/`rowGap` colidiam em vez de o
      bloco de categoria quebrar pra linha de baixo. */
   budgetTopLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm, rowGap: 2 },
-  budgetAmountRow: { flexDirection: 'row', alignItems: 'baseline' },
+  budgetAmountRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'baseline', flexShrink: 1, minWidth: 0, marginLeft: 'auto' },
+  budgetAmountPar: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 0 },
   budgetTrack: { height: 6, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden' },
   sectionLabel: { ...textStyles.tituloBloco, marginTop: spacing.sm },
   seeAllText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo,
