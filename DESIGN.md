@@ -213,14 +213,14 @@ uma é para; o valor está no código, que é onde ele passou a ser verificável
 - `sombras.menu`: menu suspenso do FAB (Android elevation 8). Valor: `0 6px 14px rgba(0,0,0,0.20)`.
 - `sombras.flutuante`: o botão de ação flutuante em si (Android elevation 6). Valor: `0 6px 12px rgba(0,0,0,0.30)`.
 - `sombras.toast`: notificação toast (Android elevation 6). Valor: `0 4px 10px rgba(0,0,0,0.25)`.
-- `sombras.barraAbas`: a barra flutuante de navegação (`app/(app)/_layout.tsx`). Mais forte que a do FAB porque atravessa a largura toda e passa por cima de conteúdo de contraste variável. Valor no código: `0 10px 30px -8px rgba(0,0,0,0.55)`. Valor da versão anterior do documento: `0 6px 16px rgba(0,0,0,0.35)`. Divergência em aberto, aguarda decisão da Gerência.
+- `sombras.barraAbas`: a barra flutuante de navegação (`app/(app)/_layout.tsx`). Mais forte que a do FAB porque atravessa a largura toda e passa por cima de conteúdo de contraste variável. Valor: `0 10px 30px -8px rgba(0,0,0,0.55)` (`lib/theme.ts`, a tela no ar).
 - `sombras.abaCentral`: a aba do Granabô. Única superfície do app com glow de marca, porque ela não é mais uma aba: é o assistente morando na barra.
 - `sombras.conquista`: o cartão de conquista desbloqueada, que entra por cima de tudo. Valor: `0 10px 28px -12px rgba(0,0,0,0.55)`.
 - `sombras.painelFlutuante`: painel grande sobre tudo: o Granabô em tela e o painel do menu da landing.
 
 **Persuadir (landing pública), pode pesar mais, e pode ter cor:**
 - `sombras.cardPersuasao`: cards de recurso, cena de dor, FAQ, "Livre para Gastar" (web only). Valor: `0 16px 40px -12px rgba(0,0,0,0.5)`.
-- `sombras.cardHeroi`: o maior destaque da página (web only). Texto atual: moldura de dispositivo/navegador. A versão anterior do documento diz "flutuando sem moldura de dispositivo": divergência em aberto, aguarda decisão da Gerência. Valor: `0 32px 80px -16px rgba(0,0,0,0.55), 0 0 0 1px rgba(174,255,227,0.07)` (referência: como a Linear expõe telas reais do próprio produto).
+- `sombras.cardHeroi`: o maior destaque da página (web only). Texto atual: moldura de dispositivo/navegador. A versão anterior do documento diz "flutuando sem moldura de dispositivo": divergência em aberto, decidir quando a landing voltar (suspensa por ordem do Gabriel). Valor: `0 32px 80px -16px rgba(0,0,0,0.55), 0 0 0 1px rgba(174,255,227,0.07)` (referência: como a Linear expõe telas reais do próprio produto).
 - `sombras.navGatilho` / `sombras.navGatilhoHover`: o gatilho do menu flutuante. Único controle de navegação do sistema com glow de cor. Valor: `0 10px 30px -8px rgba(31,169,141,0.75)`, subindo para `0 14px 38px -6px rgba(31,169,141,0.95)` no hover.
 - Painel da nav flutuante da landing: `0 18px 44px -14px rgba(0,0,0,0.65)`. A versão anterior não dava o nome no código; a relação com `sombras.painelFlutuante` não foi conferida.
 - `sombras.ctaPrimario` / `sombras.ctaPrimarioHover`: o CTA da landing.
