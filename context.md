@@ -93,6 +93,14 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Faixa de 494 px na Crédito reproduzida em 1425 px úteis, causa de origem aberta
+
+- Segundo o recibo do Auditor, a faixa de cerca de 494 px à direita do print original foi reproduzida em `03b72dda` e `a07488df` quando Crédito ocupa 1425 × 898 px úteis dentro de um quadro de 1919 × 967. Aviso em x=248 a 1409 e cena até x=1425, iguais ao print. Prévias de 1425 px e de 1440 px com 15 px de barra reservada dão as mesmas bordas.
+- Não reproduzida em janela cheia (1919 × 967), zoom de 80% a 200%, DPR 1,25 a 2, trilho, redimensionamento nem retirada do teto de largura. Comparativo de 35 cenários em `evidencias/faixa-494/comparativo.csv`.
+- Causa de origem ainda aberta: falta a janela ou a prévia exata do print (URL, zoom, dimensões do documento e do contêiner, `innerWidth`, `innerHeight`, `visualViewport`, `clientWidth` e DPR). Até lá, o diagnóstico é de geometria, não de origem.
+- Sem mudança no clone da play-store e sem push. Não há aceite global.
+- Fonte: `relatorio-auditor-faixa-494.md` e `evidencias/faixa-494/comparativo.csv`, na pasta da auditoria.
+
 # 2026-12-20 - M1 - Demais textos da interface com R$, complemento da Onda 5
 
 - Segundo o recibo do Front-end, o commit local da play-store `a07488df` (sobre `4b4a4a20`) cola o `R$` ao número em textos exibidos de assinatura, projeção futura, retrospectiva, exemplo de comprovante colado e gamificação. Sem mudança de layout nem de cálculo. O espaço entre sinal e moeda foi mantido.
