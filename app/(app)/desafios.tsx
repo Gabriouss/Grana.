@@ -338,8 +338,8 @@ export default function DesafiosScreen() {
         <SuperficieVidro semPadding variante="cartao" style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View style={styles.scoreCircle}>
-              <Text style={styles.scorePoints}>{score}</Text>
-              <Text style={styles.scorePointsLabel}>de 1000</Text>
+              <Text numberOfLines={1} style={styles.scorePoints}>{score}</Text>
+              <Text numberOfLines={1} style={styles.scorePointsLabel}>{'de\u00A01000'}</Text>
             </View>
             <View style={styles.heroInfo}>
               <Text style={styles.masteryTitle}>{semViuva('Score de hábito')}</Text>
@@ -532,10 +532,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
+  /* O círculo cresce com o texto: largura pelo conteúdo mais o respiro de
+     12 dp de cada lado, altura igual à largura (aspectRatio). Com 80 fixos,
+     "de 1000" encostava no anel e "1000" a 130% não cabia (pedido do
+     Gabriel, 20/12/2026). */
   scoreCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    minWidth: 80,
+    aspectRatio: 1,
+    paddingHorizontal: spacing.md,
+    flexShrink: 0,
+    borderRadius: radius.pill,
     backgroundColor: 'rgba(174,255,227,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
