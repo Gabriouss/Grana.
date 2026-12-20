@@ -25,9 +25,11 @@ type MonthSelectorProps = {
   /** Meses (`AAAA-MM`) que já têm lançamento no estado da tela; só a web
       larga usa, para um ponto discreto na grade. Nunca dispara consulta. */
   mesesComLancamento?: ReadonlySet<string>;
+  /** Só a web larga: espaço abaixo do botão compacto. */
+  margemInferior?: number;
 };
 
-export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento }: MonthSelectorProps) {
+export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior }: MonthSelectorProps) {
   const { ehAmplo } = useBreakpoint();
   const now = new Date();
   const anoAtual = currentYear ?? now.getFullYear();
@@ -46,7 +48,7 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
       <SeletorMesCompacto
         year={year} month={month} onChange={onChange} anoAtual={anoAtual} mesAtual={mesAtual}
         rotulo={periodoLabel} mode={mode} anteriorDesabilitado={anteriorDesabilitado}
-        proximoDesabilitado={proximoDesabilitado} mesesComLancamento={mesesComLancamento}
+        proximoDesabilitado={proximoDesabilitado} mesesComLancamento={mesesComLancamento} margemInferior={margemInferior}
       />
     );
   }

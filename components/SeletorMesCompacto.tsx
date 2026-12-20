@@ -38,6 +38,8 @@ export type SeletorMesCompactoProps = {
   anteriorDesabilitado: boolean;
   proximoDesabilitado: boolean;
   mesesComLancamento?: ReadonlySet<string>;
+  /** Espaço abaixo do botão; a Início aproxima o botão do primeiro bloco. */
+  margemInferior?: number;
 };
 
 /**
@@ -52,7 +54,7 @@ export type SeletorMesCompactoProps = {
  */
 export default function SeletorMesCompacto({
   year, month, onChange, anoAtual, mesAtual, rotulo, mode,
-  anteriorDesabilitado, proximoDesabilitado, mesesComLancamento,
+  anteriorDesabilitado, proximoDesabilitado, mesesComLancamento, margemInferior,
 }: SeletorMesCompactoProps) {
   const [aberto, setAberto] = useState(false);
   const [anoVisivel, setAnoVisivel] = useState(year);
@@ -138,7 +140,7 @@ export default function SeletorMesCompacto({
 
   return (
     <>
-      <View ref={botaoRef} collapsable={false} style={styles.ancoraBotao}>
+      <View ref={botaoRef} collapsable={false} style={[styles.ancoraBotao, margemInferior !== undefined && { marginBottom: margemInferior }]}>
         <AppPressable
           onPress={() => (aberto ? fechar() : abrir())}
           accessibilityRole="button"
