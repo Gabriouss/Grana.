@@ -93,6 +93,19 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Ajustes de 20/12 no play-store (6 botões, + ao rolar, cartão Dezembro 2026, tipografia, seletores) e regra do seletor segmentado
+
+- Fonte: registros do Gerente (20/12) e recibo único do Front-end `relatorio-frontend-ajustes.md`, em `E:\Grana\temporarios\Testes e QA\2026-12-17-auditoria-impeccable-100\evidencias\ajustes-20-12\`. Os commits abaixo são relatados. Nenhum deles existe em `E:\Grana\codigo` (main) nesta data; a branch `play-store` também não existe aqui. Não verificado.
+- `4487fd36` (relatado): textos dos seis botões do perfil ("Excluir meus dados", "Exportar lançamentos", "Baixar meus dados" com cópia parcial no texto de apoio, "Enviar feedback", "Relatório de [mês]", "Conferir Pix").
+- `84f58cfd` (relatado): o botão + some ao descer a rolagem e volta ao subir (120 ms e 150 ms; respeita movimento reduzido). Na web, o Crédito usa a ação do cabeçalho.
+- `12ecddf9` (relatado): rótulo do cartão "Fatura de Dezembro 2026" por extenso, 154 para 198 dp, em uma linha. "Fatura atual" fica para o mês corrente.
+- `f4fc8b0b` (relatado): padronização de fontes em 26 arquivos. Saudação 16/20 para 20; títulos de cartão e botões 12/14 para 16; chips compactos 12 para 14. Os papéis tipográficos foram estimados pelo nome do estilo; a lista dos casos incertos foi pedida ao Front-end.
+- `619c2620` (relatado): seletores segmentados (`SegmentedTabs` e `CategoriasContexto`) em Início, Débito e Pix, Gráficos, Desafios, Perfil e Exportação. Abas com largura igual; rolagem só quando o rótulo não cabe. Altura da aba compacta 30 para 44 px na web e 48 no Android; faixa 38 para 54/58; vão 3 para 4. A janela de exportação foi conferida só no código.
+- Regra nova no DESIGN.md, seção Components, "Seletor segmentado": todo seletor segmentado do app usa o mesmo componente e as mesmas medidas (Decisão do Gabriel, 20/12).
+- "Vence esta semana" continua com os boletos vencidos (decisão do Gabriel, sem mudança de código).
+- Testes relatados: 7 de 7 abas na web e no Pixel, a 100% e 130%; `tsc`, `test:blur`, `test:voz`, `test:parser`, `sem-viuva` e `rotulos-sem-quebra` passaram. Sem build nem push.
+- Pontos abertos, já pedidos ao Front-end: a 130%, o + pode cobrir um valor com a tela parada; sobreposição antiga no resumo de Débito e Pix na web; dois títulos de conquistas ("Cem lançamentos" e "Três limites definidos", 43,8 dp) marcados na checagem de quebra, sem alerta nos seletores.
+
 # 2026-12-20 - M1 - Grafia R$0,37 no PRODUCT.md e registro do agente Social Media Grana
 
 - Pedido: ordem 489755f0 do Gerente (20/12). O agente Social Media Grana encontrou "R$ 0,37" com espaço no PRODUCT.md; a regra do design system pede R$ colado ao número.

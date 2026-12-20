@@ -300,6 +300,12 @@ largura de ~70dp por pílula não sobra espaço pros dois lado a lado.
 - **Focus (web):** anel de foco na cor Instrument Mint, não o azul padrão do navegador — acessibilidade mantida, cor trocada pra identidade do produto.
 - **Prefixo monetário:** "R$" em Faint Kelp, tamanho `destaque` (20px), ao lado do valor em si — nunca dentro do mesmo campo de texto que o número.
 
+### Seletor segmentado
+- **Regra:** todo seletor segmentado do app usa o mesmo componente (`SegmentedTabs`; as categorias usam `CategoriasContexto`) e as mesmas medidas. Vale em Início, Débito e Pix, Gráficos, Desafios, Perfil e Exportação. Decisão do Gabriel, 20/12/2026.
+- **Largura:** as abas dividem a largura em partes iguais, e seletores empilhados ficam alinhados em colunas. A largura pelo rótulo, com rolagem, só entra quando o maior rótulo não cabe.
+- **Medidas:** altura da aba 44 px na web e 48 px no Android; faixa 54 px na web e 58 px no Android; vão de 4 px; raio externo 8 px e interno 6 px; texto Light 12.
+- **Origem das medidas:** relatório do Front-end de 20/12/2026 (`evidencias\ajustes-20-12\relatorio-frontend-ajustes.md`). O commit 619c2620 foi relatado, mas não existe no repositório `E:\Grana\codigo` nesta data; não verificado aqui.
+
 ### Navigation
 - **iOS, Android e web compacto:** barra inferior de vidro do Grana., desenhada
   em JavaScript. **Não é a navegação do sistema** — e isso é uma dívida
