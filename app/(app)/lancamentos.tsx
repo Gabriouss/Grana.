@@ -151,6 +151,7 @@ export default function LancamentosScreen() {
   const voltarAoInicioDepoisDeSalvar = useRef(false);
   const { paddingConteudo, paddingConteudoComFab, medirFab } = useTabBarInset();
   const { ehCompacto } = useBreakpoint();
+  const resumoVertical = Platform.OS === 'web' && ehCompacto;
   /* Web larga: filtro de tipo na barra compacta (30 px), como na Início. */
   const webLarga = useWebLarga();
   const reguas = useReguas();
@@ -827,8 +828,8 @@ export default function LancamentosScreen() {
           <PrivacyValue><Text style={[styles.monthSummaryVal, { color: theme.down }]}>{consultaCategoria.resultado ? formatBRL(monthOut) : 'Indisponível agora'}</Text></PrivacyValue>
         </View> : <>
         <View style={[styles.monthSummaryCard, styles.monthSummaryPilha]}>
-        <View style={styles.monthSummaryLinha}>
-          <View style={styles.monthSummaryCol}>
+        <View style={[styles.monthSummaryLinha, resumoVertical && styles.resumoVertical]}>
+          <View style={resumoVertical ? styles.resumoPar : styles.monthSummaryCol}>
             <Text style={styles.monthSummaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Entradas</Text>
             <PrivacyValue style={{ alignItems: 'center' }}>
               {loading ? (
@@ -840,8 +841,8 @@ export default function LancamentosScreen() {
               )}
             </PrivacyValue>
           </View>
-          <View style={styles.monthSummaryDivider} />
-          <View style={styles.monthSummaryCol}>
+          <View style={[styles.monthSummaryDivider, resumoVertical && styles.divisorHorizontal]} />
+          <View style={resumoVertical ? styles.resumoPar : styles.monthSummaryCol}>
             <Text style={styles.monthSummaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Saídas</Text>
             <PrivacyValue style={{ alignItems: 'center' }}>
               {loading ? (
@@ -853,8 +854,8 @@ export default function LancamentosScreen() {
               )}
             </PrivacyValue>
           </View>
-          <View style={styles.monthSummaryDivider} />
-          <View style={styles.monthSummaryCol}>
+          <View style={[styles.monthSummaryDivider, resumoVertical && styles.divisorHorizontal]} />
+          <View style={resumoVertical ? styles.resumoPar : styles.monthSummaryCol}>
             <Text style={styles.monthSummaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Saldo do mês</Text>
             <PrivacyValue style={{ alignItems: 'center' }}>
               {loading ? (
@@ -1069,6 +1070,9 @@ const styles = StyleSheet.create({
   /* O cartão em pilha ficou da linha da sobra, tirada em 21/11/2026; com uma
      fileira só ele desenha igual ao cartão em linha. */
   monthSummaryPilha: { flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', gap: spacing.xs },
+  resumoVertical: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.xs },
+  resumoPar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
+  divisorHorizontal: { width: '100%', height: 1 },
   monthSummaryLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dateQuickRow: { flexDirection: 'row', gap: spacing.icone, marginTop: spacing.fio },
   dateQuickChip: {
