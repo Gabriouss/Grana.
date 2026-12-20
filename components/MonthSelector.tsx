@@ -43,9 +43,13 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
   const anoAtual = currentYear ?? now.getFullYear();
   const mesAtual = currentMonth ?? now.getMonth();
   const isCurrentMonth = year === anoAtual && month === mesAtual;
-  const periodoLabel = mode === 'invoice'
-    ? `Fatura de ${formatMonthYear(year, month)}`
-    : formatMonthYear(year, month);
+  /* Na fatura a pílula mostra só mês e ano; "Fatura" vai num sobretítulo
+     pequeno acima e no rótulo de acessibilidade (decisão do Gabriel,
+     20/12/2026: "Fatura de Janeiro 2027" não cabia a 130%). Mesmo formato
+     "Mês Ano" em todos os meses e em todos os seletores, inclusive na web
+     larga, onde o botão já diz "Escolher fatura" à leitura de tela. */
+  const periodoLabel = formatMonthYear(year, month);
+  const rotuloCompleto = mode === 'invoice' ? `Fatura de ${periodoLabel}` : periodoLabel;
   const anteriorLabel = mode === 'invoice' ? 'Fatura anterior' : 'Mês anterior';
   const proximoLabel = mode === 'invoice' ? 'Próxima fatura' : 'Próximo mês';
 
@@ -96,8 +100,12 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
       <AppPressable
         style={({ hovered }) => [styles.centerPill, hovered && styles.btnHover]}
         onPress={handleResetCurrent}
-        accessibilityLabel={`${periodoLabel}. Voltar para ${mode === 'invoice' ? 'a fatura atual' : 'o mês atual'}`}
+        accessibilityLabel={`${rotuloCompleto}. Voltar para ${mode === 'invoice' ? 'a fatura atual' : 'o mês atual'}`}
       >
+        <View style={styles.centerColuna}>
+        {mode === 'invoice' && (
+          <Text numberOfLines={1} style={styles.sobretitulo} importantForAccessibility="no" accessibilityElementsHidden>Fatura</Text>
+        )}
         <TransicaoMes ano={year} mes={month} style={styles.centerRow}>
           {/* Mês e ano sempre na mesma linha (pedido do Gabriel, 20/12/2026:
               "Dezembro / 2026" quebrava a 130%). Espaço não separável entre as
@@ -111,6 +119,7 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
             <Ionicons name="refresh-outline" size={14} color={theme.inkFaint} style={{ marginLeft: 6 }} />
           )}
         </TransicaoMes>
+        </View>
       </AppPressable>
 
       <AppPressable
@@ -170,8 +179,23 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.sm,
   },
+  /* Sobretítulo (só na fatura) acima do período, os dois centralizados. */
+  centerColuna: {
+    flexShrink: 1,
+    minWidth: 0,
+    maxWidth: '100%',
+    alignItems: 'center',
+  },
+  sobretitulo: {
+    color: theme.inkFaint,
+    fontSize: type.legenda,
+    lineHeight: lh(type.legenda, 'apoio'),
+    letterSpacing: tracking.pequeno,
+    fontFamily: fonts.regular,
+  },
   /* Sem largura para período e selo lado a lado, o selo desce (flexWrap). */
   centerRow: {
+    maxWidth: '100%',
     flexShrink: 1,
     minWidth: 0,
     flexDirection: 'row',
