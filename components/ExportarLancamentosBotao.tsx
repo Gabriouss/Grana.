@@ -62,7 +62,7 @@ export default function ExportarLancamentosBotao() {
     <AppPressable style={styles.botao} onPress={abrir} disabled={gerando || !session}
       accessibilityRole="button" accessibilityLabel="Exportar lançamentos em CSV" accessibilityState={{ busy: gerando, disabled: gerando || !session }}>
       <Ionicons name="download-outline" size={type.corpo} color={theme.inkSoft} aria-hidden />
-      <Text style={styles.texto}>Exportar lançamentos em CSV</Text>
+      <Text style={styles.texto}>Exportar lançamentos</Text>
     </AppPressable>
     <AppModal visible={aberto} transparent onRequestClose={fechar}>
       {aberto ? <Sheet onClose={fechar}>

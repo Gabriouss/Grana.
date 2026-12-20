@@ -153,7 +153,7 @@ export default function ExportPdfButton({
         <Ionicons name="document-outline" size={16} color={theme.inkSoft} />
       )}
       <Text style={styles.texto}>
-        {gerando ? 'Gerando PDF…' : (rotulo ?? `Exportar relatório de ${MONTH_NAMES[mes]}`)}
+        {gerando ? 'Gerando PDF…' : (rotulo ?? `Relatório de ${MONTH_NAMES[mes]}`)}
       </Text>
     </AppPressable>
   );

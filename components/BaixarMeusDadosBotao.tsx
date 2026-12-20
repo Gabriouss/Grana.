@@ -96,6 +96,7 @@ export default function BaixarMeusDadosBotao({ rotulo, acessoBloqueado = false }
   }
 
   return (
+    <>
     <AppPressable
       style={styles.botao}
       onPress={baixar}
@@ -109,8 +110,10 @@ export default function BaixarMeusDadosBotao({ rotulo, acessoBloqueado = false }
       ) : (
         <Ionicons name="download-outline" size={16} color={theme.inkSoft} aria-hidden />
       )}
-      <Text style={styles.texto}>{gerando ? (progresso ? `Preparando seus dados (${progresso.lidas} de ${progresso.total})…` : 'Preparando seus dados…') : (rotulo ?? (acessoBloqueado ? 'Solicitar meus dados' : 'Baixar meus dados (cópia parcial)'))}</Text>
+      <Text style={styles.texto}>{gerando ? (progresso ? `Preparando seus dados (${progresso.lidas} de ${progresso.total})…` : 'Preparando seus dados…') : (rotulo ?? (acessoBloqueado ? 'Solicitar meus dados' : 'Baixar meus dados'))}</Text>
     </AppPressable>
+    {!acessoBloqueado && <Text style={styles.apoio}>O arquivo contém uma cópia parcial dos seus dados.</Text>}
+    </>
   );
 }
 
@@ -128,5 +131,6 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     backgroundColor: theme.paperRaised,
   },
+  apoio: { color: theme.inkSoft, fontSize: type.legenda, fontFamily: fonts.light, textAlign: 'center' },
   texto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 });

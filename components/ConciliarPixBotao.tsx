@@ -103,7 +103,7 @@ export default function ConciliarPixBotao() {
   const formatoData = analise?.resultados.find(r => r.linha.formatoData)?.linha.formatoData;
   return <>
     <AppPressable style={styles.botao} onPress={abrir} disabled={ocupado || !session} accessibilityRole="button" accessibilityLabel="Conferir Pix pelo extrato">
-      <Text style={styles.texto}>Conferir Pix pelo extrato</Text>
+      <Text style={styles.texto}>Conferir Pix</Text>
     </AppPressable>
     <AppModal visible={aberto} transparent onRequestClose={fechar}>
       {aberto ? <Sheet onClose={fechar}>
