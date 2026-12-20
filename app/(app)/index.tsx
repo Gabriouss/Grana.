@@ -1476,9 +1476,10 @@ export default function InicioScreen() {
         )}
       </SuperficieVidro>
     ) : (
-      <>
+      /* Celular: no mesmo cartão dos outros blocos da Início (20/12/2026). */
+      <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
         <View style={styles.quickChipsHeadRow}>
-          <Text style={styles.sectionLabel}>Categorias rápidas</Text>
+          <Text style={estiloRotulo}>Categorias rápidas</Text>
           {/* Mesma solução do carrossel de cofrinhos: sem scrollbar do
               sistema (fora da identidade visual), setinhas só na web, onde
               não existe gesto de arrastar com o mouse. */}
@@ -1524,7 +1525,7 @@ export default function InicioScreen() {
             </AppPressable>
           ))}
         </ScrollView>
-      </>
+      </SuperficieVidro>
     ),
     fluxo: () => (
       <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
@@ -1777,14 +1778,12 @@ export default function InicioScreen() {
       </View>
     ),
     boletos: () => (
-      <View style={blocosEmCard ? estiloCard : { gap: spacing.sm }}>
-        {blocosEmCard ? (
-          <View style={styles.cardHeadRow}>
-            <Text style={estiloRotulo}>Vence esta semana</Text>
-          </View>
-        ) : (
-          <Text style={styles.sectionLabel}>Vence esta semana</Text>
-        )}
+      /* Mesmo cartão dos outros blocos também no celular (print de 20/12/2026:
+         o bloco ficava solto, sem fundo nem borda). */
+      <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
+        <View style={styles.cardHeadRow}>
+          <Text style={estiloRotulo}>Vence esta semana</Text>
+        </View>
         {/* Na web larga a lista da semana e as próximas contas ficam no mesmo
             contêiner, sem o respiro do card entre elas. */}
         <View style={blocosEmCard ? undefined : styles.listaPadrao}>
@@ -1794,7 +1793,7 @@ export default function InicioScreen() {
           /* No card, o divisor fica só ENTRE itens: o último não ganha linha
              solta encostada na borda de baixo. */
           <View style={blocosEmCard ? undefined : styles.listaPadrao}>{dueThisWeek.map((b, i, lista) => (
-            <View key={b.id} style={[styles.dueRow, blocosEmCard && styles.dueRowCompacta, blocosEmCard && i === lista.length - 1 && styles.semDivisor]}>
+            <View key={b.id} style={[styles.dueRow, blocosEmCard && styles.dueRowCompacta, i === lista.length - 1 && styles.semDivisor]}>
               <View style={{ flexShrink: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={[styles.dueName, blocosEmCard && styles.textoLegenda]}>{b.description}</Text>
@@ -1829,7 +1828,7 @@ export default function InicioScreen() {
           </View>
         ))}
         </View>
-      </View>
+      </SuperficieVidro>
     ),
     timeline: () => (
       <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
@@ -1850,12 +1849,12 @@ export default function InicioScreen() {
       </SuperficieVidro>
     ),
     lancamentos: () => (
-      <View style={blocosEmCard ? estiloCard : { gap: spacing.sm }}>
+      <SuperficieVidro semPadding variante="cartao" style={estiloCard}>
         {/* `larguraCheia`: com o card na largura toda (Essencial, por exemplo),
             a lista fica limitada a 8 colunas, mas o cabeçalho não, para o "Ver
             todos" encostar na borda direita do card (WidgetGrid). */}
         <View style={styles.cardHeadRow} {...(blocosEmCard ? ({ dataSet: { larguraCheia: '1' } } as object) : null)}>
-          <Text style={blocosEmCard ? estiloRotulo : styles.sectionLabel}>Últimos lançamentos</Text>
+          <Text style={estiloRotulo}>Últimos lançamentos</Text>
           <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8}>
             <Text style={[styles.seeAllText, blocosEmCard && styles.textoLegendaLight]}>Ver todos</Text>
           </AppPressable>
@@ -1863,10 +1862,13 @@ export default function InicioScreen() {
         {walletCashTransactions.length === 0 ? (
           <Text style={styles.emptyText}>Nenhum lançamento ainda.</Text>
         ) : (
-          <View style={blocosEmCard ? undefined : styles.listaPadrao}>{walletCashTransactions.slice(0, 5).map((t, i, lista) => (
+          /* No celular a lista sangra o recuo da linha para dentro do padding do
+             cartão: o texto alinha com o título e o realce de toque usa a
+             largura toda. */
+          <View style={blocosEmCard ? undefined : styles.listaNoCartao}>{walletCashTransactions.slice(0, 5).map((t, i, lista) => (
             <AppPressable
               key={t.id}
-              style={({ hovered }) => [styles.recentRow, linhaLista.recuo, blocosEmCard && styles.recentRowCompacta, blocosEmCard && i === lista.length - 1 && styles.semDivisor, hovered && linhaLista.hover]}
+              style={({ hovered }) => [styles.recentRow, linhaLista.recuo, !blocosEmCard && linhaLista.quebraValor, blocosEmCard && styles.recentRowCompacta, i === lista.length - 1 && styles.semDivisor, hovered && linhaLista.hover]}
               /* Ver o comentário equivalente em lancamentos.tsx: o toque longo
                  sozinho deixava editar e excluir fora do alcance de leitor de
                  tela e de teclado. */
@@ -1912,7 +1914,7 @@ export default function InicioScreen() {
             </AppPressable>
           ))}</View>
         )}
-      </View>
+      </SuperficieVidro>
     ),
   };
 
@@ -2637,6 +2639,7 @@ const styles = StyleSheet.create({
   textoLegenda: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
   textoLegendaValor: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   listaPadrao: { gap: spacing.sm },
+  listaNoCartao: { marginHorizontal: -spacing.md },
   faixaChips: {
     flexDirection: 'row',
     alignItems: 'center',
