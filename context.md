@@ -93,6 +93,16 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Demais textos da interface com R$, complemento da Onda 5
+
+- Segundo o recibo do Front-end, o commit local da play-store `a07488df` (sobre `4b4a4a20`) cola o `R$` ao número em textos exibidos de assinatura, projeção futura, retrospectiva, exemplo de comprovante colado e gamificação. Sem mudança de layout nem de cálculo. O espaço entre sinal e moeda foi mantido.
+- Duas expectativas de texto do Score em `__tests__/corpus-score.ts` foram atualizadas para o novo formato, com valores iguais. `tsc`, `test:blur`, `test:parser` e `test:voz` saíram com 0. Oito verificações de expressões extraídas do código passaram.
+- Conferido na prévia web apenas em comprovante, resultado de desafios, mural e projeção futura. Assinatura (exige sessão com acesso negado) e retrospectiva (desativada no modo de demonstração) foram conferidas só em código, sem captura.
+- `progressLabel` em `lib/gamification.ts:485` ficou como está, por não ser exibido na interface.
+- Pendência: mensagens de avisos-banco, voz-fatura e widget de voz ainda têm espaço. Só mudam com paridade entre app e widget e revisão das expectativas de voz (regra 13).
+- Android autenticado segue 0 de 7 rotas. Sem aceite global.
+- Fonte: `relatorio-frontend-onda5-acesso.md`, complemento "Demais textos da interface" de 20/12, na pasta da auditoria.
+
 # 2026-12-20 - M1 - Moeda do Início e acesso autenticado, complemento da Onda 5
 
 - Segundo o recibo do Front-end, o commit local da play-store `4b4a4a20` removeu o espaço inquebrável após `R$` em `components/NumeroAnimado.web.tsx:23` e o espaço comum do zero em `components/LinhaFluxo.tsx:43,57`. Negativo segue como `− R$120,00`. `tsc` e `npm run test:blur` passaram com saída 0. Três capturas antes e depois em 1919 e 390 px (`evidencias/moeda-onda5`), sem mudança de posição dos blocos.
