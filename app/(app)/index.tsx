@@ -1512,7 +1512,7 @@ export default function InicioScreen() {
               onPress={() => openTxModal('out', c.name)}
             >
               <View style={[styles.dot, { backgroundColor: c.color }]} />
-              <Text style={styles.quickChipText}>{c.name}</Text>
+              <Text style={styles.quickChipText} numberOfLines={1}>{c.name}</Text>
             </AppPressable>
           ))}
         </ScrollView>
@@ -2533,6 +2533,9 @@ const styles = StyleSheet.create({
   quickChip: {
     flexDirection: 'row',
     alignItems: 'center',
+    /* Na faixa que rola, o chip mede o próprio rótulo e não encolhe: a 130%
+       na menor largura ele partia "Alimentação" no meio (20/12/2026). */
+    flexShrink: 0,
     gap: spacing.icone,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
