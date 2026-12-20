@@ -78,7 +78,7 @@ export default function ScreenHeader({
                   o título continua numa linha só onde cabe (nada muda em tela
                   folgada) e QUEBRA em vez de truncar onde aperta. Reticências
                   voltam a ser o último recurso, não o primeiro. */}
-              <Text style={[styles.title, saudacaoCompacta && styles.titleCompacto]} numberOfLines={saudacaoCompacta ? 1 : 2} adjustsFontSizeToFit={saudacaoCompacta} minimumFontScale={saudacaoCompacta ? 1 / Math.max(1, fontScale) : undefined} accessibilityRole="header">
+              <Text style={styles.title} numberOfLines={saudacaoCompacta ? 1 : 2} adjustsFontSizeToFit={saudacaoCompacta} minimumFontScale={saudacaoCompacta ? 1 / Math.max(1, fontScale) : undefined} accessibilityRole="header">
                 {title}
               </Text>
             </View>
@@ -147,13 +147,5 @@ const styles = StyleSheet.create({
        linhas vieram resolver. Quebrar só entre palavras devolve a decisão
        pro caminho normal: cabe em uma linha, cabe em duas, ou elide. */
     ...({ wordBreak: 'keep-all', overflowWrap: 'normal' } as any),
-  },
-  /* Saudação: 20 na web e 16 no celular (era 12 a 14, pequena demais). O
-     adjustsFontSizeToFit continua encolhendo se o nome for longo. */
-  titleCompacto: {
-    fontFamily: fonts.brandRegular,
-    fontSize: Platform.OS === 'web' ? type.titulo : type.corpo,
-    letterSpacing: Platform.OS === 'web' ? tracking.titulo : tracking.rotulo,
-    lineHeight: Math.round((Platform.OS === 'web' ? type.titulo : type.corpo) * 1.25),
   },
 });

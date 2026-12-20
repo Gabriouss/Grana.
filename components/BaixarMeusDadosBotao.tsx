@@ -132,5 +132,5 @@ const styles = StyleSheet.create({
     backgroundColor: theme.paperRaised,
   },
   apoio: { color: theme.inkSoft, fontSize: type.legenda, fontFamily: fonts.light, textAlign: 'center' },
-  texto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  texto: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
 });

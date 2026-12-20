@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: {
     color: theme.inkFaint,
-    fontSize: type.apoio,
+    fontSize: type.corpo,
     letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   selectBtn: {
     paddingVertical: spacing.sm,
@@ -642,6 +642,6 @@ const styles = StyleSheet.create({
   },
   selectBtnText: {
     color: theme.accent2,
-    fontSize: type.apoio,
+    fontSize: type.corpo,
     letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
 });

@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   cardCompacto: { width: CARD_WIDTH_COMPACTO, padding: 10, gap: 4 },
   cardTopCompacto: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   iconCircleCompacto: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cardTitleCompacto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.regular },
+  cardTitleCompacto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   valoresCompactos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 },
   cardAmountCompacto: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   cardTargetCompacto: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   /* O título não alarga o cartão: fica no máximo na largura interna mínima. */
-  cardTitle: { maxWidth: CARD_WIDTH - spacing.md * 2 - 2, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  cardTitle: { maxWidth: CARD_WIDTH - spacing.md * 2 - 2, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   cardAmount: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   cardTarget: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   track: { height: 5, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden', marginTop: 2 },

@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   compacto: { paddingHorizontal: 0, width: ALTURA_CABECALHO, justifyContent: 'center' },
   botaoHover: { opacity: 0.88 },
-  botaoTexto: { color: theme.paper, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
+  botaoTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
   menu: {
     position: 'absolute',
     width: LARGURA_MENU,

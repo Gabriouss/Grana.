@@ -95,7 +95,7 @@ export default function ExportarLancamentosBotao() {
 const styles = StyleSheet.create({
   botao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 48,
     padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: theme.rule, backgroundColor: theme.paperRaised },
-  texto: { fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light, color: theme.inkSoft, flexShrink: 1 },
+  texto: { fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light, color: theme.inkSoft, flexShrink: 1 },
   cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   titulo: { fontSize: type.titulo, letterSpacing: tracking.titulo, lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular, color: theme.ink, flexShrink: 1 },
   fechar: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },

@@ -92,5 +92,5 @@ const styles = StyleSheet.create({
   texto: { flex: 1, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   botaoBaixar: { backgroundColor: theme.accent2, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   botaoBaixarDesabilitado: { opacity: 0.6 },
-  botaoBaixarTexto: { color: theme.paper, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  botaoBaixarTexto: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });
