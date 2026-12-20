@@ -1554,6 +1554,11 @@ export default function CreditoScreen() {
               setFaturaCardMonth(m);
             }
           }}
+          /* Ritmo de 16 entre os blocos no celular. Com cartões e sem o aviso
+             de faturas fechadas, quem faz os 16 é o recuo do carrossel (que
+             também dá folga à sombra e ao cartão selecionado, que sobe 2);
+             nos outros casos é a margem do seletor. */
+          margemInferiorSetas={walletCards.length > 0 && !temFaturaFechada ? 0 : screenRhythm.gap}
         />
 
         {/* Carrossel de Cartões */}
@@ -1592,6 +1597,7 @@ export default function CreditoScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={[
               styles.cardsRow,
+              !gradeCartoes && styles.cardsFaixa,
               gradeCartoes && styles.cardsGrade,
               !gradeCartoes && temFaturaFechada && styles.aposFaturas,
             ]}
@@ -2236,6 +2242,9 @@ const styles = StyleSheet.create({
      No carrossel, substitua apenas o recuo superior, sem somar ao paddingVertical. */
   aposFaturas: { paddingTop: screenRhythm.gap },
   cardsRow: { gap: spacing.md, paddingVertical: spacing.md },
+  /* Carrossel do celular: 16 acima e abaixo, o mesmo ritmo dos outros blocos
+     (eram 12, e o total ficava a 12 dos cartões no Android, 20/12/2026). */
+  cardsFaixa: { paddingVertical: screenRhythm.gap },
   cardsGradeLinha: { gap: spacing.md, marginBottom: spacing.md },
   /* Em grade, o FlatList não é rolagem horizontal e a folga de baixo some
      entre a moldura do cartão e o total: devolve os 12 px. */

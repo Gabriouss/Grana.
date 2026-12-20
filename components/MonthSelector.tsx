@@ -27,9 +27,13 @@ type MonthSelectorProps = {
   mesesComLancamento?: ReadonlySet<string>;
   /** Só a web larga: espaço abaixo do botão compacto. */
   margemInferior?: number;
+  /** Celular, web estreita e nativo: espaço abaixo das setas. Sem ele, fica a
+      margem padrão do controle. Separado de `margemInferior` porque a Início
+      zera a margem da web larga e não pode zerar a do celular. */
+  margemInferiorSetas?: number;
 };
 
-export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior }: MonthSelectorProps) {
+export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas }: MonthSelectorProps) {
   const { ehAmplo } = useBreakpoint();
   const now = new Date();
   const anoAtual = currentYear ?? now.getFullYear();
@@ -74,7 +78,7 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, margemInferiorSetas !== undefined && { marginBottom: margemInferiorSetas }]}>
       <AppPressable
         style={({ hovered }) => [styles.arrowBtn, hovered && styles.btnHover]}
         onPress={handlePrev}
