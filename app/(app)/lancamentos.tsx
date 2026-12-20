@@ -879,7 +879,6 @@ export default function LancamentosScreen() {
         </>}
 
         <SegmentedTabs
-          compacto={webLarga}
           options={[
             { key: 'tudo', label: loading || semFiltroDeTipo.length === 0 ? 'Tudo' : `Tudo (${semFiltroDeTipo.length})` },
             { key: 'in', label: 'Entradas' },

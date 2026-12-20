@@ -5,8 +5,8 @@ import AppPressable from './AppPressable';
 import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 
 /* Recuo interno do trilho e espaço entre os botões. */
-const PAD = 3;
-const GAP = 3;
+const PAD = spacing.xs;
+const GAP = spacing.xs;
 const BORDA = 1;
 
 type Medida = { x: number; w: number };
@@ -14,26 +14,22 @@ type Medida = { x: number; w: number };
 /** Segmentado com uma "pílula" que desliza suavemente até a opção
     selecionada, em vez de só trocar o estilo do botão na hora.
 
-    Rótulo sempre em uma linha (pedido do Gabriel, 20/12/2026: "Débito e Pix"
-    quebrava em "Débito e / Pix"). Cada botão cresce pelo próprio texto e
-    divide o que sobra; a pílula segue a posição e a largura MEDIDAS do botão
-    escolhido, em vez de supor larguras iguais. Se a soma dos rótulos não
-    couber (fonte a 130% numa tela estreita), a fileira rola na horizontal. */
+    A largura natural dos textos é medida fora do fluxo para a própria
+    divisão em colunas não limitar a medida. Só rola se faltar espaço. */
 export default function SegmentedTabs<T extends string>({
   options,
   value,
   onChange,
   style,
-  compacto = false,
 }: {
   options: { key: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
   style?: StyleProp<ViewStyle>;
-  /** Web larga: barra mais baixa (30 px) e rótulo micro, preservando 44 dp no celular. */
-  compacto?: boolean;
 }) {
   const [medidas, setMedidas] = useState<Record<string, Medida>>({});
+  const [larguras, setLarguras] = useState<Record<string, number>>({});
+  const minimo = Math.ceil(Math.max(0, ...options.map(({ label }) => larguras[label] ?? 0))) + 2 * spacing.xs;
   const translateX = useRef(new Animated.Value(0)).current;
   const reduzirMovimento = useReducedMotion();
   const reduzirTransparencia = usePrefersReducedTransparency();
@@ -66,6 +62,15 @@ export default function SegmentedTabs<T extends string>({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.fileira}
       >
+        <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.regua}>
+          {options.map(({ key, label }) => (
+            <Text key={key} numberOfLines={1} style={styles.segmentText}
+              onLayout={e => {
+                const largura = e.nativeEvent.layout.width;
+                setLarguras(prev => prev[label] === largura ? prev : { ...prev, [label]: largura });
+              }}>{label}</Text>
+          ))}
+        </View>
         {escolhida && (
           <Animated.View
             style={[styles.pill, reduzirTransparencia && styles.pillSolida, { width: escolhida.w, transform: [{ translateX }], pointerEvents: 'none' }]}
@@ -80,9 +85,9 @@ export default function SegmentedTabs<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: value === opt.key }}
             android_ripple={{ color: theme.hover, borderless: false }}
-            style={({ hovered }) => [styles.segmentBtn, compacto && styles.segmentBtnCompacto, hovered && value !== opt.key && styles.segmentBtnHover]}
+            style={({ hovered }) => [styles.segmentBtn, { minWidth: minimo }, hovered && value !== opt.key && styles.segmentBtnHover]}
           >
-            <Text numberOfLines={1} style={[styles.segmentText, compacto && styles.segmentTextCompacto, value === opt.key && styles.segmentTextOn]}>{opt.label}</Text>
+            <Text numberOfLines={1} style={[styles.segmentText, value === opt.key && styles.segmentTextOn]}>{opt.label}</Text>
           </AppPressable>
         ))}
       </ScrollView>
@@ -110,11 +115,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm - 2,
   },
   pillSolida: { ...theme.seletorSolido, borderTopColor: theme.seletorSolido.borderColor },
-  /* Cresce pelo texto (flexShrink 0) e divide a sobra igualmente (flexGrow 1). */
-  segmentBtn: { flexGrow: 1, flexShrink: 0, flexBasis: 'auto', minHeight: touchTarget, paddingVertical: 7, paddingHorizontal: spacing.md, borderRadius: radius.sm - 2, alignItems: 'center', justifyContent: 'center' },
-  segmentBtnCompacto: { minHeight: 30, paddingVertical: 4 },
+  regua: { position: 'absolute', left: 0, top: 0, flexDirection: 'row', opacity: 0 },
+  segmentBtn: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: touchTarget, paddingVertical: spacing.xs, paddingHorizontal: spacing.xs, borderRadius: radius.sm - 2, alignItems: 'center', justifyContent: 'center' },
   segmentBtnHover: { backgroundColor: theme.rule },
-  segmentText: { color: theme.seletorInativo, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
-  segmentTextCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  segmentText: { flexShrink: 0, color: theme.seletorInativo, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   segmentTextOn: { color: theme.ink },
 });
