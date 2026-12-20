@@ -93,6 +93,13 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Moeda do Início e acesso autenticado, complemento da Onda 5
+
+- Segundo o recibo do Front-end, o commit local da play-store `4b4a4a20` removeu o espaço inquebrável após `R$` em `components/NumeroAnimado.web.tsx:23` e o espaço comum do zero em `components/LinhaFluxo.tsx:43,57`. Negativo segue como `− R$120,00`. `tsc` e `npm run test:blur` passaram com saída 0. Três capturas antes e depois em 1919 e 390 px (`evidencias/moeda-onda5`), sem mudança de posição dos blocos.
+- Ocorrências de interface fora dessas linhas foram encaminhadas ao Front-end. Mensagens de voz e avisos-banco ficam fora até haver teste de paridade.
+- Android autenticado: 0 de 7 rotas. Bloqueado por falta de ambiente oficial da play-store com destino e conta de teste autorizados no próprio clone, o que depende do Gabriel. Sem aceite global.
+- Fonte: `relatorio-frontend-onda5-acesso.md`, complemento de 20/12, na pasta da auditoria.
+
 # 2026-12-20 - M1 - Parecer parcial de margens do Auditor, Onda 5
 
 - Segundo o recibo do Auditor, a matriz de margens tem 19.461 registros, incluídas as 17.377 linhas originais. Base congelada `4ee863e3`, histórico em `9e270e70` e amostra local separada sobre `4ee863e3`. Não há aceite integral. Web 13/20 e celular 10/20, esta última nota provisória.
