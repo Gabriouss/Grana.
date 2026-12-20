@@ -8,8 +8,12 @@ export default function CampoBusca({ value, onChangeText, onFocus, onBlur }: { v
   const [focado, setFocado] = useState(false);
   return <View style={[styles.searchRow, focado && styles.searchRowFocada]}>
     <Ionicons name="search-outline" size={16} color={theme.inkFaint} />
+    {/* Dica curta e numa linha só: com a fonte do sistema em 130% a frase
+        antiga ("Buscar por descrição ou categoria") quebrava no Android e a
+        segunda linha saía cortada pela altura do campo (20/12/2026). */}
     <TextInput accessibilityLabel="Buscar lançamentos" style={styles.searchInput}
-      placeholder="Buscar por descrição ou categoria" placeholderTextColor={theme.inkFaint}
+      placeholder="Buscar descrição ou categoria" placeholderTextColor={theme.inkFaint}
+      numberOfLines={1}
       value={value} onChangeText={onChangeText}
       onFocus={() => { setFocado(true); onFocus?.(); }}
       onBlur={() => { setFocado(false); onBlur?.(); }}

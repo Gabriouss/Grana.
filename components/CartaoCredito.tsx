@@ -61,16 +61,22 @@ export type CartaoCreditoProps = {
 
 function FundoDoCartao({ escuro, id }: { escuro: string; id: string }) {
   const gid = `cartao-grad-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  /* A moldura estica pelas quatro bordas e o Svg ocupa 100% DELA. Com o Svg
+     direto no cartão, o 100% era medido pela área interna (sem o padding) no
+     Android, e o gradiente parava 28 dp antes da borda direita e do pé,
+     deixando "Vence" fora do fundo (reexecução Android de 20/12/2026). */
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
-      <Defs>
-        <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={escuro} stopOpacity={1} />
-          <Stop offset="1" stopColor={FUNDO_CARTAO_FIM} stopOpacity={1} />
-        </LinearGradient>
-      </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gid})`} />
-    </Svg>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={escuro} stopOpacity={1} />
+            <Stop offset="1" stopColor={FUNDO_CARTAO_FIM} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gid})`} />
+      </Svg>
+    </View>
   );
 }
 
