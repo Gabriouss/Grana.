@@ -135,7 +135,7 @@ function corDoCheck(hex: string) {
 
 export default function CreditoScreen() {
   const operacaoVoz = useRef<string | null>(null);
-  const { paddingConteudo, paddingConteudoComFab, total: tabBarTotal } = useTabBarInset();
+  const { paddingConteudo, paddingConteudoComFab, medirFab, total: tabBarTotal } = useTabBarInset();
   const fabRolagem = useFabRolagem();
   const alturaTeclado = useKeyboardHeight();
   const tecladoAberto = Platform.OS !== 'web' && alturaTeclado > 0;
@@ -1486,7 +1486,7 @@ export default function CreditoScreen() {
 
       <SectionList onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         ref={listaRef}
-        style={styles.scroll}
+        style={[styles.scroll, Platform.OS !== 'web' && !tecladoAberto && { marginBottom: paddingConteudoComFab }]}
         sections={secoesDeLancamentos}
         keyExtractor={(tx) => tx.id}
         initialNumToRender={12}
@@ -1518,7 +1518,7 @@ export default function CreditoScreen() {
           </View>
         ) : null}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : paddingConteudoComFab + (tecladoAberto ? alturaTeclado : 0) }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : tecladoAberto ? paddingConteudo + alturaTeclado : 0 }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -1844,6 +1844,7 @@ export default function CreditoScreen() {
           mesmo alvo de toque de `contas.tsx`. */}
       {Platform.OS !== 'web' && !tecladoAberto && <FabAnimado.View {...fabRolagem.props} style={[StyleSheet.absoluteFill, fabRolagem.props.style]}>
       <AppPressable
+        onLayout={medirFab}
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
         onPress={() => {
           hapticTap();
