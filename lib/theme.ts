@@ -263,6 +263,9 @@ export const type = {
   destaque: escala.titulo,
   cabecalho: escala.titulo,
   marca: escala.valor,
+  /** Ação secundária só em texto, sem fundo (Cancelar, Pular, Desfazer,
+      Personalizar): um degrau abaixo do botão (corpo). Decisão do Gabriel, 20/12. */
+  acaoSecundaria: escala.apoio,
 };
 
 /* Neue Machina, carregada via expo-font em app/_layout.tsx — em todo o

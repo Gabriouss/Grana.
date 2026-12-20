@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
   newInput: { borderBottomWidth: 1, borderBottomColor: theme.rule, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, paddingVertical: 6, fontFamily: fonts.regular },
   formActionsRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   cancelBtn: { paddingVertical: 12, paddingHorizontal: 14 },
-  cancelBtnText: { color: theme.inkFaint, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
+  cancelBtnText: { color: theme.inkFaint, fontSize: type.acaoSecundaria, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   addBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
   addBtnHover: { opacity: 0.88 },
   addBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },

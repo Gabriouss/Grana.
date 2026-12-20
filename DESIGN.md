@@ -190,7 +190,7 @@ Escala única de 5 tamanhos, igual em celular, tablet e web (aprovada pelo Gabri
 - **Valor** (28px, Regular, tabular): valor principal da tela e entrada de quantia.
 - **Título** (20px, Regular, lh 1.25): título de tela, folha e modal; valor em destaque de um bloco.
 - **Corpo** (16px, Regular, lh 1.45): corpo, campo, botão e título de bloco (`textStyles.tituloBloco`).
-- **Apoio** (14px, Regular ou Light, lh 1.35): texto de apoio, valor de linha, rótulo de controle.
+- **Apoio** (14px, Regular ou Light, lh 1.35): texto de apoio, valor de linha, rótulo de controle e ação secundária só em texto, sem fundo (`type.acaoSecundaria`: Cancelar, Pular, Desfazer).
 - **Legenda** (12px, Light, lh 1.4): metadado e selo; piso, nada interativo abaixo dele.
 
 Título de bloco nunca é menor que os itens do bloco: a diferença entre título e item vem do peso (Light/Regular) e da cor, não do tamanho. `fontSize` literal fora da escala é drift.
@@ -277,7 +277,7 @@ Escala única de 5 tamanhos, igual em celular, tablet e web (aprovada pelo Gabri
 - **Valor** (28px, Regular, tabular): valor principal da tela e entrada de quantia.
 - **Título** (20px, Regular, lh 1.25): título de tela, folha e modal; valor em destaque de um bloco.
 - **Corpo** (16px, Regular, lh 1.45): corpo, campo, botão e título de bloco (`textStyles.tituloBloco`).
-- **Apoio** (14px, Regular ou Light, lh 1.35): texto de apoio, valor de linha, rótulo de controle.
+- **Apoio** (14px, Regular ou Light, lh 1.35): texto de apoio, valor de linha, rótulo de controle e ação secundária só em texto, sem fundo (`type.acaoSecundaria`: Cancelar, Pular, Desfazer).
 - **Legenda** (12px, Light, lh 1.4): metadado e selo; piso, nada interativo abaixo dele.
 
 Título de bloco nunca é menor que os itens do bloco: a diferença entre título e item vem do peso (Light/Regular) e da cor, não do tamanho. `fontSize` literal fora da escala é drift.
