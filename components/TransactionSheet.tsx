@@ -574,7 +574,7 @@ export default function TransactionSheet({
 
               {installment && !!parseAmount(amount) && (
                 <Text style={styles.installmentHint}>
-                  {parcelas}x de R${formatMoney(parseAmount(amount) / parcelas)}
+                  {parcelas}x{' de\u00A0'}R${formatMoney(parseAmount(amount) / parcelas)}
                 </Text>
               )}
             </View>

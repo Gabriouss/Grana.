@@ -103,7 +103,7 @@ export function textoDaContagem(itens: ItemAConferir[], vozes = 0): string {
 /** Recibo do descarte automático por estorno (07/11/2026). */
 export function textoDoRecibo(r: ReciboDeEstorno): string {
   const loja = r.contraparte ? ` em ${r.contraparte}` : '';
-  return `Compra de R$${formatMoney(r.valor)}${loja} foi estornada. Tirei as duas da lista.`;
+  return `Compra de\u00A0R$${formatMoney(r.valor)}${loja} foi estornada. Tirei as duas da lista.`;
 }
 
 /** Recibos do estorno, sem roubar o foco: o leitor de tela anuncia, e "Ok" tira da lista. */
@@ -1021,7 +1021,7 @@ function CartaoDoEstorno({ item, dados, ocupado, aoDescartar, aoRemoverLancament
 }) {
   const oferta = ofertaDoEstorno(item, dados.semConferenciaDeDuplicata ? null : dados.lancamentos, dados.cartoes);
   const loja = item.contraparte ? ` em ${item.contraparte}` : '';
-  const titulo = item.valor !== undefined ? `Estorno de R$${formatMoney(item.valor)}${loja}` : `Estorno${loja}`;
+  const titulo = item.valor !== undefined ? `Estorno de\u00A0R$${formatMoney(item.valor)}${loja}` : `Estorno${loja}`;
   return (
     <View style={styles.cartao}>
       <Text style={styles.selo}>Dinheiro que voltou</Text>

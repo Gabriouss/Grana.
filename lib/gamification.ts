@@ -477,7 +477,7 @@ export function evaluateBadges(
     {
       id: 'savings_5k',
       title: 'Cinco mil em receitas',
-      description: 'Acumulou mais de R$5.000,00 em receitas registradas.',
+      description: 'Acumulou mais de\u00A0R$5.000,00 em receitas registradas.',
       icone: 'business-outline',
       category: 'saving',
       unlocked: incomeTotal >= 5000,

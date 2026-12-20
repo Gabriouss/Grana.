@@ -144,7 +144,7 @@ function gerarInsights(dados: {
       saldo >= 0
         ? {
             titulo: `Sobrou no ${ref}`,
-            texto: `De cada R$ 100 que entraram, R$ ${formatMoney(Math.max(0, taxa))} ficaram. O resultado do ${ref} foi de R$ ${formatMoney(saldo)}.`,
+            texto: `De cada R$ 100 que entraram, R$ ${formatMoney(Math.max(0, taxa))} ficaram. O resultado do ${ref} foi de\u00A0R$\u00A0${formatMoney(saldo)}.`,
           }
         : {
             titulo: 'Saiu mais do que entrou',
@@ -263,7 +263,7 @@ function blocoRetrospectiva(w: MonthlyWrapped | null | undefined): string {
     linhas.push({
       rotulo: 'Fatia da renda que sobrou',
       valor: `${Math.round(w.taxaPoupanca * 100)}%`,
-      nota: `de R$ ${formatMoney(w.entradas)} que entraram no mês`,
+      nota: `de\u00A0R$\u00A0${formatMoney(w.entradas)} que entraram no mês`,
     });
   }
 

@@ -117,7 +117,7 @@ export default function GoalDepositModal({
         </View>
 
         <Text style={styles.subtitle}>
-          R${formatMoney(atual)} de R${formatMoney(alvo)} guardados
+          R${formatMoney(atual)}{' de\u00A0'}R${formatMoney(alvo)} guardados
         </Text>
 
         <View style={styles.typeRow}>

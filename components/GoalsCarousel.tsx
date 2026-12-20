@@ -240,7 +240,7 @@ export default function GoalsCarousel({
                       <Text style={styles.cardAmountCompacto}>{`R$${formatMoney(atual)}`}</Text>
                     </PrivacyValue>
                     <PrivacyValue>
-                      <Text style={styles.cardTargetCompacto}>{`de R$${formatMoney(alvo)}`}</Text>
+                      <Text numberOfLines={1} style={styles.cardTargetCompacto}>{`de\u00A0R$${formatMoney(alvo)}`}</Text>
                     </PrivacyValue>
                   </View>
                   <View style={[styles.track, styles.trackEmCard, styles.trackCompacta]}>
@@ -263,7 +263,7 @@ export default function GoalsCarousel({
             // morar DENTRO de outro `<button>` (esta `AppPressable` do cofrinho)
             // — `<button><button>` é inválido, e o navegador conserta a árvore
             // fechando o de fora antes da hora. Vira irmão, por cima.
-            <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH }}>
+            <View key={g.id} style={{ position: 'relative', minWidth: CARD_WIDTH }}>
               <AppPressable
                 style={({ hovered }) => [styles.card, emCard ? styles.cardEmCard : styles.cardVidro, hovered && styles.cardHover]}
                 onPress={() => onAbrirDeposito(g)}
@@ -287,7 +287,7 @@ export default function GoalsCarousel({
                   <Text style={styles.cardAmount}>{`R$${formatMoney(atual)}`}</Text>
                 </PrivacyValue>
                 <PrivacyValue>
-                  <Text style={styles.cardTarget}>{`de R$${formatMoney(alvo)}`}</Text>
+                  <Text numberOfLines={1} style={styles.cardTarget}>{`de\u00A0R$${formatMoney(alvo)}`}</Text>
                 </PrivacyValue>
                 <View style={[styles.track, emCard && styles.trackEmCard]}>
                   {/* Oculto, o comprimento do preenchimento entregaria o percentual que o
@@ -467,8 +467,10 @@ const styles = StyleSheet.create({
   rowCompacta: { paddingRight: 0 },
   addCardTextCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   row: { gap: spacing.sm, paddingVertical: 4, paddingRight: spacing.sm },
+  /* Largura mínima, não fixa: com valor de 6 dígitos a 130%, "de R$100.000,00"
+     não cabe em 152 e o cartão cresce em vez de partir "de / R$" (20/12/2026). */
   card: {
-    width: CARD_WIDTH,
+    minWidth: CARD_WIDTH,
     backgroundColor: theme.paperRaised,
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -485,7 +487,8 @@ const styles = StyleSheet.create({
   cardTopFim: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  /* O título não alarga o cartão: fica no máximo na largura interna mínima. */
+  cardTitle: { maxWidth: CARD_WIDTH - spacing.md * 2 - 2, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   cardAmount: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   cardTarget: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   track: { height: 5, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden', marginTop: 2 },
