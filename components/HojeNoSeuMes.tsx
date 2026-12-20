@@ -28,7 +28,7 @@ export default function HojeNoSeuMes({ bills, cards, goals, tx }: {
   const meta = goals.find(g => g.deadline && g.deadline >= iso && g.deadline <= limite && Number(g.current_amount) < Number(g.target_amount));
   const semCategoria = tx.filter(t => !t.category?.trim() || t.category === 'Sem categoria').length;
   const acoes: { texto: string; abrir: () => void }[] = [];
-  if (contas.length) acoes.push({ texto: `${contas.length} ${contas.length === 1 ? 'conta vence' : 'contas vencem'} nos próximos 7 dias`, abrir: () => router.push('/(app)/contas') });
+  if (contas.length) acoes.push({ texto: `${contas.length} ${contas.length === 1 ? 'conta vence' : 'contas vencem'} esta semana`, abrir: () => router.push('/(app)/contas') });
   if (fechamento) acoes.push({ texto: `A fatura de ${fechamento.name} fecha nos próximos 7 dias`, abrir: () => router.push('/(app)/credito') });
   if (meta) acoes.push({ texto: `A meta ${meta.title} tem prazo nos próximos 7 dias`, abrir: () => router.push({ pathname: '/(app)', params: { acao: 'deposit-goal', goalId: meta.id } }) });
   if (semCategoria) acoes.push({ texto: `${semCategoria} ${semCategoria === 1 ? 'lançamento recente sem categoria' : 'lançamentos recentes sem categoria'}`, abrir: () => router.push('/(app)/lancamentos') });
