@@ -93,6 +93,16 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Decisões do Gabriel no Front-end de 20/12 (N contas vencem, Relatório do período, ações secundárias e título compacto em 14) e pendências
+
+- Fonte: recibo do Front-end `relatorio-frontend-decisoes-20-12.md` (pasta de transferências do Shared), pedido do Gerente c2e02455. As decisões são do Gabriel, de 20/12. Commits locais no clone play-store, sem push e sem build. Relatados pelo Front-end e não conferidos pelo Gerente. Nenhum dos hashes abaixo existe em `E:\Grana\codigo` (main) nesta data; a branch play-store também não existe aqui. Não verificado.
+- `07fc80cf` (relatado): "N contas vencem esta semana", com singular "1 conta vence esta semana" (`components/HojeNoSeuMes.tsx`), e "Relatório do período" (`app/(app)/graficos.tsx`). As frases de fatura e de meta ("nos próximos 7 dias") não mudaram.
+- `4e943e49` (relatado): papel novo `type.acaoSecundaria` = 14 (apoio) em `lib/theme.ts`, registrado no DESIGN.md (seção Hierarchy, "Apoio"). Vale para "Desfazer pagamento", "Personalizar Início", "Pular por agora" e os dois "Cancelar". A ação secundária do TransactionSheet já era 14.
+- `b545c861` (relatado): `cardTitleCompacto` (GoalsCarousel) de 16 para 14.
+- Ficam como estão, por decisão do Gabriel: invoicesDueTitle em 16, titleCompacto em 20 e "Atualizar".
+- Medições relatadas: "Relatório de Dezembro" e "Relatório do período" ficam em 1 linha a 130% no Pixel_8. Na web a 360 px, "Relatório do período" fica em 1 linha a 100% e 130%. Ações secundárias e nome de meta compacto conferidos só no código, sem medição um a um.
+- Pendências para o Gabriel: (a) "2 contas vencem esta semana" ocupa 2 linhas na web a 360 px e 130% (o texto precisa de 225,9 px e sobram 195 px). Opções: aceitar 2 linhas, ou texto mais curto (o recibo sugere "2 contas na semana", não medido). Esta pendência substitui a (a) da entrada "Quatro ajustes" acima, porque o texto mudou. (b) a frase nova ainda não apareceu no aparelho, porque a conta de teste não tem conta vencendo nesta semana.
+
 # 2026-12-20 - M1 - Quatro ajustes de fechamento do Front-end em 20/12 (lista antes do +, Débito e Pix na web, conquistas, Relatório de Dezembro) e pendências do Gabriel
 
 - Fonte: recibo do Front-end (registro do Gerente de 20/12). Commits locais no clone play-store, sem push nem build. Relatados e não conferidos pelo Gerente. Nenhum dos hashes abaixo existe em `E:\Grana\codigo` (main) nesta data; a branch play-store também não existe aqui. Não verificado.
