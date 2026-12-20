@@ -8,7 +8,6 @@ import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, touchTarget, menta, hitSlopPara, tracking, textStyles } from '@/lib/theme';
 import { formatMoney, formatDateLabel, parseAmount, todayISO, formatMoneyInput } from '@/lib/format';
-import { semViuva } from '@/lib/sem-viuva';
 import { LIMITS } from '@/lib/limits';
 import { PALETTE_30 } from '@/lib/theme';
 import type { Goal } from '@/lib/types';
@@ -163,8 +162,8 @@ export default function GoalsCarousel({
         <View style={styles.levelActions}>
           <View style={styles.levelPill}>
             <IconeGrana nome="pago" tamanho={13} cor={theme.accent2} />
-            <Text style={styles.levelPillText}>
-              {semViuva(`${concluidas} ${concluidas === 1 ? 'meta concluída' : 'metas concluídas'}`)}
+            <Text style={styles.levelPillText} numberOfLines={1}>
+              {`${concluidas} ${concluidas === 1 ? 'meta concluída' : 'metas concluídas'}`.replace(/ /g, '\u00A0')}
             </Text>
           </View>
           {/* No toque (nativo e touch na web) arrastar a fileira já funciona
@@ -430,13 +429,16 @@ const CARD_WIDTH_COMPACTO = 256;
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
-  levelActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, flexShrink: 1, maxWidth: '100%' },
+  /* O selo de metas é rótulo: inteiro numa linha (20/12/2026, "0 metas /
+     concluídas" quebrava a 130% e passava por baixo das setas). Sem largura,
+     as setas descem, nunca o texto. */
+  levelActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs, flexShrink: 1, maxWidth: '100%' },
   sectionLabel: { ...textStyles.tituloBloco },
   levelPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    flexShrink: 1,
+    flexShrink: 0,
     backgroundColor: menta(0.08),
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,

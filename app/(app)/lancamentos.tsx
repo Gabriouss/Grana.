@@ -68,7 +68,7 @@ import {
 } from '@/lib/offline-cache';
 import { marcarLancamentosAlterados } from '@/lib/lancamentos-alterados';
 import { hapticDelete, hapticSuccess } from '@/lib/haptics';
-import { formatBRL, addMonthsToISO, formatDateLabel, formatMoney, isSameMonth, isCreditTx, parseAmount, todayISO } from '@/lib/format';
+import { formatBRL, addMonthsToISO, formatDateLabel, formatDateLabelInteira, formatMoney, isSameMonth, isCreditTx, parseAmount, todayISO } from '@/lib/format';
 import { theme, radius, spacing, screenRhythm, fonts, type, lh, hitSlopPara, tracking } from '@/lib/theme';
 import { linhaLista } from '@/lib/linhaLista';
 import { CATEGORIES } from '@/lib/types';
@@ -101,7 +101,7 @@ const LinhaLancamento = memo(function LinhaLancamento({
   const abrir = () => aoAbrirAcoes(item);
   return (
     <AppPressable
-      style={({ hovered }) => [styles.row, linhaLista.recuo, hovered && linhaLista.hover]}
+      style={({ hovered }) => [styles.row, linhaLista.recuo, linhaLista.quebraValor, hovered && linhaLista.hover]}
       /* Toque simples abre a folha, e o toque longo continua como atalho.
          Antes só existia o toque longo: um gesto que leitor de tela não expõe,
          teclado não alcança e, no computador, ninguém descobre. Editar ou
@@ -114,7 +114,7 @@ const LinhaLancamento = memo(function LinhaLancamento({
       <View style={[styles.icon, { backgroundColor: item.color + '25' }]}>
         <Text style={styles.iconText}>{item.category.slice(0, 2).toUpperCase()}</Text>
       </View>
-      <View style={{ flex: 1 }}>
+      <View style={linhaLista.textoQuebra}>
         {/* Nome do lançamento em destaque principal */}
         <Text style={styles.rowTitle} numberOfLines={1}>
           {item.description && item.description.trim() ? item.description : item.category}
@@ -127,11 +127,11 @@ const LinhaLancamento = memo(function LinhaLancamento({
           {/* Ocorrência gerada de uma série e a origem marcada como recorrente
               recebem o mesmo nome. Até 17/10/2026 a ocorrência dizia "série
               mensal", e o autor pediu um rótulo só: "Recorrente". */}
-          {(item.parent_id && (item.installment_total ?? 1) <= 1) || item.recurring ? ' · Recorrente' : ''} · {formatDateLabel(item.occurred_on)}
+          {(item.parent_id && (item.installment_total ?? 1) <= 1) || item.recurring ? ' · Recorrente' : ''} · {formatDateLabelInteira(item.occurred_on)}
           {item.id.startsWith('local-') ? ' · aguardando envio' : ''}
         </Text>
       </View>
-      <View style={styles.rowAmountWrap}>
+      <View style={[styles.rowAmountWrap, linhaLista.valorQuebra]}>
         <Text style={[styles.rowAmount, { color: item.type === 'in' ? theme.up : theme.down }]}>
           {item.type === 'in' ? '+ ' : '− '}
         </Text>

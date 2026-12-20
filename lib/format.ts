@@ -259,6 +259,12 @@ export function formatDateLabel(iso: string): string {
   return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
 }
 
+/** A mesma data de `formatDateLabel` com espaço que não quebra: em linha de
+ * lista estreita, "15 dez 2026" desce inteira em vez de partir (20/12/2026). */
+export function formatDateLabelInteira(iso: string): string {
+  return formatDateLabel(iso).replace(/ /g, '\u00A0');
+}
+
 /** Início do mês local e início do seguinte, em ISO (UTC), para filtrar `created_at`. */
 export function limitesDoMes(ano: number, mes: number): { inicio: string; fim: string } {
   return {

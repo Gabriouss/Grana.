@@ -4,6 +4,7 @@ import { bancoDoCartao, corParaSalvar, escolhaDaCor, type EscolhaCorCartao } fro
 import { paletaCartao } from '@/lib/theme';
 import CartaoCredito, { LARGURA_CARTAO_CARROSSEL } from '@/components/CartaoCredito';
 import CampoBusca from '@/components/CampoBusca';
+import RotuloQueEmpilha from '@/components/RotuloQueEmpilha';
 import ChipsCategoria from '@/components/ChipsCategoria';
 import CategoriasContexto from '@/components/CategoriasContexto';
 import { useCategorias } from '@/lib/use-categorias';
@@ -1580,9 +1581,12 @@ export default function CreditoScreen() {
                 }}
                 accessibilityLabel={`Abrir fatura de ${card.name}, falta ${formatBRL(restante)}`}
               >
-                <Text style={styles.invoiceDueCardName}>{card.name}</Text>
-                <Text style={styles.invoiceDueAmount}>{`Falta ${formatBRL(restante)}`}</Text>
-                <IconeGrana nome="avancar" tamanho={16} cor={theme.accent2} />
+                <RotuloQueEmpilha rotulo={card.name} rotuloStyle={styles.invoiceDueCardName} style={styles.invoiceDueLinha}>
+                  <View style={styles.invoiceDueValor}>
+                    <Text numberOfLines={1} style={styles.invoiceDueAmount}>{`Falta\u00A0${formatBRL(restante)}`}</Text>
+                    <IconeGrana nome="avancar" tamanho={16} cor={theme.accent2} />
+                  </View>
+                </RotuloQueEmpilha>
               </AppPressable>
             ))}
           </View>
@@ -2337,8 +2341,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(232, 180, 76, 0.08)',
   },
   invoicesDueTitle: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
-  invoiceDueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 40 },
-  invoiceDueCardName: { flex: 1, color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  /* Nome do cartão inteiro numa linha; sem largura, o valor desce como bloco
+     (20/12/2026: "Cartão / Principal" quebrava a 130% com espaço sobrando). */
+  invoiceDueRow: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
+  invoiceDueLinha: { columnGap: spacing.sm },
+  invoiceDueCardName: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
+  invoiceDueValor: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   invoiceDueAmount: { fontVariant: ['tabular-nums'], color: theme.accent2, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   invoiceHeadRow: {
     flexDirection: 'row',

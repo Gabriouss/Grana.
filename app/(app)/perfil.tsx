@@ -34,6 +34,7 @@ import { useDemo } from '@/lib/demo-context';
 import { useAppLock } from '@/lib/app-lock-context';
 import { useScreenCapture } from '@/lib/screen-capture-context';
 import { theme, radius, spacing, screenRhythm, fonts, type, lh, tracking } from '@/lib/theme';
+import RotuloQueEmpilha from '@/components/RotuloQueEmpilha';
 import {
   fetchBills,
   fetchCreditCards,
@@ -105,6 +106,16 @@ const CONTAGEM_WIDGETS_INICIAL: Record<TipoWidget, number> = {
   compromisso: 0,
   cofrinho: 0,
 };
+
+/* Rótulo e ação na mesma linha; se não cabem, a ação desce inteira à direita
+   e o rótulo fica inteiro (ver RotuloQueEmpilha). */
+function RotuloComSeta({ rotulo, texto }: { rotulo: string; texto?: string }) {
+  return (
+    <RotuloQueEmpilha rotulo={rotulo} rotuloStyle={styles.rowKey}>
+      <ValorComSeta texto={texto} />
+    </RotuloQueEmpilha>
+  );
+}
 
 /** Texto de ação e seta de "abre algo" no fim de uma linha. A seta é ícone
  *  escondido do leitor de tela: o TalkBack lê só o texto ("Ver todas"), e não
@@ -547,8 +558,7 @@ export default function PerfilScreen() {
             style={styles.tappableRow}
             onPress={() => setCategoriasOpen(true)}
           >
-            <Text style={styles.rowKey}>Categorias</Text>
-            <ValorComSeta texto="Ver todas" />
+            <RotuloComSeta rotulo="Categorias" texto="Ver todas" />
           </AppPressable>
           <View style={styles.row}>
             <Text style={styles.rowKey}>Sincronização</Text>
@@ -560,8 +570,7 @@ export default function PerfilScreen() {
               o envio de foto nova (ver OnboardingModal). */}
           {perfil?.fotoUrl && (
             <AppPressable style={styles.tappableRow} onPress={confirmarRemocaoFoto}>
-              <Text style={styles.rowKey}>Foto de perfil</Text>
-              <ValorComSeta texto="Remover" />
+              <RotuloComSeta rotulo="Foto de perfil" texto="Remover" />
             </AppPressable>
           )}
           <View style={styles.row}>
@@ -571,8 +580,7 @@ export default function PerfilScreen() {
             <Text style={styles.rowValue}>{ligado('lembretes') ? 'Ativados' : 'Instável'}</Text>
           </View>
           <AppPressable style={[styles.tappableRow, { borderBottomWidth: 0 }]} onPress={() => setFeedbackOpen(true)}>
-            <Text style={styles.rowKey}>Enviar feedback ou sugestão</Text>
-            <ValorComSeta texto="Abrir" />
+            <RotuloComSeta rotulo="Enviar feedback ou sugestão" texto="Abrir" />
           </AppPressable>
         </SuperficieVidro>
 
@@ -758,15 +766,17 @@ export default function PerfilScreen() {
 
           {ligado('orcamento_sugerido') && (
             <AppPressable style={styles.tappableRow} onPress={() => setTemplatesOpen(true)}>
-              <Text style={styles.rowKey}>Orçamento sugerido</Text>
-              <ValorComSeta texto="Aplicar modelo" />
+              <RotuloComSeta rotulo="Orçamento sugerido" texto="Aplicar modelo" />
             </AppPressable>
           )}
 
           {diagnostico && (
-            <View style={styles.row}>
-              <Text style={styles.rowKey}>Perfil financeiro</Text>
-              <Text style={styles.rowValue}>
+            /* O rótulo fica inteiro numa linha; sem largura para os dois, o
+               valor desce para a linha de baixo. Antes o valor não cedia e o
+               rótulo era espremido até partir "financ/eiro" (20/12/2026). */
+            <View style={[styles.row, styles.linhaQuebravel]}>
+              <Text numberOfLines={1} style={[styles.rowKey, styles.rotuloInteiro]}>Perfil financeiro</Text>
+              <Text style={[styles.rowValue, styles.valorQuebravel]}>
                 {diagnostico.arquetipo.emoji} {diagnostico.arquetipo.nome}
               </Text>
             </View>
@@ -774,8 +784,7 @@ export default function PerfilScreen() {
 
           {ligado('diagnostico') && (
             <AppPressable style={styles.tappableRow} onPress={() => setOnboardingOpen(true)}>
-              <Text style={styles.rowKey}>{diagnostico ? 'Diagnóstico financeiro' : 'Diagnóstico inicial'}</Text>
-              <ValorComSeta texto="Refazer diagnóstico" />
+              <RotuloComSeta rotulo={diagnostico ? 'Diagnóstico financeiro' : 'Diagnóstico inicial'} texto="Refazer diagnóstico" />
             </AppPressable>
           )}
         </SuperficieVidro>
@@ -975,7 +984,9 @@ const styles = StyleSheet.create({
      pra mexer, o caminho é `minHeight: touchTarget`, não arredondar o padding
      pro token mais próximo. Mesmo caso do `14` dos botões primários. */
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.rule },
-  tappableRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.rule },
+  /* Quebra como bloco (20/12/2026): se rótulo e ação não cabem lado a lado, a
+     ação desce inteira, encostada à direita, e o rótulo fica numa linha. */
+  tappableRow: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.xs, justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.rule },
   widgetRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.rule },
   ultimaLinha: { borderBottomWidth: 0 },
   widgetRowCopy: { flex: 1, gap: spacing.fio },
@@ -986,7 +997,16 @@ const styles = StyleSheet.create({
      Rótulos curtos ficam iguais a antes. */
   rowKey: { flex: 1, flexShrink: 1, marginRight: spacing.md, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
-  valorComSeta: { flexDirection: 'row', alignItems: 'center' },
+  valorComSeta: { flexDirection: 'row', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' },
+  linhaQuebravel: { flexWrap: 'wrap', rowGap: spacing.xs },
+  /* Base pelo texto (não 0, como no `flex: 1` do rowKey): a linha decide a
+     quebra pela largura inteira do rótulo, e o valor desce antes de o rótulo
+     quebrar. Sozinho na linha e ainda maior que ela, quebra entre palavras. */
+  /* `flex: 0` anula o `flex: 1` do rowKey: no Android o Yoga trata
+     `flex` positivo com base 'auto' como base 0, e o rótulo quebrava em vez
+     de o valor descer. */
+  rotuloInteiro: { flex: 0, flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
+  valorQuebravel: { flexShrink: 1, minWidth: 0, marginLeft: 'auto', textAlign: 'right' },
   rowValue: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   signOutBtn: { borderWidth: 1, borderColor: theme.ruleStrong, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
