@@ -93,6 +93,15 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Ajustes de layout da Início e dos seletores de mês, Android autenticado segue 0 de 7
+
+- Segundo o recibo do Front-end (Onda 5), o commit local da play-store `565578a5`, sobre `a07488df`, traz só três ajustes de layout: `margemInferior={0}` no seletor da Início, a prop `margemInferior` em `MonthSelector` e `SeletorMesCompacto`, e `contentCompacto.paddingTop` de `spacing.xs` para `spacing.lg`. Segundo o mesmo recibo, os SHA-256 dos três arquivos conferem com `originais.csv`, e `tsc` e `test:blur` saíram com 0. O clone não foi aberto por este registro.
+- Os ajustes valem só na web larga (`blocosEmCard`, `app/(app)/index.tsx:2611`) e no seletor compacto quando `ehAmplo` (`components/MonthSelector.tsx:47`). No celular o código não muda.
+- O `babel.config.js` temporário do ensaio do Expo Go foi removido. Ele nunca foi rastreado pelo git, então não entra no repositório.
+- Android autenticado segue 0 de 7 rotas. Ao abrir, o app mostrou o aviso "Prazo da persistência da sessão esgotado". A hipótese é que a leitura de sessão a frio passa de 10 s (`lib/controle-sessao-local.ts:24`, `:59`, `:133`), mas ainda não há cenário real que a prove. Nenhuma credencial foi enviada. Nova execução autorizada pela Gerência.
+- Sem push e sem aceite global.
+- Fonte: `relatorio-frontend-onda5-android-autenticado.md`, com o adendo da Gerência, na pasta da auditoria.
+
 # 2026-12-20 - M1 - Faixa de 494 px na Crédito reproduzida em 1425 px úteis, causa de origem aberta
 
 - Segundo o recibo do Auditor, a faixa de cerca de 494 px à direita do print original foi reproduzida em `03b72dda` e `a07488df` quando Crédito ocupa 1425 × 898 px úteis dentro de um quadro de 1919 × 967. Aviso em x=248 a 1409 e cena até x=1425, iguais ao print. Prévias de 1425 px e de 1440 px com 15 px de barra reservada dão as mesmas bordas.
