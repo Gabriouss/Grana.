@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     /* Proporção real por altura mínima: com fonte ampliada do sistema o
        conteúdo empurra a altura em vez de ser cortado. */
     minHeight: Math.round(LARGURA_CARTAO_CARROSSEL / PROPORCAO_CARTAO),
-    ...Platform.select({ web: { aspectRatio: PROPORCAO_CARTAO, minHeight: 166 }, default: {} }),
+    ...Platform.select({ web: { minHeight: 166 }, default: {} }),
     borderRadius: RAIO_CARTAO,
     borderWidth: 1,
     borderTopColor: vidro.especular,
@@ -205,8 +205,8 @@ const styles = StyleSheet.create({
     color: theme.ink,
   },
   reservaOpcoes: { width: TAMANHO_OPCOES, height: TAMANHO_OPCOES },
-  meio: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.sm },
-  fatura: { flexShrink: 1, gap: 2 },
+  meio: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.sm },
+  fatura: { maxWidth: '100%', gap: 2 },
   rotuloFatura: {
     fontFamily: fonts.light,
     fontSize: type.micro,
