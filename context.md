@@ -93,6 +93,16 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Grafia R$0,37 no PRODUCT.md e registro do agente Social Media Grana
+
+- Pedido: ordem 489755f0 do Gerente (20/12). O agente Social Media Grana encontrou "R$ 0,37" com espaço no PRODUCT.md; a regra do design system pede R$ colado ao número.
+- Commit local `1d2e409b`, sem push: PRODUCT.md, duas trocas de "R$ 0,37" por "R$0,37" (linhas 110 e 191). `git diff` do commit mostra só essas linhas.
+- Vault: a nota `06 - Produto/Visão do Produto.md` (perene, fonte PRODUCT.md) recebeu a mesma troca. O campo `revisado` não mudou, porque a conferência de conteúdo cabe ao dono. As notas espelho `Produto - Estado Atual` são geradas de PRODUCT.md e não foram editadas.
+- Ficou sem troca, de propósito: FUNIL.md (citações de peças aprovadas e regras de copy), copys de `docs/marketing` e notas de marketing do vault (texto de peça aprovada), registros de sessão e histórico do `context.md` (append-only).
+- Achado fora desta ordem: PRODUCT.md também escreve "R$ 9,90" e "R$ 97,90" com espaço (linhas 53, 95 e 188). Não mudei; aguarda decisão do Gerente.
+- Agente novo: Social Media Grana (time Marketing, criado em 20/12 a pedido do Gabriel). Pasta de trabalho `E:\Grana\marketing\Social Media`. Recibo: `C:\Users\user\OpenBot\Shared\Grana\recibos\recibo-2026-12-20-inventario-redes-social-media-grana.md`. Pelo recibo, leu PRODUCT.md, FUNIL.md e DESIGN.md, criou `LEIA-ME.md` e `Relatorios\diagnostico-2026-12-20.md`, e não publicou nada.
+- Não verificado: o conteúdo dos arquivos criados pelo agente (lido só o resumo do recibo) e a decisão do Gabriel citada no recibo sobre a grafia de preço, que aparece só como referência.
+
 # 2026-12-20 - M1 - Lote de layout de 20/12: 9 ordens em commits locais da play-store, sem push, 6 botões aguardam copy
 
 - Recibo do Front-end (seção "Lote de layout de 20/12", em `relatorio-frontend-onda5-android-autenticado.md`, na pasta da auditoria): as 9 ordens viraram 9 commits locais na branch `play-store`, um por ordem, sem push e sem build. Hashes como o recibo relata: 16206c6f: `d9cd3a2a` (gradiente do cartão até a borda, busca em uma linha, ritmo de 16 dp no Crédito); 35438a6c: `ae2616bd` (subtotal das seções do Crédito com o recuo das compras); 0fbf1169: `2a159529` ("Débito e Pix" em uma linha; SegmentedTabs e chips rápidos não encolhem mais); 031e512b: `456ebfb1` (mês e ano com espaço inseparável, pílula em flex, selo "Atual" desce, variante do calendário dos Desafios); a40843c2: `a52c4aff` (círculo da pontuação cresce com o conteúdo, com 12 dp de margem interna); 69286c7b: `4b1caa5f` ("de R$" inseparável em cartões de meta e em 6 outros textos de valor); a5097ea3: `822ee56f` (componente `RotuloQueEmpilha`, sem palavra cortada; sai o `adjustsFontSizeToFit` dos atalhos; legenda da rosca vira coluna na largura estreita); e7df2ca6: `db2b5396` ("· excedido" desce quando falta espaço; barra presa entre 0 e 100%); 9a12f233: `33f885f4` ("Vence esta semana", "Categorias rápidas" e "Últimos lançamentos" passam a usar o cartão padrão `SuperficieVidro`, também no celular).
