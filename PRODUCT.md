@@ -50,7 +50,7 @@ quem ainda não conhece o produto, distinta da tela de entrada de quem já
 tem conta. Fase atual: preparação do lançamento comercial. **O produto é pago, sem
 período de teste gratuito** (decisão do autor em 28/08/2026, que encerra a
 fase de acesso antecipado). São dois planos, com a taxa de serviço do gateway
-já embutida no valor anunciado: **R$ 9,90 por mês** ou **R$ 97,90 por ano**
+já embutida no valor anunciado: **R$9,90 por mês** ou **R$97,90 por ano**
 (atualizado em 10/09/2026). O gateway é a **Cakto**, e os dois checkouts
 estão no ar e ligados à landing.
 
@@ -92,7 +92,7 @@ desconectado.
   que oculta valores, senha conferida contra vazamentos, bloqueio de
   print em tela com valor).
 - Não movimenta dinheiro nem processa pagamento — é só registro.
-- Monetização definida: assinatura recorrente de R$ 9,90/mês ou R$ 97,90/ano,
+- Monetização definida: assinatura recorrente de R$9,90/mês ou R$97,90/ano,
   vendida pela **Cakto** e cancelável a qualquer momento. A vigência continua
   controlada por `subscriptions.access_until`; cancelamento interrompe
   renovações futuras sem retirar o período que já foi pago. Os dois checkouts
@@ -185,7 +185,7 @@ afrouxar asserções, e a paridade usa os módulos reais.
   `PieChart` real e as cores reais de categoria de `lib/heuristics.ts`) —
   tratar a UI real do app como fonte de verdade pra qualquer mock de
   landing page, não inventar uma versão mais bonita e fictícia.
-- Preço validado: R$ 9,90/mês e R$ 97,90/ano, exibidos como números reais na
+- Preço validado: R$9,90/mês e R$97,90/ano, exibidos como números reais na
   dobra de preços da landing page e confirmados no fluxo da Cakto. O anual
   lidera o cartão. Para criativos, anúncios, capas e legendas vale a restrição
   acima: sem preço exato; no máximo, "menos de R$0,37 por dia".
