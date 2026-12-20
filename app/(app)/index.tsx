@@ -2097,6 +2097,7 @@ export default function InicioScreen() {
               setSelectedMonth(m);
             }}
             mesesComLancamento={mesesComLancamento}
+            margemInferior={0}
           />
         </FadeIn>
 
@@ -2607,7 +2608,7 @@ const styles = StyleSheet.create({
 
   /* Densidade compacta da web larga (07/12/2026). Só entra com blocosEmCard;
      celular, tablet e janela média seguem com os estilos de cima. */
-  contentCompacto: { paddingTop: spacing.xs, gap: screenRhythm.gap },
+  contentCompacto: { paddingTop: spacing.lg, gap: screenRhythm.gap },
   cardCompacto: { padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   cardLabelCompacto: { ...textStyles.tituloBloco },
   flowValueCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
