@@ -10,7 +10,7 @@ Toda gestão de marketing fica exclusivamente em `tools/admin-local`: telas em `
 
 As telas já feitas no `/admin` web (sino, feedbacks, correções de criativos e tipografia) ficam estacionadas, sem apagar. Contratos e lógica pura existentes podem ser reutilizados. Landing, contrato analítico e exportação CSV permanecem independentes da superfície. O servidor local deve chamar Supabase/Edge Functions; o navegador não chama esses serviços diretamente.
 
-Nenhuma ação real na Meta, ativação de Pixel, e-mail real, gasto de mídia ou build EAS está autorizada por inferência deste plano. A migration `feedback_gestao` e a Edge `admin-feedbacks` são a exceção já aplicada/publicada com aprovação do autor, documentada em `E:/Grana/temporarios/2026-10-15-tarde/aplicar-16-10/log.md`. Nenhuma outra migration/função da rodada deve ser aplicada/publicada sem sua autorização e os gates correspondentes. Pré-requisitos restantes estão em `E:/Grana/temporarios/2026-10-15-tarde/PENDENCIAS-DO-AUTOR-META.md`.
+Nenhuma ação real na Meta, ativação de Pixel, e-mail real, gasto de mídia ou build EAS está autorizada por inferência deste plano. A migration `feedback_gestao` e a Edge `admin-feedbacks` são a exceção já aplicada/publicada com aprovação do autor, documentada em `E:/Grana/temporarios/Retomadas e fechamentos/2026-10-15-tarde/aplicar-16-10/log.md`. Nenhuma outra migration/função da rodada deve ser aplicada/publicada sem sua autorização e os gates correspondentes. Pré-requisitos restantes estão em `E:/Grana/temporarios/Retomadas e fechamentos/2026-10-15-tarde/PENDENCIAS-DO-AUTOR-META.md`.
 
 ## Entregas M7 e estado verificável
 
@@ -45,11 +45,11 @@ Nenhuma ação real na Meta, ativação de Pixel, e-mail real, gasto de mídia o
 
 ## Fontes consultadas nesta fotografia
 
-- Ordem ativa e decisão de superfície do autor: `E:/Grana/temporarios/2026-10-15-tarde/00-ORDEM-META-PAINEL-16-10.md` (SHA-256 `4A4185893CE3B5A05EAA8102AC28A264A8DB0E45A429D056E54A8F289D54E2C3`).
-- Critérios M7 e plano Compass: `E:/Grana/temporarios/2026-10-15-tarde/M7-criterios-aceite-compass.md` e `E:/Grana/temporarios/2026-10-15-tarde/plano-proxima-rodada-compass.md`.
+- Ordem ativa e decisão de superfície do autor: `E:/Grana/temporarios/Retomadas e fechamentos/2026-10-15-tarde/00-ORDEM-META-PAINEL-16-10.md` (SHA-256 `4A4185893CE3B5A05EAA8102AC28A264A8DB0E45A429D056E54A8F289D54E2C3`).
+- Critérios M7 e plano Compass: `E:/Grana/temporarios/Retomadas e fechamentos/2026-10-15-tarde/M7-criterios-aceite-compass.md` e `E:/Grana/temporarios/Retomadas e fechamentos/2026-10-15-tarde/plano-proxima-rodada-compass.md`.
 - E3: `relatorio-Anvil-E3-feedbacks.md`, `relatorio-Anvil-E3-criativos.md`, `revisao-Lumen-E3-E6.md` e `revisao-Watchtower-E3.md` na pasta da ordem. A revisão final `821975c` tem SHA-256 `7573927381A951AA652EF4952BF45C4CD7207CCD549ABE748695D68F3E79D7A9`.
 - E2/E4: `contratos-Harbor-META-2-4.md`. E5: `contratos-Harbor-META-5-simulacao.md` (SHA-256 `C052B7B2C28C5F50EAF3B6B0C675D5C334A9503F400E63B8FA66D0353A58747F`).
-- Aplicação E3 aprovada: `E:/Grana/temporarios/2026-10-15-tarde/aplicar-16-10/log.md`.
+- Aplicação E3 aprovada: `E:/Grana/temporarios/Retomadas e fechamentos/2026-10-15-tarde/aplicar-16-10/log.md`.
 - B2 e receita/atribuição: `revisao-Watchtower-delta-B2.md` e `relatorio-Beacon-metricas-meta.md`.
 - E6: `relatorio-Forge-E6.md` (SHA-256 `301FB240FE64A08057E841C92DCBF36AD594141FF92C5A1448B3005E5305F013`).
 - E7: contrato versionado em `docs/marketing/2026-10/semana-42-2026-10-12-a-2026-10-18/apoio/relatorios/relatorio-Beacon-E7-contrato-analitico.md`; `relatorio-Argon-E7-csv.md` (SHA-256 `08940B997353001B8E9C209ACF6F7B3910B0C43B26A2E46FC553471EE6179D4A`).

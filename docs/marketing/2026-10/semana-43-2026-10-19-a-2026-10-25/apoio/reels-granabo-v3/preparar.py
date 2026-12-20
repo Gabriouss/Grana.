@@ -4,7 +4,7 @@ camadas do mascote (WebM com alfa) e telas do app recortadas.
 Uso: python preparar.py [audio] [telas] [mascote]
 """
 import os, sys, json, subprocess, math, shutil
-REPO = r'E:\GranaPonto\docs\marketing\reels-granabo'
+REPO = r'E:\Grana\codigo\docs\marketing\reels-granabo'
 sys.path.insert(0, REPO); os.chdir(REPO)
 import montar as M
 from PIL import Image

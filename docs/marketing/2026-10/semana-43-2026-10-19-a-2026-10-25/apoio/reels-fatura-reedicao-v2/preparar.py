@@ -4,7 +4,7 @@ import hashlib
 import json
 import shutil
 
-SRC = Path('E:/Grana/temporarios/2026-10-24-tino-videos/trabalho')
+SRC = Path('E:/Grana/temporarios/Marketing/2026-10-24-tino-videos/trabalho')
 ROOT = Path(__file__).parent
 WORK = ROOT / 'trabalho'
 WORK.mkdir(parents=True, exist_ok=True)
@@ -68,7 +68,7 @@ s = s.replace('const tl = gsap.timeline({ paused: true });',
               'const tl = gsap.timeline({ paused: true });\n  document.querySelectorAll(\'.flap .c\').forEach(el => el.style.transform = \'none\');')
 p.write_text(s, encoding='utf8')
 sources = [SRC / 'narracoes/brutos/v2-take1.mp3', SRC / 'narracoes/brutos/v2-take2.mp3',
-           Path('E:/GranaPonto/docs/marketing/2026-10/semana-43-2026-10-19-a-2026-10-25/para-aprovacao/pecas/reels/Fatura e parcelas.mp4')]
+           Path('E:/Grana/codigo/docs/marketing/2026-10/semana-43-2026-10-19-a-2026-10-25/para-aprovacao/pecas/reels/Fatura e parcelas.mp4')]
 (ROOT / 'fontes.json').write_text(json.dumps([
     {'arquivo': str(p), 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in sources
 ], indent=2,ensure_ascii=False),encoding='utf8')

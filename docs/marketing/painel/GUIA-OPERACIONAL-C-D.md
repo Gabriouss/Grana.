@@ -12,7 +12,7 @@ Data: 2026-10-08. Escopo: regras de campanha, ciclo de ajustes e passagem do ace
 - O Reel da padaria tem aceite para SHA1 `bc01c04e92badb8c64de75c15d46eb13e7a920cb`, em `2026-10-07T10:31:32-03:00`, e vínculo `campanha-grana-organico-2026#reels-widget-padaria@1`, posição R-P D+4. `diaD` segue nulo; a previsão não tem data resolvida e faltam hora e canal. Não declarar D nesta rodada nem preencher esses campos por inferência.
 - O handoff desta rodada permite consolidar critérios, sem autorização para editar peças de campanha. Nenhuma fixture C ou correção real foi processada aqui.
 
-Fontes: `E:/Grana/temporarios/2026-10-08-painel/relatorio-compass-frente-c-ciclo-ajustes.md`, `relatorio-compass-frente-d-calendario-meta.md`, `ORDEM-aprovou-vai-ao-calendario.md` e `parecer-keel-D3b-cronograma.md`; `tools/admin-local/marketing/ajustes-fila.cjs`, `cronograma.cjs`, `meta-ensaio.cjs` e `trafego.cjs`. Estado lido em `HEAD fcd2792`.
+Fontes: `E:/Grana/temporarios/App e produto/2026-10-08-painel/relatorio-compass-frente-c-ciclo-ajustes.md`, `relatorio-compass-frente-d-calendario-meta.md`, `ORDEM-aprovou-vai-ao-calendario.md` e `parecer-keel-D3b-cronograma.md`; `tools/admin-local/marketing/ajustes-fila.cjs`, `cronograma.cjs`, `meta-ensaio.cjs` e `trafego.cjs`. Estado lido em `HEAD fcd2792`.
 
 ## C. Ciclo de ajuste
 

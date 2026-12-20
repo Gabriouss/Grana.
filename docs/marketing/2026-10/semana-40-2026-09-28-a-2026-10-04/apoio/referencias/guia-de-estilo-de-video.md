@@ -1,6 +1,6 @@
 # Guia de estilo de vídeo do Grana. (extraído do vídeo aprovado)
 
-> **Regra 23 do `AGENTS.md`:** o vídeo `grana-motion-desistiu-foto-da-nota.mp4` (raiz de `Gabriel/Grana` do vault, aprovado em 25/09/2026) é a referência de estilo de edição e motion de TODOS os vídeos do Grana. Este arquivo é o guia medido pelo Flare em 04/10/2026, trazido ao repositório pelo Quill para a M2 recebê-lo pelo git. Os quadros de referência (`q-*.png`, `folha-*.png`) ficam só na M1, em `E:\Grana\temporarios\2026-10-04-marketing\flare\referencia-aprovada\`, fora do git. Caminhos `E:\` abaixo são locais da M1. Texto original do Flare, sem alteração de conteúdo; os dois pontos em aberto para o autor estão no fim.
+> **Regra 23 do `AGENTS.md`:** o vídeo `grana-motion-desistiu-foto-da-nota.mp4` (raiz de `Gabriel/Grana` do vault, aprovado em 25/09/2026) é a referência de estilo de edição e motion de TODOS os vídeos do Grana. Este arquivo é o guia medido pelo Flare em 04/10/2026, trazido ao repositório pelo Quill para a M2 recebê-lo pelo git. Os quadros de referência (`q-*.png`, `folha-*.png`) ficam só na M1, em `E:\Grana\temporarios\Marketing\2026-10-04-marketing\flare\referencia-aprovada\`, fora do git. Caminhos `E:\` abaixo são locais da M1. Texto original do Flare, sem alteração de conteúdo; os dois pontos em aberto para o autor estão no fim.
 
 
 Fonte: `G:\Meu Drive\Obsidian\Gabriel\Grana\grana-motion-desistiu-foto-da-nota.mp4` (arquivo do vault NÃO tocado; trabalhei numa cópia em `flare\referencia-aprovada\ref.mp4`). Medido em 04/10/2026 com `ffprobe` e `ffmpeg`, quadro a quadro (600 quadros), mais Python (PIL/numpy) sobre os quadros decodificados. Quadros de referência na mesma pasta (`q-*.png` em resolução integral, `folha-*.png`, `trans-*.png`, `flash.png`).
@@ -70,7 +70,7 @@ Legenda: **[M]** medido nos quadros ou no áudio; **[C]** calibrado (ajuste de c
 - **Áudio:** faixa contínua, de banda larga (centroide espectral 2 a 10 kHz na maior parte do tempo), RMS típico -20 dB, picos até -3 dBFS, batida com acento a cada 2 s (picos de RMS em 2,0; 4,0; 6,0; 8,0; 10,0; 12,0 s) e pulsos a cada 0,5 s. **[I]** soa como cama musical percussiva (~120 BPM) com efeitos de interface; não medi voz. Fade-out de 19,0 a 20,0 s (RMS -29,6 → -44,4 dB).
 
 ## 8. Como o R13 foi refeito nesse estilo (v2)
-Arquivos em `E:\Grana\temporarios\2026-10-04-marketing\flare\`: `reel-r13-final.mp4` (= v2 com aviso), `reel-r13-v2-com-aviso.mp4`, `reel-r13-v2-sem-aviso.mp4`. Código: `r13-estilo-ref\cena.html` + `render.cjs` (render quadro a quadro em Chrome, 585 quadros a 30 fps, `ffmpeg` junta com a locução). A v1 (com o b-roll) ficou em `reel-r13-v1-com-broll-*.mp4`.
+Arquivos em `E:\Grana\temporarios\Marketing\2026-10-04-marketing\flare\`: `reel-r13-final.mp4` (= v2 com aviso), `reel-r13-v2-com-aviso.mp4`, `reel-r13-v2-sem-aviso.mp4`. Código: `r13-estilo-ref\cena.html` + `render.cjs` (render quadro a quadro em Chrome, 585 quadros a 30 fps, `ffmpeg` junta com a locução). A v1 (com o b-roll) ficou em `reel-r13-v1-com-broll-*.mp4`.
 
 Aplicado, com os números medidos:
 - Bloco inicial de texto (82,5 px, +0,05 em, entrelinha 103, x = 84) com o texto da locução ("Uma parada na farmácia, um cupom no fundo da sacola."), cadência de 133 ms por palavra, subida de 19 px, destaque em `#ADFBE3` em "farmácia," e "sacola.", saída com fade e subida de 44 px em 3,57 a 3,97 s.

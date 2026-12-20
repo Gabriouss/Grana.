@@ -2,7 +2,7 @@
 
 Versão documental: 2026-10-13 (M1)  
 Status: critérios consolidados; F3, F4 e gates globais ainda abertos.  
-Fonte de produto: matriz Compass em `E:\Grana\temporarios\2026-10-13-admin-fases34\relatorio-compass-escopo.md`.  
+Fonte de produto: matriz Compass em `E:\Grana\temporarios\Retomadas e fechamentos\2026-10-13-admin-fases34\relatorio-compass-escopo.md`.  
 Base inicial dos relatórios: `43e035d76b2c6acb040ba74cbbb7eef53ec14a8b`. Atualização posterior de Prism e Sentinel informa merge local `915d82d9725ba7036c589bc8c2d42bc503cceecd` (`feature/admin-panel-continuation`). Ledger não verificou Git.
 
 ## Escopo e limites
@@ -14,7 +14,7 @@ O autor informou nesta sessão que duas publicações de teste no perfil Grana f
 ## Evidência atual, sem aceite global
 
 - Watchtower 13/10 registra W-C1 (link literal/percent-encoded, vínculo → promoção → releitura) e W-C2 (staging exclusivo `wx`, ownership após aquisição e cleanup apenas próprio) corrigidos no HEAD e aprovados em focais. Isso corrige o estado stale do Item C; não encerra o aceite global.
-- Harbor registrou oito focais, todos `exit=0`, às 08:37:37–08:37:40 em `E:\Grana\temporarios\2026-10-13-admin-fases34\harbor-final-*.{log,exit}`: `admin-cronograma` (32 grupos), `admin-meta-promocao`, `admin-marketing-trilha`, `admin-ajustes-dto`, `admin-ajustes-catalogo-dto`, `admin-calendario-cronograma-integracao`, `admin-calendario-helper-ajustes` e `admin-ajustes-vigia` (13 verificações). Fixtures isoladas; o log de cronograma declara zero rede/Meta.
+- Harbor registrou oito focais, todos `exit=0`, às 08:37:37–08:37:40 em `E:\Grana\temporarios\Retomadas e fechamentos\2026-10-13-admin-fases34\harbor-final-*.{log,exit}`: `admin-cronograma` (32 grupos), `admin-meta-promocao`, `admin-marketing-trilha`, `admin-ajustes-dto`, `admin-ajustes-catalogo-dto`, `admin-calendario-cronograma-integracao`, `admin-calendario-helper-ajustes` e `admin-ajustes-vigia` (13 verificações). Fixtures isoladas; o log de cronograma declara zero rede/Meta.
 - Forge registrou `exit=0` às 08:36:17 para `admin-demandas-contador`, `admin-calendario-cronograma-tela` e `admin-calendario-helper-ajustes` em `forge-focais-receipt.json`. São execuções no repositório compartilhado sem nova edição nessa execução; não substituem novo gate após a integração.
 - O plano Sentinel existe, mas a pasta não contém recibos de `test:ci`, TypeScript, HTTP/browser/E2E ou screenshots finais. Sentinel deve operar somente após freeze do snapshot integrado em cópia externa, sem `.env` nem dados reais.
 - Prism não observou browser/screenshot nesta rodada. O recibo visual de 12/10 é apenas baseline de fixture anterior. Watchtower revisou um snapshot parcial, não os bytes integrados finais.
@@ -61,7 +61,7 @@ Até estes recibos e cruzamentos chegarem, as fases e gates permanecem **abertos
 
 O relatório Prism atualizado relata o merge local feito pelo Codex em `915d82d9725ba7036c589bc8c2d42bc503cceecd`, assunto “merge: integra atualizações remotas preservando o painel admin”. O mesmo HEAD consta em `sentinel/snapshot-summary.json`. O relatório Prism diz que a branch está 10 commits à frente de `origin/feature/admin-panel-continuation` no momento de sua leitura; não há recibo de push nesta documentação. O inventário inicial 8 remotos/21 locais não descreve mais a relação atual depois do merge. Ledger não fez fetch nem outra operação Git.
 
-A cópia Sentinel `E:/Grana/temporarios/2026-10-13-admin-fases34/sentinel/snapshot-b596d1a` contém 1.409 arquivos / 198.070.060 bytes. `snapshot-manifest-before.json` SHA-256 `EE127A1EF8A6A691B39ABBE8F9FA95814AC02079B75E7EAC04FC1114E17EBA4E` e `snapshot-manifest-after-copy.json` SHA-256 `56895B482C4E442969F3CB0E0AA50B4887D4D8344EC842D3AB4C1D3DF81041F3` são arquivos diferentes, mas a comparação por caminho e SHA mostra 1.409 entradas em ambos e zero caminho/hash divergente. A primeira tentativa de parser de Ledger assumiu array e falhou com índice nulo; corrigida ao ler o formato objeto. A cópia se mantém correlacionável; ainda não há recibo de teste/QA.
+A cópia Sentinel `E:/Grana/temporarios/Retomadas e fechamentos/2026-10-13-admin-fases34/sentinel/snapshot-b596d1a` contém 1.409 arquivos / 198.070.060 bytes. `snapshot-manifest-before.json` SHA-256 `EE127A1EF8A6A691B39ABBE8F9FA95814AC02079B75E7EAC04FC1114E17EBA4E` e `snapshot-manifest-after-copy.json` SHA-256 `56895B482C4E442969F3CB0E0AA50B4887D4D8344EC842D3AB4C1D3DF81041F3` são arquivos diferentes, mas a comparação por caminho e SHA mostra 1.409 entradas em ambos e zero caminho/hash divergente. A primeira tentativa de parser de Ledger assumiu array e falhou com índice nulo; corrigida ao ler o formato objeto. A cópia se mantém correlacionável; ainda não há recibo de teste/QA.
 
 Forge relata commits WIP pelo Codex: `81504d8` (confirma data/ação obsoleta, tela e helper) e `b596d1a` (polling do contador), além de cinco focais com exit 0; Harbor relata `c852b090f8d63e8ac46ba582b7fca765e52f1221` (preserva recibos de remarcação), oito focais com exit 0 e quatro arquivos próprios sem delta durante a execução. Os focais ocorreram antes do merge/snapshot final, logo não satisfazem o gate de bytes do HEAD `915d82d`.
 
@@ -83,7 +83,7 @@ operacional" acima descreve a rodada anterior. Para o fechamento valem:
 | Aceite de produto | resultado de todos | Compass |
 
 As regras completas estão em
-`E:/Grana/temporarios/2026-10-13-marketing-ph/02-RODADA-14-10-CLAUDE-CODA-CODEX-REVISA.md`.
+`E:/Grana/temporarios/Marketing/2026-10-13-marketing-ph/02-RODADA-14-10-CLAUDE-CODA-CODEX-REVISA.md`.
 Cada linha só fecha com "DE ACORDO" do revisor.
 
 **Gate global, nos bytes de `5957a75` (HEAD local, sem push).** O exit 1 anterior vinha da
@@ -97,7 +97,7 @@ que imita o checkout da CI: `git clone --no-checkout`, `checkout --detach`,
 - `npx tsc --noEmit` exit 0.
 
 O manifesto SHA-256 dos 2250 arquivos rastreados não mudou em nenhuma etapa, e o status ficou
-vazio. Os recibos estão em `E:/Grana/temporarios/2026-10-13-marketing-ph/vigil/gate-5957a75/`.
+vazio. Os recibos estão em `E:/Grana/temporarios/Marketing/2026-10-13-marketing-ph/vigil/gate-5957a75/`.
 O mesmo resultado vale para `03f981d` e `45bbfb0`. Continuam fora os jobs `deno check` e
 "segredos" da CI.
 
@@ -138,7 +138,7 @@ rodada atual. Cada evidência leva o tipo dela, porque um verde de um tipo não 
 | Galeria local: Esc, foco, Host estranho e quebra de linha em 320/390 (G1 a G4 do Vigil) | `fb5aa93`, `5f579d7`, `e74fc5c` | correção do dono; G1 a G4 achados pelo Vigil, reconferência dele nos bytes finais pendente | `vigil-para-lumen-galeria.md` |
 | Acabamento visual: escala de ritmo em tokens e telas no ritmo da escala | `5631c68`, `02bee55`, `fa1aa93` | medição própria do Lumen (390 e 1440) e `test:admin`/`tsc` exit 0 no `fa1aa93` | `lumen-freeze/` |
 
-Todos os arquivos citados ficam em `E:/Grana/temporarios/2026-10-13-marketing-ph/`.
+Todos os arquivos citados ficam em `E:/Grana/temporarios/Marketing/2026-10-13-marketing-ph/`.
 
 **O verde do `e788118` e do `fa1aa93` é focal do dono e não fecha o gate global.** Nenhum
 dos dois é o `test:ci` com `tsc` num clone limpo do HEAD final.
@@ -170,7 +170,7 @@ posterior a esses hashes:
 Este adendo supera, para o estado atual, as listas de pendências acima, que ficam como
 histórico. O Meridian registra no lugar do Quill e do Ledger. O Lynx revisou no lugar dos
 revisores Codex, só lendo (`revisao-lynx-final-7b654b3.md`). Todos os caminhos são relativos a
-`E:/Grana/temporarios/2026-10-13-marketing-ph/`.
+`E:/Grana/temporarios/Marketing/2026-10-13-marketing-ph/`.
 
 **Freeze final: `6b44a96f35debdb004e81440a66223dfc9192927` (`lumen-freeze-6` em `9bbb72d`, mais
 `14a7120` e `6b44a96`, só CSS). Gate do Vigil nesse SHA: APROVADO** (`vigil-handoff-final.md`). A tabela abaixo traz os recibos do `7b654b3`, o último SHA com gate
@@ -225,7 +225,7 @@ Push da branch: Claude Code, depois do commit deste registro. Fusão com `main`:
 
 ## Lote da noite de 15/10/2026 (Meridian; base `6b44a96`, HEAD `bd81026`)
 
-Revisão do Lynx: `revisao-lynx-fases34-noite.md` (delta `f54e868` + `bd81026` DE ACORDO). Arquivos em `E:/Grana/temporarios/2026-10-13-marketing-ph/`. Nada rodado por mim; as provas são as de quem as produziu.
+Revisão do Lynx: `revisao-lynx-fases34-noite.md` (delta `f54e868` + `bd81026` DE ACORDO). Arquivos em `E:/Grana/temporarios/Marketing/2026-10-13-marketing-ph/`. Nada rodado por mim; as provas são as de quem as produziu.
 
 - **N-2, W-C2b e H-02b fechados** no `28edb0f`: `calendario.cjs:103` e `cronograma.cjs:220,254` mandam o plano de capa antigo para `desatualizado` (K-A); `__tests__/admin-familias-ciclos.cjs:120-129` recusa aprovar, planejar e promover a origem preservada (K-B). Isto supera as linhas "aberto" de W-C2b e H-02b nas tabelas acima, que ficam como histórico.
 - **K-C / O-8:** 30 de 30 rodadas em laço e 16 de 16 em paralelo (2×8), todas exit 0 (`keel-noite/loop-resumo.txt`, `par-resumo.txt`). Não reproduziu; causa NÃO encontrada. Continua pendência de teste, e uma corrida sob carga (a falha do Lynx teve 49 `node`) não está descartada.

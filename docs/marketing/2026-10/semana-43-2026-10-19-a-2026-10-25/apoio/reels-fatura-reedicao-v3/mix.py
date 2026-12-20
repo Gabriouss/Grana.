@@ -2,10 +2,10 @@
 SFX locais do Editonny nos eventos da cena. Loudnorm 2 passadas -14 LUFS / TP -1.5."""
 import subprocess, json, pathlib
 B = pathlib.Path(r'E:/Grana/temporarios/reels-fatura-v3')
-VOZ = r'E:/Grana/temporarios/2026-10-24-tino-videos/trabalho/narracoes/v2-narracao-final.wav'
-TRI = r'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/v2-trilha.wav'
+VOZ = r'E:/Grana/temporarios/Marketing/2026-10-24-tino-videos/trabalho/narracoes/v2-narracao-final.wav'
+TRI = r'E:/Grana/temporarios/Marketing/2026-10-25-reels-cinco-estilos-60fps/audio/v2-trilha.wav'
 FX = r'C:/Users/user/.local/share/editonny/engine/assets/sfx/'
-BC = r'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/sfx/'
+BC = r'E:/Grana/temporarios/Marketing/2026-10-25-reels-cinco-estilos-60fps/audio/sfx/'
 DUR = 19.75
 EV = [  # (arquivo, t, ganho)
     (FX + 'synthetic/bass_drop.wav', 0.0, .55), (FX + 'synthetic/whoosh.wav', 0.0, .5),

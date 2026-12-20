@@ -3,7 +3,7 @@ import json, math, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
-ROOT = Path(r'E:\\Grana\\temporarios\\2026-10-04-marketing')
+ROOT = Path(r'E:\\Grana\\temporarios\\Marketing\\2026-10-04-marketing')
 FLARE = ROOT / 'flare'
 V3 = FLARE / 'v3'
 V3.mkdir(parents=True, exist_ok=True)
@@ -12,8 +12,8 @@ SILENT = V3 / 'reel-r13-v3-silent.mp4'
 MUSIC = V3 / 'trilha-original-r13-v3.wav'
 VOICE = FLARE / 'locucao-r13.mp3'
 SHOTS = ROOT / 'prints-novos' / 'celular'
-FONT_LIGHT = Path(r'E:\\GranaPonto\\assets\\fonts\\NeueMachina-Light.otf')
-FONT_REG = Path(r'E:\\GranaPonto\\assets\\fonts\\NeueMachina-Regular.otf')
+FONT_LIGHT = Path(r'E:\\Grana\\codigo\\assets\\fonts\\NeueMachina-Light.otf')
+FONT_REG = Path(r'E:\\Grana\\codigo\\assets\\fonts\\NeueMachina-Regular.otf')
 LOGO = V3 / 'logo-oficial.png'
 W,H,FPS,DURATION = 1080,1920,30,19.5
 NFRAMES=int(FPS*DURATION)

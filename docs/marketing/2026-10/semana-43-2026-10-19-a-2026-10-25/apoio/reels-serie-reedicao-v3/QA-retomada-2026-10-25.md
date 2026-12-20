@@ -30,14 +30,14 @@ M5 Prism foi SUPERADO pela nova direção executada por Claude, não solucionado
 
 SHA256 informado pelo Sentinel, igual à saída Claude e preservado durante a verificação:
 
-- V1: 5bb441b5fe3e32c64c2f2d396291e554d59e9f73e4c39285043d906fe4df5609 — E:\GranaPonto\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Quanto pode gastar hoje - reedicao v3.mp4.
-- V2: daff95132be0c8398d3af3b37794983570fd72bb94b67f3d44f172ff17335f39 — E:\GranaPonto\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Fatura e parcelas - reedicao v3.mp4.
-- V3: 22a94ad15181ccaf60ba8717d7c9411d9c314821f038621d253036c5ed28c085 — E:\GranaPonto\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Metas e cofrinhos - reedicao v3.mp4.
-- V4: 30336b85d5f3d892b0c7b3285c63393ecf482f2440af48022e9cea29b23237a3 — E:\GranaPonto\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Compra por impulso - reedicao v3.mp4.
-- V5: 6f4e53749e28b2433ce27cfde4c86bb228dd5f13aff7e9e829adccb681ef1ad1 — E:\GranaPonto\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\aprovados\pecas\reels\Comprometimento futuro - reedicao v3.mp4.
+- V1: 5bb441b5fe3e32c64c2f2d396291e554d59e9f73e4c39285043d906fe4df5609 — E:\Grana\codigo\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Quanto pode gastar hoje - reedicao v3.mp4.
+- V2: daff95132be0c8398d3af3b37794983570fd72bb94b67f3d44f172ff17335f39 — E:\Grana\codigo\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Fatura e parcelas - reedicao v3.mp4.
+- V3: 22a94ad15181ccaf60ba8717d7c9411d9c314821f038621d253036c5ed28c085 — E:\Grana\codigo\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Metas e cofrinhos - reedicao v3.mp4.
+- V4: 30336b85d5f3d892b0c7b3285c63393ecf482f2440af48022e9cea29b23237a3 — E:\Grana\codigo\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\para-aprovacao\pecas\reels\Compra por impulso - reedicao v3.mp4.
+- V5: 6f4e53749e28b2433ce27cfde4c86bb228dd5f13aff7e9e829adccb681ef1ad1 — E:\Grana\codigo\docs\marketing\2026-10\semana-43-2026-10-19-a-2026-10-25\aprovados\pecas\reels\Comprometimento futuro - reedicao v3.mp4.
 
 ## Fontes
 
-Relatório corrigido: E:\Grana\temporarios\2026-10-25-reels-cinco-estilos-60fps\qa-retomada-serie-v3-sentinel.md; SHA256 8a8be2d4353ab711fe86a3e5342e92b76fb85c907c1957765f615f36876d940e. Estado/recibos: status-sentinel.json e qa/retomada-serie-v3/vN-decode-loudness.json na mesma rodada. Receitas anteriores: apoio/reels-fatura-reedicao-v3 e apoio/reels-serie-reedicao-v3. Aceite/promoçãoV5: recibos em E:/Grana/temporarios/painel-aprovacao-incompleta, sem nova operação.
+Relatório corrigido: E:\Grana\temporarios\Marketing\2026-10-25-reels-cinco-estilos-60fps\qa-retomada-serie-v3-sentinel.md; SHA256 8a8be2d4353ab711fe86a3e5342e92b76fb85c907c1957765f615f36876d940e. Estado/recibos: status-sentinel.json e qa/retomada-serie-v3/vN-decode-loudness.json na mesma rodada. Receitas anteriores: apoio/reels-fatura-reedicao-v3 e apoio/reels-serie-reedicao-v3. Aceite/promoçãoV5: recibos em E:/Grana/temporarios/painel-aprovacao-incompleta, sem nova operação.
 
 Sentinel executou QA focal; Ledger leu e consolidou. Sem novo render, suites, Meta ou aceite. Sol6.1medium mantido.

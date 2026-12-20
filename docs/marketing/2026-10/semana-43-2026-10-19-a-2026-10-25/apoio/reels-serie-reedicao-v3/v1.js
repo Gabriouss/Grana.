@@ -25,8 +25,8 @@ const G = [
 const sobe = (w, t) => at(w, { opacity: 0, yPercent: 115 }, { opacity: 1, yPercent: 0, duration: .16, ease: 'power3.out' }, t);
 
 montar({
-  dur: 19.8, voz: 'E:/Grana/temporarios/2026-10-24-tino-videos/trabalho/narracoes/v1-narracao-final.wav',
-  trilha: { arquivo: 'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/v1-trilha.wav', inicio: .731 },
+  dur: 19.8, voz: 'E:/Grana/temporarios/Marketing/2026-10-24-tino-videos/trabalho/narracoes/v1-narracao-final.wav',
+  trilha: { arquivo: 'E:/Grana/temporarios/Marketing/2026-10-25-reels-cinco-estilos-60fps/audio/v1-trilha.wav', inicio: .731 },
   G, FIM: { g10: 11.25, g13: 15.75 }, estilos: { rise: sobe },
   imp: [[.02, 10], [2.8, 14], [4.77, 20], [13.0, 8], [16.26, 18]],
   flash: [[0, .55, .3], [4.77, .5, .3], [16.26, .4, .3], [17.74, .35, .45]],

@@ -17,7 +17,7 @@ em x 120, aparelho inteiro com margem e sombra, print real por homografia.
 As telas vêm dos quadros das gravações do celular do autor de 19/10/2026 (conta de teste, dado
 fictício), extraídos a cada 1,5 s para a pasta passada como argumento:
   ffmpeg -i <video>.mp4 -vf fps=1/1.5 <pasta>/<video>-%02d.png
-As gravações ficam em E:/Grana/temporarios/2026-10-19-agendamento-meta/capturas-app/celular.
+As gravações ficam em E:/Grana/temporarios/App e produto/2026-10-19-agendamento-meta/capturas-app/celular.
 
 Uso:  python -I gerar-destaques.py <pasta-dos-quadros> <pasta-de-saida>
 """

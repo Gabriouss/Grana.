@@ -1,6 +1,6 @@
 # Legítimo interesse: tela Contas do painel local (24/10/2026)
 
-**Decisão:** o autor pediu, em 24/10/2026, as informações de login dos usuários no painel admin e escolheu a lista por pessoa com último acesso ("2 com ultimo acesso"). A revisão LGPD do Lynx (APTO COM AJUSTES, relatório em `E:/Grana/temporarios/2026-10-24-contas-painel/relatorio-lynx-lgpd-contas.md`) pediu este registro (O-02). Ele documenta o raciocínio e o risco que sobra, sem valor de parecer jurídico, para que uma revisão futura parta daqui.
+**Decisão:** o autor pediu, em 24/10/2026, as informações de login dos usuários no painel admin e escolheu a lista por pessoa com último acesso ("2 com ultimo acesso"). A revisão LGPD do Lynx (APTO COM AJUSTES, relatório em `E:/Grana/temporarios/App e produto/2026-10-24-contas-painel/relatorio-lynx-lgpd-contas.md`) pediu este registro (O-02). Ele documenta o raciocínio e o risco que sobra, sem valor de parecer jurídico, para que uma revisão futura parta daqui.
 
 Serve também como registro da operação de tratamento (LGPD, art. 37) desta tela.
 

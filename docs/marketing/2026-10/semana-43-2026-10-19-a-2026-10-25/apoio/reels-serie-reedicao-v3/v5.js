@@ -1,7 +1,7 @@
 /* V5 Comprometimento futuro. Tema escuro + assinatura "túnel": a câmera atravessa os portais dos seis meses,
    contas e parcelas convergem para o aparelho, o gráfico salta com as barras crescendo e o total trava em placa de aeroporto.
    Legendas entram esticadas na horizontal e se recolhem (o V4 freia de lado, o V3 vira, o V1 sobe). */
-const BC = 'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/sfx/';
+const BC = 'E:/Grana/temporarios/Marketing/2026-10-25-reels-cinco-estilos-60fps/audio/sfx/';
 $('#extra').textContent = `
 #cap{top:120px}
 #tun{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-style:preserve-3d}
@@ -46,8 +46,8 @@ function rolado(p) {
 }
 
 montar({
-  dur: 19.7, voz: 'E:/Grana/temporarios/2026-10-24-tino-videos/trabalho/narracoes/v5-narracao-final.wav',
-  trilha: { arquivo: 'E:/Grana/temporarios/2026-10-25-reels-cinco-estilos-60fps/audio/v5-trilha.wav', inicio: 1.149 },
+  dur: 19.7, voz: 'E:/Grana/temporarios/Marketing/2026-10-24-tino-videos/trabalho/narracoes/v5-narracao-final.wav',
+  trilha: { arquivo: 'E:/Grana/temporarios/Marketing/2026-10-25-reels-cinco-estilos-60fps/audio/v5-trilha.wav', inicio: 1.149 },
   G, FIM: { g3: 3.95, g6: 8.3, g11: 15.7 }, estilos: { estica },
   imp: [[.02, 10], [2.08, 12], [3.34, 14], [7.54, 18], [10.1, 10], [15.9, 18]],
   flash: [[0, .5, .3], [3.75, .5, .3], [7.54, .4, .3], [15.95, .5, .35], [17.96, .35, .45]],

@@ -219,14 +219,14 @@ Regras permanentes para qualquer sessão que abrir este repositório:
    Até 10/09/2026 esta referência apontava para
    `c--Users-user-Desktop-Aplicativo-Financeiro`, endereço que morreu quando o
    trabalho nesta máquina mudou de pasta. As 32 memórias foram consolidadas em
-   `E--GranaPonto`, que corresponde a `E:\GranaPonto`. Se abrir o projeto por
+   `E--GranaPonto`, que corresponde a `E:\Grana\codigo`. Se abrir o projeto por
    um caminho novo, copie o acervo antes de começar, em vez de recomeçar do
    zero.
 
 10. **Duas linhas de trabalho, e só duas: `main` e `play-store`. Nenhuma outra branch, nenhum worktree, nenhum stash.** Decisão do autor em 27/11/2026, que substitui a "linha só" de 09/09/2026.
 
     - **`main`** é o app de quem usa hoje (APK distribuído pelas Releases). Recebe só correção para esses usuários.
-    - **`play-store`** é a versão que vai para a Google Play e se tornará a principal quando publicada. Nasceu da `main` em `53b7c1bd` e carrega a leitura de avisos do banco, que não funciona em APK instalado fora da loja porque o Android bloqueia a leitura de notificações. Trabalho de Play acontece nela, no clone `E:\Grana\temporarios\2026-10-30-teste-avisos\repo` (M1).
+    - **`play-store`** é a versão que vai para a Google Play e se tornará a principal quando publicada. Nasceu da `main` em `53b7c1bd` e carrega a leitura de avisos do banco, que não funciona em APK instalado fora da loja porque o Android bloqueia a leitura de notificações. Trabalho de Play acontece nela, no clone `E:\Grana\temporarios\Testes e QA\2026-10-30-teste-avisos\repo` (M1).
     - **Nunca merge, em nenhum sentido.** Correção útil aos dois lados passa por `git cherry-pick` do commit específico, escolhido a dedo, e só se não depender da leitura de avisos nem mudar a instalação do APK. Quem leva diz no commit de destino de onde veio (`cherry-pick de <hash>`).
     - **Push das duas é do Orquestrador Supremo**, depois da varredura de segredos do intervalo inteiro, e só quando o autor pedir naquela vez; fora disso o trabalho fica commitado apenas neste PC. As travas de pushurl ficam nos dois repositórios. CI e publicação de APK só disparam na `main`; a `play-store` não gera build sozinha, e build continua só com pedido explícito (regras 4 e 22).
     - **`.env` nunca entra no git, e credencial nunca entra no código do app** (regra 15). O repositório é público, e as duas branches também.
@@ -404,7 +404,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     código ou no vault termina criando a sua, nomeada
     `AAAA-MM-DD - Mn - assunto`, e toda sessão começa lendo as notas de lá que
     são da OUTRA máquina. M1 é a máquina cujo repositório fica em
-    `E:\GranaPonto`; M2 é a outra — não há sinal automático confiável, porque
+    `E:\Grana\codigo`; M2 é a outra — não há sinal automático confiável, porque
     o nome de rede das duas é genérico e o autor do commit é o mesmo, então
     quem decide é o caminho do repositório. A data vem do relógio da máquina,
     o mesmo que carimba o commit, para a ordem das notas bater com a do
@@ -794,7 +794,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     dinheiro e ele está como (zero reais disponíveis para gastar) isso está me
     incomodando”. Ele escolheu contar a sobra do mês anterior, contar salário
     futuro desde o dia 1 e descontar fatura só ao pagar. A ordem e as escolhas
-    completas estão em `E:\Grana\temporarios\2026-11-07-play-fase1\ordem-keel-livre.md`.
+    completas estão em `E:\Grana\temporarios\Retomadas e fechamentos\2026-11-07-play-fase1\ordem-keel-livre.md`.
     Keel é o responsável pela implementação no `main`; esta regra registra a
     decisão, não comprova que a implementação já foi concluída ou publicada.
 

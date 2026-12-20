@@ -1,6 +1,6 @@
 # Material final de marketing · 30/09/2026
 
-O README anterior atribui a conclusão editorial a Beacon, a partir do rascunho 3 do Flare e do retorno do autor, e relata limite de Flare até 5h, cancelamento da tarefa dele e autorização de Beacon como único editor final. **Esse histórico é uma declaração herdada; o registro da autorização não foi recuperado na P5.** O rascunho original permanece em `E:/Grana/temporarios/2026-09-30-marketing/copys-para-aprovacao.md` e não foi editado nesta retomada.
+O README anterior atribui a conclusão editorial a Beacon, a partir do rascunho 3 do Flare e do retorno do autor, e relata limite de Flare até 5h, cancelamento da tarefa dele e autorização de Beacon como único editor final. **Esse histórico é uma declaração herdada; o registro da autorização não foi recuperado na P5.** O rascunho original permanece em `E:/Grana/temporarios/Marketing/2026-09-30-marketing/copys-para-aprovacao.md` e não foi editado nesta retomada.
 
 **Estado-base em 30/09:** texto editorial finalizado; aprovação comercial, QA, capturas, dia D e publicação pendentes. A leitura do código não valida funcionamento em navegador ou APK.
 

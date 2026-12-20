@@ -26,16 +26,16 @@ maestri() {
     if [[ "$cen" == historico ]]; then printf '› pedido antigo ja enviado\n• RECEBIDO\n'; fi
     {
     case "$est" in
-      shell) printf 'user@PC MINGW64 /e/GranaPonto (main)\n$ \n' ;;
+      shell) printf 'user@PC MINGW64 /e/Grana/codigo (main)\n$ \n' ;;
       aviso1) printf '› 1. Update now (runs npm)\n  2. Skip\n  3. Skip until next version\n  enter continue · esc skip\n' ;;
       aviso2) printf '  1. Update now (runs npm)\n› 2. Skip\n  3. Skip until next version\n  enter continue · esc skip\n' ;;
-      vazio) printf '› pedido antigo ja enviado\n• RECEBIDO\n› Ask Codex to do anything\n  GPT-6.1-Sol medium fast · E:\\GranaPonto\n  ? for shortcuts\n' ;;
-      rascunho) printf '› rascunho anterior\n  GPT-6.1-Sol medium fast · E:\\GranaPonto\n  ? for shortcuts\n' ;;
-      rascunho-aviso) printf '› Earlier messages available. enter/esc latest\n  GPT-6.1-Sol medium fast · E:\\GranaPonto\n' ;;
-      rascunho-esc) printf '› esc again to edit previous message\n  GPT-6.1-Sol medium fast · E:\\GranaPonto\n' ;;
-      texto) printf '› mensagem de\n  teste que continua na proxima linha\n  GPT-6.1-Sol medium fast · E:\\GranaPonto\n' ;;
-      fila) printf '› mensagem de\n  teste que continua na proxima linha\n  tab to queue message\n  GPT-6.1-Sol medium fast · E:\\GranaPonto\n' ;;
-      trabalhando) printf '› mensagem de teste que continua na proxima linha\n• Working (2s • esc to interrupt)\n› Ask Codex to do anything\n  GPT-6.1-Sol medium fast · E:\\GranaPonto\n  ? for shortcuts\n' ;;
+      vazio) printf '› pedido antigo ja enviado\n• RECEBIDO\n› Ask Codex to do anything\n  GPT-6.1-Sol medium fast · E:\\Grana\\codigo\n  ? for shortcuts\n' ;;
+      rascunho) printf '› rascunho anterior\n  GPT-6.1-Sol medium fast · E:\\Grana\\codigo\n  ? for shortcuts\n' ;;
+      rascunho-aviso) printf '› Earlier messages available. enter/esc latest\n  GPT-6.1-Sol medium fast · E:\\Grana\\codigo\n' ;;
+      rascunho-esc) printf '› esc again to edit previous message\n  GPT-6.1-Sol medium fast · E:\\Grana\\codigo\n' ;;
+      texto) printf '› mensagem de\n  teste que continua na proxima linha\n  GPT-6.1-Sol medium fast · E:\\Grana\\codigo\n' ;;
+      fila) printf '› mensagem de\n  teste que continua na proxima linha\n  tab to queue message\n  GPT-6.1-Sol medium fast · E:\\Grana\\codigo\n' ;;
+      trabalhando) printf '› mensagem de teste que continua na proxima linha\n• Working (2s • esc to interrupt)\n› Ask Codex to do anything\n  GPT-6.1-Sol medium fast · E:\\Grana\\codigo\n  ? for shortcuts\n' ;;
     esac
     } | sed "s/›/$marcador/g; s/medium fast/$rodape/g" | {
       case "$cen" in

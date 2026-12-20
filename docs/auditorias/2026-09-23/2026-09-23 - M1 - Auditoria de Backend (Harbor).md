@@ -216,7 +216,7 @@ duplico aqui. `git log -3`: `879ac32` no topo, igual ao `origin/main`.
   (`enviar-lembretes-habito`, `whatsapp-webhook`) não foi baixado/diffado
   nesta sessão — o `context.md` de 19/09 já registra que a cópia de retorno
   do `enviar-lembretes-habito` está em
-  `E:\Grana\temporarios\2026-09-19-M1\retorno-producao\`.
+  `E:\Grana\temporarios\App e produto\2026-09-19-M1\retorno-producao\`.
 - `webhook_processing_locks` e `webhook_raw_log`: só contei linhas (0 e não
   contei a segunda), não auditei o conteúdo linha a linha.
 

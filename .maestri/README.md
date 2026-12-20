@@ -6,14 +6,14 @@ Opus.
 
 ## Instalação na M1
 
-1. Atualize o repositório em `E:\GranaPonto` com `git pull`.
-2. Instale e abra o Maestri apontando o workspace para `E:\GranaPonto`.
+1. Atualize o repositório em `E:\Grana\codigo` com `git pull`.
+2. Instale e abra o Maestri apontando o workspace para `E:\Grana\codigo`.
 3. Confirme os papéis com `maestri role list`.
 4. Recrute os agentes usando os papéis versionados em `.maestri/roles`.
 
 Os arquivos de papel não usam caminho absoluto: cada agente trabalha na raiz
 do workspace que contém esta pasta. Isso permite usar a mesma configuração em
-`C:\Users\User\Music\GranaPonto` na M2 e em `E:\GranaPonto` na M1.
+`C:\Users\User\Music\GranaPonto` na M2 e em `E:\Grana\codigo` na M1.
 
 ## Limite do que o Git transporta
 

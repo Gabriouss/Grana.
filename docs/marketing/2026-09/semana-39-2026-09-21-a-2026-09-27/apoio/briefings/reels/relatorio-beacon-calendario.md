@@ -61,7 +61,7 @@ nota do vault.
 
 ## O que foi entregue
 
-- `E:\GranaPonto\FUNIL.md` (local, fora do git): seção 5 reescrita como
+- `E:\Grana\codigo\FUNIL.md` (local, fora do git): seção 5 reescrita como
   calendário em duas fases, com as colunas data, código, formato, gancho,
   dependência e situação da arte; "Depois do dia 16/10" virou "Depois de D+18";
   seção 16 ("Próxima execução") refeita; uma linha de aviso na seção 4.

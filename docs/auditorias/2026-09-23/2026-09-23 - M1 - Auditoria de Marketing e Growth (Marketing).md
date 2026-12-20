@@ -8,7 +8,7 @@ data: 2026-09-23
 
 **Pedido.** Do autor: "auditoria rigorosa de seus próprios segmentos dentro do projeto. Ao terminarem, documentem todos os achados." Segmento: marketing e growth. Somente leitura no projeto e na produção; esta nota é o único arquivo criado.
 
-**Skills usadas ativamente.** Biblioteca varrida em E:/GranaPonto/.claude/skills, E:/GranaPonto/.agents/skills e C:/Users/user/.claude/skills; aplicadas em modo de auditoria:
+**Skills usadas ativamente.** Biblioteca varrida em E:/Grana/codigo/.claude/skills, E:/Grana/codigo/.agents/skills e C:/Users/user/.claude/skills; aplicadas em modo de auditoria:
 - copywriting, grammar-check, value-prop-statements e value-proposition: examinei promessa, clareza do título/CTA, objeções e correspondência benefício/recurso; contribuíram para B5, B9 e B10.
 - seo-audit e ai-seo: verifiquei HTML inicial, metadados, robots, sitemap, canonical, JSON-LD, OG e conteúdo extraível; contribuíram para B1–B3. Indexação e citações por IA não foram presumidas.
 - competitor-analysis, competitive-battlecard e positioning-ideas: comparei páginas oficiais de [Díntavo](https://dintavo.com.br/), [Dinzo](https://dinzo.com.br/) e [Organizze](https://www.organizze.com.br/app-de-financas/); modelo gratuito limitado + Pro do Díntavo contradiz generalização de B5.
