@@ -93,6 +93,16 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-20 - M1 - Quatro ajustes de fechamento do Front-end em 20/12 (lista antes do +, Débito e Pix na web, conquistas, Relatório de Dezembro) e pendências do Gabriel
+
+- Fonte: recibo do Front-end (registro do Gerente de 20/12). Commits locais no clone play-store, sem push nem build. Relatados e não conferidos pelo Gerente. Nenhum dos hashes abaixo existe em `E:\Grana\codigo` (main) nesta data; a branch play-store também não existe aqui. Não verificado.
+- `edc35781` (relatado): a lista termina antes do botão +, medida pela altura real do botão (`lib/tab-bar.ts` e `FabButton`). No Pixel_8, a 100% e a 130%, a lista termina em y=1828 e o + começa em y=1870.
+- `90d47b37` (relatado): resumo de Débito e Pix na web compacta, com os totais em linhas separadas. Sem sobreposição a 360 px e 130%.
+- `ab54e4cf` (relatado): títulos de conquistas em uma coluna no celular. "Cem lançamentos" e "Três limites definidos" ficam em uma linha cada.
+- `3c558467` (relatado): corrige regressão do `f4fc8b0b`, em que "Relatório de Dezembro" quebrava a 130% na web. Padding de 16 para 12, e o ícone sai quando a largura útil fica abaixo de 300. No Pixel_8 não foi medido.
+- Checagens relatadas: `tsc`, `rotulos-sem-quebra` e `sem-viuva` (16 de 16).
+- Pendências para o Gabriel: (a) "2 contas vencem nos próximos 7 dias" ocupa 2 linhas a 360 px; (b) "Exportar relatório do período" não cabe a 130% na web; (c) 5 papéis de fonte incertos, em `evidencias\ajustes-20-12\fontes-papeis-incertos.md`.
+
 # 2026-12-20 - M1 - Ajustes de 20/12 no play-store (6 botões, + ao rolar, cartão Dezembro 2026, tipografia, seletores) e regra do seletor segmentado
 
 - Fonte: registros do Gerente (20/12) e recibo único do Front-end `relatorio-frontend-ajustes.md`, em `E:\Grana\temporarios\Testes e QA\2026-12-17-auditoria-impeccable-100\evidencias\ajustes-20-12\`. Os commits abaixo são relatados. Nenhum deles existe em `E:\Grana\codigo` (main) nesta data; a branch `play-store` também não existe aqui. Não verificado.
