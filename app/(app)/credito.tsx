@@ -1492,7 +1492,9 @@ export default function CreditoScreen() {
         keyboardShouldPersistTaps="handled"
         renderItem={renderCompra}
         renderSectionHeader={({ section }) => selectedCardId === 'all' ? (
-          <View style={styles.cardSectionHeader}>
+          /* Mesmo recuo das compras abaixo: sem ele o subtotal terminava 12 dp
+             à direita do "− R$" das linhas e a coluna de valores não alinhava. */
+          <View style={[styles.cardSectionHeader, linhaLista.recuo]}>
             <View style={styles.cardSectionIdentity}>
               <View style={[styles.cardSectionDot, { backgroundColor: section.cor ?? theme.inkFaint }]} />
               <View style={styles.cardSectionText}>

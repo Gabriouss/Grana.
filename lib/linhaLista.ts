@@ -9,8 +9,19 @@ import { radius, spacing, theme } from './theme';
    tema e fica no fluxo flex (sem medida absoluta). Quem desenha uma linha
    de lista compõe `linhaLista.recuo` no estilo e `linhaLista.hover` no
    estado de hover. Pedido do Gabriel em 14/12/2026: "margens laterais
-   precisam de revisão". */
+   precisam de revisão". O raio fica só no hover: com ele na linha em
+   repouso, a divisória de baixo curvava nos cantos e parecia mais curta que
+   a do cabeçalho da seção (print "desalinhado", 20/12/2026). */
 export const linhaLista = StyleSheet.create({
-  recuo: { paddingHorizontal: spacing.md, borderRadius: radius.sm },
-  hover: { backgroundColor: theme.hover },
+  recuo: { paddingHorizontal: spacing.md },
+  hover: { backgroundColor: theme.hover, borderRadius: radius.sm },
+  /* Linha com valor à direita na menor largura a 130% (20/12/2026): a coluna
+     de texto chegava a 77 px e partia "Alimentação" no meio. Agora a linha
+     quebra como bloco: quando a coluna de texto não tem ao menos 45% da
+     linha, o valor desce para a linha de baixo, encostado à direita. Nas
+     larguras comuns nada muda. Use `quebraValor` na linha, `textoQuebra` na
+     coluna de texto e `valorQuebra` no valor. */
+  quebraValor: { flexWrap: 'wrap', rowGap: spacing.xs },
+  textoQuebra: { flex: 1, minWidth: '45%' },
+  valorQuebra: { marginLeft: 'auto' },
 });
