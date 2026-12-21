@@ -996,7 +996,10 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   /* Bloco de filtros do corpo da tela: reproduz o espaçamento que o
      ScreenHeader dava quando eles moravam dentro dele. */
-  filtrosWrap: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.padding, gap: screenRhythm.gap },
+  /* `paddingBottom`: os chips ficam fixos e a lista rola por baixo. Sem esse
+     respiro a borda de corte da lista encostava nos chips e o título do item
+     que subia parecia escondido sob eles (pedido do Gabriel, 21/12/2026). */
+  filtrosWrap: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.padding, paddingBottom: spacing.sm, gap: screenRhythm.gap },
   /* paddingBottom vem do useTabBarInset() no JSX — depende da barra flutuante. */
   listContent: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.gap },
   exportWrap: { marginTop: spacing.xl },
