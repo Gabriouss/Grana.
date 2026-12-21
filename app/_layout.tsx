@@ -233,7 +233,10 @@ export function RootNavigator() {
   const { session, isLoading, emRecuperacao, erroInicializacao, recarregarSessao } = useSession();
   const { estado: estadoAcesso } = useEntitlement();
   const router = useRouter();
-  const pathname = usePathname();
+  /* Só a web usa `pathname` para saber se está na landing (`/`). No nativo,
+     assinar `usePathname()` na raiz redesenhava `RootNavigator` e toda a pilha
+     `<Stack>` a cada toque de troca de aba. */
+  const pathname = Platform.OS === 'web' ? usePathname() : '';
   const landingNaWeb = Platform.OS === 'web' && pathname === '/';
 
   /* A landing pode ter nascido escondida pelo script do `<head>`
