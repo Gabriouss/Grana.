@@ -981,7 +981,7 @@ export default function InicioScreen() {
     if (larguraLegenda <= 0) return legendaUmaColuna;
     const caracteres = Math.max(...pieData.map((seg, i) => seg.name.length + `${percentuais[i] ?? 100}%`.length));
     const textoPrecisa = caracteres * 0.68 * fonteLegenda * (escalaFonte || 1);
-    const enfeitePrecisa = 2 * spacing.md + 6 + spacing.xs + spacing.fio;
+    const enfeitePrecisa = 2 * spacing.md + 6 + spacing.xs + spacing.sm;
     return (larguraLegenda - spacing.sm) / 2 < textoPrecisa + enfeitePrecisa;
   })();
 
@@ -1717,7 +1717,8 @@ export default function InicioScreen() {
                       >
                         <View style={[styles.dot, styles.dotFaixa, { backgroundColor: seg.color }]} />
                         <View style={styles.legendaDuplaLinha}>
-                          <Text style={[styles.legendaDuplaNome, textoLegenda]}>{/\S+\s+\S+\s+\S+/.test(seg.name) ? semViuva(seg.name) : seg.name}</Text>
+                          {/* Nome longo termina em "..." e nunca encosta no % (21/12/2026). */}
+                          <Text style={[styles.legendaDuplaNome, textoLegenda]} numberOfLines={1} ellipsizeMode="tail">{seg.name}</Text>
                           <Text style={[styles.legendaDuplaPct, textoLegenda]}>{pct}%</Text>
                         </View>
                       </AppPressable>
@@ -2728,7 +2729,7 @@ const styles = StyleSheet.create({
      na mesma posição (pedido do Gabriel, 21/12/2026). */
   legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.md, borderRadius: radius.pill },
   legendaDuplaAtiva: { backgroundColor: theme.paperSelected },
-  legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: spacing.fio },
+  legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: spacing.sm },
   legendaDuplaNome: { flex: 1, minWidth: 0, color: theme.ink, fontFamily: fonts.regular },
   legendaDuplaPct: { flexShrink: 0, color: theme.inkSoft, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   focoCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
