@@ -9,7 +9,7 @@ import IconeGrana, { type NomeIconeGrana } from '@/components/IconeGrana';
 import CenaAnimada from '@/components/CenaAnimada';
 import { acaoInicialPendente, acaoParaParams, parseDeepLink, type AcaoDeepLink } from '@/lib/deep-links';
 import { theme, spacing, sombras } from '@/lib/theme';
-import { useTabBarInset } from '@/lib/tab-bar';
+import { ReservaDaBarra, useTabBarInset } from '@/lib/tab-bar';
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { WalletProvider } from '@/lib/wallet-context';
@@ -438,9 +438,11 @@ function AbasEmJavaScript() {
     <View style={{ flex: 1 }}>
         <Tabs
           screenLayout={({ children, route }) => (
-            <TabBlurTarget routeKey={route.key} register={register}>
-              <CenaAnimada indice={ORDEM_ABAS.indexOf(route.name)}>{children}</CenaAnimada>
-            </TabBlurTarget>
+            <ReservaDaBarra.Provider value={reservaDaBarra}>
+              <TabBlurTarget routeKey={route.key} register={register}>
+                <CenaAnimada indice={ORDEM_ABAS.indexOf(route.name)}>{children}</CenaAnimada>
+              </TabBlurTarget>
+            </ReservaDaBarra.Provider>
           )}
           /* O app usa uma barra de abas em JavaScript, mas o navigator ainda
              pode destacar e reciclar as telas nativas inativas. No Fabric do

@@ -10,6 +10,7 @@ import { valorSeguroParaRevisaoVoz } from '@/lib/voz-confiabilidade';
 import { useAberturaPorParametro } from '@/lib/abertura-por-parametro';
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Platform,
   Modal,
@@ -19,6 +20,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useFabRolagem } from '@/lib/useFabRolagem';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
@@ -107,6 +109,7 @@ export default function ContasScreen() {
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
   const falaGuardadaDaRevisao = useRef<string | undefined>(undefined);
   const { paddingConteudo, paddingConteudoComFab, medirFab, total: tabBarTotal } = useTabBarInset();
+  const fabRolagem = useFabRolagem();
   const { isDemoMode } = useDemo();
   const { activeWalletId, activeWallet, wallets } = useWallet();
   const [walletModalOpen, setWalletModalOpen] = useState(false);
@@ -591,13 +594,13 @@ export default function ContasScreen() {
       {loading ? (
         <EsqueletoRecarga variante="lista" estilo={reguas.lista} />
       ) : (
-        <FlatList style={Platform.OS !== 'web' ? { marginBottom: paddingConteudoComFab } : undefined} showsVerticalScrollIndicator={!reguas.ativa}
+        <FlatList onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
           data={monthBills}
           keyExtractor={(b) => b.id}
           initialNumToRender={12}
           maxToRenderPerBatch={12}
           windowSize={7}
-          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : 0 }]}
+          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : paddingConteudoComFab }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.ink} />}
           ListEmptyComponent={webLarga ? (
             <View style={styles.vazioLargo}>
@@ -683,14 +686,18 @@ export default function ContasScreen() {
       )}
       </TransicaoMes>
 
-      {Platform.OS !== 'web' && <AppPressable
-        onLayout={medirFab}
-        style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
-        onPress={openNewModal}
-        accessibilityLabel="Nova conta a pagar"
-      >
-        <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />
-      </AppPressable>}
+      {Platform.OS !== 'web' && (
+        <Animated.View {...fabRolagem.props} style={[StyleSheet.absoluteFill, fabRolagem.props.style]}>
+          <AppPressable
+            onLayout={medirFab}
+            style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
+            onPress={openNewModal}
+            accessibilityLabel="Nova conta a pagar"
+          >
+            <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />
+          </AppPressable>
+        </Animated.View>
+      )}
 
       {/* Sheet da conta a pagar — mesmo componente das outras telas. */}
       <TransactionSheet
