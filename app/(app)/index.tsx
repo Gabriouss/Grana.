@@ -2727,7 +2727,8 @@ const styles = StyleSheet.create({
   budgetAmountPar: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 0 },
   budgetTrack: { height: 6, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden' },
   sectionLabel: { ...textStyles.tituloBloco, marginTop: spacing.sm },
-  seeAllPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
+  /* Recuo `sm`: com `md` a pílula descia para baixo do título a 360 px. */
+  seeAllPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.fio, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
   seeAllText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
