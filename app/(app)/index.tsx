@@ -1855,8 +1855,10 @@ export default function InicioScreen() {
             todos" encostar na borda direita do card (WidgetGrid). */}
         <View style={styles.cardHeadRow} {...(blocosEmCard ? ({ dataSet: { larguraCheia: '1' } } as object) : null)}>
           <Text style={estiloRotulo}>Últimos lançamentos</Text>
-          <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8}>
-            <Text style={[styles.seeAllText, blocosEmCard && styles.textoLegendaLight]}>Ver todos</Text>
+          {/* DS 2.2.1: o atalho é uma pílula com seta, como na proposta. */}
+          <AppPressable onPress={() => router.push('/lancamentos')} hitSlop={8} style={styles.seeAllPill} accessibilityRole="link" accessibilityLabel="Ver todos os lançamentos">
+            <Text style={[styles.seeAllText, blocosEmCard && styles.textoLegendaLight]} numberOfLines={1}>Ver todos</Text>
+            <Ionicons name="arrow-forward" size={14} color={theme.inkSoft} />
           </AppPressable>
         </View>
         {walletCashTransactions.length === 0 ? (
@@ -2725,6 +2727,7 @@ const styles = StyleSheet.create({
   budgetAmountPar: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 0 },
   budgetTrack: { height: 6, borderRadius: 3, backgroundColor: theme.paper, overflow: 'hidden' },
   sectionLabel: { ...textStyles.tituloBloco, marginTop: spacing.sm },
+  seeAllPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
   seeAllText: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
   recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
