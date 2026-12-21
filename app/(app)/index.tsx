@@ -17,7 +17,7 @@ import { linhaDoTeto } from '@/lib/gastos-categoria';
 import { fetchDiasDeAtividade } from '@/lib/data';
 import { movimentarCofrinhoLocal, type OrigemCofrinho } from '@/lib/cofrinho-origem';
 import { boletoAtrasado, boletosDaSemana } from '../../lib/boletos-da-semana';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
@@ -274,8 +274,10 @@ export default function InicioScreen() {
   const [referenciaDaVoz, setReferenciaDaVoz] = useState<ReferenciaDaFala | undefined>(undefined);
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
   const [falaGuardadaDaRevisao, setFalaGuardadaDaRevisao] = useState<string | undefined>(undefined);
-  const [depositTarget, setDepositTarget] = useState<Goal | null>(null);
-  const [depositing, setDepositing] = useState(false);
+  /* A janela de depósito guarda o próprio estado (ver `DepositoCofrinho`):
+     abrir e fechar não redesenham a Início inteira. */
+  const depositoRef = useRef<ControleDeposito>(null);
+  const abrirDeposito = useCallback((goal: Goal | null) => depositoRef.current?.abrir(goal), []);
   const [widgetGoalId, setWidgetGoalId] = useState<string | null>(null);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [fotoNotaOpen, setFotoNotaOpen] = useState(false);
@@ -667,17 +669,17 @@ export default function InicioScreen() {
   }, [donoDaRevisao]);
 
   useEffect(() => {
-    setDepositTarget(null);
-  }, [userId]);
+    abrirDeposito(null);
+  }, [userId, abrirDeposito]);
 
   // O atalho também funciona sem carrossel e fora da carteira selecionada.
   useFocusEffect(useCallback(() => {
     if (!widgetGoalId || carregandoFontesLivre) return;
     const alvo = goals.find(goal => goal.id === widgetGoalId);
-    if (alvo && ligado('cofrinhos')) setDepositTarget(alvo);
+    if (alvo && ligado('cofrinhos')) abrirDeposito(alvo);
     else Alert.alert('Cofrinho indisponível', 'Confira se o cofrinho ainda existe e tente de novo.');
     setWidgetGoalId(null);
-  }, [widgetGoalId, carregandoFontesLivre, goals, ligado]));
+  }, [widgetGoalId, carregandoFontesLivre, goals, ligado, abrirDeposito]));
 
   const consumirDestinoVoz = useCallback((destino: DestinoRevisaoVoz) => {
     setDestinoVoz((atual) => atual === destino ? null : atual);
@@ -1364,19 +1366,6 @@ export default function InicioScreen() {
     }
   }
 
-  async function confirmarDeposito(delta: number, origem: OrigemCofrinho) {
-    if (!depositTarget || depositing) return;
-    setDepositing(true);
-    try {
-      await handleDepositGoal(depositTarget, delta, origem);
-      setDepositTarget(null);
-    } catch {
-      Alert.alert('Não foi possível movimentar o cofrinho', 'Confira o saldo e tente de novo.');
-    } finally {
-      setDepositing(false);
-    }
-  }
-
   async function handleDepositGoal(goal: Goal, delta: number, origem: OrigemCofrinho) {
     if (isDemoMode) {
       setGoals((prev) =>
@@ -1449,7 +1438,7 @@ export default function InicioScreen() {
           lifetimeXp={lifetimeXp}
           onCreateGoal={handleCreateGoal}
           onUpdateGoal={handleUpdateGoal}
-          onAbrirDeposito={setDepositTarget}
+          onAbrirDeposito={abrirDeposito}
           onDeleteGoal={handleDeleteGoal}
           emCard={blocosEmCard}
         />
@@ -2517,13 +2506,7 @@ export default function InicioScreen() {
         }}
       />
 
-      <GoalDepositModal
-        visible={!!depositTarget}
-        goal={depositTarget}
-        saving={depositing}
-        onClose={() => setDepositTarget(null)}
-        onSubmit={confirmarDeposito}
-      />
+      <DepositoCofrinho ref={depositoRef} onDepositar={handleDepositGoal} />
 
       <HomeCustomizerModal
         visible={customizerOpen}
@@ -2831,3 +2814,48 @@ const styles = StyleSheet.create({
   lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
   dateQuickTextActive: { color: theme.ink},
 });
+
+type ControleDeposito = { abrir: (goal: Goal | null) => void };
+
+/**
+ * Janela de depósito do cofrinho com o próprio estado.
+ *
+ * Morava na Início (`depositTarget`), e cada abertura e fechamento redesenhava
+ * a tela inteira: ~160 ms até o primeiro quadro ao tocar num cofrinho, medido
+ * no Pixel 8 em produção (21/12/2026). Aqui só esta janela redesenha; a Início
+ * entra só quando o depósito de fato muda os cofrinhos (`onDepositar`).
+ */
+function DepositoCofrinho({
+  ref,
+  onDepositar,
+}: {
+  ref: Ref<ControleDeposito>;
+  onDepositar: (goal: Goal, delta: number, origem: OrigemCofrinho) => Promise<void>;
+}) {
+  const [alvo, setAlvo] = useState<Goal | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  useImperativeHandle(ref, () => ({ abrir: setAlvo }), []);
+
+  async function confirmar(delta: number, origem: OrigemCofrinho) {
+    if (!alvo || salvando) return;
+    setSalvando(true);
+    try {
+      await onDepositar(alvo, delta, origem);
+      setAlvo(null);
+    } catch {
+      Alert.alert('Não foi possível movimentar o cofrinho', 'Confira o saldo e tente de novo.');
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <GoalDepositModal
+      visible={!!alvo}
+      goal={alvo}
+      saving={salvando}
+      onClose={() => setAlvo(null)}
+      onSubmit={confirmar}
+    />
+  );
+}
