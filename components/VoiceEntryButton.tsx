@@ -13,7 +13,7 @@ import {
   useAudioRecorder,
   type RecordingOptions,
 } from 'expo-audio';
-import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
+import { theme, menta, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import { LOOP_SUAVE, TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
 import { hapticSuccess } from '@/lib/haptics';
 import { MAX_SEGUNDOS_GRAVACAO, mensagemDeErroVoz } from '@/lib/voz';
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
      via alarme onde o app estava só funcionando. `accent2` é o token mais
      claro da marca, então o botão fica igualmente impossível de ignorar, e o
      ícone/rótulo em `paper` (#052229 sobre #aeffe3) continua legível. */
-  escutaGrade: { backgroundColor: theme.accent2 },
+  escutaGrade: { backgroundColor: menta(0.82) },
   active: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
   anelEscuta: {
     position: 'absolute',

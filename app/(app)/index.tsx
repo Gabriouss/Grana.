@@ -1963,16 +1963,16 @@ export default function InicioScreen() {
     : touchTarget;
   const smartActionCells: ReactElement[] = [
     ligado('lancamento_voz') ? (
-      <View key="lancamento-voz" style={styles.smartActionCell}>
+      <SuperficieVidro semPadding variante="cartao" key="lancamento-voz" style={styles.smartActionCell}>
         {botaoDeVoz(
           [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto],
           styles.smartActionBtnHover,
           [styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto],
         )}
-      </View>
+      </SuperficieVidro>
     ) : null,
     fotoNotaDisponivel ? (
-      <View key="foto-nota" style={styles.smartActionCell}>
+      <SuperficieVidro semPadding variante="cartao" key="foto-nota" style={styles.smartActionCell}>
         <AppPressable
           scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
@@ -1983,10 +1983,10 @@ export default function InicioScreen() {
           <IconeGrana nome="camera" tamanho={18} cor={theme.ink} />
           <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1}>Fotografar nota</Text>
         </AppPressable>
-      </View>
+      </SuperficieVidro>
     ) : null,
     ligado('colar_comprovante') ? (
-      <View key="colar-comprovante" style={styles.smartActionCell}>
+      <SuperficieVidro semPadding variante="cartao" key="colar-comprovante" style={styles.smartActionCell}>
         <AppPressable
           scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
@@ -1997,10 +1997,10 @@ export default function InicioScreen() {
           <IconeGrana nome="copiar" tamanho={18} cor={theme.ink} />
           <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1}>Colar comprovante</Text>
         </AppPressable>
-      </View>
+      </SuperficieVidro>
     ) : null,
     ligado('importar_extrato') ? (
-      <View key="importar-extrato" style={styles.smartActionCell}>
+      <SuperficieVidro semPadding variante="cartao" key="importar-extrato" style={styles.smartActionCell}>
         <AppPressable
           scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
@@ -2011,7 +2011,7 @@ export default function InicioScreen() {
           <IconeGrana nome="recibo" tamanho={18} cor={theme.ink} />
           <Text style={[styles.smartActionText, atalhosCompactos && styles.smartActionTextCompacto]} numberOfLines={1}>Importar extrato</Text>
         </AppPressable>
-      </View>
+      </SuperficieVidro>
     ) : null,
   ].filter((cell): cell is ReactElement => cell !== null);
   /* A mesma grade no app e na web (autor, 18/10/2026): linha 1 voz e foto da
@@ -2596,16 +2596,16 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     paddingHorizontal: cardTokens.padding,
     borderRadius: cardTokens.radius,
-    backgroundColor: theme.paperRaised,
+    backgroundColor: 'transparent',
     borderWidth: cardTokens.borderWidth,
-    borderColor: theme.rule,
+    borderColor: 'transparent',
   },
   /* 360 a 390: a célula tem 153 a 168, e "Colar comprovante" a 12px pede 125 só de texto.
      Lado a lado com o ícone sobravam 111 e o rótulo cortava. Ícone em cima do rótulo
      devolve os 24 do ícone e do vão: o texto inteiro cabe na escala, sem reticências,
      e os três atalhos mudam juntos para continuarem iguais entre si. */
   smartActionBtnCompacto: { paddingHorizontal: spacing.fio, flexDirection: 'column', gap: spacing.fio },
-  smartActionBtnHover: { borderColor: theme.ruleStrong },
+  smartActionBtnHover: { backgroundColor: theme.hover },
   smartActionText: {
     color: theme.ink,
     fontSize: type.legenda, letterSpacing: tracking.pequeno,
