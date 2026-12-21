@@ -20,8 +20,12 @@ assert.doesNotMatch(carrossel, /GoalDepositModal|widgetGoalId/);
 const ast = ts.createSourceFile('index.tsx', tela, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const efeitos = [];
 function visitar(no) {
-  if (ts.isCallExpression(no) && no.expression.getText(ast) === 'useEffect') {
-    const fn = no.arguments[0].getText(ast);
+  /* 21/12/2026: o consumo do atalho virou `useFocusEffect(useCallback(fn))`
+     para a Início não desenhar de novo a cada troca de aba; vale o mesmo fn. */
+  const nome = ts.isCallExpression(no) ? no.expression.getText(ast) : '';
+  if (nome === 'useEffect' || nome === 'useFocusEffect') {
+    const arg = no.arguments[0];
+    const fn = (nome === 'useFocusEffect' && ts.isCallExpression(arg) ? arg.arguments[0] : arg).getText(ast);
     if (fn.includes('setWidgetGoalId(')) efeitos.push(fn);
   }
   ts.forEachChild(no, visitar);

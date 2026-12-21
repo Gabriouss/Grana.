@@ -154,6 +154,13 @@ const ROSCA_AMPLA_DESDE = 1366;
 /** Largura útil (dp ÷ escala da fonte) a partir da qual a legenda da rosca usa duas colunas. */
 const LEGENDA_DUAS_COLUNAS_DESDE = 340;
 
+/* Lê o foco da aba só onde ele é usado: com `useIsFocused` na Início, cada
+   troca de aba desenhava a tela inteira de novo (21/12/2026). Assim só a
+   janela que depende do foco desenha. */
+function ComFoco({ children }: { children: (emFoco: boolean) => ReactElement }) {
+  return children(useIsFocused());
+}
+
 export default function InicioScreen() {
   const { ligado } = useFlags();
   /* Foto da nota só no celular (Gabriel, 14/12/2026: "Na web não é para ter
@@ -328,7 +335,6 @@ export default function InicioScreen() {
   // local), então não repete depois que a pessoa já respondeu ou fechou uma
   // vez, em NENHUM aparelho/navegador da mesma conta.
   const userId = session?.user.id;
-  const inicioEmFoco = useIsFocused();
   const avisosNaFrente = useAvisosNaFrente();
   /* `load` nasce abaixo; a sobra chama a versão atual depois de lançar. */
   const loadRef = useRef<(() => Promise<void>) | null>(null);
@@ -641,14 +647,18 @@ export default function InicioScreen() {
     goalId?: string;
   }>();
 
-  useEffect(() => {
+  /* Foco por `useFocusEffect`, não `useIsFocused` (21/12/2026): este só roda
+     com a Início em foco, como antes, mas sem desenhar a Início inteira a
+     cada troca de aba (medido no Pixel_8: duas passadas de 90 a 160 ms ao
+     sair dela, que atrasavam a aba seguinte). */
+  useFocusEffect(useCallback(() => {
     const { revisaoVozDono, revisaoVozRequestId } = params;
-    if (!inicioEmFoco || !donoDaRevisao || (!revisaoVozDono && !revisaoVozRequestId)) return;
+    if (!donoDaRevisao || (!revisaoVozDono && !revisaoVozRequestId)) return;
     if (revisaoVozDono === donoDaRevisao && typeof revisaoVozRequestId === 'string' && revisaoVozRequestId.trim()) {
       setDestinoVoz({ dono: donoDaRevisao, requestId: revisaoVozRequestId });
     }
     router.setParams({ revisaoVozDono: undefined, revisaoVozRequestId: undefined });
-  }, [donoDaRevisao, inicioEmFoco, params.revisaoVozDono, params.revisaoVozRequestId, router]);
+  }, [donoDaRevisao, params.revisaoVozDono, params.revisaoVozRequestId, router]));
 
   useEffect(() => {
     setDestinoVoz((atual) => atual?.dono === donoDaRevisao ? atual : null);
@@ -659,13 +669,13 @@ export default function InicioScreen() {
   }, [userId]);
 
   // O atalho também funciona sem carrossel e fora da carteira selecionada.
-  useEffect(() => {
-    if (!widgetGoalId || !inicioEmFoco || carregandoFontesLivre) return;
+  useFocusEffect(useCallback(() => {
+    if (!widgetGoalId || carregandoFontesLivre) return;
     const alvo = goals.find(goal => goal.id === widgetGoalId);
     if (alvo && ligado('cofrinhos')) setDepositTarget(alvo);
     else Alert.alert('Cofrinho indisponível', 'Confira se o cofrinho ainda existe e tente de novo.');
     setWidgetGoalId(null);
-  }, [widgetGoalId, inicioEmFoco, carregandoFontesLivre, goals, ligado]);
+  }, [widgetGoalId, carregandoFontesLivre, goals, ligado]));
 
   const consumirDestinoVoz = useCallback((destino: DestinoRevisaoVoz) => {
     setDestinoVoz((atual) => atual === destino ? null : atual);
@@ -2107,9 +2117,9 @@ export default function InicioScreen() {
         }
       />
       <FaixaOffline estilo={[reguas.conteudo, { marginTop: spacing.sm }]} />
-      {!isDemoMode && session?.user.id && <AvisosAConferir key={session.user.id} dono={session.user.id}
+      {!isDemoMode && session?.user.id && <ComFoco>{(inicioEmFoco) => <AvisosAConferir key={session.user.id} dono={session.user.id}
         nomeDoPerfil={nomeExibicao} bloqueado={tourOpen} emFoco={inicioEmFoco}
-        destinoVoz={destinoVoz} aoConsumirDestinoVoz={consumirDestinoVoz} />}
+        destinoVoz={destinoVoz} aoConsumirDestinoVoz={consumirDestinoVoz} />}</ComFoco>}
       <LancamentosEmRevisao
         estilo={[reguas.conteudo, { marginTop: spacing.sm }]}
         aberta={revisaoAberta}
@@ -2214,7 +2224,7 @@ export default function InicioScreen() {
           na Início. No Total e na Principal do dono, só enquanto não
           confirmada, e nunca com a tabela ainda ausente no servidor (estado
           `desligada`). Abre com a Início em foco e sem outra janela aberta. */}
-      {!isDemoMode && sobraDoMes?.estado === 'pendente' && (
+      {!isDemoMode && sobraDoMes?.estado === 'pendente' && (<ComFoco>{(inicioEmFoco) => (
         <PerguntaSobraDoMes
           key={`${userId}:${sobraDoMes.mes}`}
           espera={avisosNaFrente}
@@ -2227,7 +2237,7 @@ export default function InicioScreen() {
             triggerToast('Sobra do mês passado confirmada');
           }}
         />
-      )}
+      )}</ComFoco>)}
       <TransactionSheet
         visible={txSheetOpen}
         onClose={() => setTxSheetOpen(false)}
