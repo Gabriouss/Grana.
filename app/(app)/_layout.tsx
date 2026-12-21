@@ -18,7 +18,7 @@ import Granabo3D from '@/components/Granabo3D';
 import GranaboFlutuante from '@/components/GranaboFlutuante';
 import SideNav, { type ItemNav } from '@/components/SideNav';
 import Granachat from '@/components/Granachat';
-import { useReducedMotion } from '@/lib/motion';
+import { ABA_ATIVA, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 
 /* expo-router não reexporta o tipo de `tabBar` publicamente (ele vive numa
    cópia interna do react-navigation dentro do próprio pacote) — em vez de um
@@ -198,25 +198,38 @@ function TabButton({
   label: string;
   onPress: () => void;
 }) {
+  const anterior = useRef(focused);
   const progress = useRef(new Animated.Value(focused ? 1 : 0)).current;
   const reduzirMovimento = useReducedMotion();
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const mudou = anterior.current !== focused;
+    anterior.current = focused;
     if (reduzirMovimento) {
+      progress.stopAnimation();
       progress.setValue(focused ? 1 : 0);
       return;
     }
     /* Criticamente amortecida (`bounciness: 0`): a troca de aba não é um gesto
        com inércia, é um toque discreto — sobressalto aqui vira ruído. O quique
        fica reservado pro que o dedo de fato arremessa. */
+    if (!mudou) return;
     Animated.spring(progress, {
       toValue: focused ? 1 : 0,
-      useNativeDriver: Platform.OS !== 'web',
+      useNativeDriver: true,
+      isInteraction: false,
       speed: 16,
       bounciness: 0,
     }).start();
   }, [focused, progress, reduzirMovimento]);
 
+  const web = Platform.OS === 'web';
+  const transicao = web && !reduzirMovimento ? {
+    transitionProperty: 'transform, opacity',
+    transitionDuration: `${ABA_ATIVA.ms}ms`,
+    transitionTimingFunction: UI_OUT_CSS,
+  } as any : null;
   const color = focused ? theme.accent2 : theme.inkFaint;
 
   return (
@@ -239,10 +252,16 @@ function TabButton({
         <Animated.View
           style={[
             styles.iconWrapActive,
+            transicao,
+            web ? { opacity: focused ? 1 : 0, transform: [{ scale: focused ? 1 : 0.7 }] } :
             { opacity: progress, transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] },
           ]}
         />
-        <IconeGrana nome={icone} tamanho={21} cor={color} preenchimento={focused ? PREENCHIMENTO_ATIVO : 'none'} />
+        <Animated.View style={[transicao, { transform: [{ translateY: web
+          ? (focused ? ABA_ATIVA.y : 0)
+          : progress.interpolate({ inputRange: [0, 1], outputRange: [0, ABA_ATIVA.y] }) }] }]}>
+          <IconeGrana nome={icone} tamanho={21} cor={color} preenchimento={focused ? PREENCHIMENTO_ATIVO : 'none'} />
+        </Animated.View>
       </View>
     </AppPressable>
   );
