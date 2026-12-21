@@ -314,6 +314,15 @@ for (const variante of ['flutuante']) {
   preferenciaReduzirTransparencia = true;
   ok(!blur(), variante + ' sem captura com transparência reduzida');
 }
+// Mesmo sem Expo, a primeira montagem da janela pinta antes do onLayout.
+for (const os of ['android', 'ios']) {
+  estadoPlataforma.OS = os;
+  preferenciaReduzirTransparencia = false;
+  const janela = camadaExports.default({ raio: 18, nativo: 'janela' });
+  const fundo = filhosLista(janela).find(n => n.props.onLayout);
+  ok(filhosLista(fundo).some(n => achatarEstilo(n.props.style).backgroundColor === vidro.baseFlutuanteNativo),
+    os + ': janela com tinta antes da medida');
+}
 /* Blocos no nativo (21/12/2026): sem BlurView, petróleo da tela por baixo e o
    degradê SVG por cima. O desfoque do bloco devolvia cinza neutro. */
 for (const variante of ['cartao', 'heroi']) {
