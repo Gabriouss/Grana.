@@ -43,7 +43,7 @@ export default function SegmentedTabs<T extends string>({
       translateX.setValue(escolhida.x);
       return;
     }
-    Animated.spring(translateX, { toValue: escolhida.x, useNativeDriver: true, speed: 22, bounciness: 6 }).start();
+    Animated.spring(translateX, { toValue: escolhida.x, useNativeDriver: true, speed: 34, bounciness: 2 }).start();
   }, [escolhida?.x, reduzirMovimento, translateX]);
 
   function medir(key: string, e: LayoutChangeEvent) {
