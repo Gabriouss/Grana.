@@ -24,7 +24,6 @@ import PieChart, { type PieSlice } from '@/components/PieChart';
 import DatePickerModal from '@/components/DatePickerModal';
 import SegmentedTabs from '@/components/SegmentedTabs';
 import PrivacyValue from '@/components/PrivacyValue';
-import WalletPickerModal from '@/components/WalletPickerModal';
 import ExportPdfButton from '@/components/ExportPdfButton';
 import WalletPill from '@/components/WalletPill';
 import { useWallet } from '@/lib/wallet-context';
@@ -103,7 +102,6 @@ export default function GraficosScreen() {
   const [erroCarga, setErroCarga] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const historicoCache = useRef<Transaction[] | null>(null);
-  const [walletModalVisible, setWalletModalVisible] = useState(false);
 
   const [tabModo, setTabModo] = useState<TabModo>('despesas');
   const [granularidade, setGranularidade] = useState<Granularidade>('meses');
@@ -313,7 +311,7 @@ export default function GraficosScreen() {
             />
 
             {/* Seletor de Carteiras — sempre o último item da linha */}
-            <WalletPill onPress={() => setWalletModalVisible(true)} />
+            <WalletPill />
           </>
         }
       />
@@ -485,12 +483,6 @@ export default function GraficosScreen() {
 
         <View style={{ height: 100 }} />
       </ScrollView>
-
-      {/* Modal de Seleção de Carteiras */}
-      <WalletPickerModal
-        visible={walletModalVisible}
-        onClose={() => setWalletModalVisible(false)}
-      />
 
       {/* Seletor de data de início/fim do período customizado */}
       <DatePickerModal

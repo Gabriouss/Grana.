@@ -35,7 +35,6 @@ import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
 import HeaderAction from '@/components/HeaderAction';
 import ExportPdfButton from '@/components/ExportPdfButton';
-import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
 import ItemActionSheet from '@/components/ItemActionSheet';
 import Toast from '@/components/Toast';
@@ -168,7 +167,6 @@ export default function LancamentosScreen() {
   const userId = session?.user.id;
   const carteiraPrincipalId = useMemo(() => carteiraPrincipalDaSobra(wallets, userId), [wallets, userId]);
   const { hidden, toggle: togglePrivacy } = usePrivacy();
-  const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -787,7 +785,7 @@ export default function LancamentosScreen() {
               }}
               accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             />
-            <WalletPill onPress={() => setWalletModalOpen(true)} />
+            <WalletPill />
             {Platform.OS === 'web' && (
               <MenuNovoLancamento compacto={!webLarga} itens={[
                 { chave: 'entrada', rotulo: 'Entrada', icone: 'arrow-up-circle-outline', cor: theme.up, onPress: () => openNewModal('in') },
@@ -993,7 +991,6 @@ export default function LancamentosScreen() {
       {/* Toast */}
       <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
 
-      <WalletPickerModal visible={walletModalOpen} onClose={() => setWalletModalOpen(false)} />
     </SafeAreaView>
   );
 }
