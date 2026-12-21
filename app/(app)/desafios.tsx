@@ -1,7 +1,7 @@
 import IconeGrana from '@/components/IconeGrana';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { apurarGastosCategoria } from '@/lib/gastos-categoria';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { depoisDoQuadro } from '@/lib/depois-do-quadro';
 import { manterSeIgual } from '@/lib/mesmo-valor';
@@ -55,6 +55,14 @@ import type { Bill, Transaction, Goal, CreditCard } from '@/lib/types';
 
 type FilterType = 'all' | 'unlocked' | 'locked';
 
+const ItemMural = memo(function ItemMural({ badge, largura }: { badge: Badge; largura: `${number}%` }) {
+  return (
+    <View style={[styles.badgeWrapper, { width: largura }]}>
+      <BadgeCard badge={badge} />
+    </View>
+  );
+});
+
 export default function DesafiosScreen() {
   const { ligado, flag } = useFlags();
   const { paddingConteudo, total: alturaDaBarra } = useTabBarInset();
@@ -87,6 +95,8 @@ export default function DesafiosScreen() {
   const [filter, setFilter] = useState<FilterType>('all');
   const [conquistaNova, setConquistaNova] = useState<Badge | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [muralPronto, setMuralPronto] = useState(false);
+  useEffect(() => depoisDoQuadro(() => setMuralPronto(true)), []);
   const temDados = useRef(false);
   const fallbackCache = useRef<{ transactions: Transaction[]; bills: Bill[] } | null>(null);
 
@@ -460,13 +470,13 @@ export default function DesafiosScreen() {
             />
           </View>
 
-          <View style={styles.badgesGrid}>
-            {filteredBadges.map((b) => (
-              <View key={b.id} style={[styles.badgeWrapper, { width: larguraBadge }]}>
-                <BadgeCard badge={b} />
-              </View>
-            ))}
-          </View>
+          {muralPronto && (
+            <View style={styles.badgesGrid}>
+              {filteredBadges.map((b) => (
+                <ItemMural key={b.id} badge={b} largura={larguraBadge} />
+              ))}
+            </View>
+          )}
         </SuperficieVidro>
 
       </ScrollView>

@@ -211,6 +211,8 @@ export default function CreditoScreen() {
 
   // Modais de Cadastro de Cartão
   const [newCardOpen, setNewCardOpen] = useState(false);
+  const jaAbriuCartao = useRef(false);
+  if (newCardOpen) jaAbriuCartao.current = true;
   /* Mesmo sheet serve pra criar e pra editar — quando isto tem id, o salvar
      atualiza aquele cartão em vez de criar um novo. Mesmo padrão do sheet de
      lançamento (editingTxId) e do de carteira. */
@@ -258,16 +260,18 @@ export default function CreditoScreen() {
 
   useEffect(() => {
     if (isDemoMode) return;
-    fetchCategories()
-      .then((cats) => setCategoriasExtras(cats.filter((c) => !c.is_default)))
-      /* Sem categorias extras, quem fala/cola um texto mencionando uma
-         categoria própria cai nas padrão (ou em "Outros") sem aviso nenhum —
-         RLS negada ou erro de servidor não pode se parecer com "esta conta
-         não tem categoria personalizada" (achado do Codex, 19/09/2026). Rede
-         cai à parte: nesse caso a próxima tentativa resolve sozinha. */
-      .catch((erro) => {
-        if (!isLikelyNetworkError(erro)) console.error('[credito] fetchCategories falhou', erro);
-      });
+    return depoisDoQuadro(() => {
+      fetchCategories()
+        .then((cats) => setCategoriasExtras(manterSeIgual<{ name: string; color: string }[]>(cats.filter((c) => !c.is_default))))
+        /* Sem categorias extras, quem fala/cola um texto mencionando uma
+           categoria própria cai nas padrão (ou em "Outros") sem aviso nenhum —
+           RLS negada ou erro de servidor não pode se parecer com "esta conta
+           não tem categoria personalizada" (achado do Codex, 19/09/2026). Rede
+           cai à parte: nesse caso a próxima tentativa resolve sozinha. */
+        .catch((erro) => {
+          if (!isLikelyNetworkError(erro)) console.error('[credito] fetchCategories falhou', erro);
+        });
+    });
   }, [isDemoMode]);
 
   /* Menu de ação da linha — mesmo componente e mesmo gesto das outras telas:
@@ -306,6 +310,8 @@ export default function CreditoScreen() {
      das outras janelas do app. */
   const [desfazerAlvo, setDesfazerAlvo] = useState<{ pagamento: CreditCardInvoicePayment; saidas: (string | null)[] } | null>(null);
   const [payInvoiceOpen, setPayInvoiceOpen] = useState(false);
+  const jaAbriuFatura = useRef(false);
+  if (payInvoiceOpen) jaAbriuFatura.current = true;
   const [payWalletId, setPayWalletId] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState('');
   const [payDate, setPayDate] = useState(todayISO());
@@ -1859,7 +1865,7 @@ export default function CreditoScreen() {
       </AppPressable></FabAnimado.View>}
 
       {/* Modal: Novo/Editar Cartão de Crédito */}
-      <AppModal visible={newCardOpen} transparent onRequestClose={() => setNewCardOpen(false)}>
+      {jaAbriuCartao.current && <AppModal visible={newCardOpen} transparent onRequestClose={() => setNewCardOpen(false)}>
         <Sheet onClose={() => setNewCardOpen(false)}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle} accessibilityRole="header">{editingCardId ? 'Editar cartão de crédito' : 'Novo cartão de crédito'}</Text>
@@ -2000,7 +2006,7 @@ export default function CreditoScreen() {
             </Text>
           )}
         </Sheet>
-      </AppModal>
+      </AppModal>}
 
       <ItemActionSheet
         visible={actionSheetOpen}
@@ -2058,7 +2064,7 @@ export default function CreditoScreen() {
       />
 
       {/* Modal: Pagar Fatura */}
-      <AppModal visible={payInvoiceOpen} transparent onRequestClose={() => setPayInvoiceOpen(false)}>
+      {jaAbriuFatura.current && <AppModal visible={payInvoiceOpen} transparent onRequestClose={() => setPayInvoiceOpen(false)}>
         <Sheet centered onClose={() => setPayInvoiceOpen(false)}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle} accessibilityRole="header">{pagandoRestante ? 'Pagar restante' : 'Pagar fatura'}</Text>
@@ -2136,7 +2142,7 @@ export default function CreditoScreen() {
             )}
           </AppPressable>
         </Sheet>
-      </AppModal>
+      </AppModal>}
 
       <DatePickerModal
         visible={payDatePickerOpen}

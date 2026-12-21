@@ -210,15 +210,17 @@ export default function ContasScreen() {
 
   useEffect(() => {
     if (isDemoMode) return;
-    fetchCategories()
-      .then((cats) => setCategoriasExtras(cats.filter((c) => !c.is_default)))
-      /* Mesmo raciocínio de app/(app)/credito.tsx: sem categorias extras, o
-         parser de voz/texto cai nas padrão sem aviso, e RLS negada não pode
-         se parecer com "esta conta não tem categoria personalizada" (achado
-         do Codex, 19/09/2026). */
-      .catch((erro) => {
-        if (!isLikelyNetworkError(erro)) console.error('[contas] fetchCategories falhou', erro);
-      });
+    return depoisDoQuadro(() => {
+      fetchCategories()
+        .then((cats) => setCategoriasExtras(manterSeIgual<{ name: string; color: string }[]>(cats.filter((c) => !c.is_default))))
+        /* Mesmo raciocínio de app/(app)/credito.tsx: sem categorias extras, o
+           parser de voz/texto cai nas padrão sem aviso, e RLS negada não pode
+           se parecer com "esta conta não tem categoria personalizada" (achado
+           do Codex, 19/09/2026). */
+        .catch((erro) => {
+          if (!isLikelyNetworkError(erro)) console.error('[contas] fetchCategories falhou', erro);
+        });
+    });
   }, [isDemoMode]);
 
   /* Chegando pelo FAB da Início (?novaConta=1): abre o mesmo formulário do
