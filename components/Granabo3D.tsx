@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, AppState, Easing, Image, Platform, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import { Asset } from 'expo-asset';
 import { menta, sombras, theme } from '@/lib/theme';
 import { useReducedMotion } from '@/lib/motion';
@@ -94,9 +94,16 @@ export default function Granabo3D({
     };
   }, [estado, reduzirMovimento]);
 
+  /* ── Pausa loops contínuos quando o app vai para segundo plano ────────── */
+  const [appAtivo, setAppAtivo] = useState(() => !AppState?.currentState || AppState.currentState === 'active');
+  useEffect(() => {
+    const sub = AppState?.addEventListener?.('change', (s) => setAppAtivo(s === 'active'));
+    return () => sub?.remove?.();
+  }, []);
+
   /* ── Piscadas naturais e leve inclinação simpática em repouso ─────────── */
   useEffect(() => {
-    if (reduzirMovimento || saudacaoEmCurso || (estado !== 'repouso' && estado !== 'saudacao')) {
+    if (!appAtivo || reduzirMovimento || saudacaoEmCurso || (estado !== 'repouso' && estado !== 'saudacao')) {
       setPiscando(false);
       setInclinadoRepouso(false);
       return;
@@ -149,11 +156,11 @@ export default function Granabo3D({
       timers.forEach(clearTimeout);
       timers.clear();
     };
-  }, [estado, reduzirMovimento, saudacaoEmCurso, variante]);
+  }, [appAtivo, estado, reduzirMovimento, saudacaoEmCurso, variante]);
 
   /* ── Flutuação 3D contínua (hero e botão) e pulso de consulta ─────────── */
   useEffect(() => {
-    if (reduzirMovimento) {
+    if (!appAtivo || reduzirMovimento) {
       flutuacao.setValue(0);
       haloPulso.setValue(0);
       return;
@@ -185,7 +192,7 @@ export default function Granabo3D({
     loopFlutuacao.start();
 
     return () => loopFlutuacao.stop();
-  }, [estado, flutuacao, haloPulso, reduzirMovimento, variante]);
+  }, [appAtivo, estado, flutuacao, haloPulso, reduzirMovimento, variante]);
 
   /* ── Pulinho quando fica feliz ou recebe toque interativo ───────────────
      Nao pula na montagem: item de navegacao que ja nasce ativo (estado feliz)
@@ -288,24 +295,40 @@ export default function Granabo3D({
     });
   }, []);
 
-  const amplitudeY = variante === 'hero' ? -6 : variante === 'botao' ? -2.5 : -2;
-  const deslocamentoY = Animated.add(
-    flutuacao.interpolate({ inputRange: [0, 1], outputRange: [0, amplitudeY] }),
-    pulo.interpolate({ inputRange: [0, 1], outputRange: [0, variante === 'hero' ? -10 : -5] })
-  );
-  const escala = pulo.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [1, 1.06, 1.03],
-  });
-
-  const escalaSombra = flutuacao.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0.82],
-  });
-  const opacidadeSombra = flutuacao.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.55, 0.28],
-  });
+  /* Mantém os nós nativos `Animated.add` e `interpolate` estáveis entre
+     piscadas: recriá-los a cada `setPiscando` descartava o nó de entrada no
+     meio do quadro e lançava `Illegal node ID set as an input for Animated.Add`
+     no `NativeAnimatedNodesManager` do Android. */
+  const nosAnimadosRef = useRef<{
+    variante: VarianteGranabo3D;
+    deslocamentoY: ReturnType<typeof Animated.add>;
+    escala: Animated.AnimatedInterpolation<number>;
+    escalaSombra: Animated.AnimatedInterpolation<number>;
+    opacidadeSombra: Animated.AnimatedInterpolation<number>;
+  } | null>(null);
+  if (nosAnimadosRef.current?.variante !== variante) {
+    const amplitudeY = variante === 'hero' ? -6 : variante === 'botao' ? -2.5 : -2;
+    nosAnimadosRef.current = {
+      variante,
+      deslocamentoY: Animated.add(
+        flutuacao.interpolate({ inputRange: [0, 1], outputRange: [0, amplitudeY] }),
+        pulo.interpolate({ inputRange: [0, 1], outputRange: [0, variante === 'hero' ? -10 : -5] })
+      ),
+      escala: pulo.interpolate({
+        inputRange: [0, 0.5, 1],
+        outputRange: [1, 1.06, 1.03],
+      }),
+      escalaSombra: flutuacao.interpolate({
+        inputRange: [0, 1],
+        outputRange: [1, 0.82],
+      }),
+      opacidadeSombra: flutuacao.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.55, 0.28],
+      }),
+    };
+  }
+  const { deslocamentoY, escala, escalaSombra, opacidadeSombra } = nosAnimadosRef.current;
 
   const diametroEsfera = variante === 'botao' ? tamanho : tamanho;
   const raio = diametroEsfera / 2;
