@@ -2,6 +2,8 @@ import { Animated as FabAnimado } from 'react-native';
 import { useFabRolagem } from '@/lib/useFabRolagem';
 import ProgressoAnimado from '@/components/ProgressoAnimado';
 import EntradaRosca from '@/components/EntradaRosca';
+import EstadoLancamento from '@/components/EstadoLancamento';
+import IconeCategoria from '@/components/IconeCategoria';
 import IconeGrana from '@/components/IconeGrana';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { categoriaDaFatia } from '@/lib/chart-colors';
@@ -1449,7 +1451,7 @@ export default function InicioScreen() {
               style={({ hovered }) => [styles.quickChip, styles.quickChipFaixa, hovered && styles.quickChipHover]}
               onPress={() => openTxModal('out', c.name)}
             >
-              <View style={[styles.dot, styles.dotFaixa, { backgroundColor: c.color }]} />
+              <IconeCategoria nome={c.name} tamanho={16} />
               <Text style={styles.quickChipTextFaixa}>{c.name}</Text>
             </AppPressable>
           ))}
@@ -1522,7 +1524,7 @@ export default function InicioScreen() {
               style={({ hovered }) => [styles.quickChip, hovered && styles.quickChipHover]}
               onPress={() => openTxModal('out', c.name)}
             >
-              <View style={[styles.dot, { backgroundColor: c.color }]} />
+              <IconeCategoria nome={c.name} />
               <Text style={styles.quickChipText} numberOfLines={1}>{c.name}</Text>
             </AppPressable>
           ))}
@@ -1885,9 +1887,9 @@ export default function InicioScreen() {
               accessibilityHint="Abre as opções de editar e excluir este lançamento."
             >
               <View style={[styles.recentIcon, blocosEmCard && styles.recentIconCompacto, { backgroundColor: t.color + '25' }]}>
-                <Text style={[styles.recentIconText, blocosEmCard && styles.textoMicroRegular]}>{t.category.slice(0, 2).toUpperCase()}</Text>
+                <IconeCategoria nome={t.category} />
               </View>
-              {/* Web larga: título e categoria/data na mesma linha (adendo 13). */}
+              {/* A categoria fica abaixo do título, sem disputar espaço com o valor. */}
               <View style={blocosEmCard ? styles.recentTextoLinha : linhaLista.textoQuebra}>
                 <Text style={[styles.recentRowTitle, blocosEmCard && styles.recentRowTitleCompacto]} numberOfLines={1}>
                   {t.description && t.description.trim() ? t.description : t.category}
@@ -1900,8 +1902,8 @@ export default function InicioScreen() {
                     colorido à esquerda, que não depende de leitura. */}
                 <Text style={[styles.recentRowSub, blocosEmCard && styles.recentRowSubCompacto]} numberOfLines={blocosEmCard ? 1 : undefined}>
                   {t.category} · {formatDateLabelInteira(t.occurred_on)}
-                  {t.id.startsWith('local-') ? ' · aguardando envio' : ''}
                 </Text>
+                {t.id.startsWith('local-') && <EstadoLancamento>aguardando envio</EstadoLancamento>}
               </View>
               <View style={[styles.recentAmountRow, linhaLista.valorQuebra]}>
                 <Text style={[styles.recentRowAmount, blocosEmCard && styles.textoLegendaValor, { color: t.type === 'in' ? theme.up : theme.down }]}>
@@ -2562,7 +2564,8 @@ const styles = StyleSheet.create({
     gap: spacing.icone,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
+    minHeight: 44,
+    borderRadius: radius.md,
     backgroundColor: theme.paperRaised,
     borderWidth: 1,
     borderColor: theme.rule,
@@ -2656,8 +2659,8 @@ const styles = StyleSheet.create({
   faixaChipsTrilho: { flex: 1, minWidth: 0 },
   faixaChipsLinha: { gap: spacing.icone, alignItems: 'center' },
   quickChipFaixa: { paddingVertical: 4, paddingHorizontal: 10, backgroundColor: theme.paper, borderColor: theme.rule },
-  quickChipTextFaixa: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   dotFaixa: { width: 6, height: 6, borderRadius: 3 },
+  quickChipTextFaixa: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   carouselArrowFaixa: { width: 28, height: 28 },
   filtrosLadoALado: { flexDirection: 'row', gap: spacing.sm },
   pieLadoALado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -2675,13 +2678,13 @@ const styles = StyleSheet.create({
   divisorAcima: { borderTopWidth: 1, borderTopColor: theme.rule },
   budgetTrackCompacta: { height: 5 },
   dueRowCompacta: { paddingVertical: 5 },
-  recentRowCompacta: { paddingVertical: 4 },
+  recentRowCompacta: { paddingVertical: spacing.sm },
   /* Linha única cada: entrelinha de título, para as cinco linhas caberem em ~260 px. */
   recentRowTitleCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'titulo'), fontFamily: fonts.regular, flexShrink: 1 },
   recentRowSubCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'titulo'), marginTop: 0, fontFamily: fonts.light, flexShrink: 1 },
   textoLegendaLight: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },
-  recentIconCompacto: { width: 24, height: 24, borderRadius: 7 },
-  recentTextoLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  recentIconCompacto: { width: 32, height: 32, borderRadius: 10 },
+  recentTextoLinha: { flex: 1, minWidth: 0, gap: spacing.fio },
 
   contextoEstreito: { alignSelf: 'stretch', marginHorizontal: -spacing.icone },
   pieCompacta: { flexDirection: 'column', alignItems: 'center', gap: spacing.icone },
@@ -2734,8 +2737,6 @@ const styles = StyleSheet.create({
   recentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
   semDivisor: { borderBottomWidth: 0 },
   recentIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  recentIconText: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno,
-  lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
   recentRowTitle: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   recentRowSub: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno,
