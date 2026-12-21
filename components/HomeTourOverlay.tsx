@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import AppPressable from '@/components/AppPressable';
 import AppModal from '@/components/AppModal';
-import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
+import CamadaVidro from '@/components/CamadaVidro';
+import { theme, radius, spacing, fonts, type, tracking, vidro } from '@/lib/theme';
 import type { HomeTourStep, HomeTourStepId } from '@/lib/home-tour';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
-import { useReducedMotion } from '@/lib/motion';
+import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
@@ -45,6 +46,7 @@ export default function HomeTourOverlay({ visible, steps, targets, onFinish, onS
   const anim = useRef(new Animated.Value(0)).current;
   const modalRef = useRef<View>(null);
   const reduzirMovimento = useReducedMotion();
+  const solido = usePrefersReducedTransparency();
   useModalAccessibility(modalRef, visible, onFinish);
 
   useEffect(() => {
@@ -135,6 +137,7 @@ export default function HomeTourOverlay({ visible, steps, targets, onFinish, onS
         <Animated.View
           style={[
             styles.tooltip,
+            !solido && styles.tooltipVidro,
             { maxWidth: Math.min(340, larguraJanela - spacing.xl * 2) },
             tooltipTop !== undefined ? { top: tooltipTop } : { bottom: tooltipBottom },
             {
@@ -143,6 +146,13 @@ export default function HomeTourOverlay({ visible, steps, targets, onFinish, onS
             },
           ]}
         >
+          {!solido && (
+            <CamadaVidro
+              raio={vidro?.raioFlutuante ?? 18}
+              nativo="janela"
+              borda={vidro?.bordaSutil}
+            />
+          )}
           <Text style={styles.contador}>{`${passo + 1}/${passosValidos.length}`}</Text>
           <Text style={styles.titulo}>{atual.titulo}</Text>
           <Text style={styles.texto}>{atual.texto}</Text>
@@ -164,7 +174,7 @@ export default function HomeTourOverlay({ visible, steps, targets, onFinish, onS
 }
 
 const styles = StyleSheet.create({
-  fundo: { flex: 1, backgroundColor: 'rgba(4,20,24,0.75)' },
+  fundo: { flex: 1, backgroundColor: theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)' },
   destaque: {
     position: 'absolute',
     borderRadius: radius.md,
@@ -176,11 +186,15 @@ const styles = StyleSheet.create({
     left: spacing.xl,
     right: spacing.xl,
     backgroundColor: theme.paperRaised,
-    borderRadius: radius.lg,
+    borderRadius: vidro?.raioFlutuante ?? 18,
     borderWidth: 1,
     borderColor: theme.rule,
     padding: spacing.lg,
     gap: spacing.xs,
+  },
+  tooltipVidro: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
   },
   contador: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   titulo: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular, marginTop: spacing.xs },

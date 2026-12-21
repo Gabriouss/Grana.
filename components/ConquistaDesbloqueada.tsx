@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, sombras, hitSlopPara, tracking } from '@/lib/theme';
-import { useReducedMotion } from '@/lib/motion';
+import { theme, radius, spacing, fonts, type, lh, sombras, hitSlopPara, tracking, vidro } from '@/lib/theme';
+import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 import AppPressable from './AppPressable';
+import CamadaVidro from './CamadaVidro';
 
 /**
  * O momento em que uma conquista é entregue.
@@ -36,6 +37,7 @@ export default function ConquistaDesbloqueada({
 }) {
   const entrada = useRef(new Animated.Value(0)).current;
   const reduzirMovimento = useReducedMotion();
+  const solido = usePrefersReducedTransparency();
 
   useEffect(() => {
     if (reduzirMovimento) {
@@ -58,12 +60,20 @@ export default function ConquistaDesbloqueada({
       accessibilityLiveRegion="polite"
       style={[
         styles.cartao,
+        !solido && styles.cartaoVidro,
         {
           opacity: entrada,
           transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }],
         },
       ]}
     >
+      {!solido && (
+        <CamadaVidro
+          raio={vidro?.raioFlutuante ?? 18}
+          nativo="janela"
+          borda={vidro?.bordaSutil}
+        />
+      )}
       <View style={styles.medalha}>
         <Ionicons name="ribbon-outline" size={20} color={theme.accent2} />
       </View>
@@ -87,16 +97,21 @@ export default function ConquistaDesbloqueada({
 
 const styles = StyleSheet.create({
   cartao: {
+    position: 'relative',
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.md,
     backgroundColor: theme.paperRaised,
     borderWidth: 1,
     borderColor: theme.ruleStrong,
-    borderRadius: radius.lg,
+    borderRadius: vidro?.raioFlutuante ?? 18,
     padding: spacing.md,
     marginBottom: spacing.md,
     ...({ boxShadow: sombras.conquista } as any),
+  },
+  cartaoVidro: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
   },
   medalha: {
     width: 40,

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useBreakpoint } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, type, fonts, lh, hitSlopPara, tracking } from '@/lib/theme';
+import { theme, radius, spacing, type, fonts, lh, hitSlopPara, tracking, vidro } from '@/lib/theme';
 import { formatMoney, formatBRL } from '@/lib/format';
 import { hapticTap } from '@/lib/haptics';
 import type { MonthlyWrapped } from '@/lib/monthly-wrapped';
@@ -13,7 +13,8 @@ import AppModal, { InsetsDoModal } from './AppModal';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import ExportPdfButton from './ExportPdfButton';
 import type { Bill, Transaction } from '@/lib/types';
-import { useReducedMotion } from '@/lib/motion';
+import CamadaVidro from '@/components/CamadaVidro';
+import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 
 /**
  * Retrospectiva mensal em formato Stories. A navegação é só por toque
@@ -182,6 +183,7 @@ export default function MonthlyWrappedModal({
   const fade = useRef(new Animated.Value(1)).current;
   const modalRef = useRef<View>(null);
   const reduzirMovimento = useReducedMotion();
+  const solido = usePrefersReducedTransparency();
   useModalAccessibility(modalRef, visible, onClose);
   const irParaRef = useRef<(novo: number) => void>(() => {});
   const indiceRef = useRef(0);
@@ -233,13 +235,20 @@ export default function MonthlyWrappedModal({
       <View
         ref={modalRef}
         style={cartao
-          ? [styles.fundoCartao, { height: Math.min(ALTURA_CARTAO, alturaJanela - spacing.xl * 2) }]
+          ? [styles.fundoCartao, !solido && styles.fundoCartaoVidro, { height: Math.min(ALTURA_CARTAO, alturaJanela - spacing.xl * 2) }]
           : [styles.fundo, { paddingTop: insets.top + spacing.xl }]}
         accessibilityViewIsModal
         role="dialog"
         aria-label={`Resumo de ${wrapped.label}`}
         focusable
       >
+        {cartao && !solido && (
+          <CamadaVidro
+            raio={vidro?.raioFlutuante ?? 18}
+            nativo="janela"
+            borda={vidro?.bordaSutil}
+          />
+        )}
         {/* Barra de progresso dos slides */}
         <View style={styles.progressoRow}>
           {slides.map((s, i) => (
@@ -342,7 +351,7 @@ const ALTURA_CARTAO = 680;
 
 const styles = StyleSheet.create({
   semVeu: { flex: 1 },
-  veu: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+  veu: { flex: 1, backgroundColor: theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)', alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   /* paddingTop vem do inset no JSX. */
   fundo: { flex: 1, backgroundColor: theme.paper, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl },
   /* Sem herdar o `flex: 1` do `fundo` (07/12/2026, fase 3): no RN-web o
@@ -351,9 +360,14 @@ const styles = StyleSheet.create({
      cima da janela "Quanto sobrou". Aqui a altura vem explícita do JSX e o
      cartão não cresce nem encolhe. */
   fundoCartao: {
+    position: 'relative',
     flexGrow: 0, flexShrink: 0, flexBasis: 'auto', width: LARGURA_CARTAO, maxHeight: '100%',
-    backgroundColor: theme.paper, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, paddingTop: spacing.xl,
-    borderRadius: radius.xl, borderWidth: 1, borderColor: theme.rule, overflow: 'hidden',
+    backgroundColor: theme.paperRaised, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, paddingTop: spacing.xl,
+    borderRadius: vidro?.raioFlutuante ?? 18, borderWidth: 1, borderColor: theme.rule, overflow: 'hidden',
+  },
+  fundoCartaoVidro: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
   },
   botoesCartao: { flexDirection: 'row', gap: spacing.sm },
   botaoFinalCartao: { flex: 1 },

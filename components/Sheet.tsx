@@ -22,25 +22,10 @@ import { useKeyboardHeight } from '@/lib/teclado';
    ainda a importam daqui. */
 export { useKeyboardHeight };
 
-/* Vidro B flutuante (Design System 2.2.1) do painel na web. Montado só no
-   ramo web e na hora do uso: no nativo o painel segue no petróleo sólido
-   `paperRaised` (#0b2d35, o mesmo recuo da transparência reduzida), porque o
-   desfoque real lá depende de um alvo de BlurView que a janela não tem. */
-function camadaVidroWeb(cantos: ViewStyle): ViewStyle {
-  const filtro = `blur(${vidro.blur}px) saturate(${vidro.saturacaoFlutuante}%)`;
-  return {
-    ...cantos,
-    borderWidth: 1,
-    borderColor: vidro.bordaForte,
-    backgroundImage: vidro.flutuanteGradiente,
-    backdropFilter: filtro,
-    WebkitBackdropFilter: filtro,
-    boxShadow: sombras.vidroFlutuante,
-  } as unknown as ViewStyle;
-}
+const RAIO_FLUTUANTE = vidro?.raioFlutuante ?? 18;
 
 function cantosDe(estilo: ViewStyle): ViewStyle {
-  const geral = estilo.borderRadius;
+  const geral = estilo.borderRadius ?? RAIO_FLUTUANTE;
   return {
     borderTopLeftRadius: estilo.borderTopLeftRadius ?? geral,
     borderTopRightRadius: estilo.borderTopRightRadius ?? geral,
@@ -112,7 +97,7 @@ export default function Sheet({
   /* O vidro é IRMÃO do conteúdo, ao fundo do painel, e nunca o fundo do
      próprio painel: um `backdrop-filter` no painel faria dele raiz de recorte
      de tudo que abre dentro da janela. */
-  const vidroWeb = Platform.OS === 'web' && !solido;
+  const usarVidro = !solido;
   const estiloPainel = [
     styles.sheet,
     centered && styles.sheetCentered,
@@ -155,7 +140,9 @@ export default function Sheet({
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundColor: solido ? 'rgba(5,34,41,0.92)' : 'rgba(0,0,0,0.55)',
+            backgroundColor: solido
+              ? (theme.scrimSolido ?? 'rgba(5,34,41,0.92)')
+              : (theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)'),
             opacity: opacidadeVeu,
           },
         ]}
@@ -178,7 +165,10 @@ export default function Sheet({
         ref={painelRef}
         style={[
           ...estiloPainel,
-          vidroWeb && styles.sheetVidro,
+          usarVidro && styles.sheetVidro,
+          Platform.OS !== 'web' && usarVidro && sombras?.flutuanteNativo
+            ? { boxShadow: sombras.flutuanteNativo }
+            : null,
           { maxHeight: flutuanteStyle.maxHeight },
           progresso ? { opacity: progresso } : null,
           escalaPainel ? { transform: [{ scale: escalaPainel }] } : null,
@@ -192,24 +182,16 @@ export default function Sheet({
             borda de baixo, e desde 12/09/2026 toda janela do app flutua no
             centro, em qualquer largura: a alcinha passaria a prometer um gesto
             que não existe. */}
-        {Platform.OS !== 'web' && !solido && (
-          <CamadaVidro raio={0} style={cantosDe(StyleSheet.flatten(estiloPainel) as ViewStyle)} />
+        {usarVidro && (
+          <CamadaVidro
+            testID="sheet-vidro"
+            raio={0}
+            nativo="janela"
+            borda={vidro?.bordaSutil}
+            style={cantosDe(StyleSheet.flatten(estiloPainel) as ViewStyle)}
+          />
         )}
-        {vidroWeb ? (
-          <>
-            <View
-              pointerEvents="none"
-              testID="sheet-vidro"
-              style={[
-                StyleSheet.absoluteFill,
-                camadaVidroWeb(cantosDe(StyleSheet.flatten(estiloPainel) as ViewStyle)),
-              ]}
-            />
-            {conteudo}
-          </>
-        ) : (
-          conteudo
-        )}
+        {conteudo}
       </CaixaAnimada>
     </View>
   );
@@ -220,16 +202,15 @@ const styles = StyleSheet.create({
   scrimCentered: { justifyContent: 'center', alignItems: 'center', padding: spacing.md },
   sheet: {
     backgroundColor: theme.paperRaised,
-    borderTopLeftRadius: Platform.OS === 'android' ? 28 : radius.xl,
-    borderTopRightRadius: Platform.OS === 'android' ? 28 : radius.xl,
+    borderTopLeftRadius: RAIO_FLUTUANTE,
+    borderTopRightRadius: RAIO_FLUTUANTE,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.lg,
     width: '100%',
-    ...(Platform.OS === 'android' ? { elevation: 8 } : null),
   },
   sheetCentered: {
     maxWidth: 520,
-    borderRadius: radius.xl,
+    borderRadius: RAIO_FLUTUANTE,
   },
   sheetVidro: { backgroundColor: 'transparent' },
   scroll: { flexShrink: 1 },

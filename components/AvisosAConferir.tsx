@@ -1150,7 +1150,7 @@ const styles = StyleSheet.create({
   revisarDepois: { minHeight: touchTarget, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, marginTop: spacing.sm },
   carregando: { marginTop: spacing.lg },
   lista: { gap: spacing.md },
-  cartao: { backgroundColor: theme.paperRaised, borderRadius: radius.lg, borderWidth: 1, borderColor: theme.rule, padding: spacing.md, gap: spacing.xs },
+  cartao: { backgroundColor: theme.itemFlutuanteFundo ?? 'rgba(5,34,41,0.28)', borderRadius: radius.lg, borderWidth: 1, borderColor: theme.itemFlutuanteBorda ?? theme.rule, padding: spacing.md, gap: spacing.xs },
   selo: { color: theme.accent2, fontFamily: fonts.regular, fontSize: type.legenda, letterSpacing: tracking.pequeno },
   valor: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.titulo, letterSpacing: tracking.titulo },
   corpo: { color: theme.ink, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio') },

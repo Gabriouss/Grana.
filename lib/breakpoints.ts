@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Platform, type LayoutChangeEvent } from 'react-native';
 import { useJanela } from './janela-hidratavel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, spacing } from './theme';
+import { card, spacing, vidro } from './theme';
 import { useKeyboardHeight } from './teclado';
 
 /**
@@ -434,10 +434,11 @@ const sheetFlutuanteScrim = { justifyContent: 'center', alignItems: 'center', pa
    propriedade específica vence a genérica: sem repetir as duas de cima aqui,
    a janela flutuante ficaria com o rodapé arredondado e o topo no raio
    antigo do Android. */
+const raioJanela = vidro?.raioFlutuante ?? card?.radius ?? 18;
 const cantosDeJanela = {
-  borderRadius: radius.xl,
-  borderTopLeftRadius: radius.xl,
-  borderTopRightRadius: radius.xl,
+  borderRadius: raioJanela,
+  borderTopLeftRadius: raioJanela,
+  borderTopRightRadius: raioJanela,
 } as const;
 
 /** Celular: quase a largura toda, com a margem vindo do recuo do fundo. */

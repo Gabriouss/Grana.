@@ -109,6 +109,14 @@ export const theme = {
   entradaFundo: '#4f948333',
   saidaBorda: '#4f8894',
   saidaFundo: '#4f889433',
+  /* Fundo escurecido (scrim) e estados de opção dentro de janelas em vidro FLOAT
+     (DS 2.2.1): véu petróleo translúcido e borda menta sutil sem bloco chapado. */
+  scrimFlutuante: 'rgba(2, 18, 23, 0.56)',
+  scrimSolido: 'rgba(5, 34, 41, 0.92)',
+  itemFlutuanteFundo: 'rgba(5, 34, 41, 0.28)',
+  itemFlutuanteBorda: 'rgba(255, 255, 255, 0.08)',
+  itemFlutuanteAtivoFundo: 'rgba(31, 169, 141, 0.10)',
+  itemFlutuanteAtivoBorda: 'rgba(174, 255, 227, 0.36)',
 };
 
 /* Recorte de 30 cores da paleta "Refreshing Aqua Tones" (lib/demo-data.ts),
@@ -231,6 +239,7 @@ export const sombras = {
   /* Superfícies Liquid Glass do Design System 2.2.1 (Vidro B aprovado). */
   cartaoNativo: '0 12px 26px -18px rgba(0, 0, 0, 0.65)',
   heroiNativo: '0 14px 28px -18px rgba(0, 0, 0, 0.72)',
+  flutuanteNativo: '0 18px 36px -14px rgba(0, 0, 0, 0.80)',
   vidroCartao: 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 12px 26px -18px rgba(0, 0, 0, 0.65)',
   vidroHeroi: 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 14px 28px -18px rgba(0, 0, 0, 0.72)',
   vidroFlutuante: 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 18px 36px -14px rgba(0, 0, 0, 0.80)',
@@ -433,7 +442,11 @@ export const vidro = {
     { offset: 0.72, cor: '#197666', opacidade: 0 },
   ],
   /* Mesmas cores e posições do CSS, inclusive em binários sem o módulo Expo. */
+  raioFlutuante: 18,
   baseBlocoNativo: '#052229',
+  baseBlocoSaturado: '#002630',
+  tintaFlutuante: 'rgba(0, 68, 82, 0.42)',
+  baseFlutuanteNativo: 'rgba(0, 62, 74, 0.88)',
   cartaoAngulo: 165,
   heroiAngulo: 155,
   cartaoParadas: [

@@ -1,17 +1,16 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Alert } from '@/lib/alerta';
 import { deleteUserAccount, reauthenticate } from '@/lib/data';
 import { useSession } from '@/lib/auth-context';
-import { useKeyboardHeight } from '@/lib/teclado';
-import { useModalAccessibility } from '@/lib/modal-accessibility';
-import { useReducedMotion } from '@/lib/motion';
 import { mensagemErro } from '@/lib/erros';
 import { LIMITS } from '@/lib/limits';
 import { theme, radius, spacing, fonts, type, lh, tracking } from '@/lib/theme';
+import AppModal from './AppModal';
 import AppPressable from './AppPressable';
 import PasswordInput from './PasswordInput';
+import Sheet from './Sheet';
 
 /**
  * Excluir a conta e todos os dados, com a identidade confirmada por senha.
@@ -41,10 +40,6 @@ export default function ExcluirContaSheet({
 }) {
   const router = useRouter();
   const { signOut } = useSession();
-  const reduzirMovimento = useReducedMotion();
-  const alturaTeclado = useKeyboardHeight();
-  const cartaoRef = useRef<View>(null);
-  useModalAccessibility(cartaoRef, visible, onClose);
 
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -94,71 +89,55 @@ export default function ExcluirContaSheet({
   }
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
-      animationType={reduzirMovimento ? 'none' : 'fade'}
       transparent
       onRequestClose={fechar}
     >
-      <ScrollView
-        style={styles.scrimFundo}
-        contentContainerStyle={[styles.scrim, { paddingBottom: spacing.xl + alturaTeclado }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View ref={cartaoRef} style={styles.cartao} accessibilityViewIsModal role="dialog" focusable>
-          <Text style={styles.titulo}>Confirme sua senha</Text>
-          <Text style={styles.texto}>
-            Todos os seus lançamentos, contas, categorias e orçamentos serão apagados
-            permanentemente. Esta ação é irreversível. Digite sua senha para confirmar
-            que é você.
-          </Text>
+      <Sheet centered sheetStyle={styles.cartao} onClose={fechar}>
+        <Text style={styles.titulo} accessibilityRole="header">Confirme sua senha</Text>
+        <Text style={styles.texto}>
+          Todos os seus lançamentos, contas, categorias e orçamentos serão apagados
+          permanentemente. Esta ação é irreversível. Digite sua senha para confirmar
+          que é você.
+        </Text>
 
-          <PasswordInput
-            backgroundColor={theme.paper}
-            maxLength={LIMITS.password}
-            placeholder="Sua senha"
-            autoComplete="password"
-            autoFocus
-            value={senha}
-            onChangeText={setSenha}
-          />
+        <PasswordInput
+          backgroundColor={theme.itemFlutuanteFundo ?? theme.paper}
+          maxLength={LIMITS.password}
+          placeholder="Sua senha"
+          autoComplete="password"
+          autoFocus
+          value={senha}
+          onChangeText={setSenha}
+        />
 
-          {erro && <Text style={styles.erro}>{erro}</Text>}
+        {erro && <Text style={styles.erro}>{erro}</Text>}
 
-          <AppPressable
-            style={({ hovered }) => [styles.perigo, hovered && { opacity: 0.88 }]}
-            onPress={excluir}
-            disabled={excluindo}
-            accessibilityState={{ busy: excluindo, disabled: excluindo }}
-          >
-            {excluindo ? (
-              <ActivityIndicator color={theme.ink} accessibilityLabel="Excluindo a conta" />
-            ) : (
-              <Text style={styles.perigoTexto}>Excluir definitivamente</Text>
-            )}
-          </AppPressable>
+        <AppPressable
+          style={({ hovered }) => [styles.perigo, hovered && { opacity: 0.88 }]}
+          onPress={excluir}
+          disabled={excluindo}
+          accessibilityState={{ busy: excluindo, disabled: excluindo }}
+        >
+          {excluindo ? (
+            <ActivityIndicator color={theme.ink} accessibilityLabel="Excluindo a conta" />
+          ) : (
+            <Text style={styles.perigoTexto}>Excluir definitivamente</Text>
+          )}
+        </AppPressable>
 
-          <AppPressable style={styles.cancelar} onPress={fechar} disabled={excluindo}>
-            <Text style={styles.cancelarTexto}>Manter minha conta</Text>
-          </AppPressable>
-        </View>
-      </ScrollView>
-    </Modal>
+        <AppPressable style={styles.cancelar} onPress={fechar} disabled={excluindo}>
+          <Text style={styles.cancelarTexto}>Manter minha conta</Text>
+        </AppPressable>
+      </Sheet>
+    </AppModal>
   );
 }
 
 const styles = StyleSheet.create({
-  scrimFundo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
-  scrim: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   cartao: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: theme.paperRaised,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    gap: spacing.md,
-    borderWidth: 1,
-    borderColor: theme.rule,
+    maxWidth: 420,
   },
   titulo: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo, lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular },
   texto: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light },

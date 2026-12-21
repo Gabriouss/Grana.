@@ -303,7 +303,7 @@ export default function CategoryPickerModal({
                       <Text style={[styles.catName, selected && { color: theme.ink}]}>
                         {item.name}
                       </Text>
-                      {selected && <Ionicons name="checkmark" size={16} color={theme.ink} />}
+                      {selected && <Ionicons name="checkmark" size={16} color={theme.accent2} />}
                       {item.isDefault && <Text style={styles.defaultTag}>padrão</Text>}
                     </AppPressable>
                     {categoriasLocais === undefined && <View style={styles.rowActions}>
@@ -421,7 +421,7 @@ export default function CategoryPickerModal({
 }
 
 const styles = StyleSheet.create({
-  modalScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalScrim: { flex: 1, backgroundColor: theme.scrimFlutuante, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: theme.paperRaised,
     borderTopLeftRadius: radius.xl,
@@ -444,8 +444,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
-  catRowSelected: { backgroundColor: theme.paper },
+  catRowSelected: {
+    backgroundColor: theme.itemFlutuanteAtivoFundo,
+    borderColor: theme.itemFlutuanteAtivoBorda,
+  },
   catRowMain: {
     flex: 1,
     flexDirection: 'row',
@@ -455,7 +460,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: radius.sm,
   },
-  catRowHover: { backgroundColor: theme.paper },
+  catRowHover: { backgroundColor: theme.hover },
   dot: { width: 10, height: 10, borderRadius: 5 },
   catName: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, flex: 1, flexShrink: 1, fontFamily: fonts.light },
   defaultTag: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },

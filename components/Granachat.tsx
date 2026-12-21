@@ -29,12 +29,12 @@ import AppPressable from '@/components/AppPressable';
 import DenunciarRespostaModal from '@/components/DenunciarRespostaModal';
 import Granabo3D, { type EstadoGranabo3D } from '@/components/Granabo3D';
 import { useKeyboardHeight } from '@/components/Sheet';
-import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import { UI_OUT, usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 import { mensagemErro as traduzirErro } from '@/lib/erros';
 import { geometriaDaConversa, type RetanguloNaJanela } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import { registrarJanelaAberta } from '@/lib/janelas-abertas';
-import { theme, spacing, radius, fonts, type, lh, touchTarget, screenRhythm, sombras, menta, tracking } from '@/lib/theme';
+import { theme, spacing, radius, fonts, type, lh, touchTarget, screenRhythm, sombras, menta, tracking, vidro } from '@/lib/theme';
 import {
   fetchMensagens,
   enviarPergunta,
@@ -635,7 +635,7 @@ export default function Granachat({
               item.erro ? styles.bolhaErro : null,
             ]}
           >
-            {!isUser && !item.erro && <CamadaVidro variante="cartao" raio={radius.lg} />}
+            {/* Sem blur por item de lista: o desfoque mora só no painel externo. */}
             <Text
               style={[
                 styles.bolhaTexto,
@@ -743,11 +743,6 @@ export default function Granachat({
           escuro por cima. Se o blur não funcionar num aparelho, nada quebra e
           nada fica ilegível. */}
       <Animated.View style={[styles.veuBlur, { opacity: progresso }]} pointerEvents="none">
-        {Platform.OS === 'web' ? (
-          <View style={[styles.veuBlur, { backdropFilter: 'blur(18px) saturate(140%)' } as any]} />
-        ) : (
-          <BlurView intensity={40} tint="dark" style={styles.veuBlur} />
-        )}
         <View style={styles.veu} />
       </Animated.View>
       {/* Durante a saída o conteúdo deixa de aceitar toque: sem isto dá pra
@@ -769,6 +764,11 @@ export default function Granachat({
         role="dialog"
         focusable
       >
+        <CamadaVidro
+          raio={vidro?.raioFlutuante ?? 18}
+          nativo="janela"
+          borda={vidro?.bordaSutil}
+        />
         <View style={styles.cabecalho}>
           <View style={styles.cabecalhoIdentidade}>
             <Granabo3D tamanho={36} variante="avatar" estado={estadoMascoteCabecalho} />
@@ -823,7 +823,7 @@ export default function Granachat({
             tamanho da barra — foi o "tá estranho" desta tela, e é o mesmo
             defeito que `components/Sheet.tsx` já documenta. */}
         <View style={styles.inputWrap}>
-          <SuperficieVidro semPadding variante="cartao" style={styles.inputRow}>
+          <View style={styles.inputRow}>
             <TextInput
               accessibilityLabel="Mensagem para o Granabô"
               ref={inputRef}
@@ -856,7 +856,7 @@ export default function Granachat({
                 <IconeGrana nome="enviar" tamanho={20} cor={theme.paper} />
               )}
             </AppPressable>
-          </SuperficieVidro>
+          </View>
         </View>
       </View>
       </View>
@@ -938,17 +938,16 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(2,14,17,0.86)',
+    backgroundColor: theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)',
   },
   /* O painel NÃO tem altura fixa: cresce com o conteúdo até o teto de 78% da
      janela. Numa tela pequena ele ocupa quase tudo; numa grande, fica sendo
      uma janela mesmo. `flexShrink` deixa o teclado espremê-lo sem estourar. */
   painel: {
     flex: 1,
-    backgroundColor: theme.paper,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: theme.ruleStrong,
+    position: 'relative',
+    backgroundColor: 'transparent',
+    borderRadius: vidro?.raioFlutuante ?? 18,
     overflow: 'hidden',
     ...({ boxShadow: sombras.painelFlutuante } as any),
   },
@@ -1051,9 +1050,9 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: spacing.xs,
   },
   bolhaAssistente: {
-    backgroundColor: theme.paperRaised,
+    backgroundColor: theme.itemFlutuanteFundo ?? 'rgba(5,34,41,0.28)',
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda ?? theme.rule,
   },
   /* Falha do assistente NÃO é alarme. `theme.danger` é o coral reservado a
      coisa destrutiva (excluir conta, fatura atrasada), e o DESIGN.md é
@@ -1174,7 +1173,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     borderTopWidth: 1,
     borderTopColor: theme.rule,
-    backgroundColor: theme.paper,
+    backgroundColor: 'transparent',
     /* Simétrico de propósito. Era `sm` em cima e `lg` embaixo (o recuo vinha
        do componente, de quando o rodapé ainda desviava do teclado por conta
        própria): o campo encostava no fio de cima e sobrava uma faixa vazia
@@ -1193,10 +1192,10 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: theme.paperRaised,
+    backgroundColor: theme.itemFlutuanteFundo ?? 'rgba(5,34,41,0.28)',
     borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda ?? theme.rule,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontFamily: fonts.light,

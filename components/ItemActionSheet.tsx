@@ -69,7 +69,7 @@ export default function ItemActionSheet({
 }
 
 const styles = StyleSheet.create({
-  modalScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalScrim: { flex: 1, backgroundColor: theme.scrimFlutuante, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: theme.paperRaised,
     borderTopLeftRadius: radius.xl,
@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: radius.md,
   },
-  actionBtnHover: { backgroundColor: theme.paper },
+  actionBtnHover: { backgroundColor: theme.hover },
   actionText: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });

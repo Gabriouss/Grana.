@@ -113,7 +113,7 @@ export default function FeedbackModal({
                   accessibilityLabel={t.label}
                   accessibilityState={{ selected: selecionado }}
                 >
-                  <Ionicons name={t.icon} size={16} color={selecionado ? theme.paper : theme.inkFaint} />
+                  <Ionicons name={t.icon} size={16} color={selecionado ? theme.accent2 : theme.inkFaint} />
                   <Text style={[styles.tipoLabel, selecionado && styles.tipoLabelSelecionado]}>{t.label}</Text>
                 </AppPressable>
               );
@@ -198,7 +198,7 @@ export default function FeedbackModal({
 }
 
 const styles = StyleSheet.create({
-  modalScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalScrim: { flex: 1, backgroundColor: theme.scrimFlutuante, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: theme.paperRaised,
     borderTopLeftRadius: radius.xl,
@@ -219,19 +219,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: theme.rule,
-    backgroundColor: theme.paper,
+    borderColor: theme.itemFlutuanteBorda,
+    backgroundColor: theme.itemFlutuanteFundo,
   },
   tipoChipHover: { borderColor: theme.ruleStrong },
-  tipoChipSelecionado: { backgroundColor: theme.ink, borderColor: theme.ink },
+  tipoChipSelecionado: { backgroundColor: theme.itemFlutuanteAtivoFundo, borderColor: theme.itemFlutuanteAtivoBorda },
   tipoLabel: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
-  tipoLabelSelecionado: { color: theme.paper },
+  tipoLabelSelecionado: { color: theme.ink },
   estrelasRow: { flexDirection: 'row', gap: 6 },
   mensagemWrap: {
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda,
     borderRadius: radius.md,
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     maxHeight: 140,
   },
   mensagemInput: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), padding: spacing.md, minHeight: 100, textAlignVertical: 'top', fontFamily: fonts.regular },

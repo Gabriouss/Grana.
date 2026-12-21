@@ -84,10 +84,11 @@ document.removeEventListener = removeOriginal;
 // Um estilo do chamador não pode substituir o teto de altura calculado.
 const jsx = (type, props) => ({ type, props });
 const sheet = carregar('components/Sheet.tsx', {
+  './CamadaVidro': { __esModule: true, default: 'CamadaVidro' },
   react: { useRef: () => ({ current: null }) },
   'react/jsx-runtime': { jsx, jsxs: jsx },
   'react-native': { Platform: { OS: 'android' }, Pressable: 'Pressable',
-    ScrollView: 'ScrollView', View: 'View', StyleSheet: { create: x => x, absoluteFill: {} } },
+    ScrollView: 'ScrollView', View: 'View', StyleSheet: { create: x => x, flatten: s => Object.assign({}, ...(Array.isArray(s) ? s.filter(Boolean) : [s])), absoluteFill: {} } },
   '@/lib/theme': { theme: {}, radius: { xl: 20 }, spacing: { md: 12, lg: 16, xl: 24 } },
   '@/lib/breakpoints': { useSheetFlutuante: () => ({ aoMedirFundo() {},
     scrimStyle: {}, sheetStyle: { maxHeight: 308, width: '100%' } }) },
@@ -107,8 +108,9 @@ assert.equal(fundo.type, 'Pressable'); // fecha, irmão do painel
 const style = Object.assign({}, ...panel.props.style.filter(Boolean));
 assert.equal(style.maxHeight, 308);
 assert.equal(style.maxWidth, 520);
-assert.equal(panel.props.children.type, 'ScrollView');
-assert.equal(panel.props.children.props.keyboardShouldPersistTaps, 'handled');
+const scrollChild = [].concat(panel.props.children).filter(Boolean).find(c => c.type === 'ScrollView');
+assert.ok(scrollChild, 'Sheet mantém a ScrollView do conteúdo');
+assert.equal(scrollChild.props.keyboardShouldPersistTaps, 'handled');
 console.log('OK: Escape fecha apenas o topo; Sheet preserva teto calculado e rolagem.');
 
 // Executa o AppModal real. Cada Modal cria outra janela nativa; a área segura

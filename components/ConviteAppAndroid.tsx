@@ -124,7 +124,7 @@ export default function ConviteAppAndroid() {
 const styles = StyleSheet.create({
   scrim: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
@@ -184,6 +184,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.xs,
   },
-  botaoSecundarioHover: { backgroundColor: theme.paper },
+  botaoSecundarioHover: { backgroundColor: theme.hover },
   botaoSecundarioTexto: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.light },
 });

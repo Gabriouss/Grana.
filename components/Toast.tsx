@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text } from 'react-native';
-import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, tracking, vidro } from '@/lib/theme';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
 import EntradaUI from './EntradaUI';
@@ -124,7 +124,7 @@ export default function Toast({
       {/* Vidro B flutuante como camada irmã (a caixa em si não leva
           `backdrop-filter`); em transparência reduzida e no nativo a
           própria camada cai para o sólido `#0b2d35`. */}
-      <CamadaVidro raio={radius.pill} />
+      <CamadaVidro raio={radius.pill} nativo="janela" borda={vidro?.bordaSutil} />
       <EntradaUI key={message} tipo="recibo">
         <Text style={styles.toastText}>{message}</Text>
       </EntradaUI>
