@@ -53,6 +53,14 @@ export const saida = (entrada: number) => Math.round(entrada * 0.8);
 /** Cascata curta limitada aos primeiros blocos visíveis (teto total < 300ms com 180ms). */
 export const atrasoBloco = (indice: number) => Math.min(3, Math.max(0, indice)) * 35;
 
+/** Entradas de listas. Só as quatro primeiras linhas, sem atrasar a interação.
+ * Lançamentos sobem em cascata, compras deslizam e boletos aparecem em sequência. */
+export const ENTRADAS = {
+  lancamento: { x: 0, y: 7, escala: 1, ms: TEMPO.entrada },
+  compra: { x: 8, y: 0, escala: 1, ms: TEMPO.entrada },
+  conta: { x: 0, y: 4, escala: 0.99, ms: TEMPO.painel },
+} as const;
+
 function prefere(consulta: string) {
   return Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.(consulta).matches;
 }
