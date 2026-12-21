@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type RefObject } from 'react';
 import { Animated, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -199,6 +199,7 @@ function TabButton({
   onPress: () => void;
 }) {
   const anterior = useRef(focused);
+  const ultimoToque = useRef(0);
   const progress = useRef(new Animated.Value(focused ? 1 : 0)).current;
   const reduzirMovimento = useReducedMotion();
 
@@ -234,7 +235,19 @@ function TabButton({
 
   return (
     <AppPressable
-      onPress={onPress}
+      onPressIn={() => {
+        if (Platform.OS !== 'web' && !focused) {
+          ultimoToque.current = Date.now();
+          onPress();
+        }
+      }}
+      onPress={() => {
+        if (Date.now() - ultimoToque.current < 450) {
+          ultimoToque.current = 0;
+          return;
+        }
+        onPress();
+      }}
       accessibilityRole="tab"
       accessibilityState={focused ? { selected: true } : {}}
       accessibilityLabel={label}
@@ -407,6 +420,20 @@ const ITENS_LATERAIS: ItemNav[] = [
 
 const RODAPE_LATERAL: ItemNav[] = [{ rota: 'perfil', rotulo: 'Perfil', icone: 'perfil' }];
 
+const OPCOES_ABAS_FUNDO = {
+  headerShown: false,
+  freezeOnBlur: true,
+  lazy: true,
+  tabBarPosition: 'bottom',
+} as const;
+
+const OPCOES_ABAS_LATERAL = {
+  headerShown: false,
+  freezeOnBlur: true,
+  lazy: true,
+  tabBarPosition: 'left',
+} as const;
+
 export default function AppTabsLayout() {
   useAtalhosDeepLink();
 
@@ -444,6 +471,7 @@ function AbasEmJavaScript() {
   }, []);
   const { temBarraLateral } = useBreakpoint();
   const [chatAberto, setChatAberto] = useState(false);
+  const alternarChat = useCallback(() => setChatAberto((v) => !v), []);
   const [reservaDaBarra, setReservaDaBarra] = useState(0);
   const aoMedirReserva = useCallback((reserva: number) => {
     setReservaDaBarra((atual) => (Math.abs(atual - reserva) < 0.5 ? atual : reserva));
@@ -465,7 +493,7 @@ function AbasEmJavaScript() {
         assistenteAtivo={chatAberto}
         onNavegar={(rota) =>
           rota === 'assistente'
-            ? setChatAberto((v) => !v)
+            ? alternarChat()
             : props.navigation.navigate(rota as never)
         }
       />
@@ -474,11 +502,11 @@ function AbasEmJavaScript() {
         {...props}
         blurTarget={targets[props.state.routes[props.state.index].key] ?? null}
         chatAberto={chatAberto}
-        onAlternarChat={() => setChatAberto((v) => !v)}
+        onAlternarChat={alternarChat}
         onMedirReserva={aoMedirReserva}
       />
-    ), [temBarraLateral, chatAberto, targets, aoMedirReserva]);
-  const screenOptions = useMemo<NonNullable<ComponentProps<typeof Tabs>['screenOptions']>>(() => ({ headerShown: false, freezeOnBlur: true, lazy: true, tabBarPosition: temBarraLateral ? 'left' : 'bottom' } as const), [temBarraLateral]);
+    ), [temBarraLateral, chatAberto, targets, alternarChat, aoMedirReserva]);
+  const screenOptions = temBarraLateral ? OPCOES_ABAS_LATERAL : OPCOES_ABAS_FUNDO;
 
   /* `tabBarPosition: 'left'` faz o próprio BottomTabView virar a orientação
      do container para linha e renderizar a barra ANTES das telas — ou seja,
