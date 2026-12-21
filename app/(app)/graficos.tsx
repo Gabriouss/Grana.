@@ -10,7 +10,7 @@ import { abrirCategoria } from '@/lib/abrir-categoria';
 import CategoriasContexto from '@/components/CategoriasContexto';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { controleCompacto, useBreakpoint, useReguas, LARGURA_MAXIMA_CONTEUDO, REGUA_WEB } from '@/lib/breakpoints';
@@ -74,6 +74,7 @@ export default function GraficosScreen() {
      card que agora tem mais de 1000px ele vira um detalhe no canto, com a
      legenda ocupando todo o resto — e é o donut que carrega a informação.
      Cresce com a janela, mantendo a legenda ao lado. */
+  const { fontScale } = useWindowDimensions();
   const { ehAmplo, ehMedio, ehCompacto, largura } = useBreakpoint();
   /* No celular eram 150px fixos, e o anel, que ocupa pouco mais da metade do
      viewBox por causa da margem dos rótulos, saía com ~80px (autor,
@@ -453,9 +454,9 @@ export default function GraficosScreen() {
                   const categoria = tabModo !== 'renda' ? categoriaDaFatia(slice, fatiasConsumo, TODAS_AS_FATIAS) : null;
                   const conteudo = <>
                     <View style={[styles.legendDot, { backgroundColor: slice.color }]} />
-                    <Text style={styles.legendName} numberOfLines={1}>{slice.name}</Text>
-                    <Text style={styles.legendPct} numberOfLines={1}>{percentualDaFatia(slice.value, totalPeriodo)}%</Text>
-                    <PrivacyValue><Text style={[styles.legendVal, reguas.ativa && { minWidth: 100 }]}>R${formatMoney(slice.value)}</Text></PrivacyValue>
+                    <Text style={styles.legendName}>{slice.name}</Text>
+                    <Text style={[styles.legendPct, { width: Math.ceil(type.nota * 4 * fontScale) }]} numberOfLines={1}>{percentualDaFatia(slice.value, totalPeriodo)}%</Text>
+                    <PrivacyValue style={styles.legendAmount}><Text style={styles.legendVal}>R${formatMoney(slice.value)}</Text></PrivacyValue>
                   </>;
                   return categoria ? (
                     <AppPressable key={i} style={({ hovered }) => [styles.legendRow, hovered && { backgroundColor: theme.hover }]} accessibilityRole="button" onPress={() => abrirCategoria(categorias.resultado, categoria, visao, destino => router.push(destino))}>{conteudo}</AppPressable>
@@ -682,23 +683,12 @@ const styles = StyleSheet.create({
     color: theme.ink,
     fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
-  /* `minWidth` + `flexShrink: 0`, nunca `width` fixo.
-   *
-   * Uma primeira versão desta coluna usava `width: 34`. Não cabia: em
-   * `type.nota` a Neue Machina escreve "61%" em ~38px, e o texto quebrava
-   * dentro da caixa — o número ficava numa linha e o "%" na de baixo, que na
-   * tela lia como se os caracteres da porcentagem estivessem espaçados.
-   *
-   * A Neue Machina também não tem conjunto de algarismos tabulares: aplicar
-   * `font-variant-numeric: tabular-nums` nela não muda largura nenhuma
-   * (medido no navegador). Então o alinhamento da coluna vem do `minWidth` e
-   * do `textAlign`, não do recurso da fonte. Isso vale para toda coluna de
-   * número deste app. */
+  // O nome e o valor dividem a sobra. O centro não depende dos dígitos da quantia.
+  legendAmount: { flex: 1, minWidth: 0 },
   legendPct: {
     fontVariant: ['tabular-nums'],
-    minWidth: 44,
     flexShrink: 0,
-    textAlign: 'right',
+    textAlign: 'center',
     color: theme.inkSoft,
     fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'),
