@@ -194,7 +194,7 @@ export default function AssinarScreen() {
                 discreto, porque esconder a opção mais barata de entrada faria
                 quem não pode pagar o ano sair da tela sem assinar nada. */}
             {linkDoAnual && ligado('assinatura_checkout') ? (
-              <View style={styles.destaque}>
+              <SuperficieVidro semPadding variante="heroi" raio={radius.lg} style={styles.destaque}>
                 <Text style={styles.selo}>MAIS VANTAJOSO</Text>
                 <View style={styles.destaqueLinha}>
                   <Text style={styles.destaqueValor}>{reais(PRECO_ANUAL)}</Text>
@@ -212,7 +212,7 @@ export default function AssinarScreen() {
                 >
                   <Text style={styles.primaryText}>Assinar o plano anual</Text>
                 </Pressable>
-              </View>
+              </SuperficieVidro>
             ) : null}
 
             <Pressable
@@ -405,9 +405,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.pill,
     backgroundColor: theme.accent2,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   primaryText: {
+    textAlign: 'center',
     color: theme.paper,
     fontFamily: fonts.regular,
     fontSize: type.corpo, letterSpacing: tracking.corpo,
@@ -429,18 +431,17 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   planos: { gap: spacing.md },
-  /* Moldura no tom de acento, não um cinza a mais: o destaque precisa vencer
-     o botão do mensal logo abaixo sem depender de tamanho de fonte. */
+  /* O vidro de destaque já desenha o contorno do plano anual. */
   destaque: {
     gap: spacing.sm,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: theme.accent2,
-    backgroundColor: theme.paper,
-    padding: spacing.lg,
+    padding: spacing.md,
   },
   selo: {
     alignSelf: 'flex-start',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    backgroundColor: theme.hover,
     color: theme.accent2,
     fontFamily: fonts.regular,
     fontSize: type.legenda,
@@ -448,8 +449,8 @@ const styles = StyleSheet.create({
     letterSpacing: tracking.pequeno,
   },
   // `baseline` para o "/ano" assentar na base do número, não no meio dele.
-  destaqueLinha: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
-  destaqueValor: { color: theme.ink, fontFamily: fonts.regular, fontSize: type.valor, letterSpacing: tracking.destaque, lineHeight: 36 },
+  destaqueLinha: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: spacing.xs },
+  destaqueValor: { color: theme.ink, fontFamily: fonts.light, fontSize: type.valor, letterSpacing: tracking.destaque, lineHeight: 36 },
   destaquePeriodo: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20 },
   destaqueApoio: { color: theme.inkSoft, fontFamily: fonts.light, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 20 },
   pressed: { opacity: 0.72 },
