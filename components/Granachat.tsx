@@ -559,6 +559,13 @@ export default function Granachat({
 
   /* ── Estado 3D reativo do Granabô ─────────────────────────────────── */
   const [pulsoMascote, setPulsoMascote] = useState(0);
+  /* Altura real da lista, para o estado vazio caber sem rolar: a janela segue a
+     proporção 3/4, então num visor estreito (web 360) sobra pouco espaço. Com
+     menos espaço sai primeiro o balão, depois o mascote grande (o avatar do
+     cabeçalho continua). A grade 2x2 e o texto nunca são cortados. */
+  const [alturaLista, setAlturaLista] = useState(0);
+  const palcoVazio: 'cheio' | 'compacto' | 'sem-mascote' =
+    alturaLista === 0 || alturaLista >= 440 ? 'cheio' : alturaLista >= 360 ? 'compacto' : 'sem-mascote';
   const [celebrandoResposta, setCelebrandoResposta] = useState(false);
   const qtdRespostasAssistente = mensagensDoDono.filter(
     (m) => m.papel === 'assistente' && !m.carregando && !m.erro
@@ -669,34 +676,40 @@ export default function Granachat({
     () =>
       carregando ? null : (
         <View style={styles.vazio}>
+          {palcoVazio !== 'sem-mascote' && (
           <AppPressable
             onPress={() => setPulsoMascote((atual) => atual + 1)}
             style={styles.palcoMascoteVazio}
             accessibilityRole="button"
             accessibilityLabel="Interagir com o mascote Granabô 3D"
           >
-            <View style={styles.balaoFalaMascote}>
-              <View style={styles.pontoOnline} />
-              <Text style={styles.balaoFalaTexto}>{saudacaoFalaCurta}</Text>
-            </View>
+            {palcoVazio === 'cheio' && (
+              <View style={styles.balaoFalaMascote}>
+                <View style={styles.pontoOnline} />
+                <Text style={styles.balaoFalaTexto}>{saudacaoFalaCurta}</Text>
+              </View>
+            )}
             <Granabo3D
-              tamanho={112}
+              tamanho={palcoVazio === 'cheio' ? 88 : 64}
               variante="hero"
               estado={pulsoMascote > 0 ? 'feliz' : 'saudacao'}
               pulsoInteracao={pulsoMascote}
             />
           </AppPressable>
+          )}
 
           <Text style={styles.vazioTitulo}>{semViuva(saudacaoTitulo)}</Text>
           <Text style={styles.vazioTexto}>
-            {semViuva('Pergunte sobre suas finanças ou peça um lançamento direto por aqui: quanto gastou em uma categoria, como está o crédito, boletos pendentes ou quanto ainda dá pra gastar no mês.')}
+            {semViuva('Pergunte sobre gastos, crédito e boletos ou peça um lançamento direto por aqui.')}
           </Text>
 
           <View style={styles.sugestoes}>
             {SUGESTOES_DETALHADAS.map((item, indice) => (
-              <EntradaUI tipo="sugestao" key={item.pergunta} indice={indice}>
+              <EntradaUI tipo="sugestao" key={item.pergunta} indice={indice} style={styles.celulaSugestao}>
                 <AppPressable
                   style={styles.chipSugestao}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.pergunta}
                   onPress={() => {
                     setPulsoMascote((atual) => atual + 1);
                     setTexto(item.pergunta);
@@ -704,14 +717,14 @@ export default function Granachat({
                   }}
                 >
                   <Ionicons name={item.icone} size={18} color={theme.accent2} />
-                  <Text style={styles.chipTexto}>{item.pergunta}</Text>
+                  <Text style={styles.chipTexto} numberOfLines={1}>{item.rotulo}</Text>
                 </AppPressable>
               </EntradaUI>
             ))}
           </View>
         </View>
       ),
-    [carregando, pulsoMascote, saudacaoFalaCurta, saudacaoTitulo]
+    [carregando, palcoVazio, pulsoMascote, saudacaoFalaCurta, saudacaoTitulo]
   );
 
   if (!montado) return null;
@@ -806,6 +819,10 @@ export default function Granachat({
             mensagens.length === 0 && styles.listaVazia,
           ]}
           ListEmptyComponent={renderVazio}
+          onLayout={(e) => {
+            const altura = Math.round(e.nativeEvent.layout.height);
+            setAlturaLista((atual) => (Math.abs(atual - altura) < 8 ? atual : altura));
+          }}
           showsVerticalScrollIndicator={false}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
@@ -884,14 +901,17 @@ const FALAS_SAUDACAO_CURTAS = [
   'Toque em uma pergunta abaixo pra começar',
 ];
 
+/* Grade 2x2 (pedido do Gabriel, 21/12): o cartão mostra só o `rotulo` curto,
+   em uma linha (regra 14), e o toque leva a `pergunta` completa ao campo. */
 const SUGESTOES_DETALHADAS: {
+  rotulo: string;
   pergunta: string;
   icone: keyof typeof Ionicons.glyphMap;
 }[] = [
-  { pergunta: 'Quanto gastei em Alimentação?', icone: 'restaurant-outline' },
-  { pergunta: 'Como está meu crédito?', icone: 'card-outline' },
-  { pergunta: 'Quanto posso gastar?', icone: 'wallet-outline' },
-  { pergunta: 'Resumo do mês', icone: 'pie-chart-outline' },
+  { rotulo: 'Alimentação', pergunta: 'Quanto gastei em Alimentação?', icone: 'restaurant-outline' },
+  { rotulo: 'Meu crédito', pergunta: 'Como está meu crédito?', icone: 'card-outline' },
+  { rotulo: 'Posso gastar?', pergunta: 'Quanto posso gastar?', icone: 'wallet-outline' },
+  { rotulo: 'Resumo', pergunta: 'Resumo do mês', icone: 'pie-chart-outline' },
 ];
 
 /* ── Estilos ──────────────────────────────────────────────────────────────── */
@@ -1007,8 +1027,12 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     flexGrow: 1,
   },
+  /* Sem histórico o topo não precisa da folga da primeira bolha: o estado
+     vazio inteiro (texto + grade 2x2) cabe sem rolar na web 360. */
   listaVazia: {
     justifyContent: 'center',
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
   },
 
   /* ── Bolhas ──────────────────────────────────────────────────────── */
@@ -1143,26 +1167,35 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 340,
   },
+  /* Grade 2x2 em fluxo flex: duas células por linha, sem medida absoluta. */
   sugestoes: {
     width: '100%',
     maxWidth: 400,
-    gap: spacing.sm,
-    marginTop: spacing.sm,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: spacing.sm,
+    columnGap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  celulaSugestao: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    minWidth: 0,
   },
   chipSugestao: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    minHeight: 48,
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 56,
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.xs,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: theme.rule,
     backgroundColor: menta(0.05),
   },
   chipTexto: {
-    flex: 1,
+    textAlign: 'center',
     lineHeight: lh(type.nota, 'apoio'),
     fontFamily: fonts.light,
     fontSize: type.nota, letterSpacing: tracking.rotulo,
