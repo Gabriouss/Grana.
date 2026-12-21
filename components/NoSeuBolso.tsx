@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   cenaCentro: { alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  rotulo: { color: theme.accent2, fontSize: type.micro, lineHeight: lh(type.micro), fontFamily: fonts.regular, textTransform: 'uppercase', letterSpacing: 0.7 },
+  rotulo: { color: theme.accent2, fontSize: type.micro, lineHeight: lh(type.micro), fontFamily: fonts.regular },
   titulo: { color: theme.ink, fontSize: type.destaque, lineHeight: lh(type.destaque), fontFamily: fonts.regular },
   texto: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: lh(type.corpo), fontFamily: fonts.light },
 

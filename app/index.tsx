@@ -859,7 +859,7 @@ function HeroStorytelling({
     return (
       <View style={[colunaConteudo, styles.faixa, styles.faixaCompacta, styles.heroBlocoCompacto]}>
         <View style={styles.heroTextoCompacto}>
-          <Text style={[styles.eyebrow, styles.precoTextoCentralizado, styles.heroTextoSemMargem]}>{GANCHO_HERO}</Text>
+          <Text style={[styles.eyebrow, styles.seloHero, styles.seloHeroCentro, styles.heroTextoSemMargem]}>{GANCHO_HERO}</Text>
           {titulo}
           <Text style={[styles.subheadline, styles.precoTextoCentralizado, styles.heroTextoSemMargem]}>{APOIO_HERO}</Text>
         </View>
@@ -884,7 +884,7 @@ function HeroStorytelling({
 
       <View style={[colunaConteudo, styles.heroConteudoCentralizado]}>
         <View style={styles.heroColunaTexto}>
-          <Text style={styles.eyebrow}>{GANCHO_HERO}</Text>
+          <Text style={[styles.eyebrow, styles.seloHero]}>{GANCHO_HERO}</Text>
           {titulo}
           <Text style={styles.subheadline}>{APOIO_HERO}</Text>
           <View style={styles.heroCtas}>
@@ -1933,7 +1933,23 @@ const styles = StyleSheet.create({
   palcoComCamada: { position: 'relative', overflow: 'hidden' },
   palcoBeneficios: { position: 'relative', backgroundColor: theme.paperRaised },
 
-  eyebrow: { color: theme.accent2, fontSize: type.legenda, letterSpacing: 1, fontFamily: fonts.regular, marginBottom: spacing.xs, textTransform: 'uppercase' },
+  // DS 2.2.1 não usa caixa-alta em nenhum ponto: o rótulo de seção fica em
+  // caixa normal, tinta suave, um degrau acima do antigo para não sumir.
+  eyebrow: { color: theme.inkSoft, fontSize: type.apoio, lineHeight: lh(type.apoio), fontFamily: fonts.regular, marginBottom: spacing.xs },
+  // Selo do herói: a pílula de vidro da proposta (fundo branco 4%, borda 11%).
+  seloHero: {
+    alignSelf: 'flex-start',
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: vidro.bordaSutil,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    fontSize: type.legenda,
+    lineHeight: lh(type.legenda),
+    marginBottom: spacing.md,
+  },
+  seloHeroCentro: { alignSelf: 'center' },
   eyebrowMenta: { color: theme.paper },
   // Escala bem acima do resto da tipografia do app de propósito — esta é a
   // única frase que precisa ser lida antes de qualquer outra coisa na

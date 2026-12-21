@@ -450,6 +450,10 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px; text-align: cen
   font-size: 13px; text-decoration: none; transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 .nav-cta:hover { transform: none; border-color: rgba(255,255,255,.20); background: rgba(255,255,255,.08); }
+/* Rótulos de seção: o DS não usa caixa-alta nem traço decorativo. */
+.eyebrow { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); font-weight: 400; }
+.eyebrow::before { content: none; }
+.plano .nome { text-transform: none; letter-spacing: 0; }
 @media (prefers-reduced-transparency: reduce) {
   .cabecalho, .browser-frame, .card-dor, .solucao-caixa, .bento-card:not(.destaque), .mobile-card, .hab-card, .chat-caixa, .plano, .faq-item, .garantia-caixa {
     background: var(--glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--shadow-card);
