@@ -40,18 +40,18 @@ export const LOOP_SUAVE = [0.42, 0, 0.58, 1] as const;
 
 /** Orçamento padronizado de durações de interface (todas <= 300ms). */
 export const TEMPO = {
-  toque: 120,
-  menu: 150,
-  entrada: 180,
-  painel: 200,
-  recibo: 240,
+  toque: 85,
+  menu: 115,
+  entrada: 125,
+  painel: 150,
+  recibo: 170,
 } as const;
 
 /** Saída cerca de 20% mais rápida que a entrada correspondente. */
 export const saida = (entrada: number) => Math.round(entrada * 0.8);
 
-/** Cascata curta limitada aos primeiros blocos visíveis (teto total < 300ms com 180ms). */
-export const atrasoBloco = (indice: number) => Math.min(3, Math.max(0, indice)) * 35;
+/** Cascata curta limitada aos primeiros blocos visíveis (teto total de 200ms). */
+export const atrasoBloco = (indice: number) => Math.min(3, Math.max(0, indice)) * 25;
 
 /** Entradas de listas. Só as quatro primeiras linhas, sem atrasar a interação.
  * Lançamentos sobem em cascata, compras deslizam e boletos aparecem em sequência. */
@@ -69,7 +69,7 @@ export const ENTRADAS = {
 
 /** Navegação: o ícone sobe 2 px com a seleção. Botões e chips voltam com mola curta. */
 export const ABA_ATIVA = { y: -2, ms: TEMPO.entrada } as const;
-export const SOLTAR = { speed: 23, bounciness: 3, curva: 'cubic-bezier(.2,.85,.35,1.14)' } as const;
+export const SOLTAR = { speed: 34, bounciness: 2, curva: 'cubic-bezier(.2,.85,.35,1.14)' } as const;
 
 function prefere(consulta: string) {
   return Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.(consulta).matches;

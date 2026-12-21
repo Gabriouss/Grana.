@@ -70,7 +70,7 @@ function WebToggleSwitch({
     }
     /* Sem quique: com `bounciness` a bolinha passava do curso e encostava na
        borda da trilha, o que lia como defeito. */
-    Animated.spring(progress, { toValue: value ? 1 : 0, useNativeDriver: false, speed: 22, bounciness: 0 }).start();
+    Animated.spring(progress, { toValue: value ? 1 : 0, useNativeDriver: false, speed: 34, bounciness: 0 }).start();
   }, [progress, reduzirMovimento, value]);
 
   const trackColor = progress.interpolate({ inputRange: [0, 1], outputRange: [TRILHA_DESLIGADA, TRILHA_LIGADA] });

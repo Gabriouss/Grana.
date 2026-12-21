@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, View, type StyleProp, type ViewStyle } from 'react-native';
 import { TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
 
-const ATRASO_MAXIMO_MS = 105; // 180ms + 105ms = 285ms (< 300ms)
+const ATRASO_MAXIMO_MS = 75; // 125ms + 75ms = 200ms
 const SUBIDA_DP = 8;
 
 /**
- * Entrada suave e curta (180ms `UI_OUT`, cascata limitada a 35ms por degrau e
+ * Entrada suave e curta (125ms `UI_OUT`, cascata limitada a 25ms por degrau e
  * teto total abaixo de 300ms). Roda no máximo uma vez por montagem e respeita
  * `animar={false}` para não repetir quando preferências assíncronas chegarem.
  */

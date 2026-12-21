@@ -82,16 +82,16 @@ export default function Toast({
        zerar aqui faria a mensagem nova saltar pro início em vez de retomar do
        ponto em que a tela está. A entrada parte do valor atual. */
     const entrada = Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 160, easing: ENTRADA, useNativeDriver: true }),
-      Animated.timing(translateY, { toValue: 0, duration: 160, easing: ENTRADA, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 120, easing: ENTRADA, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 120, easing: ENTRADA, useNativeDriver: true }),
     ]);
     entrada.start();
 
     let saida: Animated.CompositeAnimation | null = null;
     const timer = setTimeout(() => {
       saida = Animated.parallel([
-        Animated.timing(opacity, { toValue: 0, duration: 125, easing: ENTRADA, useNativeDriver: true }),
-        Animated.timing(translateY, { toValue: DESLOCAMENTO, duration: 125, easing: ENTRADA, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 0, duration: 95, easing: ENTRADA, useNativeDriver: true }),
+        Animated.timing(translateY, { toValue: DESLOCAMENTO, duration: 95, easing: ENTRADA, useNativeDriver: true }),
       ]);
       saida.start(({ finished }) => encerrar(finished));
     }, DURACAO_LEITURA);

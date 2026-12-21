@@ -109,12 +109,12 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
      comprime menos, e os dois cedem a mesma distância física. Os limites
      impedem tanto o exagero num alvo minúsculo quanto o imperceptível num
      alvo enorme. */
-  const [ladoMaior, setLadoMaior] = useState(0);
-  const escalaPressionada = (() => {
-    if (!ladoMaior) return 0.96;
+  const ladoMaior = useRef(0);
+  function escalaPressionada() {
+    if (!ladoMaior.current) return 0.96;
     const RECUO_DP = 3;
-    return Math.min(0.985, Math.max(0.94, 1 - (RECUO_DP * 2) / ladoMaior));
-  })();
+    return Math.min(0.985, Math.max(0.94, 1 - (RECUO_DP * 2) / ladoMaior.current));
+  }
   const reduzirMovimento = useReducedMotion();
   const animarPressao = scaleOnPress && !reduzirMovimento;
   const webLarga = useWebLarga();
@@ -150,15 +150,15 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     onHoverOut?.(e);
   }
   function handlePressIn(e: GestureResponderEvent) {
-    setPressed(true);
+    if (Platform.OS === 'web' || typeof style === 'function') setPressed(true);
     if (animarPressao && Platform.OS !== 'web') {
       if (!escalaLigada) setEscalaLigada(true);
-      Animated.spring(scale, { toValue: escalaPressionada, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
+      Animated.spring(scale, { toValue: escalaPressionada(), useNativeDriver: true, speed: 40, bounciness: 0 }).start();
     }
     onPressIn?.(e);
   }
   function handlePressOut(e: GestureResponderEvent) {
-    setPressed(false);
+    if (Platform.OS === 'web' || typeof style === 'function') setPressed(false);
     if (animarPressao && Platform.OS !== 'web') {
       Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: SOLTAR.speed, bounciness: SOLTAR.bounciness, isInteraction: false }).start();
     }
@@ -198,7 +198,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
        UI_OUT de lib/motion.ts; com movimento reduzido, nada transita. Só na
        web larga (auditoria M2): no celular web e na faixa média o pressionado
        e o desabilitado seguem trocando de uma vez, e só a escala transita. */
-    const duracaoCss = `${TEMPO?.menu ?? 150}ms`;
+    const duracaoCss = `${TEMPO?.toque ?? 85}ms`;
     const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
     const curvaEscala = pressed ? curvaCss : SOLTAR?.curva ?? curvaCss;
     const webTransition: any = reduzirMovimento
@@ -250,7 +250,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout;
         const maior = Math.max(width, height);
-        if (maior && Math.abs(maior - ladoMaior) > 1) setLadoMaior(maior);
+        if (maior) ladoMaior.current = maior;
         rest.onLayout?.(e);
       }}
       style={escalaLigada ? [resolvedStyle, { transform: [{ scale }] }] : resolvedStyle}
