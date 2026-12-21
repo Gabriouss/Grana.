@@ -44,6 +44,7 @@ export default function AppModal({
   const { presente, progresso, reduzir } = usePresenca(visivel, TEMPO.painel, imediato);
   useEffect(() => (visivel && !semRegistro ? registrarJanelaAberta() : undefined), [visivel, semRegistro]);
 
+  if (!presente) return null;
   const animacaoNativa = telaCheiaOuSlide ? (reduzir ? 'none' : animationType) : 'none';
 
   return (
