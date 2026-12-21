@@ -98,7 +98,7 @@ export default function FabButton({
           style={[
             styles.menu, !solido && styles.menuVidro, Platform.OS !== 'web' && !solido && sombras?.flutuanteNativo ? { boxShadow: sombras.flutuanteNativo } : null,
             {
-              opacity: progress,
+              opacity: Platform.OS === 'web' ? undefined : progress,
               transform: [
                 { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) },
                 { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },

@@ -52,7 +52,7 @@ function cantosDe(estilo: ViewStyle): ViewStyle {
  *
  * Véu e painel animam de forma independente: o véu apenas varia opacidade
  * (assentando ligeiramente antes na entrada, ~160ms, sem escalar nem mover),
- * enquanto o painel entra com escala sutil (0.96 -> 1) e opacidade em 200ms
+ * enquanto o painel entra com escala sutil (0.96 -> 1) e opacidade nativa em 200ms
  * `UI_OUT` e sai em 160ms `UI_OUT` mantendo-se montado pela presença do
  * `AppModal`.
  */
@@ -170,7 +170,7 @@ export default function Sheet({
             ? { boxShadow: sombras.flutuanteNativo }
             : null,
           { maxHeight: flutuanteStyle.maxHeight },
-          progresso ? { opacity: progresso } : null,
+          Platform.OS !== 'web' && progresso ? { opacity: progresso } : null,
           escalaPainel ? { transform: [{ scale: escalaPainel }] } : null,
         ]}
         accessibilityViewIsModal

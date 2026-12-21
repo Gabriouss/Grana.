@@ -106,7 +106,8 @@ export function JanelaFlutuante({
   if (!modal || !Animated?.View) return <>{conteudo}</>;
   return (
     <Animated.View
-      style={{ flex: 1, opacity: modal.progresso }}
+      // Na web a opacidade do ancestral isola o backdrop-filter do painel.
+      style={{ flex: 1, opacity: Platform.OS === 'web' ? undefined : modal.progresso }}
       pointerEvents={modal.visivel ? 'auto' : 'none'}
     >
       {conteudo}

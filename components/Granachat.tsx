@@ -229,10 +229,11 @@ export default function Granachat({
   const opacidadePainel = useRef(Animated.multiply(progresso, visibilidadeMedida)).current;
 
   /* Em modo reduzido sobra só o fade — nada de deslocamento ou escala. */
+  const opacidade = Platform.OS === 'web' ? (pronto ? 1 : 0) : opacidadePainel;
   const estiloPainel = reduzirMovimento
-    ? { opacity: opacidadePainel }
+    ? { opacity: opacidade }
     : {
-        opacity: opacidadePainel,
+        opacity: opacidade,
         transform: [
           { translateY: progresso.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) },
           { scale: progresso.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) },

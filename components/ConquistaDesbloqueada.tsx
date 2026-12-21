@@ -62,7 +62,7 @@ export default function ConquistaDesbloqueada({
         styles.cartao,
         !solido && styles.cartaoVidro,
         {
-          opacity: entrada,
+          opacity: Platform.OS === 'web' ? undefined : entrada,
           transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }],
         },
       ]}
