@@ -1,6 +1,8 @@
 import IconeGrana from '@/components/IconeGrana';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { depoisDoQuadro } from '@/lib/depois-do-quadro';
+import { manterSeIgual } from '@/lib/mesmo-valor';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { randomUUID } from 'expo-crypto';
@@ -181,7 +183,7 @@ export default function ContasScreen() {
     try {
       const b = await fetchBills();
       if (!vigente()) return;
-      setBills(b);
+      setBills(manterSeIgual(b));
       /* Reagenda os lembretes de cada conta a cada carregamento — os ids são
          determinísticos, então isso só substitui o que já existia (ou
          cancela, se a conta estiver paga). Mantém os lembretes corretos
@@ -203,7 +205,7 @@ export default function ContasScreen() {
     }
   }, [isDemoMode]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => depoisDoQuadro(() => { void load(); }), [load]));
   useRecarregarAoChegarDadoNovo(() => { void load(); });
 
   useEffect(() => {
