@@ -1,4 +1,6 @@
 import { casaComBusca } from '@/lib/filtro-compras';
+import EstadoLancamento from '@/components/EstadoLancamento';
+import IconeCategoria from '@/components/IconeCategoria';
 import CampoBusca from '@/components/CampoBusca';
 import ChipsCategoria from '@/components/ChipsCategoria';
 import { useCategorias } from '@/lib/use-categorias';
@@ -114,7 +116,7 @@ const LinhaLancamento = memo(function LinhaLancamento({
       accessibilityHint="Abre as opções de editar e excluir este lançamento."
     >
       <View style={[styles.icon, { backgroundColor: item.color + '25' }]}>
-        <Text style={styles.iconText}>{item.category.slice(0, 2).toUpperCase()}</Text>
+        <IconeCategoria nome={item.category} />
       </View>
       <View style={linhaLista.textoQuebra}>
         {/* Nome do lançamento em destaque principal */}
@@ -125,13 +127,12 @@ const LinhaLancamento = memo(function LinhaLancamento({
             reprovava no contraste AA como texto de 12px, então o nome fica em
             cor de tinta e quem carrega a identidade é o avatar. */}
         <Text style={styles.rowSub}>
-          {item.category}
-          {/* Ocorrência gerada de uma série e a origem marcada como recorrente
-              recebem o mesmo nome. Até 17/10/2026 a ocorrência dizia "série
-              mensal", e o autor pediu um rótulo só: "Recorrente". */}
-          {(item.parent_id && (item.installment_total ?? 1) <= 1) || item.recurring ? ' · Recorrente' : ''} · {formatDateLabelInteira(item.occurred_on)}
-          {item.id.startsWith('local-') ? ' · aguardando envio' : ''}
+          {item.category} · {formatDateLabelInteira(item.occurred_on)}
         </Text>
+        {((item.parent_id && (item.installment_total ?? 1) <= 1) || item.recurring) && (
+          <EstadoLancamento>Recorrente</EstadoLancamento>
+        )}
+        {item.id.startsWith('local-') && <EstadoLancamento>aguardando envio</EstadoLancamento>}
       </View>
       <View style={[styles.rowAmountWrap, linhaLista.valorQuebra]}>
         <Text style={[styles.rowAmount, { color: item.type === 'in' ? theme.up : theme.down }]}>
@@ -1006,13 +1007,11 @@ const styles = StyleSheet.create({
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
   icon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  iconText: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno,
-  lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
   /* `lineHeight` explícito: sem ele a Neue Machina entrega o leading
      intrínseco dela, curto, e a descendente do título encostava na linha de
      baixo — o que fazia a lista inteira parecer emendada. */
   rowTitle: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
-  rowSub: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), marginTop: spacing.fio, fontFamily: fonts.light },
+  rowSub: { color: theme.inkSoft, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), marginTop: spacing.fio, fontFamily: fonts.light },
   rowAmount: { fontSize: type.apoio, letterSpacing: tracking.rotulo,
   lineHeight: lh(type.apoio, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   rowAmountWrap: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'flex-end', flexShrink: 0 },
