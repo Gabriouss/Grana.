@@ -3,7 +3,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensi
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { TEMPO } from '@/lib/motion';
 import { usePresenca } from '@/lib/presenca';
-import { theme, radius, spacing, fonts, type, touchTarget, tracking } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, tracking, vidro } from '@/lib/theme';
 import { ALTURA_CABECALHO } from './HeaderAction';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
@@ -126,7 +126,7 @@ export default function MenuNovoLancamento({ itens, compacto = false }: { itens:
             focusable
           >
             {/* Vidro B flutuante como camada irmã, ao fundo dos itens. */}
-            <CamadaVidro raio={radius.lg} />
+            <CamadaVidro raio={vidro?.raioFlutuante ?? 18} nativo="janela" borda={vidro?.bordaSutil} />
             {itens.map((item) => (
               <View key={item.chave} style={item.grupoNovo ? styles.grupoNovo : null}>
                 <AppPressable
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: LARGURA_MENU,
     /* Fundo, borda, sombra e desfoque moram na `CamadaVidro` irmã. */
-    borderRadius: radius.lg,
+    borderRadius: vidro?.raioFlutuante ?? 18,
     padding: 6,
     gap: 2,
   },

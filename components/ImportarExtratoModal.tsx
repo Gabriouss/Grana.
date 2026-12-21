@@ -533,7 +533,7 @@ export default function ImportarExtratoModal({
 }
 
 const styles = StyleSheet.create({
-  modalScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modalScrim: { flex: 1, backgroundColor: theme.scrimFlutuante, justifyContent: 'flex-end' },
   modalScrimCentered: { justifyContent: 'center', alignItems: 'center', padding: spacing.md },
   sheet: {
     backgroundColor: theme.paperRaised,
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
     fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'),
     fontFamily: fonts.light,
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     marginTop: spacing.xs,
   },
 
@@ -614,9 +614,9 @@ const styles = StyleSheet.create({
 
   blocoCartao: {
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda,
     borderRadius: radius.md,
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     padding: spacing.md,
     gap: spacing.sm,
   },
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   chipCartaoHover: { borderColor: theme.ruleStrong },
-  chipCartaoAtivo: { borderColor: theme.accent2, backgroundColor: theme.accentDeep },
+  chipCartaoAtivo: { borderColor: theme.itemFlutuanteAtivoBorda, backgroundColor: theme.itemFlutuanteAtivoFundo },
   chipCartaoTexto: { color: theme.inkSoft, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   chipCartaoTextoAtivo: { color: theme.ink, fontFamily: fonts.regular },
   pontoCartao: { width: 8, height: 8, borderRadius: 4 },

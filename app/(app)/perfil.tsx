@@ -18,6 +18,7 @@ import { useReguas } from '@/lib/breakpoints';
 import { useRouter } from 'expo-router';
 import HeaderAction from '@/components/HeaderAction';
 import AppModal from '@/components/AppModal';
+import Sheet from '@/components/Sheet';
 import {
   definirEstado as definirEstadoWidgetVoz,
   estadoAtual as estadoWidgetVoz,
@@ -874,43 +875,37 @@ export default function PerfilScreen() {
 
       {/* Toast */}
       {/* Edição do nome de exibição. */}
-      <AppModal visible={nomeOpen} animationType={reduzirMovimento ? 'none' : 'fade'} transparent onRequestClose={() => setNomeOpen(false)}>
-        <ScrollView
-          style={styles.reauthScrimFundo}
-          contentContainerStyle={[styles.reauthScrim, { paddingBottom: spacing.xl + alturaTecladoModais }]}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View ref={nomeModalRef} style={styles.reauthCard} accessibilityViewIsModal role="dialog" focusable>
-            <Text style={styles.reauthTitle}>Como podemos te chamar?</Text>
-            <Text style={styles.reauthText}>
-              Usamos esse nome aqui no perfil e nas mensagens de lembrete de vencimento.
-            </Text>
-            <TextInput
-              accessibilityLabel="Seu nome ou apelido"
-              maxLength={LIMITE_NOME}
-              style={styles.reauthInput}
-              placeholder="Seu nome"
-              placeholderTextColor={theme.inkFaint}
-              autoFocus
-              value={nomeRascunho}
-              onChangeText={setNomeRascunho}
-            />
-            <AppPressable
-              style={({ hovered }) => [styles.nomeSalvar, hovered && { opacity: 0.88 }]}
-              onPress={confirmarNome}
-              disabled={salvandoNome}
-            >
-              {salvandoNome ? (
-                <ActivityIndicator color={theme.paper} />
-              ) : (
-                <Text style={styles.nomeSalvarTexto}>Salvar</Text>
-              )}
-            </AppPressable>
-            <AppPressable style={styles.reauthCancel} onPress={() => setNomeOpen(false)} disabled={salvandoNome}>
-              <Text style={styles.reauthCancelText}>Cancelar</Text>
-            </AppPressable>
-          </View>
-        </ScrollView>
+      <AppModal visible={nomeOpen} transparent onRequestClose={() => setNomeOpen(false)}>
+        <Sheet centered sheetStyle={styles.reauthCard} onClose={() => setNomeOpen(false)}>
+          <Text style={styles.reauthTitle} accessibilityRole="header">Como podemos te chamar?</Text>
+          <Text style={styles.reauthText}>
+            Usamos esse nome aqui no perfil e nas mensagens de lembrete de vencimento.
+          </Text>
+          <TextInput
+            accessibilityLabel="Seu nome ou apelido"
+            maxLength={LIMITE_NOME}
+            style={styles.reauthInput}
+            placeholder="Seu nome"
+            placeholderTextColor={theme.inkFaint}
+            autoFocus
+            value={nomeRascunho}
+            onChangeText={setNomeRascunho}
+          />
+          <AppPressable
+            style={({ hovered }) => [styles.nomeSalvar, hovered && { opacity: 0.88 }]}
+            onPress={confirmarNome}
+            disabled={salvandoNome}
+          >
+            {salvandoNome ? (
+              <ActivityIndicator color={theme.paper} />
+            ) : (
+              <Text style={styles.nomeSalvarTexto}>Salvar</Text>
+            )}
+          </AppPressable>
+          <AppPressable style={styles.reauthCancel} onPress={() => setNomeOpen(false)} disabled={salvandoNome}>
+            <Text style={styles.reauthCancelText}>Cancelar</Text>
+          </AppPressable>
+        </Sheet>
       </AppModal>
 
       <ExcluirContaSheet visible={excluirAberto} onClose={() => setExcluirAberto(false)} />
@@ -950,8 +945,8 @@ const styles = StyleSheet.create({
      centralizado quando cabe, rolável quando não cabe. */
   reauthScrimFundo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
   reauthScrim: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  reauthInput: { borderWidth: 1, borderColor: theme.rule, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: type.corpo, letterSpacing: tracking.corpo, color: theme.ink, backgroundColor: theme.paper, fontFamily: fonts.regular },
-  reauthCard: { width: '100%', maxWidth: 400, backgroundColor: theme.paperRaised, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, borderWidth: 1, borderColor: theme.rule },
+  reauthInput: { borderWidth: 1, borderColor: theme.rule, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: type.corpo, letterSpacing: tracking.corpo, color: theme.ink, backgroundColor: theme.itemFlutuanteFundo ?? theme.paper, fontFamily: fonts.regular },
+  reauthCard: { maxWidth: 420 },
   reauthTitle: { color: theme.ink, fontSize: type.titulo, letterSpacing: tracking.titulo,
   lineHeight: lh(type.titulo, 'titulo'), fontFamily: fonts.regular },
   reauthText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light },

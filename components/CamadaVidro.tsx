@@ -29,6 +29,7 @@ const VIDRO_WEB: Record<VarianteVidro, ViewStyle> = {
     borderColor: vidro.bordaHeroi,
   } as unknown as ViewStyle,
   flutuante: {
+    backgroundColor: vidro.tintaFlutuante,
     backgroundImage: vidro.flutuanteGradiente,
     backdropFilter: filtro(vidro.saturacaoFlutuante),
     WebkitBackdropFilter: filtro(vidro.saturacaoFlutuante),
@@ -43,10 +44,13 @@ export interface CamadaVidroProps {
    * Fundo nativo. `solido` (padrão) usa o petróleo opaco do fallback, porque
    * sem desfoque real um véu translúcido sobre texto vira ruído. `tinta`
    * deixa passar o desfoque que os filhos trouxerem (a barra de abas usa).
+   * `janela` veste modais, folhas e menus flutuantes sem bloco sólido opaco.
    */
-  nativo?: 'solido' | 'tinta';
+  nativo?: 'solido' | 'tinta' | 'janela';
   /** Material da proposta. Padrão `flutuante`, o de barra, folha e menu. */
   variante?: VarianteVidro;
+  /** Sobrescreve a cor da borda da camada quando a transparência está ativa. */
+  borda?: string;
   /** Camadas nativas extras, como o BlurView da barra de abas. */
   children?: ReactNode;
   testID?: string;
@@ -60,6 +64,10 @@ const GradienteExpo = Platform.OS !== 'web' && requireOptionalNativeModule('Expo
   ? (require('expo-linear-gradient') as typeof import('expo-linear-gradient')).LinearGradient
   : null;
 
+const BlurIos = Platform.OS === 'ios' && requireOptionalNativeModule('ExpoBlur')
+  ? (require('expo-blur') as typeof import('expo-blur')).BlurView
+  : null;
+
 /* Ponta a ponta de um `linear-gradient(<ângulo>deg)` do CSS em pixels da caixa:
    a linha passa pelo centro e tem o comprimento que faz os cantos tocarem 0% e
    100%, como no navegador. Em unidades da caixa o ângulo entortaria. */
@@ -71,7 +79,13 @@ function linhaDoAngulo(graus: number, w: number, h: number) {
   return { x1: w / 2 - dx * metade, y1: h / 2 - dy * metade, x2: w / 2 + dx * metade, y2: h / 2 + dy * metade };
 }
 
-const DegradeBloco = memo(function DegradeBloco({ variante }: { variante: VarianteVidro }) {
+const DegradeBloco = memo(function DegradeBloco({
+  variante,
+  nativo = 'solido',
+}: {
+  variante: VarianteVidro;
+  nativo?: 'solido' | 'tinta' | 'janela';
+}) {
   const [caixa, setCaixa] = useState<{ w: number; h: number } | null>(null);
   const aoMedir = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -88,8 +102,16 @@ const DegradeBloco = memo(function DegradeBloco({ variante }: { variante: Varian
   const linha = linhaDoAngulo(angulo, w, h);
   const id = `vidro-${variante}`;
   const halo = variante !== 'flutuante';
+  const temBlur = nativo === 'tinta' || (nativo === 'janela' && !!BlurIos);
+  const tintaPetroleo = variante === 'flutuante'
+    ? (temBlur ? vidro.tintaFlutuante : vidro.baseFlutuanteNativo)
+    : vidro.baseBlocoSaturado;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={aoMedir}>
+      {nativo === 'janela' && BlurIos && (
+        <BlurIos intensity={45} tint="systemChromeMaterialDark" style={StyleSheet.absoluteFill} />
+      )}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: tintaPetroleo }]} />
       {GradienteExpo && (
         <GradienteExpo style={StyleSheet.absoluteFill}
           colors={paradas.map(p => p.cor) as [string, string, ...string[]]}
@@ -137,7 +159,7 @@ const DegradeBloco = memo(function DegradeBloco({ variante }: { variante: Varian
  * desfoque real da tela e pode ficar preso na borda. Com transparência
  * reduzida no sistema, tudo recua para o petróleo sólido `#0b2d35`.
  */
-function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', variante = 'flutuante', children, recuoEspecular = 0, style }: CamadaVidroProps) {
+function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', variante = 'flutuante', borda: bordaCustom, children, recuoEspecular = 0, style }: CamadaVidroProps) {
   const reduzirTransparencia = usePrefersReducedTransparency();
   const ehWeb = Platform.OS === 'web';
   const ehBloco = variante !== 'flutuante';
@@ -159,18 +181,22 @@ function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', var
       ? VIDRO_WEB[variante]
       : ehBloco
         ? styles.baseBloco
-        : nativo === 'tinta'
+        : nativo === 'tinta' || nativo === 'janela'
           ? null
           : styles.solido;
 
-  const borda: ViewStyle | null = ehWeb || !ehBloco || reduzirTransparencia
+  const corBorda = reduzirTransparencia
     ? null
-    : { borderColor: variante === 'heroi' ? vidro.bordaHeroi : vidro.bordaSutil };
+    : bordaCustom
+      ? { borderColor: bordaCustom }
+      : ehWeb || !ehBloco
+        ? null
+        : { borderColor: variante === 'heroi' ? vidro.bordaHeroi : vidro.bordaSutil };
 
   return (
-    <View pointerEvents="none" testID={testID} style={[StyleSheet.absoluteFill, styles.camada, raios, fundo, borda, style]}>
+    <View pointerEvents="none" testID={testID} style={[StyleSheet.absoluteFill, styles.camada, raios, fundo, corBorda, style]}>
       {!reduzirTransparencia && !ehWeb ? children : null}
-      {!reduzirTransparencia && !ehWeb && <DegradeBloco variante={variante} />}
+      {!reduzirTransparencia && !ehWeb && <DegradeBloco variante={variante} nativo={nativo} />}
       {/* Fio de luz na aresta de cima. Na web ele já vem no `inset` da sombra;
           no nativo, que não tem sombra interna, é uma linha de 1 px. */}
       {!reduzirTransparencia && !ehWeb && (

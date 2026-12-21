@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { TEMPO } from '@/lib/motion';
 import { usePresenca } from '@/lib/presenca';
-import { theme, radius, spacing, fonts, type, touchTarget, tracking } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, touchTarget, tracking, vidro } from '@/lib/theme';
 import { formatMonthYear } from '@/lib/format';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppPressable from './AppPressable';
@@ -178,7 +178,7 @@ export default function SeletorMesCompacto({
             focusable
           >
             {/* Vidro B flutuante como camada irmã, ao fundo da grade. */}
-            <CamadaVidro raio={radius.lg} />
+            <CamadaVidro raio={vidro?.raioFlutuante ?? 18} nativo="janela" borda={vidro?.bordaSutil} />
             <View style={styles.anoLinha}>
               <AppPressable
                 accessibilityRole="button"
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: LARGURA_PAINEL,
     /* Fundo, borda, sombra e desfoque moram na `CamadaVidro` irmã. */
-    borderRadius: radius.lg,
+    borderRadius: vidro?.raioFlutuante ?? 18,
     padding: spacing.md,
   },
   painelSemAncora: { top: 120, left: 260 },
@@ -291,13 +291,13 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   mesAtual: { borderColor: theme.ruleStrong },
-  mesSelecionado: { backgroundColor: theme.accent2 },
+  mesSelecionado: { backgroundColor: theme.itemFlutuanteAtivoFundo ?? 'rgba(31,169,141,0.10)', borderColor: theme.itemFlutuanteAtivoBorda ?? 'rgba(174,255,227,0.36)' },
   mesDesligado: { opacity: 0.35 },
   mesTexto: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
-  mesTextoSelecionado: { color: theme.paper },
+  mesTextoSelecionado: { color: theme.accent2 },
   ponto: { width: 4, height: 4, borderRadius: 2, backgroundColor: theme.accent },
   pontoNaGrade: { position: 'absolute', bottom: 6 },
-  pontoSelecionado: { backgroundColor: theme.paper },
+  pontoSelecionado: { backgroundColor: theme.accent2 },
   rodape: {
     flexDirection: 'row',
     alignItems: 'center',

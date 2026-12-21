@@ -173,7 +173,7 @@ export default function BudgetTemplatesModal({
                 >
                   <View style={styles.cardHeader}>
                     <Text style={styles.tplName}>{tpl.name}</Text>
-                    {selected && <Ionicons name="checkmark-circle" size={18} color={theme.ink} />}
+                    {selected && <Ionicons name="checkmark-circle" size={18} color={theme.accent2} />}
                   </View>
                   <Text style={styles.tplDesc}>{tpl.desc}</Text>
                   {selected && previa.length > 0 && (
@@ -215,7 +215,7 @@ export default function BudgetTemplatesModal({
 }
 
 const styles = StyleSheet.create({
-  modalScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalScrim: { flex: 1, backgroundColor: theme.scrimFlutuante, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: theme.paperRaised,
     borderTopLeftRadius: radius.xl,
@@ -232,14 +232,14 @@ const styles = StyleSheet.create({
   amountInput: { color: theme.ink, fontSize: type.marca, letterSpacing: tracking.destaque, flex: 1, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
   templateList: { maxHeight: 280 },
   templateCard: {
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda,
     padding: spacing.md,
     gap: 4,
   },
-  templateCardSelected: { borderColor: theme.ink, backgroundColor: theme.paperRaised },
+  templateCardSelected: { borderColor: theme.itemFlutuanteAtivoBorda, backgroundColor: theme.itemFlutuanteAtivoFundo },
   templateCardHover: { borderColor: theme.ruleStrong },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tplName: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },

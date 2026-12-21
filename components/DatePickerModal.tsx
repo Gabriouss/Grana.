@@ -263,7 +263,7 @@ export default function DatePickerModal({
 }
 
 const styles = StyleSheet.create({
-  modalScrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalScrim: { flex: 1, backgroundColor: theme.scrimFlutuante, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: theme.paperRaised,
     borderTopLeftRadius: radius.xl,
@@ -286,9 +286,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: spacing.xs,
     borderRadius: radius.sm,
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     width: touchTarget,
     height: touchTarget,
     borderRadius: 17,
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -320,9 +320,13 @@ const styles = StyleSheet.create({
   },
   dayBtnMuted: { opacity: 0.35 },
   dayBtnToday: { borderWidth: 1, borderColor: theme.ruleStrong },
-  dayBtnSelected: { backgroundColor: theme.ink },
+  dayBtnSelected: {
+    backgroundColor: theme.itemFlutuanteAtivoFundo,
+    borderWidth: 1,
+    borderColor: theme.itemFlutuanteAtivoBorda,
+  },
   dayText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   dayTextMuted: { color: theme.inkFaint },
-  dayTextSelected: { color: theme.paper},
+  dayTextSelected: { color: theme.accent2 },
 });
 

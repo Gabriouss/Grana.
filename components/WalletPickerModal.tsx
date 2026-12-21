@@ -182,7 +182,7 @@ export default function WalletPickerModal({
             style={[styles.walletCard, selectedId === 'total' && styles.walletCardSelected]}
             onPress={() => setSelectedId('total')}
           >
-            <View style={styles.radioOuter}>
+            <View style={[styles.radioOuter, selectedId === 'total' && styles.radioOuterSelected]}>
               {selectedId === 'total' && <View style={styles.radioInner} />}
             </View>
             <View style={[styles.walletIconWrap, { backgroundColor: 'rgba(31,169,141,0.16)' }]}>
@@ -259,7 +259,7 @@ export default function WalletPickerModal({
             return (
               <View key={w.id} style={[styles.walletCard, isSelected && styles.walletCardSelected]}>
                 <AppPressable style={styles.walletCardMain} onPress={() => setSelectedId(w.id)}>
-                  <View style={styles.radioOuter}>
+                  <View style={[styles.radioOuter, isSelected && styles.radioOuterSelected]}>
                     {isSelected && <View style={styles.radioInner} />}
                   </View>
                   <View
@@ -446,16 +446,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
   },
   walletCardSelected: {
-    borderColor: theme.accent2,
-    backgroundColor: 'rgba(31,169,141,0.08)',
+    borderColor: theme.itemFlutuanteAtivoBorda,
+    backgroundColor: theme.itemFlutuanteAtivoFundo,
   },
   /* Sem `flexBasis: '100%'`: ele jogava o lápis (e a lixeira) para uma
      segunda fileira só deles, e o cartão crescia uma linha vazia (autor,
@@ -479,9 +479,12 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: theme.accent2,
+    borderColor: theme.ruleStrong,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  radioOuterSelected: {
+    borderColor: theme.accent2,
   },
   radioInner: {
     width: 10,
@@ -559,19 +562,19 @@ const styles = StyleSheet.create({
     color: theme.accent2,
     fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   createBox: {
-    backgroundColor: 'rgba(5,34,41,0.6)',
+    backgroundColor: theme.itemFlutuanteFundo,
     borderRadius: radius.md,
     padding: spacing.md,
     gap: spacing.sm,
     marginTop: spacing.xs,
     borderWidth: 1,
-    borderColor: theme.rule,
+    borderColor: theme.itemFlutuanteBorda,
   },
   createTitle: {
     color: theme.ink,
     fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   input: {
-    backgroundColor: theme.paper,
+    backgroundColor: theme.itemFlutuanteFundo,
     borderWidth: 1,
     borderColor: theme.rule,
     borderRadius: radius.sm,

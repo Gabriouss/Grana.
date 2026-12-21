@@ -3,12 +3,14 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, sombras, touchTarget, tracking } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, sombras, touchTarget, tracking, vidro } from '@/lib/theme';
 import { FAB_TAMANHO, useTabBarInset } from '@/lib/tab-bar';
 import AppPressable from './AppPressable';
-import { useReducedMotion } from '@/lib/motion';
+import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppModal from './AppModal';
+
+import CamadaVidro from './CamadaVidro';
 
 export default function FabButton({
   medirFab,
@@ -30,6 +32,7 @@ export default function FabButton({
   const progress = useRef(new Animated.Value(0)).current;
   const painelRef = useRef<View>(null);
   const reduzirMovimento = useReducedMotion();
+  const solido = usePrefersReducedTransparency();
   const { total: tabBarTotal } = useTabBarInset();
   /* Com o teclado aberto, o "+" sai de cena, junto com a barra de abas
      (FloatingTabBar em app/(app)/_layout.tsx). No Android a janela encolhe para
@@ -93,7 +96,7 @@ export default function FabButton({
       {mounted && (
         <Animated.View
           style={[
-            styles.menu,
+            styles.menu, !solido && styles.menuVidro, Platform.OS !== 'web' && !solido && sombras?.flutuanteNativo ? { boxShadow: sombras.flutuanteNativo } : null,
             {
               opacity: progress,
               transform: [
@@ -102,7 +105,7 @@ export default function FabButton({
               ],
             },
           ]}
-        >
+        >{!solido && <CamadaVidro raio={vidro?.raioFlutuante ?? 18} nativo="janela" borda={vidro?.bordaSutil} />}
           <AppPressable
             accessibilityRole="button"
             accessibilityLabel="Entrada"
@@ -194,6 +197,7 @@ export default function FabButton({
      (`Pressable` com `onPress` vazio) quando está dentro do Modal. */
   return open || mounted ? (
     <AppModal visible transparent animationType="none" onRequestClose={() => setOpen(false)}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: solido ? (theme.scrimSolido ?? 'rgba(5,34,41,0.92)') : (theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)'), opacity: progress }]} />
       <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessible={false}>
         <Pressable ref={painelRef} style={posicaoStyle} onPress={() => {}} accessibilityViewIsModal accessibilityLabel="Opções de novo lançamento" role="dialog" focusable>
           {conteudo}
@@ -215,16 +219,17 @@ const styles = StyleSheet.create({
     zIndex: 40,
   },
   menu: {
-    backgroundColor: theme.paperRaised,
-    borderRadius: radius.lg,
+    position: 'relative', backgroundColor: theme.paperRaised,
+    borderRadius: vidro?.raioFlutuante ?? 18,
     borderWidth: 1,
     borderColor: theme.rule,
     padding: 6,
     marginBottom: 10,
     gap: 4,
-    minWidth: 140,
+    minWidth: 156,
     ...({ boxShadow: sombras.menu } as any),
   },
+  menuVidro: { backgroundColor: 'transparent', borderColor: 'transparent' },
   menuItem: {
     minHeight: touchTarget,
     flexDirection: 'row',
@@ -234,7 +239,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radius.md,
   },
-  menuItemHover: { backgroundColor: theme.paper },
+  menuItemHover: { backgroundColor: theme.hover },
   menuText: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   fabBtn: {
     width: FAB_TAMANHO,

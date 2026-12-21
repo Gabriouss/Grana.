@@ -1,6 +1,10 @@
 import { useRef, type ReactNode } from 'react';
-import { Platform, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Platform, StyleSheet, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
+import { useProgressoModal } from '@/lib/presenca';
+import { usePrefersReducedTransparency } from '@/lib/motion';
+import { sombras, theme, vidro } from '@/lib/theme';
+import CamadaVidro from './CamadaVidro';
 
 /**
  * Segura o toque dentro do painel sem reivindicá-lo. O fundo que fecha a janela
@@ -22,7 +26,9 @@ const propsSoDaWeb = Platform.OS === 'web'
   ? ({ onClick: (e: { stopPropagation: () => void }) => e.stopPropagation() } as object)
   : {};
 
-/** Painel semântico compartilhado pelos modais que não usam `Sheet`. */
+const RAIO_FLUTUANTE = vidro?.raioFlutuante ?? 18;
+
+/** Painel semântico em vidro FLOAT compartilhado pelos modais que não usam `Sheet`. */
 export default function AccessibleModalPanel({
   ativo,
   children,
@@ -37,11 +43,26 @@ export default function AccessibleModalPanel({
 }) {
   const ref = useRef<View>(null);
   useModalAccessibility(ref, ativo, onClose);
+  const modal = useProgressoModal?.() ?? null;
+  const solido = usePrefersReducedTransparency();
+  const escala = !modal?.reduzir && modal?.progresso?.interpolate
+    ? modal.progresso.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })
+    : null;
+  const Caixa = Animated?.View ?? View;
 
   return (
-    <View
+    <Caixa
       ref={ref}
-      style={style}
+      style={[
+        styles.base,
+        style,
+        styles.cantos,
+        !solido && styles.transparente,
+        Platform.OS !== 'web' && !solido && sombras?.flutuanteNativo
+          ? { boxShadow: sombras.flutuanteNativo }
+          : null,
+        escala ? { transform: [{ scale: escala }] } : null,
+      ]}
       collapsable={false}
       onStartShouldSetResponder={naoDeixarChegarAoFundo}
       accessibilityViewIsModal
@@ -50,7 +71,33 @@ export default function AccessibleModalPanel({
       focusable
       {...propsSoDaWeb}
     >
+      {!solido && (
+        <CamadaVidro
+          testID="painel-modal-vidro"
+          raio={RAIO_FLUTUANTE}
+          nativo="janela"
+          borda={vidro?.bordaSutil}
+        />
+      )}
       {children}
-    </View>
+    </Caixa>
   );
 }
+
+const styles = StyleSheet.create({
+  base: {
+    position: 'relative',
+    backgroundColor: theme.paperRaised,
+  },
+  cantos: {
+    borderRadius: RAIO_FLUTUANTE,
+    borderTopLeftRadius: RAIO_FLUTUANTE,
+    borderTopRightRadius: RAIO_FLUTUANTE,
+    borderBottomLeftRadius: RAIO_FLUTUANTE,
+    borderBottomRightRadius: RAIO_FLUTUANTE,
+  },
+  transparente: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+  },
+});
