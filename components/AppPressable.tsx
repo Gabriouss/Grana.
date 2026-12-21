@@ -95,6 +95,12 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const scale = useRef(new Animated.Value(1)).current;
+  /* A escala só entra no estilo no primeiro toque. Ligar um valor animado ao
+     estilo custa uns 8 ms por botão na montagem (medido no Pixel 8 em
+     produção), e uma janela com dez botões atrasava ~90 ms o primeiro quadro
+     (21/12/2026). Até alguém tocar, a escala é 1 de qualquer jeito, então
+     nada muda na tela; no toque o valor é ligado e a mola anda como antes. */
+  const [escalaLigada, setEscalaLigada] = useState(false);
   /* Escala de pressão PROPORCIONAL ao tamanho do alvo, medida em layout.
      Com um 0.96 fixo, um card de 350dp encolhia 14dp (viagem visível) e um
      ícone de 44dp encolhia 1,8dp (quase nada) — o mesmo número produzindo
@@ -146,6 +152,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
   function handlePressIn(e: GestureResponderEvent) {
     setPressed(true);
     if (animarPressao && Platform.OS !== 'web') {
+      if (!escalaLigada) setEscalaLigada(true);
       Animated.spring(scale, { toValue: escalaPressionada, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
     }
     onPressIn?.(e);
@@ -246,7 +253,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
         if (maior && Math.abs(maior - ladoMaior) > 1) setLadoMaior(maior);
         rest.onLayout?.(e);
       }}
-      style={[resolvedStyle, { transform: [{ scale }] }]}
+      style={escalaLigada ? [resolvedStyle, { transform: [{ scale }] }] : resolvedStyle}
     />
   );
 }
