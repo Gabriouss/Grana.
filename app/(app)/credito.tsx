@@ -1456,7 +1456,7 @@ export default function CreditoScreen() {
               }}
               accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             />
-            <WalletPill onPress={() => setWalletModalOpen(true)} />
+            <WalletPill />
             {Platform.OS === 'web' && (
               <HeaderAction destaque icon="add" label={webLarga ? "Compra" : undefined} accessibilityLabel="Lançar compra no crédito" onPress={() => { hapticTap(); abrirNovaCompra(); }} />
             )}

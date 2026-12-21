@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import { useWallet } from '@/lib/wallet-context';
 import AppPressable from './AppPressable';
+import WalletPickerModal from './WalletPickerModal';
 import { ALTURA_CABECALHO } from './HeaderAction';
 
 /**
@@ -20,12 +22,17 @@ import { ALTURA_CABECALHO } from './HeaderAction';
  * quebra linha (ou elide, como último recurso) enquanto a pílula mantém
  * tamanho fixo. Esconder o nome aqui só tirava informação sem necessidade.
  */
-export default function WalletPill({ onPress }: { onPress: () => void }) {
+/* A pílula abre a própria janela de carteiras (21/12/2026): com o estado
+   "aberta" na tela, cada toque desenhava a tela inteira antes da janela
+   aparecer (no Pixel_8, uns 220 ms na Início). Agora só a pílula desenha. */
+export default function WalletPill() {
   const { activeWalletName, activeWalletColor } = useWallet();
+  const [aberta, setAberta] = useState(false);
 
   return (
+    <>
     <AppPressable
-      onPress={onPress}
+      onPress={() => setAberta(true)}
       hitSlop={8}
       style={styles.pill}
       accessibilityLabel={`Carteira ${activeWalletName}. Trocar de carteira`}
@@ -36,6 +43,8 @@ export default function WalletPill({ onPress }: { onPress: () => void }) {
       </Text>
       <Ionicons name="chevron-down" size={14} color={theme.inkFaint} />
     </AppPressable>
+    <WalletPickerModal visible={aberta} onClose={() => setAberta(false)} />
+    </>
   );
 }
 

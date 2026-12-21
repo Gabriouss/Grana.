@@ -85,7 +85,6 @@ import CategoryChips from '@/components/CategoryChips';
 import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
 import HeaderAction, { ALTURA_CABECALHO } from '@/components/HeaderAction';
-import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
 import WidgetGrid from '@/components/WidgetGrid';
 import { useFlags } from '@/lib/feature-flags';
@@ -205,7 +204,6 @@ export default function InicioScreen() {
   const { isDemoMode } = useDemo();
   const { session, sessaoNaoConfirmada } = useSession();
   const { activeWalletId, activeWallet, activeWalletName, activeWalletColor, wallets, updateSaldosComTransacoes, refreshSaldos, updateEntradasComTransacoes, refreshEntradas } = useWallet();
-  const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [revisaoAberta, setRevisaoAberta] = useState(false);
   const [loading, setLoading] = useState(true);
   const entradaInicialPronta = useRef(false);
@@ -2109,7 +2107,7 @@ export default function InicioScreen() {
               accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             />
             <AtalhoDeAvisos />
-            <WalletPill onPress={() => setWalletModalOpen(true)} />
+            <WalletPill />
             {entradasNoCabecalho && (
               <View
                 ref={(n) => {
@@ -2136,7 +2134,6 @@ export default function InicioScreen() {
         onFechar={() => setRevisaoAberta(false)}
       />
 
-      <WalletPickerModal visible={walletModalOpen} onClose={() => setWalletModalOpen(false)} />
 
       <ScrollView onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         style={styles.container}

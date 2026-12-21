@@ -31,7 +31,6 @@ import AppPressable from '@/components/AppPressable';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import ScreenHeader from '@/components/ScreenHeader';
 import HeaderAction from '@/components/HeaderAction';
-import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
 import { usePrivacy } from '@/lib/privacy-context';
 import ItemActionSheet from '@/components/ItemActionSheet';
@@ -113,7 +112,6 @@ export default function ContasScreen() {
   const fabRolagem = useFabRolagem();
   const { isDemoMode } = useDemo();
   const { activeWalletId, activeWallet, wallets } = useWallet();
-  const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [bills, setBills] = useState<Bill[]>([]);
@@ -562,7 +560,7 @@ export default function ContasScreen() {
               }}
               accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
             />
-            <WalletPill onPress={() => setWalletModalOpen(true)} />
+            <WalletPill />
             {Platform.OS === 'web' && (
               <HeaderAction destaque icon="add" label={webLarga ? "Boleto" : undefined} accessibilityLabel="Nova conta a pagar" onPress={openNewModal} />
             )}
@@ -752,7 +750,6 @@ export default function ContasScreen() {
       {/* Toast */}
       <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
 
-      <WalletPickerModal visible={walletModalOpen} onClose={() => setWalletModalOpen(false)} />
     </SafeAreaView>
   );
 }
