@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, sombras, touchTarget, tracking, vidro } from '@/lib/theme';
 import { FAB_TAMANHO, useTabBarInset } from '@/lib/tab-bar';
 import AppPressable from './AppPressable';
-import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
+import { UI_OUT, usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppModal from './AppModal';
 
@@ -45,19 +45,18 @@ export default function FabButton({
 
   useEffect(() => {
     if (open) {
-      setMounted(true);
       if (reduzirMovimento) {
         progress.setValue(1);
         return;
       }
-      Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 24, bounciness: 8 }).start();
+      Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 34, bounciness: 2 }).start();
     } else if (mounted) {
       if (reduzirMovimento) {
         progress.setValue(0);
         setMounted(false);
         return;
       }
-      Animated.timing(progress, { toValue: 0, duration: 140, useNativeDriver: true }).start(() => setMounted(false));
+      Animated.timing(progress, { toValue: 0, duration: 95, easing: Easing.bezier(...UI_OUT), useNativeDriver: true }).start(({ finished }) => { if (finished) setMounted(false); });
     }
   }, [mounted, open, progress, reduzirMovimento]);
 
@@ -167,7 +166,7 @@ export default function FabButton({
       <AppPressable
         onLayout={medirFab}
         style={({ hovered }) => [styles.fabBtn, open && styles.fabBtnOpen, hovered && styles.fabBtnHover]}
-        onPress={() => setOpen((prev) => !prev)}
+        onPress={() => { setMounted(true); setOpen((prev) => !prev); }}
         accessibilityRole="button"
         accessibilityLabel="Novo lançamento"
         accessibilityState={{ expanded: open }}
