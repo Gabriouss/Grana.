@@ -79,29 +79,30 @@ const conta = (lista, hoje = '2026-12-08') => app.calcularSafeToSpend(lista, [],
 for (const destaque of [false, true]) {
   const onde = destaque ? 'web larga' : 'celular';
   const semGasto = textos(conta(BASE), destaque);
-  ok(/R\$ 21,75\s*\|?\s*livre hoje/.test(semGasto), `${onde}: sem gasto, "R$ 21,75 livre hoje": ${semGasto}`);
-  ok(/Cota de hoje \| R\$ 21,75\/dia/.test(semGasto), `${onde}: linha da cota: ${semGasto}`);
+  ok(/R\$21,75\s*\|?\s*livre hoje/.test(semGasto), `${onde}: sem gasto, "R$21,75 livre hoje": ${semGasto}`);
+  ok(/Cota de hoje \| R\$21,75\/dia/.test(semGasto), `${onde}: linha da cota: ${semGasto}`);
 
   const acima = textos(conta([...BASE, tx('jantar', 'out', 50, '2026-12-08')]), destaque);
-  ok(/− R\$ 28,25\s*\|?\s*acima da cota de hoje/.test(acima), `${onde}: R$ 50 gastos, "− R$ 28,25 acima da cota de hoje": ${acima}`);
-  ok(/Cota de hoje \| R\$ 21,75\/dia/.test(acima), `${onde}: a cota não muda com o gasto de hoje`);
-  ok(!/-R\$|R\$ -/.test(acima), `${onde}: sinal tipográfico antes do R$, nunca hífen`);
+  ok(/− R\$28,25\s*\|?\s*acima da cota de hoje/.test(acima), `${onde}: R$50 gastos, "− R$28,25 acima da cota de hoje": ${acima}`);
+  ok(/Cota de hoje \| R\$21,75\/dia/.test(acima), `${onde}: a cota não muda com o gasto de hoje`);
+  ok(!/-R\$|R\$ *-/.test(acima), `${onde}: sinal tipográfico antes do R$, nunca hífen`);
 
   const amanha = textos(conta([...BASE, tx('jantar', 'out', 50, '2026-12-08')], '2026-12-09'), destaque);
-  ok(/R\$ 20,52\s*\|?\s*livre hoje/.test(amanha), `${onde}: amanhã a cota é 20,52: ${amanha}`);
+  ok(/R\$20,52\s*\|?\s*livre hoje/.test(amanha), `${onde}: amanhã a cota é 20,52: ${amanha}`);
 
   /* Mês no vermelho: sem gasto hoje continua "Sem saldo"; com gasto hoje o
      negativo aparece, para não esconder o estouro do dia. */
   const vermelho = [tx('salario', 'in', 100, '2026-12-01'), tx('aluguel', 'out', 150, '2026-12-03')];
   ok(/Sem saldo disponível este mês/.test(textos(conta(vermelho), destaque)), `${onde}: mês sem saldo e sem gasto hoje`);
   const vermelhoComGasto = textos(conta([...vermelho, tx('pao', 'out', 10, '2026-12-08')]), destaque);
-  ok(!/Sem saldo disponível/.test(vermelhoComGasto) && /− R\$ 10,00\s*\|?\s*acima da cota de hoje/.test(vermelhoComGasto), `${onde}: mês sem saldo com gasto hoje mostra o negativo: ${vermelhoComGasto}`);
+  ok(!/Sem saldo disponível/.test(vermelhoComGasto) && /− R\$10,00\s*\|?\s*acima da cota de hoje/.test(vermelhoComGasto), `${onde}: mês sem saldo com gasto hoje mostra o negativo: ${vermelhoComGasto}`);
 }
 
 /* Mesmo texto no widget: "livre hoje" e "acima da cota de hoje". */
 {
   const kt = ler('modules/grana-voice-widget/android/src/main/java/com/gabriouss/grana/voicewidget/WidgetText.kt');
   const card = ler('components/SafeToSpendCard.tsx');
+  ok(/acimaDaCota: *\{ *color: theme\.ink *\}/.test(card), 'Acima da cota usa texto neutro');
   for (const rotulo of ['livre hoje', 'acima da cota de hoje']) {
     ok(card.includes(`'${rotulo}'`) && kt.includes(` ${rotulo}"`), `"${rotulo}" igual na Início e no widget`);
   }
