@@ -42,7 +42,7 @@ export default function SafeToSpendCard({
      antes ele dividia peso com outros dez tamanhos de fonte. */
 
   return (
-    <SuperficieVidro semPadding style={[styles.card, destaque && styles.cardCompacto]}>
+    <SuperficieVidro variante="heroi" raio={cardTokens.radius} semPadding style={[styles.card, destaque && styles.cardCompacto]}>
       <Text style={[styles.label, destaque && styles.labelCompacto]}>Livre para gastar</Text>
 
       <View>

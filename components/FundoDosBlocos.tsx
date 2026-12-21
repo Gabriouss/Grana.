@@ -1,7 +1,7 @@
 import { createContext, useContext, useRef, useState, type PropsWithChildren } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { BlurTargetView } from 'expo-blur';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { usePrefersReducedTransparency } from '@/lib/motion';
 import { theme, vidro } from '@/lib/theme';
 import AuroraCalma from './AuroraCalma';
@@ -40,8 +40,14 @@ function Halo() {
             <Stop offset="0.52" stopColor="#08303a" stopOpacity={0.08} />
             <Stop offset="0.8" stopColor="#08303a" stopOpacity={0} />
           </RadialGradient>
+          {/* Trama de 56 px a 1,5% de branco, a mesma do fundo web. */}
+          <Pattern id="trama" width={56} height={56} patternUnits="userSpaceOnUse">
+            <Rect x={0} y={0} width={1} height={56} fill="#ffffff" fillOpacity={0.015} />
+            <Rect x={1} y={0} width={55} height={1} fill="#ffffff" fillOpacity={0.015} />
+          </Pattern>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#halo)" />
+        <Rect width="100%" height="100%" fill="url(#trama)" />
       </Svg>
     </View>
   );
