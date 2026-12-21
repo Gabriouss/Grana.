@@ -26,6 +26,7 @@ import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { colunaLista, useReguas, useWebLarga } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import EntradaUI from '@/components/EntradaUI';
 import AppPressable from '@/components/AppPressable';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import ScreenHeader from '@/components/ScreenHeader';
@@ -616,70 +617,72 @@ export default function ContasScreen() {
               </AppPressable>
             </View>
           ) : <Text style={styles.emptyText}>Nenhuma conta vencendo neste mês. Toque no botão "+" para registrar.</Text>}
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const info = statusInfo(item);
             const microEstado = estadoConta[item.id];
             return (
-              <CardConta
-                webLarga={webLarga}
-                ocupado={microEstado === 'enviando'}
-                onPress={() => void acionarConta(item)}
-                accessibilityHint="Alterna entre paga e em aberto. Para editar ou excluir, use o botão de opções."
-                onLongPress={() => {
-                  setSelectedBill(item);
-                  setActionSheetOpen(true);
-                }}
-                // O botão de opções é IRMÃO do card pressionável, nunca filho: o
-                // `AppPressable` (com onPress) vira um `<button>` de verdade na web
-                // (react-native-web mapeia accessibilityRole="button" pra a tag
-                // nativa), e um `BotaoOpcoesItem` (também `<button>`) dentro dele
-                // seria `<button><button>...` inválido, o navegador fecha o de fora
-                // antes da hora e o toque quebra de verdade. Em vez de flutuar por
-                // cima com medida copiada à mão, os dois dividem a MESMA fileira
-                // dentro da moldura do card: o texto ocupa o que sobra (`flex:1`) e
-                // o botão ocupa o próprio tamanho, em qualquer largura e escala de fonte.
-                opcoes={
-                  <BotaoOpcoesItem
-                    accessibilityLabel={`Opções de ${item.description}`}
-                    onPress={() => {
-                      setSelectedBill(item);
-                      setActionSheetOpen(true);
-                    }}
-                  />
-                }
-                corpo={<>
-                  <View style={styles.cardTop}>
-                    <View style={{ flexShrink: 1 }}>
-                      <View style={styles.cardNameRow}>
-                        <Text style={styles.cardName}>{item.description}</Text>
-                        {item.recurring && (
-                          <IconeGrana nome="repetir" tamanho={12} cor={theme.inkFaint} style={{ marginLeft: spacing.xs }} />
-                        )}
+              <EntradaUI tipo="conta" indice={index}>
+                <CardConta
+                  webLarga={webLarga}
+                  ocupado={microEstado === 'enviando'}
+                  onPress={() => void acionarConta(item)}
+                  accessibilityHint="Alterna entre paga e em aberto. Para editar ou excluir, use o botão de opções."
+                  onLongPress={() => {
+                    setSelectedBill(item);
+                    setActionSheetOpen(true);
+                  }}
+                  // O botão de opções é IRMÃO do card pressionável, nunca filho: o
+                  // `AppPressable` (com onPress) vira um `<button>` de verdade na web
+                  // (react-native-web mapeia accessibilityRole="button" pra a tag
+                  // nativa), e um `BotaoOpcoesItem` (também `<button>`) dentro dele
+                  // seria `<button><button>...` inválido, o navegador fecha o de fora
+                  // antes da hora e o toque quebra de verdade. Em vez de flutuar por
+                  // cima com medida copiada à mão, os dois dividem a MESMA fileira
+                  // dentro da moldura do card: o texto ocupa o que sobra (`flex:1`) e
+                  // o botão ocupa o próprio tamanho, em qualquer largura e escala de fonte.
+                  opcoes={
+                    <BotaoOpcoesItem
+                      accessibilityLabel={`Opções de ${item.description}`}
+                      onPress={() => {
+                        setSelectedBill(item);
+                        setActionSheetOpen(true);
+                      }}
+                    />
+                  }
+                  corpo={<>
+                    <View style={styles.cardTop}>
+                      <View style={{ flexShrink: 1 }}>
+                        <View style={styles.cardNameRow}>
+                          <Text style={styles.cardName}>{item.description}</Text>
+                          {item.recurring && (
+                            <IconeGrana nome="repetir" tamanho={12} cor={theme.inkFaint} style={{ marginLeft: spacing.xs }} />
+                          )}
+                        </View>
+                        <Text style={styles.cardCat}>{item.category}</Text>
                       </View>
-                      <Text style={styles.cardCat}>{item.category}</Text>
+                      <View style={[styles.pill, styles.pillRow, info.style]}>
+                        {microEstado === 'enviando' ? (
+                          <ActivityIndicator size={10} color={info.style === styles.pillLate ? theme.paper : theme.inkSoft} />
+                        ) : microEstado === 'confirmado' && item.status === 'paid' ? (
+                          <IconeGrana nome="ok" tamanho={11} cor={theme.accent2} />
+                        ) : null}
+                        <Text style={[styles.pillText, info.style === styles.pillLate && styles.pillLateText]}>
+                          {microEstado === 'enviando' ? 'salvando…' : info.text}
+                        </Text>
+                      </View>
                     </View>
-                    <View style={[styles.pill, styles.pillRow, info.style]}>
-                      {microEstado === 'enviando' ? (
-                        <ActivityIndicator size={10} color={info.style === styles.pillLate ? theme.paper : theme.inkSoft} />
-                      ) : microEstado === 'confirmado' && item.status === 'paid' ? (
-                        <IconeGrana nome="ok" tamanho={11} cor={theme.accent2} />
-                      ) : null}
-                      <Text style={[styles.pillText, info.style === styles.pillLate && styles.pillLateText]}>
-                        {microEstado === 'enviando' ? 'salvando…' : info.text}
+                    <View style={styles.cardBottom}>
+                      <PrivacyValue>
+                        <Text style={styles.cardAmount}>{`R$${formatMoney(Number(item.amount))}`}</Text>
+                      </PrivacyValue>
+                      <Text style={styles.cardDue} numberOfLines={1}>
+                        {`Vence ${formatDateLabel(item.due_date)}`}
                       </Text>
                     </View>
-                  </View>
-                  <View style={styles.cardBottom}>
-                    <PrivacyValue>
-                      <Text style={styles.cardAmount}>{`R$${formatMoney(Number(item.amount))}`}</Text>
-                    </PrivacyValue>
-                    <Text style={styles.cardDue} numberOfLines={1}>
-                      {`Vence ${formatDateLabel(item.due_date)}`}
-                    </Text>
-                  </View>
-                  <Text style={styles.cardAcao}>{`${webLarga ? 'clique' : 'toque'} para ${item.status === 'paid' ? 'reabrir' : 'pagar'}`}</Text>
-                </>}
-              />
+                    <Text style={styles.cardAcao}>{`${webLarga ? 'clique' : 'toque'} para ${item.status === 'paid' ? 'reabrir' : 'pagar'}`}</Text>
+                  </>}
+                />
+              </EntradaUI>
             );
           }}
         />

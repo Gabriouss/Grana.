@@ -103,6 +103,7 @@ import { useWallet } from '@/lib/wallet-context';
 import { DEMO_CREDIT_CARDS, DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import { lancamentosDeExemplo } from '@/lib/lancamentos-teste';
 import { LIMITS } from '@/lib/limits';
+import EntradaUI from '@/components/EntradaUI';
 import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
 import HeaderAction from '@/components/HeaderAction';
@@ -288,8 +289,10 @@ export default function CreditoScreen() {
   const abrirAcoesCompra = useCallback((tx: Transaction) => {
     setSelectedTx(tx); setActionSheetOpen(true);
   }, []);
-  const renderCompra = useCallback(({ item }: { item: Transaction }) => (
-    <CreditTransactionRow tx={item} onAbrirAcoes={abrirAcoesCompra} />
+  const renderCompra = useCallback(({ item, index }: { item: Transaction; index: number }) => (
+    <EntradaUI tipo="compra" indice={index}>
+      <CreditTransactionRow tx={item} onAbrirAcoes={abrirAcoesCompra} />
+    </EntradaUI>
   ), [abrirAcoesCompra]);
   const [txSaving, setTxSaving] = useState(false);
 

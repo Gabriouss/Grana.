@@ -30,6 +30,7 @@ import { useTabBarInset } from '@/lib/tab-bar';
 import { colunaLista, useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
 import { textoDaFaixaOffline, useModoOffline, useMotivoOffline, useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import EntradaUI from '@/components/EntradaUI';
 import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
 import HeaderAction from '@/components/HeaderAction';
@@ -398,7 +399,11 @@ export default function LancamentosScreen() {
     setActionSheetOpen(true);
   }, []);
   const renderizarLinha = useCallback(
-    ({ item }: { item: Transaction }) => <LinhaLancamento item={item} aoAbrirAcoes={abrirAcoesDoLancamento} />,
+    ({ item, index }: { item: Transaction; index: number }) => (
+      <EntradaUI tipo="lancamento" indice={index}>
+        <LinhaLancamento item={item} aoAbrirAcoes={abrirAcoesDoLancamento} />
+      </EntradaUI>
+    ),
     [abrirAcoesDoLancamento]
   );
 
