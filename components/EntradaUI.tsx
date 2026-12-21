@@ -5,13 +5,15 @@ import { atrasoBloco, ENTRADAS, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/l
 type Props = {
   tipo: keyof typeof ENTRADAS;
   indice?: number;
+  animar?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
-export default function EntradaUI({ indice = 0, ...props }: Props) {
+export default function EntradaUI({ indice = 0, animar = true, ...props }: Props) {
   // Não criar valores nem assinar eventos para o restante da lista virtualizada.
-  if (indice >= 4) return <>{props.children}</>;
+  const entrar = useRef(animar && indice < 4).current;
+  if (!entrar) return <>{props.children}</>;
   return <Entrada {...props} atraso={atrasoBloco(indice)} />;
 }
 

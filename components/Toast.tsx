@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text } from 
 import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import EntradaUI from './EntradaUI';
 import CamadaVidro from './CamadaVidro';
 
 /* Tempo de LEITURA da mensagem, separado das durações de animação de
@@ -124,7 +125,9 @@ export default function Toast({
           `backdrop-filter`); em transparência reduzida e no nativo a
           própria camada cai para o sólido `#0b2d35`. */}
       <CamadaVidro raio={radius.pill} />
-      <Text style={styles.toastText}>{message}</Text>
+      <EntradaUI key={message} tipo="recibo">
+        <Text style={styles.toastText}>{message}</Text>
+      </EntradaUI>
     </Animated.View>
   );
 }

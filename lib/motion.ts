@@ -56,6 +56,12 @@ export const atrasoBloco = (indice: number) => Math.min(3, Math.max(0, indice)) 
 /** Entradas de listas. Só as quatro primeiras linhas, sem atrasar a interação.
  * Lançamentos sobem em cascata, compras deslizam e boletos aparecem em sequência. */
 export const ENTRADAS = {
+  // Conversa: cartões sobem, a resposta vem do lado do avatar e a pergunta do usuário, da direita.
+  sugestao: { x: 0, y: 10, escala: 0.98, ms: TEMPO.painel },
+  resposta: { x: -6, y: 4, escala: 1, ms: TEMPO.entrada },
+  pergunta: { x: 6, y: 4, escala: 1, ms: TEMPO.entrada },
+  // Mensagem flutuante: o conteúdo assenta dentro do vidro, sem alongar o tempo de leitura.
+  recibo: { x: 0, y: 0, escala: 0.94, ms: TEMPO.recibo },
   lancamento: { x: 0, y: 7, escala: 1, ms: TEMPO.entrada },
   compra: { x: 8, y: 0, escala: 1, ms: TEMPO.entrada },
   conta: { x: 0, y: 4, escala: 0.99, ms: TEMPO.painel },
