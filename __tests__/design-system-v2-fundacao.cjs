@@ -34,6 +34,7 @@ let preferenciaReduzirTransparencia = false;
 
 const reactMock = {
   memo: (fn) => fn,
+  useState: (inicial) => [inicial, () => {}],
 };
 
 const jsxRuntime = {
@@ -209,6 +210,7 @@ vm.runInNewContext(compilar('components/CamadaVidro.tsx', true), {
     if (id === 'react-native') return rnMock;
     if (id === '@/lib/theme') return themeExports;
     if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => preferenciaReduzirTransparencia };
+    if (id === 'react-native-svg') return { __esModule: true, default: 'Svg', Defs: 'Defs', LinearGradient: 'LinearGradient', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' };
     throw new Error(id);
   },
 });
@@ -246,8 +248,8 @@ function filhosLista(no) {
 estadoPlataforma.OS = 'web';
 preferenciaReduzirTransparencia = false;
 for (const [variante, saturacao, sombra, borda] of [
-  ['cartao', '165%', sombras.vidroFlutuante, vidro.bordaForte],
-  ['heroi', '165%', sombras.vidroFlutuante, vidro.bordaForte],
+  ['cartao', '155%', sombras.vidroCartao, vidro.bordaSutil],
+  ['heroi', '155%', sombras.vidroHeroi, vidro.bordaHeroi],
   ['flutuante', '165%', sombras.vidroFlutuante, vidro.bordaForte],
 ]) {
   const marcadorFilho = { type: 'ConteudoFilho' };
@@ -266,7 +268,13 @@ for (const [variante, saturacao, sombra, borda] of [
       estiloCamada.borderColor === borda,
     `web ${variante}: aplica blur 28px, saturação ${saturacao}, sombra e borda exatas`,
   );
+  const degradeEsperado = { cartao: `${vidro.auroraBloco}, ${vidro.cartaoGradiente}`, heroi: `${vidro.auroraBloco}, ${vidro.heroGradiente}`, flutuante: vidro.flutuanteGradiente }[variante];
+  ok(estiloCamada.backgroundImage === degradeEsperado, `web ${variante}: degradê e aurora da proposta 2.2.1`);
 }
+ok(
+  vidro.auroraBloco === 'radial-gradient(ellipse 80% 60% at 85% 0%, rgba(25, 118, 102, 0.14) 0%, transparent 72%)',
+  'Vidro B: aurora do bloco exata',
+);
 
 /* Web com redução de transparência: recua para #0b2d35 sólido sem blur */
 preferenciaReduzirTransparencia = true;
@@ -286,7 +294,7 @@ for (const variante of ['cartao', 'heroi', 'flutuante']) {
 
 // O ciclo interno de TabBarBlur é executado em tab-bar-blur.cjs.
 const alvo = { current: { nativeTag: 7 } };
-for (const variante of ['cartao', 'heroi', 'flutuante']) {
+for (const variante of ['flutuante']) {
   const camada = () => filhosLista(SuperficieVidro({ variante }))[0];
   const blur = () => filhosLista(camada()).find(n => n.type === 'TabBarBlur');
   preferenciaReduzirTransparencia = false;
@@ -305,6 +313,26 @@ for (const variante of ['cartao', 'heroi', 'flutuante']) {
   preferenciaReduzirTransparencia = true;
   ok(!blur(), variante + ' sem captura com transparência reduzida');
 }
+/* Blocos no nativo (21/12/2026): sem BlurView, petróleo da tela por baixo e o
+   degradê SVG por cima. O desfoque do bloco devolvia cinza neutro. */
+for (const variante of ['cartao', 'heroi']) {
+  for (const os of ['android', 'ios']) {
+    for (const cena of [null, alvo, false]) {
+      estadoPlataforma.OS = os;
+      fundoDaCena = cena;
+      preferenciaReduzirTransparencia = false;
+      const camada = filhosLista(SuperficieVidro({ variante }))[0];
+      const filhos = filhosLista(camada);
+      ok(
+        !filhos.some(n => n.type === 'TabBarBlur') &&
+          achatarEstilo(camada.props.style).backgroundColor === vidro.baseBlocoNativo &&
+          filhos.some(n => n.type === 'View' && filhosLista(n).length === 0 && n.props.onLayout),
+        `${variante} ${os} (cena ${cena === null ? 'nula' : cena ? 'com alvo' : 'fora de foco'}): sem desfoque, petróleo e degradê`,
+      );
+    }
+  }
+}
+ok(vidro.tintaFlutuanteNativa === 'rgba(8, 40, 52, 0.72)', 'flutuante nativa: tinta petróleo, sem véu cinza');
 {
   const flutuanteIosReduzido = SuperficieVidro({ variante: 'flutuante', children: { type: 'Filho' } });
   const [camadaReduzida] = filhosLista(flutuanteIosReduzido);

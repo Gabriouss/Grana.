@@ -43,7 +43,9 @@ function SuperficieVidroBase({
   const raioFinal = raio ?? (variante === 'heroi' ? radius.xl : card.radius);
   const fundo = useFundoDosBlocos();
   const alvo = alvoBlurNativo ?? (fundo || null);
-  const capturar = fundo !== false && !reduzirTransparencia &&
+  /* Só a flutuante desfoca no nativo. O bloco pinta o petróleo com o degradê
+     (CamadaVidro): atrás dele só há o fundo liso, e o desfoque devolvia cinza. */
+  const capturar = variante === 'flutuante' && fundo !== false && !reduzirTransparencia &&
     (Platform.OS === 'ios' || (Platform.OS === 'android' && !!alvo?.current));
   return (
     <View
@@ -57,7 +59,7 @@ function SuperficieVidroBase({
         styles.integrado,
       ]}
     >
-      <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" nativo={capturar ? 'tinta' : 'solido'}>
+      <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" variante={variante} nativo={capturar ? 'tinta' : 'solido'}>
         {capturar && <TabBarBlur target={alvo} />}
       </CamadaVidro>
       {children}

@@ -31,7 +31,11 @@ export default function TabBarBlur({ target }: { target: TabBlurRef | null }) {
     };
   }, [enabled, target, activity]);
   if (!enabled || ready?.target !== target || ready?.activity !== activity) return null;
-  return <BlurView intensity={45} tint="dark" blurReductionFactor={4}
+  /* `dark` pinta um véu cinza #191919 a ~31% por cima do desfoque e deixa o
+     petróleo com cara de preto acinzentado. O material escuro "chrome" vela
+     com preto puro (só escurece, sem tirar o matiz); a tinta petróleo da
+     CamadaVidro devolve o verde por cima. */
+  return <BlurView intensity={45} tint="systemChromeMaterialDark" blurReductionFactor={4}
     style={StyleSheet.absoluteFill}
     blurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
     blurTarget={Platform.OS === 'android' ? target ?? undefined : undefined} />;

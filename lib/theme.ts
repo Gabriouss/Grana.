@@ -172,7 +172,8 @@ export const screenRhythm = {
    item de lista (uma conta, um lançamento) nem cards de carrossel horizontal
    (uma meta, um cartão) — esses têm densidade própria de propósito. */
 export const card = {
-  radius: radius.lg,
+  /* 18, o raio do `.glass` da proposta 2.2.1 aprovada (ordem de 21/12/2026). */
+  radius: 18,
   padding: spacing.lg,
   borderWidth: 1,
 };
@@ -422,6 +423,37 @@ export const vidro = {
   bordaForte: 'rgba(255, 255, 255, 0.20)',
   especular: 'rgba(255, 255, 255, 0.22)',
   especularHeroi: 'rgba(255, 255, 255, 0.18)',
+  /* Aurora de cada bloco (`.glass::before` da proposta): halo menta no canto
+     superior direito. A forma CSS serve a web; as paradas servem o SVG nativo. */
+  auroraBloco: 'radial-gradient(ellipse 80% 60% at 85% 0%, rgba(25, 118, 102, 0.14) 0%, transparent 72%)',
+  auroraBlocoParadas: [
+    { offset: 0, cor: '#197666', opacidade: 0.14 },
+    { offset: 0.72, cor: '#197666', opacidade: 0 },
+  ],
+  /* Blocos no nativo: o petróleo da tela por baixo e o degradê por cima, em
+     SVG estático. Sem BlurView: no Android o desfoque do bloco devolvia um
+     cinza neutro (~#131414 medido no Pixel_8) e era ele que puxava os blocos
+     para o preto. Atrás do bloco só há o fundo liso, então o desfoque não
+     mostrava nada além desse cinza. As paradas foram calculadas sobre #052229
+     para chegar na cor medida na proposta aberta no celular (pedido de
+     21/12/2026): corpo de #09242d no topo a #061d25 na base, e o topo esquerdo
+     do herói perto de #123841. */
+  baseBlocoNativo: '#052229',
+  cartaoAngulo: 165,
+  cartaoParadas: [
+    { offset: 0, cor: '#0e2732', opacidade: 0.44 },
+    { offset: 1, cor: '#071922', opacidade: 0.58 },
+  ],
+  heroiAngulo: 155,
+  heroiParadas: [
+    { offset: 0, cor: '#306b79', opacidade: 0.3 },
+    { offset: 0.32, cor: '#1fa98d', opacidade: 0.1 },
+    { offset: 0.76, cor: '#071922', opacidade: 0.56 },
+  ],
+  /* Tinta petróleo das superfícies flutuantes nativas (barra de abas, folhas,
+     menus) por cima do desfoque, perto da opacidade do `.glass-float` da
+     proposta (0,68 a 0,78): ~#0b222b no resultado, em vez de cinza. */
+  tintaFlutuanteNativa: 'rgba(8, 40, 52, 0.72)',
   auroraOpacidade: 0.65,
   saturacaoCartao: 155,
   saturacaoFlutuante: 165,

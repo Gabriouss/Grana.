@@ -1,16 +1,39 @@
-import { memo, type ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { memo, useState, type ReactNode } from 'react';
+import { Platform, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { sombras, vidro } from '@/lib/theme';
 import { usePrefersReducedTransparency } from '@/lib/motion';
 
-const FILTRO_FLUTUANTE = `blur(${vidro.blur}px) saturate(${vidro.saturacaoFlutuante}%)`;
+/** Nível do material: bloco comum, bloco herói ou superfície flutuante. */
+export type VarianteVidro = 'cartao' | 'heroi' | 'flutuante';
 
-const VIDRO_WEB = {
-  backgroundImage: vidro.flutuanteGradiente,
-  backdropFilter: FILTRO_FLUTUANTE,
-  WebkitBackdropFilter: FILTRO_FLUTUANTE,
-  boxShadow: sombras.vidroFlutuante,
-} as unknown as ViewStyle;
+const filtro = (saturacao: number) => `blur(${vidro.blur}px) saturate(${saturacao}%)`;
+
+/* Receitas web da proposta 2.2.1 aprovada (`.glass`, `.glass-hero` e
+   `.glass-float`). Os blocos levam a aurora do canto por cima do degradê;
+   a flutuante segue como estava. */
+const VIDRO_WEB: Record<VarianteVidro, ViewStyle> = {
+  cartao: {
+    backgroundImage: `${vidro.auroraBloco}, ${vidro.cartaoGradiente}`,
+    backdropFilter: filtro(vidro.saturacaoCartao),
+    WebkitBackdropFilter: filtro(vidro.saturacaoCartao),
+    boxShadow: sombras.vidroCartao,
+    borderColor: vidro.bordaSutil,
+  } as unknown as ViewStyle,
+  heroi: {
+    backgroundImage: `${vidro.auroraBloco}, ${vidro.heroGradiente}`,
+    backdropFilter: filtro(vidro.saturacaoCartao),
+    WebkitBackdropFilter: filtro(vidro.saturacaoCartao),
+    boxShadow: sombras.vidroHeroi,
+    borderColor: vidro.bordaHeroi,
+  } as unknown as ViewStyle,
+  flutuante: {
+    backgroundImage: vidro.flutuanteGradiente,
+    backdropFilter: filtro(vidro.saturacaoFlutuante),
+    WebkitBackdropFilter: filtro(vidro.saturacaoFlutuante),
+    boxShadow: sombras.vidroFlutuante,
+  } as unknown as ViewStyle,
+};
 
 export interface CamadaVidroProps {
   /** Raio da peça que a camada veste. Precisa ser o mesmo do contêiner. */
@@ -21,6 +44,8 @@ export interface CamadaVidroProps {
    * deixa passar o desfoque que os filhos trouxerem (a barra de abas usa).
    */
   nativo?: 'solido' | 'tinta';
+  /** Material da proposta. Padrão `flutuante`, o de barra, folha e menu. */
+  variante?: VarianteVidro;
   /** Camadas nativas extras, como o BlurView da barra de abas. */
   children?: ReactNode;
   testID?: string;
@@ -29,9 +54,64 @@ export interface CamadaVidroProps {
   style?: StyleProp<ViewStyle>;
 }
 
+type Parada = { readonly offset: number; readonly cor: string; readonly opacidade: number };
+
+/* Ponta a ponta de um `linear-gradient(<ângulo>deg)` do CSS em pixels da caixa:
+   a linha passa pelo centro e tem o comprimento que faz os cantos tocarem 0% e
+   100%, como no navegador. Em unidades da caixa o ângulo entortaria. */
+function linhaDoAngulo(graus: number, w: number, h: number) {
+  const rad = (graus * Math.PI) / 180;
+  const dx = Math.sin(rad);
+  const dy = -Math.cos(rad);
+  const metade = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+  return { x1: w / 2 - dx * metade, y1: h / 2 - dy * metade, x2: w / 2 + dx * metade, y2: h / 2 + dy * metade };
+}
+
+/**
+ * Degradê e aurora do bloco no nativo, desenhados em SVG estático (o mesmo
+ * módulo nativo que os gráficos já usam; nenhum pacote novo no APK). Pinta uma
+ * vez por tamanho e não anima nada.
+ */
+const DegradeBloco = memo(function DegradeBloco({ variante }: { variante: 'cartao' | 'heroi' }) {
+  const [caixa, setCaixa] = useState<{ w: number; h: number } | null>(null);
+  const aoMedir = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    const w = Math.round(width);
+    const h = Math.round(height);
+    setCaixa((atual) => (atual && atual.w === w && atual.h === h ? atual : { w, h }));
+  };
+  const paradas: readonly Parada[] = variante === 'heroi' ? vidro.heroiParadas : vidro.cartaoParadas;
+  const angulo = variante === 'heroi' ? vidro.heroiAngulo : vidro.cartaoAngulo;
+  const id = `vidro-${variante}`;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={aoMedir}>
+      {caixa && caixa.w > 0 && caixa.h > 0 && (
+        <Svg width={caixa.w} height={caixa.h}>
+          <Defs>
+            <LinearGradient id={`${id}-l`} gradientUnits="userSpaceOnUse" {...linhaDoAngulo(angulo, caixa.w, caixa.h)}>
+              {paradas.map((p) => (
+                <Stop key={p.offset} offset={p.offset} stopColor={p.cor} stopOpacity={p.opacidade} />
+              ))}
+            </LinearGradient>
+            <RadialGradient id={`${id}-a`} gradientUnits="userSpaceOnUse"
+              cx={caixa.w * 0.85} cy={0} fx={caixa.w * 0.85} fy={0} rx={caixa.w * 0.8} ry={caixa.h * 0.6}>
+              {vidro.auroraBlocoParadas.map((p) => (
+                <Stop key={p.offset} offset={p.offset} stopColor={p.cor} stopOpacity={p.opacidade} />
+              ))}
+            </RadialGradient>
+          </Defs>
+          <Rect width={caixa.w} height={caixa.h} fill={`url(#${id}-l)`} />
+          <Rect width={caixa.w} height={caixa.h} fill={`url(#${id}-a)`} />
+        </Svg>
+      )}
+    </View>
+  );
+});
+
 /**
  * Camada de material Vidro B (Design System 2.2.1) para superfícies que
- * flutuam: barra de abas, folhas, menus, seletor, diálogo e aviso.
+ * flutuam: barra de abas, folhas, menus, seletor, diálogo e aviso, e para os
+ * blocos (`cartao` e `heroi`), que levam o degradê e a aurora da proposta.
  *
  * Mora ATRÁS do conteúdo como irmã dele (absoluta, `pointerEvents="none"`),
  * nunca como ancestral com `backdrop-filter`. Um ancestral com filtro vira
@@ -39,9 +119,10 @@ export interface CamadaVidroProps {
  * desfoque real da tela e pode ficar preso na borda. Com transparência
  * reduzida no sistema, tudo recua para o petróleo sólido `#0b2d35`.
  */
-function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', children, recuoEspecular = 0, style }: CamadaVidroProps) {
+function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', variante = 'flutuante', children, recuoEspecular = 0, style }: CamadaVidroProps) {
   const reduzirTransparencia = usePrefersReducedTransparency();
   const ehWeb = Platform.OS === 'web';
+  const ehBloco = variante !== 'flutuante';
   const raios: ViewStyle =
     typeof raio === 'number'
       ? { borderRadius: raio }
@@ -52,21 +133,30 @@ function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', chi
           borderBottomRightRadius: raio.base,
         };
 
+  /* No nativo o bloco é o petróleo da tela com o degradê e a aurora por cima
+     (ver `vidro.baseBlocoNativo`); a flutuante segue com o desfoque e a tinta. */
   const fundo: ViewStyle = reduzirTransparencia
     ? styles.solido
     : ehWeb
-      ? VIDRO_WEB
-      : nativo === 'tinta'
-        ? styles.tinta
-        : styles.solido;
+      ? VIDRO_WEB[variante]
+      : ehBloco
+        ? styles.baseBloco
+        : nativo === 'tinta'
+          ? styles.tinta
+          : styles.solido;
+
+  const borda: ViewStyle | null = ehWeb || !ehBloco || reduzirTransparencia
+    ? null
+    : { borderColor: variante === 'heroi' ? vidro.bordaHeroi : vidro.bordaSutil };
 
   return (
-    <View pointerEvents="none" testID={testID} style={[StyleSheet.absoluteFill, styles.camada, raios, fundo, style]}>
+    <View pointerEvents="none" testID={testID} style={[StyleSheet.absoluteFill, styles.camada, raios, fundo, borda, style]}>
       {!reduzirTransparencia && !ehWeb ? children : null}
+      {!reduzirTransparencia && !ehWeb && ehBloco && <DegradeBloco variante={variante} />}
       {/* Fio de luz na aresta de cima. Na web ele já vem no `inset` da sombra;
           no nativo, que não tem sombra interna, é uma linha de 1 px. */}
       {!reduzirTransparencia && !ehWeb && (
-        <View style={[styles.especular, { left: recuoEspecular, right: recuoEspecular }]} />
+        <View style={[styles.especular, variante === 'heroi' && styles.especularHeroi, { left: recuoEspecular, right: recuoEspecular }]} />
       )}
     </View>
   );
@@ -82,13 +172,19 @@ const styles = StyleSheet.create({
     backgroundColor: vidro.solidoFallback,
   },
   tinta: {
-    backgroundColor: 'rgba(5,34,41,0.18)',
+    backgroundColor: vidro.tintaFlutuanteNativa,
+  },
+  baseBloco: {
+    backgroundColor: vidro.baseBlocoNativo,
   },
   especular: {
     position: 'absolute',
     top: 0,
     height: 1,
     backgroundColor: vidro.especular,
+  },
+  especularHeroi: {
+    backgroundColor: vidro.especularHeroi,
   },
 });
 
