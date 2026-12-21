@@ -1344,8 +1344,22 @@ export async function fetchDiasComRegistroRecentes(sinceDays = 45): Promise<Set<
   return (await diasEntre(inicio.toISOString(), fim.toISOString())).comPendentes;
 }
 
+/* Raiz (lembrete por push) e Início pedem os mesmos dias na abertura: quem
+   chega com a busca ainda em voo espera a mesma, em vez de abrir mais 4
+   consultas. Nada fica guardado depois que ela termina. */
+let diasDeAtividadeEmVoo: Promise<Set<string>> | null = null;
+
 /** Mesma janela para Desafios e lembretes: sequência, calendário e Mês completo. */
-export async function fetchDiasDeAtividade(): Promise<Set<string>> {
+export function fetchDiasDeAtividade(): Promise<Set<string>> {
+  if (diasDeAtividadeEmVoo) return diasDeAtividadeEmVoo;
+  const pedido = buscarDiasDeAtividade().finally(() => {
+    if (diasDeAtividadeEmVoo === pedido) diasDeAtividadeEmVoo = null;
+  });
+  diasDeAtividadeEmVoo = pedido;
+  return pedido;
+}
+
+async function buscarDiasDeAtividade(): Promise<Set<string>> {
   const agora = new Date();
   const grupos = await Promise.all([
     fetchDiasComRegistroRecentes(),
