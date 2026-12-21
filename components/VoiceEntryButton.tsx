@@ -544,7 +544,7 @@ export default function VoiceEntryButton({
         !emGrade && (label ? styles.pill : styles.iconBtn),
         style,
         hovered && !gravando && !enviando && (hoverStyle ?? styles.hover),
-        gravando && (emGrade ? styles.escutaGrade : styles.active),
+        gravando && (emGrade ? { backgroundColor: menta(0.82) } : styles.active),
       ]}
       hitSlop={emGrade ? 0 : 8}
     >
@@ -626,7 +626,6 @@ const styles = StyleSheet.create({
      via alarme onde o app estava só funcionando. `accent2` é o token mais
      claro da marca, então o botão fica igualmente impossível de ignorar, e o
      ícone/rótulo em `paper` (#052229 sobre #aeffe3) continua legível. */
-  escutaGrade: { backgroundColor: menta(0.82) },
   active: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
   anelEscuta: {
     position: 'absolute',
