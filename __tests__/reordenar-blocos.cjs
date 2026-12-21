@@ -38,11 +38,13 @@ const contexto = {
   inicioEmFoco: true, carregandoFontesLivre: true, goals: [],
   ligado: () => true, router: { replace() {} },
   setWidgetGoalId(id) { contexto.widgetGoalId = id; },
-  setDepositTarget(goal) { contexto.aberto = goal; },
+  /* 21/12/2026: a janela de depósito passou a guardar o próprio estado; a
+     Início só a abre por `abrirDeposito`. */
+  abrirDeposito(goal) { contexto.aberto = goal; },
   Alert: { alert() { contexto.avisou = true; } },
 };
 const executar = trecho => vm.runInNewContext('(' + trecho + ')()', contexto);
-const abrir = () => executar(efeitos.find(fn => fn.includes('setDepositTarget')));
+const abrir = () => executar(efeitos.find(fn => fn.includes('abrirDeposito(')));
 executar(efeitos.find(fn => fn.includes('params.acao')));
 abrir();
 assert.equal(contexto.widgetGoalId, alvo.id, 'aguarda o carregamento');
