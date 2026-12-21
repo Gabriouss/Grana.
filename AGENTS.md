@@ -1,38 +1,17 @@
-**Alerta encerrado em 08/10/2026:** o autor confirmou a troca dos cinco segredos expostos no EAS; o registro detalhado e os limites atuais estão em context.md. Nenhum valor de segredo deve ser registrado.
+**Segredos:** nunca registre o valor de um segredo em arquivo, vault, commit ou mensagem. O histórico de segredos trocados fica no `context.md`.
 
 ---
 # Expo HAS CHANGED
 
 Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
 
-# Inicialização dos agentes Codex
+# Times e agentes
 
-Por decisão do autor em 28/10/2026, os agentes Codex devem iniciar com os modelos, esforços e contas atuais exatos, incluindo Gabriel Codex e Codex PH. Esta decisão supera os padrões antigos por cargo para inicialização. Em futuras inicializações, usar o helper `.maestri/codex-modelos.sh` ou o preset salvo correspondente, consultando `.maestri/codex-inicializacao.json`. Não presumir dados ausentes nem alterar esforços; nenhum reinício foi autorizado nesta rodada.
-
-| Agente | Conta | Modelo | Esforço |
-|---|---|---|---|
-| Codex | Gabriel Codex | gpt-6.1-sol | ultra |
-| Compass | Codex PH | gpt-6.1-sol | xhigh |
-| Forge | Codex PH | gpt-6.1-sol | xhigh |
-| Prism | Gabriel Codex | gpt-6.1-sol | medium |
-| Harbor | Codex PH | gpt-6.1-sol | xhigh |
-| Beacon | Codex PH | gpt-6.1-sol | medium |
-| Ledger | Gabriel Codex | gpt-6.1-terra | low |
-| Sentinel | Gabriel Codex | gpt-6.1-sol | medium |
-| Watchtower | Gabriel Codex | gpt-6.1-sol | medium |
-| Codex PH (terminal) | Codex PH | gpt-6.1-sol | high |
-
-Compass e parent confirmaram os dez perfis acima; dez presets completos foram criados e relidos. Os comandos dos nós existentes não foram alterados: não declarar que o restart pela interface já usa os comandos corrigidos. Inicializações futuras devem usar o helper ou preset correto. Codex #2 permanece fora por falta de conexão; não adivinhar conta ou configuração.
+Os times, os papéis e os gates estão em `C:\Users\user\OpenBot\Shared\Grana\REGRAS-GRANA.md`. Este arquivo guarda só as regras do repositório. A tabela de agentes Maestri (modelos e contas, de 28/10 a 08/11/2026) saiu daqui; o histórico continua no git.
 
 # Este projeto é trabalhado em mais de uma máquina
 
-O autor alterna entre pelo menos duas máquinas neste mesmo repositório. Isso já
-causou uma reescrita acidental do histórico do git numa sessão anterior — uma
-sessão do Claude Code rodou `git init` num diretório que já tinha commits
-publicados no GitHub, criando um "Initial commit" novo e desconectado do
-histórico real. Os arquivos sobreviveram porque continham uma cópia do
-trabalho mais recente, mas o histórico de commits anterior virou um ramo
-lateral, unido de volta só num merge manual depois.
+O autor alterna entre máquinas neste repositório. Uma sessão antiga rodou `git init` sobre um diretório com commits publicados e criou um histórico paralelo. Por isso valem as regras 1 e 2.
 
 Regras permanentes para qualquer sessão que abrir este repositório:
 
@@ -45,10 +24,10 @@ Regras permanentes para qualquer sessão que abrir este repositório:
    clonar de novo a partir de `https://github.com/Gabriouss/Grana.` — nunca
    reinicializar. Reinicializar destrói a rastreabilidade de que commit fez o
    quê, mesmo que os arquivos sobrevivam.
-3. **Antes de encerrar uma sessão que mexeu em código, commite e publique
-   (`git push`) tudo, mesmo trabalho incompleto**, para que a próxima sessão
-   — nesta máquina ou na outra — comece de um estado limpo e sincronizado, em
-   vez de arriscar dois trabalhos divergentes na mesma base.
+3. **Antes de encerrar uma sessão que mexeu em código, commite localmente tudo,
+   mesmo trabalho incompleto.** O `git push` só acontece com o ok do autor, nunca
+   por conta própria (gate de push). Assim a próxima sessão encontra o estado
+   registrado, mesmo sem o envio ao GitHub.
 4. **Builds do EAS (`eas build`) consomem uma cota mensal compartilhada entre
    as duas máquinas.** Nunca dispare um build sem o autor pedir explicitamente
    nesta sessão — mesmo que uma sessão anterior, nesta ou noutra máquina,
@@ -89,8 +68,8 @@ Regras permanentes para qualquer sessão que abrir este repositório:
    a visão técnica/operacional do projeto e o estado de onde a última sessão
    parou. Atualize o `context.md` a CADA alteração no projeto, na hora, e não só
    ao encerrar a sessão (regra do autor, 23/10/2026): quando um limite de uso derruba
-   um agente, o que não foi registrado se perde. Suba isso no GitHub junto com o
-   resto do commit — é assim que a outra máquina fica sabendo o que aconteceu aqui.
+   um agente, o que não foi registrado se perde. Registre no commit local; o envio
+   ao GitHub segue o gate de push (só com ok do autor).
 
 7. **Antes de agir sobre qualquer pedido do autor, procure na biblioteca de
    skills instaladas (`.claude/skills/`, `.agents/skills/`, e as globais)
@@ -214,42 +193,22 @@ Regras permanentes para qualquer sessão que abrir este repositório:
    **Atenção: a memória é indexada pelo CAMINHO da pasta de trabalho.** Ela
    não acompanha o repositório e não é a mesma nas duas máquinas. Numa sessão
    aberta em outro diretório, o acervo aparece vazio mesmo existindo em disco.
-   Até 10/09/2026 esta referência apontava para
-   `c--Users-user-Desktop-Aplicativo-Financeiro`, endereço que morreu quando o
-   trabalho nesta máquina mudou de pasta. As 32 memórias foram consolidadas em
-   `E--GranaPonto`, que corresponde a `E:\GranaPonto`. Se abrir o projeto por
+   A pasta de memórias atual corresponde a `E:\Grana\codigo` (`E--GranaPonto`,
+   nome antigo do projeto). Se abrir o projeto por
    um caminho novo, copie o acervo antes de começar, em vez de recomeçar do
    zero.
 
 10. **Duas linhas de trabalho, e só duas: `main` e `play-store`. Nenhuma outra branch, nenhum worktree, nenhum stash.** Decisão do autor em 27/11/2026, que substitui a "linha só" de 09/09/2026.
 
     - **`main`** é o app de quem usa hoje (APK distribuído pelas Releases). Recebe só correção para esses usuários.
-    - **`play-store`** é a versão que vai para a Google Play e se tornará a principal quando publicada. Nasceu da `main` em `53b7c1bd` e carrega a leitura de avisos do banco, que não funciona em APK instalado fora da loja porque o Android bloqueia a leitura de notificações. Trabalho de Play acontece nela, no clone `E:\Grana-temporarios\2026-10-30-teste-avisos\repo` (M1).
+    - **`play-store`** é a versão que vai para a Google Play e se tornará a principal quando publicada. Nasceu da `main` em `53b7c1bd` e carrega a leitura de avisos do banco, que não funciona em APK instalado fora da loja porque o Android bloqueia a leitura de notificações. Trabalho de Play acontece nela, no clone `E:\Grana\temporarios\Testes e QA\2026-10-30-teste-avisos\repo` (M1).
     - **Nunca merge, em nenhum sentido.** Correção útil aos dois lados passa por `git cherry-pick` do commit específico, escolhido a dedo, e só se não depender da leitura de avisos nem mudar a instalação do APK. Quem leva diz no commit de destino de onde veio (`cherry-pick de <hash>`).
-    - **Push das duas é do Orquestrador Supremo**, depois da varredura de segredos do intervalo inteiro, e só quando o autor pedir naquela vez; fora disso o trabalho fica commitado apenas neste PC. As travas de pushurl ficam nos dois repositórios. CI e publicação de APK só disparam na `main`; a `play-store` não gera build sozinha, e build continua só com pedido explícito (regras 4 e 22).
+    - **Push das duas só com o ok do autor**, depois da varredura de segredos do intervalo inteiro. Fora disso o trabalho fica commitado neste PC. As travas de pushurl ficam nos dois repositórios. CI e publicação de APK só disparam na `main`; a `play-store` não gera build sozinha, e build continua só com pedido explícito (regras 4 e 22).
     - **`.env` nunca entra no git, e credencial nunca entra no código do app** (regra 15). O repositório é público, e as duas branches também.
     - Continuam valendo o inventário no início da sessão (`git branch -vv`, `git worktree list`, `git stash list`, agora esperando `main` e `play-store`), o "nunca termine com trabalho não commitado" e o "confira se a tarefa já não está sendo feita".
 
-    Histórico da regra anterior, revista em 27/11/2026.
-
-    Em 09/09/2026 o inventário do repositório mostrava, ao mesmo tempo:
-
-    - `preview/copy-landing` com **2 commits de 28/08 nunca mesclados**,
-      mexendo em 334 linhas de `app/index.tsx`. A `main` fez a mesma tarefa
-      por outro caminho (`e0d7ce4`), então foi trabalho **feito duas vezes** e
-      o do branch virou lixo — e como a landing foi reescrita várias vezes
-      desde então, mesclar hoje seria regressão, não recuperação;
-    - `fix/header-overflow` e `local/imagens-landing` apontando para branches
-      remotas que **já não existem**;
-    - **três** worktrees de agente (`.claude/worktrees/agent-*`) parados no
-      MESMO commit, com a MESMA mensagem — a mesma correção tentada em
-      triplicata;
-    - um stash de 02/09 (`wip-featureflags-duplicado-antes-de-reconciliar`),
-      resto de uma reconciliação em que TRÊS sessões implementaram o mesmo
-      plano em paralelo sem saber uma da outra.
-
-    Nada disso apareceu sozinho: cada item foi criado por uma sessão que
-    achou que estava sendo organizada, e nenhuma voltou para limpar.
+    O histórico que justificou esta regra (branches e worktrees de 09/09/2026)
+    está no `context.md` e no git; não é mais lido no dia a dia.
 
 11. **Publicar uma Edge Function SOBRESCREVE a produção inteira. Se houver
     código lá que não está aqui, o deploy apaga — em silêncio.** É o perigo
@@ -317,6 +276,29 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     `GET /v1/projects/<ref>/functions` ANTES de publicar, e publique só o que
     de fato mudou.
 
+    **Leitura do Supabase pelos agentes — autorização permanente do autor,
+    09/11/2026 (adendo das 10:25).** Os agentes podem acessar o Supabase
+    somente para leitura, usando a credencial do `.env` local dentro do próprio
+    processo. Nunca imprimir, gravar ou colar seu valor em comando, log,
+    relatório, commit ou mensagem (regra 15).
+
+    - SQL pela API de gestão somente em `begin read only; ...; rollback;`.
+      Pelo PostgREST, somente `GET` e `HEAD`.
+    - Preferir catálogo e contagens (`pg_indexes`, `information_schema`,
+      `count`). Dados de usuário só quando indispensáveis à tarefa; nenhum
+      valor, nome, e-mail ou identificador pessoal entra em relatório, vault
+      ou repositório.
+    - Permitido baixar o pacote publicado de Edge Function por `GET .../body`
+      e consultar `version`, `updated_at` e `verify_jwt`, conforme esta regra.
+    - Proibidos deploy, `db push`, migration, `secrets set`, `POST`, `PATCH`
+      e `DELETE` na API de gestão ou no PostgREST, e RPC por `POST`, exceto o
+      `POST` em `/v1/projects/<ref>/database/query` com o SQL inteiro dentro
+      de `begin read only; ...; rollback;` (correção do Supremo às 10:55).
+      Essa exceção única não libera mutações nem outros endpoints por `POST`.
+    - Alteração necessária vira `pedido-supabase-<tema>.md` e espera o "ok" do
+      autor. Nenhum agente aplica escrita no Supabase (gate: somente leitura).
+      Leitura não autoriza escrita nem publicação.
+
 12. **Todo registro do projeto vai para o vault do Obsidian, em
     `G:\Meu Drive\Obsidian\Gabriel\Grana` — menos arquivo sensível.** Regra
     dada pelo autor em 10/09/2026, nas duas metades: registrar ali todas as
@@ -379,7 +361,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     código ou no vault termina criando a sua, nomeada
     `AAAA-MM-DD - Mn - assunto`, e toda sessão começa lendo as notas de lá que
     são da OUTRA máquina. M1 é a máquina cujo repositório fica em
-    `E:\GranaPonto`; M2 é a outra — não há sinal automático confiável, porque
+    `E:\Grana\codigo`; M2 é a outra — não há sinal automático confiável, porque
     o nome de rede das duas é genérico e o autor do commit é o mesmo, então
     quem decide é o caminho do repositório. A data vem do relógio da máquina,
     o mesmo que carimba o commit, para a ordem das notas bater com a do
@@ -741,108 +723,97 @@ Regras permanentes para qualquer sessão que abrir este repositório:
       `node scripts/emulador.cjs abrir dev` (APK de desenvolvimento) antes de
       depurar.
 
-19. **Este terminal do Codex nunca realiza o trabalho diretamente.** Ele apenas
-    encaminha cada tarefa ao agente específico adequado, coordena a execução e,
-    ao final, apresenta ao autor um resumo consolidado dos achados de todos os
-    agentes envolvidos.
+19. **Quem coordena não realiza o trabalho nem escreve registro.** O Gerente de
+    Operações encaminha cada tarefa ao agente adequado, acompanha a execução e
+    apresenta ao autor o resumo consolidado dos achados.
 
-    **No Maestri, "Codex" é o nome do terminal maestro, e ele pode estar
-    rodando uma sessão do Claude.** A regra vale para quem estiver nesse
-    terminal, seja qual for o modelo: não corrige código, não escreve
-    rascunho para outro agente terminar e não escreve registro. Em 23/09/2026
-    a sessão maestro começou uma correção sozinha e escreveu nota de sessão e
-    entrada de `context.md`, enquanto cada agente também documentava por conta
-    própria; o dono da documentação não recebeu nada até o autor cobrar.
+    Quem coordena não corrige código, não escreve rascunho para outro agente
+    terminar e não escreve nota de sessão. Em 23/09/2026 uma sessão coordenadora
+    escreveu registro enquanto cada agente também documentava; por isso a regra existe.
 
-    **Documentação é do Ledger** (Documentation/Vault): `context.md`, vault do
+    **Documentação é do Documentador Grana** (OpenBot): `context.md`, vault do
     Obsidian e notas de sessão. Os outros agentes não editam esses arquivos;
-    mandam o relatório ao maestro, num arquivo da pasta de trabalho da rodada
-    (`E:\Grana-temporarios\<rodada>\relatorio-<agente>-<etapa>.md`),
-    respondendo às seis perguntas da regra 12, e o maestro repassa ao Ledger.
-    Quando o Ledger não estiver no canvas, o maestro delega o registro a outro
-    agente, e não o escreve ele mesmo.
-    **30/10/2026, pedido do autor:** “Eu quero que o Codex, sempre que disponível documente o trabalho em tempo real”. Sempre que houver Codex disponível, ele documenta em tempo real; se Ledger não estiver no canvas ou estiver sem limite, outro Codex assume.
+    mandam o relatório ao Gerente, num arquivo da pasta da rodada
+    (`E:\Grana\temporarios\<rodada>\relatorio-<agente>-<etapa>.md`), respondendo
+    às seis perguntas da regra 12. O Gerente repassa ao Documentador. Se ele não
+    estiver disponível, o Gerente delega o registro a outro agente.
+    **Pedido do autor (30/10/2026):** o registro é feito em tempo real, na hora da mudança.
 
-20. **"Saldo atual" e "Livre para gastar" usam SÓ o mês vigente. Nunca saldo
-    acumulado de meses anteriores, nunca `initial_balance`.** Decisão do autor
-    em 24/09/2026: "não quero saldo acumulado, quero saldo apenas do mês
-    vigente", e, na mesma noite, "anote isso como uma regra, não deveremos
-    regredir para isso novamente". A mudança expressa pelo autor em 17/10/2026
-    complementa a regra: dinheiro já guardado não vira receita do mês, e o
-    crédito ainda não pago reduz o Livre antes do pagamento.
+20. **“Saldo atual” e “Livre para gastar” têm regras distintas.** Em
+    07/11/2026 o autor pediu: “Eu não estou gostando de como o livre para gastar
+    está funcionando atualmente. Eu estou com dinheiro em conta, utilizando o
+    dinheiro e ele está como (zero reais disponíveis para gastar) isso está me
+    incomodando”. Ele escolheu contar a sobra do mês anterior, contar salário
+    futuro desde o dia 1 e descontar fatura só ao pagar. A ordem e as escolhas
+    completas estão em `E:\Grana\temporarios\Retomadas e fechamentos\2026-11-07-play-fase1\ordem-keel-livre.md`.
+    A implementação no `main` ficou com o time de Engenharia; esta regra registra a
+    decisão, não comprova que a implementação já foi concluída ou publicada.
 
-    O motivo original permanece: em 19/09/2026, o achado A12 mostrou que o
-    "Saldo atual" da Início (só o mês) e o seletor de carteira (acumulado)
-    davam dois números diferentes para a mesma palavra. O 867e1b5 passou a
-    somar `initial_balance` e todo o histórico; com histórico importado
-    incompleto, o acumulado ficava muito acima da realidade. Os dados reais da
-    conta do autor não entram nos registros (regra 15).
+    - **Sobra somente por confirmação:** o adendo 2 da ordem substitui a
+      proposta anterior de excluir importados. Na virada do mês, a Início
+      pergunta quanto sobrou na conta, sugerindo o caixa calculado do mês
+      anterior com piso zero; a pessoa confirma, corrige ou informa zero.
+      Até confirmar, a sobra é zero para todos. “Agora não” mantém zero e a
+      pergunta volta no dia seguinte, não no mesmo dia. Falha ao salvar precisa
+      de recibo visível.
+    - O valor confirmado conta no Livre e no Saldo atual do mês corrente (a forma
+      de lançamento que o substitui está na decisão de 21/11 abaixo); não muda o seletor de carteira e
+      não acumula para o mês seguinte, quando a pergunta é feita novamente.
+      A persistência prevista é no servidor por usuário e mês, com RLS e
+      compatibilidade com o cliente antigo; migration nova não aplicada.
+      **Decisão do autor de 21/11/2026, que substitui o "não vira receita, não
+      aparece em lançamentos" acima:** vendo a linha "Inclui sobra" no resumo de
+      Lançamentos, ele disse "Horrível, tira isso daí e coloca como um lançamento
+      na lista de lançamentos" e, perguntado, escolheu "Lançamento de verdade":
+      a sobra confirmada vira receita gravada no banco, editável e apagável. A
+      linha "Inclui sobra" no Livre da Início fica. **Implementação pendente:**
+      o plano de 21/11/2026 volta ao
+      autor antes de qualquer código, e o app de hoje (`main`) usa o mesmo
+      Supabase, então a sobra não pode contar duas vezes para quem tem os dois.
+    - Todas as entradas do mês vigente contam desde o dia 1, inclusive as de
+      data futura. Saídas do mês vigente, inclusive futuras, descontam.
+    - Compra no crédito e fatura não paga não reduzem o Livre. O pagamento da
+      fatura entra uma vez como saída de caixa no mês em que é pago.
+    - Aportes líquidos do dinheiro deste mês ainda guardados em cofrinho
+      reduzem o Livre; dinheiro anterior guardado continua fora. Resgate de
+      dinheiro anterior não vira receita.
+    - Fórmula: Livre = max(0, sobra confirmada para o mês + entradas do mês − saídas
+      do mês − aportes líquidos deste mês ainda guardados) ÷ dias restantes,
+      incluindo hoje.
+    - Início, widgets e Granabô seguem a mesma regra e o mesmo núcleo de
+      cálculo, sem políticas por superfície. O Granabô no servidor exige
+      alteração própria e publicação autorizada; app e widget exigem build.
+    - **Saldo atual soma somente a sobra confirmada ao caixa do mês.** Salário
+      e demais entradas futuras só contam no Saldo atual a partir da data delas.
+      O seletor de carteira não muda: mostra o total de entradas daquela carteira
+      em todo o período, sem chamá-lo de saldo. `initial_balance` não volta ao
+      cálculo de saldo; importações incompletas já inflaram o histórico acumulado.
+      Decisão do autor na Rodada 2 de `ordem-keel-livre.md`, em 07/11.
+    - **Decisão de 08/11/2026 — sobra e carteiras:** a sobra confirmada pertence
+      à carteira Principal padrão do mesmo usuário, identificada por `user_id`
+      e `is_default`, nunca por nome ou posição. Na visão Principal, somam-se
+      seus lançamentos e a sobra; cada outra carteira considera apenas seus
+      próprios lançamentos, sem sobra. A visão Total soma todas as carteiras e
+      a sobra exatamente uma vez. A pergunta aparece em Total e Principal;
+      lançamento legado sem carteira entra na Principal. Assim, Principal e
+      Total só coincidem por esse critério quando não há outras carteiras com
+      valores. A decisão vale também com várias carteiras; Início e widgets
+      devem compartilhar o núcleo e preservar a regra do Granabô. Pedido do
+      autor em `00-ORDEM-codex-sobra-carteira-unica.md`: implementação e
+      publicação dependem de entregas e autorizações próprias.
+    - Qualquer mudança futura nesse cálculo exige pedido explícito do autor.
+      O teste de trava pode ser atualizado para codificar a ordem de 07/11,
+      sem afrouxar as demais asserções; paridade entre Início, widget e
+      Granabô deve ser testada com módulos reais.
 
-    As regras que andam junto com esta:
+21. **Nenhum material estático, de vídeo ou de anúncio é produzido sem pedido
+    explícito do autor na sessão.** A pausa de 30/09/2026 (produção só no fim de
+    semana de 03 e 04/10/2026) venceu; o que vale é o pedido na sessão.
 
-    - **Saldo é caixa do mês.** Entradas e saídas efetivamente registradas em
-      débito/Pix no mês vigente compõem o saldo. Compra no crédito fica fora
-      do caixa até o pagamento da fatura.
-      Decisão do autor em 01/11/2026: saída com data futura dentro do mês já desconta do Livre; entrada com data futura dentro do mês, como salário, só conta a partir do dia da data dela; lançamento de outro mês não conta.
-    - **Dinheiro já guardado em cofrinho fica fora do mês.** Ao guardar, a
-      origem deve distinguir "Já estava guardado" de "Do dinheiro deste mês".
-      Dinheiro anterior não exige uma receita, não aparece como entrada ou
-      saída de débito/Pix, não muda o saldo do mês e não reduz o Livre. Apenas
-      o valor líquido que veio do caixa deste mês e continua no cofrinho reduz
-      o Livre deste mês. Um resgate de dinheiro anterior também não vira
-      receita. Como os saldos antigos não têm histórico confiável de origem,
-      são tratados como anteriores; não se inventa uma receita passada.
-    - **Crédito ainda não pago reduz o Livre antes do pagamento.** Contam a
-      fatura aberta do ciclo atual e as faturas fechadas com saldo não pago;
-      ciclos futuros de parcelas ficam fora. Pagamento parcial reduz a reserva
-      só pelo valor pago, que já entra como saída de caixa no mês do
-      pagamento, sem contar duas vezes. Boleto ou conta pendente/atrasada
-      continuam fora: só entram quando pagos e registrados como saída de
-      caixa.
-    - A fórmula é: Livre = max(0, saldo de caixa do mês − aportes líquidos
-      deste mês ainda guardados − crédito elegível ainda não pago) ÷ dias
-      restantes (incluindo hoje). O exemplo autorizado é R$ 5.000 recebidos,
-      R$ 3.000 de conta pagos, R$ 1.000 guardados do dinheiro deste mês e
-      R$ 750 de cartão ainda não pagos: R$ 250 livres antes da divisão pelos
-      dias restantes.
-    - **A mesma palavra mostra o mesmo número em todo lugar.** Início,
-      widgets e Granabô usam o mesmo núcleo de cálculo, sem políticas próprias
-      por superfície. O defeito do A12 não era haver um cálculo único, mas
-      dois cálculos diferentes; corrigir só um lado seria regressão.
-    - **O seletor de carteira mostra outra grandeza, com outro nome.** É o
-      total de todas as entradas daquela carteira, em todo o período, só
-      entradas, sem rótulo que diga "saldo". A coluna `initial_balance` fica
-      sem uso e não volta a nenhum cálculo de saldo.
-    - **Qualquer mudança nesse cálculo exige pedido explícito do autor na
-      sessão.** A alteração de 17/10 foi autorizada expressamente; auditoria,
-      sugestão de agente ou preferência contábil não autorizam mudanças futuras.
-    - **O teste de trava não se afrouxa para passar.** Ele pode ser atualizado
-      para codificar esta ordem explícita de 17/10; fora da atualização
-      autorizada, uma falha indica mudança incorreta ou pedido ainda ausente.
-      Editar a asserção para caber no código novo apaga esta regra.
-
-21. **Nenhum material estático nem de vídeo é produzido antes do fim de
-    semana de 3 e 4 de outubro de 2026.** Decisão do autor em 30/09/2026:
-    "Nós não produziremos nenhum material estático ou de vídeo por enquanto.
-    Eu quero fazer a produção desses materiais apenas no próximo fim de
-    semana." A decisão caiu numa quarta-feira, 30/09/2026. O fim de semana
-    seguinte é sábado 03/10 e domingo 04/10, hora de Brasília.
-
-    Na prática:
-
-    - **Até a abertura de sábado 03/10/2026, agente nenhum produz peça.**
-      Entram post, carrossel, Stories, imagem de anúncio, Reel, motion e
-      qualquer geração ou reedição de imagem ou de vídeo. Inventário já
-      pronto fica onde está. Publicar, regravar ou enfileirar também fica
-      parado.
-    - **A produção cabe só em 03/10 e 04/10, e só quando o autor pedir na
-      sessão daquele fim de semana.** A data sozinha não autoriza um agente
-      a começar. Fora desses dois dias, a pausa continua até o autor abrir
-      de novo.
-    - **Calendário, `FUNIL.md` e nota antiga não furam esta regra.** A
-      decisão de 26/09, que tinha encerrado o estático e mantido o vídeo,
-      fica suspensa neste intervalo: vídeo também para. Trabalho no app, na
-      landing e em texto que não seja peça de campanha continua permitido.
+    - **A data sozinha não autoriza um agente a começar.** Gerar, regerar,
+      reeditar, publicar, regravar ou enfileirar peça exige o pedido do autor.
+    - **Calendário, `FUNIL.md` e nota antiga não autorizam produção.** Trabalho
+      no app e em texto que não seja peça de campanha segue as demais regras.
 
 22. **No máximo 3 builds por semana, de segunda a domingo.** Regra dada pelo
     autor em 01/10/2026: "Tendo conhecimento de que temos apenas 15 builds por
@@ -917,7 +888,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     de fundo, por qualquer agente, conector ou script.
 
     - **Só a estimativa é livre.** Rode só a estimativa de custo, mande o
-      valor em créditos e em dólar ao Orquestrador Supremo e ESPERE o "sim" do
+      valor em créditos e em dólar ao Gerente, que pede o "sim" do
       autor. Sem o "sim", não gere.
     - **Aprovação anterior não vale para nova geração.** Cada geração ou
       regeração pede de novo, inclusive refazer peça que saiu errada e
@@ -952,17 +923,12 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     regra continua valendo. Se o guia mudar de caminho, atualize esta regra
     no mesmo commit.
 
-27. **REVOGADA em 20/10/2026 a pedido do autor ("exclui pra mim a regra de
-    bloqueio de 75%").** A trava de 75% da conta Claude PH (14/10/2026) deixou
-    de valer: nenhuma conta para em 75%, nem na janela de 5 h nem na semanal.
-    Os ganchos `PreToolUse`/`PostToolUse` de `.claude/limite/guarda.cjs`
-    foram tirados do `.claude/settings.local.json` da M1; a M2 também não deve
-    registrá-los. Os scripts de `.claude/limite/` continuam no repositório só
-    por causa da linha de status, que segue mostrando o uso. O número fica
-    reservado para não desalinhar as referências às regras seguintes.
+27. **Número reservado.** Regra revogada em 20/10/2026 a pedido do autor (trava
+    de 75% das contas). Não há trava de limite de uso; o número existe só para não
+    desalinhar as referências.
 
 28. **Toda atividade começa pela skill `economia-de-tokens`
-    (`.claude/skills/economia-de-tokens/SKILL.md`), e o Orquestrador Supremo analisa cada tarefa e escolhe o modelo e o esforço mais adequados, configurando os terminais ele mesmo.**
+    (`.claude/skills/economia-de-tokens/SKILL.md`). O Gerente analisa cada tarefa e escolhe o modelo e o esforço mais adequados, e diz ao autor a escolha em uma linha.**
     Regra dada pelo autor em 14/10/2026: "criar uma regra pra buscar sempre a
     melhor otimização de tokens [...] sempre rodar a skill quando for iniciar
     uma atividade, configurar automaticamente os modelos da forma correta para
@@ -978,33 +944,21 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     - **Modelo e esforço pela análise da tarefa.** Decisão do autor em 01/11/2026:
       "Você (Orquestrador supremo) deve sempre analisar a tarefa e identificar qual
       é o modelo e effort mais adequado para executar". Antes de entregar cada
-      tarefa, o Orquestrador Supremo analisa o que ela exige: dificuldade real,
-      custo de um erro, referência pronta, contexto do agente e limite das contas.
-      Escolhe o modelo e o esforço e diz ao autor, em uma linha, a escolha e o
-      motivo. A tabela da skill é ponto de partida e não substitui a análise:
+      tarefa, o Gerente analisa o que ela exige: dificuldade real, custo de um
+      erro, referência pronta e contexto do agente. Escolhe o modelo e o esforço e
+      diz ao autor, em uma linha, a escolha e o motivo. A tabela da skill é ponto
+      de partida e não substitui a análise:
       mecânica tende a Haiku 5.5, execução com especificação clara a Sonnet 5.5
       medium, julgamento difícil a Opus 5.5 medium, e `high` entra quando a análise
       justificar.
     - **O trabalho do agente confere a escolha, não a regra.** Citar a tabela não
       responde se o modelo está certo: quem responde é o código, os testes e os erros
-      dele nesta tarefa. Se o modelo não der conta, ou sobrar, o orquestrador troca
-      na hora. Pedido explícito do autor sobre um terminal vale acima de tudo isso.
-    - **O "Orquestrador Supremo" roda SEMPRE em Opus 5.5 medium** (autor, 14/10/2026:
-      "trave um lembrete de que Orquestrador supremo sempre estará em opus 5.5
-      medium"). A tabela não o rebaixa, nem em tarefa mecânica. Como `/model` em
-      outro terminal grava o padrão global, confira o cabeçalho dele depois de
-      qualquer reinício.
-    - **O orquestrador troca o modelo sozinho** (`maestri ask "<agente>" --raw
-      "/model <modelo>"` + Enter), lendo o cabeçalho antes e depois, e avisa o
-      autor numa linha. Não precisa perguntar.
-    - **Vale também para o time Codex** (autor, na mesma hora: "isso aí inclui
-      os agentes codex? [...] tem que incluir"). Padrão de todos os Codex,
-      revisores inclusive, passa a Sol 6.1 medium; Luna 6 xhigh só em
-      julgamento difícil (`bash .maestri/codex-modelos.sh --luna <Agente>`).
-      Substitui a divisão Sol/Luna por cargo de 02/10/2026.
-      A análise tarefa a tarefa vale igual para o Codex, com troca só na sessão; a inicialização segue a tabela do início deste arquivo.
-    - Convive com a regra 16 (revisão do
-      Codex só quando vale a pena).
+      dele nesta tarefa. Se o modelo não der conta, ou sobrar, o Gerente troca
+      na hora.
+    - **Pedido explícito do autor sobre o modelo de um agente vale acima desta
+      tabela.** Fora dele, o Gerente troca o modelo quando a tarefa pede e avisa o
+      autor numa linha; não precisa perguntar.
+    - Convive com a regra 16 (revisão só quando vale a pena).
 
 29. **Nenhum texto do Grana. termina com palavra viúva: uma única palavra
     sozinha na última linha.** Regra dada pelo autor em 17/10/2026: "regra de
