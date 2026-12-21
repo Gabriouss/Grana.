@@ -1765,18 +1765,20 @@ export default function InicioScreen() {
                     <Text style={[styles.categoryName, blocosEmCard && styles.textoMicroRegular]}>{b.category}</Text>
                   </View>
                   {/* "R$Y de R$X" é um bloco que não parte; sem largura, quem
-                      desce é o "· excedido", e nada passa da borda do cartão. */}
+                      desce é o "· excedido", e nada passa da borda do cartão.
+                      Mesmo estilo em todas as linhas, com ou sem teto excedido:
+                      quem avisa é o "· excedido" e a barra cheia (21/12/2026). */}
                   <View style={styles.budgetAmountRow}>
                     <View style={styles.budgetAmountPar}>
                       <PrivacyValue>
-                        <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{spentFormatted}</Text>
+                        <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro]}>{spentFormatted}</Text>
                       </PrivacyValue>
-                      <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{'\u00A0de\u00A0'}</Text>
+                      <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro]}>{'\u00A0de\u00A0'}</Text>
                       <PrivacyValue>
-                        <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{limitFormatted}</Text>
+                        <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro]}>{limitFormatted}</Text>
                       </PrivacyValue>
                     </View>
-                    {over && <Text numberOfLines={1} style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.ink }]}>{'\u00A0·\u00A0excedido'}</Text>}
+                    {over && <Text numberOfLines={1} style={[styles.categoryAmount, blocosEmCard && styles.textoMicro]}>{'\u00A0·\u00A0excedido'}</Text>}
                   </View>
                 </View>
                 <View style={[styles.budgetTrack, blocosEmCard && styles.budgetTrackCompacta]}>
