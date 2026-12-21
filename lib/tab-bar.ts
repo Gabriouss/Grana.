@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing } from './theme';
@@ -34,9 +34,13 @@ const MARGEM_MINIMA = 46;
 export const FAB_TAMANHO = 52;
 const FAB_FOLGA = spacing.md;
 
+// Dist?ncia da borda inferior ao topo da barra, incluindo o disco central.
+export const ReservaDaBarra = createContext(0);
+
 export function useTabBarInset() {
   const [alturaFab, setAlturaFab] = useState(FAB_TAMANHO);
   const medirFab = ({ nativeEvent }: LayoutChangeEvent) => setAlturaFab(nativeEvent.layout.height);
+  const reserva = useContext(ReservaDaBarra);
   const insets = useSafeAreaInsets();
   const { temBarraLateral } = useBreakpoint();
 
@@ -61,6 +65,7 @@ export function useTabBarInset() {
      (~48dp) a barra ficava parcialmente atrás dos botões do Android. */
   const margem = Math.max(MARGEM_MINIMA, insets.bottom + spacing.sm);
 
+  const altura = Math.max(reserva, TAB_BAR_ALTURA + margem);
   return {
     /** Margem inferior da própria barra. */
     medirFab,
@@ -71,6 +76,6 @@ export function useTabBarInset() {
     paddingConteudo: TAB_BAR_ALTURA + margem + spacing.lg,
     /** Reserva para tela que TAMBÉM tem FAB: precisa limpar o botão inteiro,
         senão o último item da lista fica embaixo dele. */
-    paddingConteudoComFab: TAB_BAR_ALTURA + margem + FAB_FOLGA + alturaFab + spacing.lg,
+    paddingConteudoComFab: altura + FAB_FOLGA + alturaFab + spacing.lg,
   };
 }

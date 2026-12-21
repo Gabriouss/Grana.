@@ -9,6 +9,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAberturaPorParametro } from '@/lib/abertura-por-parametro';
 import {
   ActivityIndicator,
+  Animated,
   AppState,
   FlatList,
   Modal,
@@ -20,6 +21,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useFabRolagem } from '@/lib/useFabRolagem';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
@@ -150,6 +152,7 @@ export default function LancamentosScreen() {
   const { novoLancamento, origem, modo, categoria, inicio, fim } = useLocalSearchParams<{ novoLancamento?: string; origem?: string; modo?: string; categoria?: string; inicio?: string; fim?: string; forma?: string }>();
   const voltarAoInicioDepoisDeSalvar = useRef(false);
   const { paddingConteudo, paddingConteudoComFab, medirFab } = useTabBarInset();
+  const fabRolagem = useFabRolagem();
   const { ehCompacto } = useBreakpoint();
   const resumoVertical = Platform.OS === 'web' && ehCompacto;
   /* Web larga: filtro de tipo na barra compacta (30 px), como na Início. */
@@ -902,10 +905,10 @@ export default function LancamentosScreen() {
       {loading ? (
         <EsqueletoRecarga variante="lista" estilo={reguas.lista} />
       ) : (
-        <FlatList style={Platform.OS !== 'web' ? { marginBottom: paddingConteudoComFab } : undefined} showsVerticalScrollIndicator={!reguas.ativa}
+        <FlatList onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
           data={visible}
           keyExtractor={(t) => t.id}
-          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : 0 }]}
+          contentContainerStyle={[styles.listContent, reguas.lista, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : paddingConteudoComFab }]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); void consultaCategoria.carregar(); }} tintColor={theme.ink} />}
           ListEmptyComponent={
             <Text style={styles.emptyText}>
@@ -941,7 +944,11 @@ export default function LancamentosScreen() {
 
 
       {/* FAB — mesmo componente da Home, só sem a opção Boleto (isso fica em Contas) */}
-      {Platform.OS !== 'web' && <FabButton medirFab={medirFab} onAddIncome={() => openNewModal('in')} onAddExpense={() => openNewModal('out')} />}
+      {Platform.OS !== 'web' && (
+        <Animated.View {...fabRolagem.props} style={[StyleSheet.absoluteFill, fabRolagem.props.style]}>
+          <FabButton medirFab={medirFab} onAddIncome={() => openNewModal('in')} onAddExpense={() => openNewModal('out')} />
+        </Animated.View>
+      )}
 
       {/* Sheet de lançamento — mesmo componente da tela de Crédito. */}
       <TransactionSheet

@@ -1486,7 +1486,7 @@ export default function CreditoScreen() {
 
       <SectionList onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         ref={listaRef}
-        style={[styles.scroll, Platform.OS !== 'web' && !tecladoAberto && { marginBottom: paddingConteudoComFab }]}
+        style={styles.scroll}
         sections={secoesDeLancamentos}
         keyExtractor={(tx) => tx.id}
         initialNumToRender={12}
@@ -1518,7 +1518,7 @@ export default function CreditoScreen() {
           </View>
         ) : null}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : tecladoAberto ? paddingConteudo + alturaTeclado : 0 }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, { paddingBottom: Platform.OS === 'web' ? paddingConteudo : tecladoAberto ? paddingConteudo + alturaTeclado : paddingConteudoComFab }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

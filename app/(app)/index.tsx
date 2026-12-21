@@ -2097,7 +2097,7 @@ export default function InicioScreen() {
 
       <ScrollView onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         style={styles.container}
-        contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : 0 }]}
+        contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : paddingConteudoComFab }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}
       >
         <FaixaAssinatura />
@@ -2163,9 +2163,7 @@ export default function InicioScreen() {
           <IconeGrana nome="filtros" tamanho={14} cor={theme.inkSoft} />
           <Text style={styles.customizeBtnText}>Personalizar Início</Text>
         </AppPressable>
-
       </ScrollView>
-      {!entradasNoCabecalho && <View style={{ height: paddingConteudoComFab }} />}
 
       {/* Floating Action Button.
 
