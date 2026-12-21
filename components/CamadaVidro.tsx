@@ -1,5 +1,6 @@
 import { memo, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { sombras, vidro } from '@/lib/theme';
 import { usePrefersReducedTransparency } from '@/lib/motion';
@@ -54,7 +55,10 @@ export interface CamadaVidroProps {
   style?: StyleProp<ViewStyle>;
 }
 
-type Parada = { readonly offset: number; readonly cor: string; readonly opacidade: number };
+// O Grana Dev instalado antes deste pacote continua usando o SVG estático.
+const GradienteExpo = Platform.OS !== 'web' && requireOptionalNativeModule('ExpoLinearGradient')
+  ? (require('expo-linear-gradient') as typeof import('expo-linear-gradient')).LinearGradient
+  : null;
 
 /* Ponta a ponta de um `linear-gradient(<ângulo>deg)` do CSS em pixels da caixa:
    a linha passa pelo centro e tem o comprimento que faz os cantos tocarem 0% e
@@ -67,12 +71,7 @@ function linhaDoAngulo(graus: number, w: number, h: number) {
   return { x1: w / 2 - dx * metade, y1: h / 2 - dy * metade, x2: w / 2 + dx * metade, y2: h / 2 + dy * metade };
 }
 
-/**
- * Degradê e aurora do bloco no nativo, desenhados em SVG estático (o mesmo
- * módulo nativo que os gráficos já usam; nenhum pacote novo no APK). Pinta uma
- * vez por tamanho e não anima nada.
- */
-const DegradeBloco = memo(function DegradeBloco({ variante }: { variante: 'cartao' | 'heroi' }) {
+const DegradeBloco = memo(function DegradeBloco({ variante }: { variante: VarianteVidro }) {
   const [caixa, setCaixa] = useState<{ w: number; h: number } | null>(null);
   const aoMedir = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -80,28 +79,47 @@ const DegradeBloco = memo(function DegradeBloco({ variante }: { variante: 'carta
     const h = Math.round(height);
     setCaixa((atual) => (atual && atual.w === w && atual.h === h ? atual : { w, h }));
   };
-  const paradas: readonly Parada[] = variante === 'heroi' ? vidro.heroiParadas : vidro.cartaoParadas;
+  if (!caixa || !caixa.w || !caixa.h) {
+    return <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={aoMedir} />;
+  }
+  const { w, h } = caixa;
+  const paradas = vidro[`${variante}Paradas`];
   const angulo = variante === 'heroi' ? vidro.heroiAngulo : vidro.cartaoAngulo;
+  const linha = linhaDoAngulo(angulo, w, h);
   const id = `vidro-${variante}`;
+  const halo = variante !== 'flutuante';
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={aoMedir}>
-      {caixa && caixa.w > 0 && caixa.h > 0 && (
-        <Svg width={caixa.w} height={caixa.h}>
+      {GradienteExpo && (
+        <GradienteExpo style={StyleSheet.absoluteFill}
+          colors={paradas.map(p => p.cor) as [string, string, ...string[]]}
+          locations={paradas.map(p => p.offset) as [number, number, ...number[]]}
+          start={{ x: linha.x1 / w, y: linha.y1 / h }}
+          end={{ x: linha.x2 / w, y: linha.y2 / h }} />
+      )}
+      {(halo || !GradienteExpo) && (
+        <Svg width={w} height={h}>
           <Defs>
-            <LinearGradient id={`${id}-l`} gradientUnits="userSpaceOnUse" {...linhaDoAngulo(angulo, caixa.w, caixa.h)}>
-              {paradas.map((p) => (
-                <Stop key={p.offset} offset={p.offset} stopColor={p.cor} stopOpacity={p.opacidade} />
-              ))}
-            </LinearGradient>
-            <RadialGradient id={`${id}-a`} gradientUnits="userSpaceOnUse"
-              cx={caixa.w * 0.85} cy={0} fx={caixa.w * 0.85} fy={0} rx={caixa.w * 0.8} ry={caixa.h * 0.6}>
-              {vidro.auroraBlocoParadas.map((p) => (
-                <Stop key={p.offset} offset={p.offset} stopColor={p.cor} stopOpacity={p.opacidade} />
-              ))}
-            </RadialGradient>
+            {!GradienteExpo && (
+              <LinearGradient id={`${id}-l`} gradientUnits="userSpaceOnUse" {...linha}>
+                {/* react-native-svg substitui o alfa da cor por stopOpacity. */}
+                {paradas.map(p => (
+                  <Stop key={p.offset} offset={p.offset} stopColor={p.cor}
+                    stopOpacity={parseFloat(p.cor.slice(p.cor.lastIndexOf(',') + 1))} />
+                ))}
+              </LinearGradient>
+            )}
+            {halo && (
+              <RadialGradient id={`${id}-a`} gradientUnits="userSpaceOnUse"
+                cx={w * 0.85} cy={0} fx={w * 0.85} fy={0} rx={w * 0.8} ry={h * 0.6}>
+                {vidro.auroraBlocoParadas.map(p => (
+                  <Stop key={p.offset} offset={p.offset} stopColor={p.cor} stopOpacity={p.opacidade} />
+                ))}
+              </RadialGradient>
+            )}
           </Defs>
-          <Rect width={caixa.w} height={caixa.h} fill={`url(#${id}-l)`} />
-          <Rect width={caixa.w} height={caixa.h} fill={`url(#${id}-a)`} />
+          {!GradienteExpo && <Rect width={w} height={h} fill={`url(#${id}-l)`} />}
+          {halo && <Rect width={w} height={h} fill={`url(#${id}-a)`} />}
         </Svg>
       )}
     </View>
@@ -135,14 +153,14 @@ function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', var
 
   /* No nativo o bloco é o petróleo da tela com o degradê e a aurora por cima
      (ver `vidro.baseBlocoNativo`); a flutuante segue com o desfoque e a tinta. */
-  const fundo: ViewStyle = reduzirTransparencia
+  const fundo: ViewStyle | null = reduzirTransparencia
     ? styles.solido
     : ehWeb
       ? VIDRO_WEB[variante]
       : ehBloco
         ? styles.baseBloco
         : nativo === 'tinta'
-          ? styles.tinta
+          ? null
           : styles.solido;
 
   const borda: ViewStyle | null = ehWeb || !ehBloco || reduzirTransparencia
@@ -152,11 +170,14 @@ function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', var
   return (
     <View pointerEvents="none" testID={testID} style={[StyleSheet.absoluteFill, styles.camada, raios, fundo, borda, style]}>
       {!reduzirTransparencia && !ehWeb ? children : null}
-      {!reduzirTransparencia && !ehWeb && ehBloco && <DegradeBloco variante={variante} />}
+      {!reduzirTransparencia && !ehWeb && <DegradeBloco variante={variante} />}
       {/* Fio de luz na aresta de cima. Na web ele já vem no `inset` da sombra;
           no nativo, que não tem sombra interna, é uma linha de 1 px. */}
       {!reduzirTransparencia && !ehWeb && (
-        <View style={[styles.especular, variante === 'heroi' && styles.especularHeroi, { left: recuoEspecular, right: recuoEspecular }]} />
+        <View style={[styles.especular, styles.superior, variante === 'heroi' && styles.especularHeroi, { left: recuoEspecular, right: recuoEspecular }]} />
+      )}
+      {!reduzirTransparencia && !ehWeb && (
+        <View style={[styles.especular, styles.inferior, { left: recuoEspecular, right: recuoEspecular }]} />
       )}
     </View>
   );
@@ -171,18 +192,17 @@ const styles = StyleSheet.create({
   solido: {
     backgroundColor: vidro.solidoFallback,
   },
-  tinta: {
-    backgroundColor: vidro.tintaFlutuanteNativa,
-  },
+
   baseBloco: {
     backgroundColor: vidro.baseBlocoNativo,
   },
   especular: {
     position: 'absolute',
-    top: 0,
     height: 1,
     backgroundColor: vidro.especular,
   },
+  superior: { top: 0 },
+  inferior: { bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.35)' },
   especularHeroi: {
     backgroundColor: vidro.especularHeroi,
   },

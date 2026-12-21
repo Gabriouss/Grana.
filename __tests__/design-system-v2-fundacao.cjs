@@ -210,6 +210,7 @@ vm.runInNewContext(compilar('components/CamadaVidro.tsx', true), {
     if (id === 'react-native') return rnMock;
     if (id === '@/lib/theme') return themeExports;
     if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => preferenciaReduzirTransparencia };
+    if (id === 'expo-modules-core') return { requireOptionalNativeModule: () => null };
     if (id === 'react-native-svg') return { __esModule: true, default: 'Svg', Defs: 'Defs', LinearGradient: 'LinearGradient', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' };
     throw new Error(id);
   },
@@ -332,7 +333,11 @@ for (const variante of ['cartao', 'heroi']) {
     }
   }
 }
-ok(vidro.tintaFlutuanteNativa === 'rgba(8, 40, 52, 0.72)', 'flutuante nativa: tinta petróleo, sem véu cinza');
+for (const [tipo, css] of [['cartao', vidro.cartaoGradiente], ['heroi', vidro.heroGradiente], ['flutuante', vidro.flutuanteGradiente]]) {
+  const stops = vidro[tipo + 'Paradas'].map(p => p.cor + ' ' + p.offset * 100 + '%');
+  const angulo = tipo === 'heroi' ? vidro.heroiAngulo : vidro.cartaoAngulo;
+  ok(css === 'linear-gradient(' + angulo + 'deg, ' + stops.join(', ') + ')', tipo + ': cores, ângulo e posições iguais no nativo e na web');
+}
 {
   const flutuanteIosReduzido = SuperficieVidro({ variante: 'flutuante', children: { type: 'Filho' } });
   const [camadaReduzida] = filhosLista(flutuanteIosReduzido);

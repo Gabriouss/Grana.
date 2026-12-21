@@ -10,7 +10,7 @@ import {
 import CamadaVidro from './CamadaVidro';
 import TabBarBlur from './TabBarBlur';
 import { useFundoDosBlocos } from './FundoDosBlocos';
-import { card, radius } from '@/lib/theme';
+import { card, radius, sombras } from '@/lib/theme';
 import { usePrefersReducedTransparency } from '@/lib/motion';
 import type { TabBlurRef } from './TabBlurTarget';
 
@@ -24,7 +24,7 @@ export interface SuperficieVidroProps extends ViewProps {
   alvoBlurNativo?: TabBlurRef | null;
   /** Remove o preenchimento interno padrão de card (16 dp) quando o filho controla o próprio espaço. */
   semPadding?: boolean;
-  /** Sobrescreve o raio padrão da variante (16 dp em cartão/flutuante, 22 dp em herói). */
+  /** Sobrescreve o raio padrão da variante (18 dp em cartão/flutuante, 22 dp em herói). */
   raio?: number;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
@@ -54,6 +54,9 @@ function SuperficieVidroBase({
         styles.container,
         !semPadding && styles.comPadding,
         { borderRadius: raioFinal },
+        Platform.OS !== 'web' && !reduzirTransparencia && variante !== 'flutuante' && {
+          boxShadow: variante === 'heroi' ? sombras.heroiNativo : sombras.cartaoNativo,
+        },
         style,
         // Os cartões antigos já reservam a borda. Só a camada interna deve pintá-la.
         styles.integrado,

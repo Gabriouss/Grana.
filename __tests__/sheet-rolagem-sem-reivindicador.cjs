@@ -11,11 +11,12 @@ const ts = require('typescript');
 
 const el = (type, props) => ({ type, props: props || {} });
 const mocked = {
+  './CamadaVidro': { __esModule: true, default: 'CamadaVidro' },
   'react/jsx-runtime': { jsx: el, jsxs: el, Fragment: 'Fragment' },
   react: { useRef: () => ({ current: null }), useEffect() {}, useState: (v) => [v, () => {}] },
   'react-native': {
     Keyboard: {}, Platform: { OS: 'android' }, Pressable: 'Pressable', ScrollView: 'ScrollView', View: 'View',
-    StyleSheet: { create: (s) => s, absoluteFill: { position: 'absolute' } },
+    StyleSheet: { flatten: (styles) => Object.assign({}, ...styles), create: (s) => s, absoluteFill: { position: 'absolute' } },
   },
   '@/lib/theme': { theme: {}, radius: {}, spacing: { lg: 1, md: 1, xl: 1 } },
   '@/lib/breakpoints': { useSheetFlutuante: () => ({ aoMedirFundo() {}, scrimStyle: {}, sheetStyle: { maxHeight: 100 } }) },

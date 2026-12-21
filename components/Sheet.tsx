@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useProgressoModal } from '@/lib/presenca';
 import { usePrefersReducedTransparency } from '@/lib/motion';
+import CamadaVidro from './CamadaVidro';
 import { theme, radius, spacing, sombras, vidro } from '@/lib/theme';
 import { useSheetFlutuante } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
@@ -191,8 +192,9 @@ export default function Sheet({
             borda de baixo, e desde 12/09/2026 toda janela do app flutua no
             centro, em qualquer largura: a alcinha passaria a prometer um gesto
             que não existe. */}
-        {/* Um filho só fora da web: o painel nativo segue com a rolagem como
-            filho direto. Na web o vidro entra antes dela, ao fundo. */}
+        {Platform.OS !== 'web' && !solido && (
+          <CamadaVidro raio={0} style={cantosDe(StyleSheet.flatten(estiloPainel) as ViewStyle)} />
+        )}
         {vidroWeb ? (
           <>
             <View

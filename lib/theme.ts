@@ -229,6 +229,8 @@ export const sombras = {
   painelFlutuante: '0 18px 44px -14px rgba(0,0,0,0.65)',
 
   /* Superfícies Liquid Glass do Design System 2.2.1 (Vidro B aprovado). */
+  cartaoNativo: '0 12px 26px -18px rgba(0, 0, 0, 0.65)',
+  heroiNativo: '0 14px 28px -18px rgba(0, 0, 0, 0.72)',
   vidroCartao: 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 12px 26px -18px rgba(0, 0, 0, 0.65)',
   vidroHeroi: 'inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 14px 28px -18px rgba(0, 0, 0, 0.72)',
   vidroFlutuante: 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 18px 36px -14px rgba(0, 0, 0, 0.80)',
@@ -430,30 +432,23 @@ export const vidro = {
     { offset: 0, cor: '#197666', opacidade: 0.14 },
     { offset: 0.72, cor: '#197666', opacidade: 0 },
   ],
-  /* Blocos no nativo: o petróleo da tela por baixo e o degradê por cima, em
-     SVG estático. Sem BlurView: no Android o desfoque do bloco devolvia um
-     cinza neutro (~#131414 medido no Pixel_8) e era ele que puxava os blocos
-     para o preto. Atrás do bloco só há o fundo liso, então o desfoque não
-     mostrava nada além desse cinza. As paradas foram calculadas sobre #052229
-     para chegar na cor medida na proposta aberta no celular (pedido de
-     21/12/2026): corpo de #09242d no topo a #061d25 na base, e o topo esquerdo
-     do herói perto de #123841. */
+  /* Mesmas cores e posições do CSS, inclusive em binários sem o módulo Expo. */
   baseBlocoNativo: '#052229',
   cartaoAngulo: 165,
-  cartaoParadas: [
-    { offset: 0, cor: '#0e2732', opacidade: 0.44 },
-    { offset: 1, cor: '#071922', opacidade: 0.58 },
-  ],
   heroiAngulo: 155,
-  heroiParadas: [
-    { offset: 0, cor: '#306b79', opacidade: 0.3 },
-    { offset: 0.32, cor: '#1fa98d', opacidade: 0.1 },
-    { offset: 0.76, cor: '#071922', opacidade: 0.56 },
+  cartaoParadas: [
+    { offset: 0, cor: 'rgba(20, 38, 44, 0.44)' },
+    { offset: 1, cor: 'rgba(10, 22, 27, 0.58)' },
   ],
-  /* Tinta petróleo das superfícies flutuantes nativas (barra de abas, folhas,
-     menus) por cima do desfoque, perto da opacidade do `.glass-float` da
-     proposta (0,68 a 0,78): ~#0b222b no resultado, em vez de cinza. */
-  tintaFlutuanteNativa: 'rgba(8, 40, 52, 0.72)',
+  heroiParadas: [
+    { offset: 0, cor: 'rgba(255, 255, 255, 0.09)' },
+    { offset: 0.32, cor: 'rgba(31, 169, 141, 0.10)' },
+    { offset: 0.76, cor: 'rgba(10, 22, 27, 0.56)' },
+  ],
+  flutuanteParadas: [
+    { offset: 0, cor: 'rgba(22, 42, 48, 0.68)' },
+    { offset: 1, cor: 'rgba(10, 22, 27, 0.78)' },
+  ],
   auroraOpacidade: 0.65,
   saturacaoCartao: 155,
   saturacaoFlutuante: 165,
