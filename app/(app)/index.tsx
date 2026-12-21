@@ -138,6 +138,7 @@ import { DEMO_CREDIT_CARDS } from '@/lib/demo-data';
 import type { CreditCard, CreditCardInvoicePayment } from '@/lib/types';
 import { atrasoBloco } from '@/lib/motion';
 import { manterSeIgual } from '@/lib/mesmo-valor';
+import { depoisDoQuadro } from '@/lib/depois-do-quadro';
 
 
 type ChartView = 'in' | 'out' | 'both';
@@ -778,8 +779,10 @@ export default function InicioScreen() {
   const ultimoModoCarregadoRef = useRef<boolean | null>(null);
 
   useRecarregarAoChegarDadoNovo(() => { void load(); });
+  /* As cargas do foco começam depois do primeiro quadro: a aba aparece antes
+     e os dados chegam como antes (21/12/2026). */
   useFocusEffect(
-    useCallback(() => {
+    useCallback(() => depoisDoQuadro(() => {
       if (ultimoModoCarregadoRef.current === isDemoMode && versaoLancamentosCarregada.current === versaoDosLancamentos() && !repetirFontesNoFoco.current) {
         carregarDadosLeves();
       } else {
@@ -793,7 +796,7 @@ export default function InicioScreen() {
       });
       carregarDiagnostico().then((d) => setDiagnostico(manterSeIgual(d)));
       if (!isDemoMode) void carregarHomeLayout();
-    }, [load, carregarDadosLeves, isDemoMode, carregarHomeLayout])
+    }), [load, carregarDadosLeves, isDemoMode, carregarHomeLayout])
   );
 
   /* ── Valores derivados ──────────────────────────────────────────────────

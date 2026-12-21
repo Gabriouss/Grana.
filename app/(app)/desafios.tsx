@@ -3,6 +3,7 @@ import SuperficieVidro from '@/components/SuperficieVidro';
 import { apurarGastosCategoria } from '@/lib/gastos-categoria';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { depoisDoQuadro } from '@/lib/depois-do-quadro';
 import { manterSeIgual } from '@/lib/mesmo-valor';
 import {
   ActivityIndicator,
@@ -179,10 +180,9 @@ export default function DesafiosScreen() {
   }, [isDemoMode]);
 
   useRecarregarAoChegarDadoNovo(() => { void loadData(); });
+  /* A carga começa depois do primeiro quadro: a aba aparece antes (21/12/2026). */
   useFocusEffect(
-    useCallback(() => {
-      loadData();
-    }, [loadData])
+    useCallback(() => depoisDoQuadro(() => { loadData(); }), [loadData])
   );
 
   /* Mantenha os hooks antes do retorno de carregamento. */

@@ -6,6 +6,7 @@ import { buscarSobraDoMes, confirmarSobraDoMes, converterSobraLegada, sobraPreci
 import { adiarSobraAteAmanha, sobraAdiadaHoje } from './sobra-adiada';
 import { geracaoDasLeituras, guardarTela, invalidarRespostasAtrasadas, isLikelyNetworkError, lerTela, veioDoServidorDesde } from './cache-de-tela';
 import { ehLancamentoDeSobra } from './sobra-lancamento';
+import { depoisDoQuadro } from './depois-do-quadro';
 import type { SobraForaDaLista } from './sobra-do-mes';
 import type { Transaction } from './types';
 
@@ -151,13 +152,16 @@ export function useSobraDoMes(
       const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
       timer = setTimeout(() => { void atualizar(); programarVirada(); }, Math.max(1, amanha.getTime() - agora.getTime()));
     }
-    void atualizar();
+    /* Depois do primeiro quadro (21/12/2026): `atualizar` marca a fonte como
+       carregando na hora, e esse estado novo desenhava a Início inteira antes
+       de a aba aparecer (medido no Pixel_8: uns 210 ms). */
+    const cancelarPrimeira = depoisDoQuadro(() => { void atualizar(); });
     programarVirada();
     const evento = AppState.addEventListener('change', estado => {
       if (estado === 'active') { void atualizar(); programarVirada(); }
       else geracao.current += 1;
     });
-    return () => { ativo = false; geracao.current += 1; evento.remove(); clearTimeout(timer); };
+    return () => { ativo = false; geracao.current += 1; evento.remove(); clearTimeout(timer); cancelarPrimeira(); };
   }, [userId, habilitada, revisao, usarCacheOffline, recarregarLista]));
 
   const vigente = habilitada && fonte && fonte.userId === userId && fonte.dia === hoje ? fonte : null;

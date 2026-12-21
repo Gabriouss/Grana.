@@ -7,6 +7,7 @@ import { apurarGastosCategoria, type Visao } from './gastos-categoria';
 import { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import type { Transaction } from './types';
 import { manterSeIgual } from './mesmo-valor';
+import { depoisDoQuadro } from './depois-do-quadro';
 
 /* `atualizadoEm` muda a cada consulta e nenhuma tela o mostra: fica fora da
    comparação para uma volta à aba com os mesmos gastos não desenhar a tela
@@ -37,7 +38,10 @@ export function useCategorias(inicio: string, fim: string, demo: boolean, linhas
       if (atual === geracao.current) setErro('Não foi possível consultar as categorias.');
     }
   }, [inicio, fim, demo, linhasDemo, userId, ativo]);
-  useFocusEffect(useCallback(() => { void carregar(); return () => { geracao.current++; }; }, [carregar]));
+  useFocusEffect(useCallback(() => {
+    const cancelar = depoisDoQuadro(() => { void carregar(); });
+    return () => { cancelar(); geracao.current++; };
+  }, [carregar]));
   useRecarregarAoChegarDadoNovo(() => { void carregar(); });
   const resultadoDoPeriodo = resultado !== null && resultado.userId === userId && resultado.inicio === inicio && resultado.fim === fim ? resultado : null;
   return { resultado: resultadoDoPeriodo, erro, carregar };

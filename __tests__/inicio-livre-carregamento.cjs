@@ -17,8 +17,10 @@ const card = find(n => ts.isJsxSelfClosingElement(n) && n.tagName.getText(ast) =
 const timeline = find(n => ts.isPropertyAssignment(n) && n.name.getText(ast) === 'timeline').initializer;
 // 21/12/2026: a Início tem mais de um `useFocusEffect`; este é o das cargas.
 const foco = find(n => ts.isCallExpression(n) && n.expression.getText(ast) === 'useFocusEffect' && n.getText(ast).includes('carregarDadosLeves')).arguments[0];
-/* Mesmo módulo da tela: a igualdade real. */
-const auxiliares = { ...compile(fs.readFileSync(path.join(root, 'lib/mesmo-valor.ts'), 'utf8'), 'mesmo-valor.ts') };
+/* Mesmos módulos da tela: a igualdade real e o adiamento de um quadro, que fora
+   do app roda na hora. */
+const auxiliares = { ...compile(fs.readFileSync(path.join(root, 'lib/mesmo-valor.ts'), 'utf8'), 'mesmo-valor.ts'),
+  ...compile(fs.readFileSync(path.join(root, 'lib/depois-do-quadro.ts'), 'utf8'), 'depois-do-quadro.ts') };
 const jsx = (type, props) => typeof type === 'function' ? type(props) : ({ type, props });
 const runtime = { jsx, jsxs: jsx, Fragment: 'Fragment' };
 function compile(code, filename, env = {}, mocks = {}) {
