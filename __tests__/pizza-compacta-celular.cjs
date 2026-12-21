@@ -54,7 +54,12 @@ grupo('celular: rosca sem rótulos com foco e legenda só com nome e %', () => {
   assert.match(ramoCelular, /rotulos=\{false\} percentuais=\{percentuais\} destaque=\{fatiaFocada\?\.name \?\? null\} onPressFatia=\{alternarFoco\}/);
   assert.match(ramoCelular, /onPress=\{\(\) => alternarFoco\(seg\.name\)\}/);
   assert.match(ramoCelular, /i \* metadeLegenda \+ j/);
-  assert.doesNotMatch(ramoCelular, /numberOfLines|ellipsizeMode|formatMoney|formatBRL/);
+  assert.doesNotMatch(ramoCelular, /formatMoney|formatBRL/);
+  /* Pedido do Gabriel (21/12/2026): nome longo termina em "..." e não encosta
+     no %. Só o nome corta; o % nunca. */
+  assert.match(ramoCelular, /styles\.legendaDuplaNome, textoLegenda\]\} numberOfLines=\{1\} ellipsizeMode="tail"/);
+  assert.doesNotMatch(ramoCelular, /styles\.legendaDuplaPct, textoLegenda\]\} numberOfLines/);
+  assert.match(inicio, /legendaDuplaLinha: .*columnGap: spacing\.sm/);
   assert.match(inicio, /legendaDuplaNome: .*flex: 1, minWidth: 0/);
   assert.match(inicio, /legendaDuplaPct: .*flexShrink: 0.*tabular-nums/);
   assert.match(ramoCelular, /ativa && styles\.legendaDuplaAtiva/);
