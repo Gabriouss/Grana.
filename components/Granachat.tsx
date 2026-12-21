@@ -29,7 +29,7 @@ import AppPressable from '@/components/AppPressable';
 import DenunciarRespostaModal from '@/components/DenunciarRespostaModal';
 import Granabo3D, { type EstadoGranabo3D } from '@/components/Granabo3D';
 import { useKeyboardHeight } from '@/components/Sheet';
-import { UI_OUT, usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
+import { TEMPO, saida, UI_OUT, usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 import { mensagemErro as traduzirErro } from '@/lib/erros';
 import { geometriaDaConversa, type RetanguloNaJanela } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
@@ -169,7 +169,7 @@ export default function Granachat({
      TERMINA. `progresso` vai de 0 a 1 e volta, e é dele que saem opacidade,
      deslocamento e escala — um valor só, então as três nunca dessincronizam.
 
-     A entrada é 240ms e a saída 160ms pelo mesmo caminho invertido: sair um
+     A entrada é 150ms e a saída 120ms pelo mesmo caminho invertido: sair um
      pouco mais rápido que entrar é o que faz o fechamento parecer obediente
      em vez de arrastado. Curva UI_OUT nas duas pontas — `ease-in` atrasaria
      justamente o instante que a pessoa está olhando. */
@@ -186,7 +186,7 @@ export default function Granachat({
          repetidamente uma reversão, e não dois filmes concorrentes. */
       Animated.timing(progresso, {
         toValue: 1,
-        duration: reduzirMovimento ? 120 : 240,
+        duration: reduzirMovimento ? 120 : TEMPO.painel,
         easing: CURVA,
         useNativeDriver: true,
       }).start();
@@ -194,7 +194,7 @@ export default function Granachat({
     }
     Animated.timing(progresso, {
       toValue: 0,
-      duration: reduzirMovimento ? 120 : 160,
+      duration: reduzirMovimento ? 95 : saida(TEMPO.painel),
       easing: CURVA,
       useNativeDriver: true,
     }).start(({ finished }) => {
@@ -205,7 +205,7 @@ export default function Granachat({
     });
   }, [visivel, progresso, reduzirMovimento]);
 
-  /* A janela só aparece depois da primeira medição do fundo: antes dela a
+  /* Na web ou com teclado, esperamos a medição do fundo: antes dela a
      posição é uma estimativa, e a janela nasceria num lugar para saltar para
      outro um quadro depois. Se a medição não vier (não deveria), meio segundo
      depois ela aparece mesmo assim, na estimativa, e o aviso fica no log —
@@ -219,8 +219,10 @@ export default function Granachat({
     }, 500);
     return () => clearTimeout(espera);
   }, [montado, fundo]);
-  const visibilidadeMedida = useRef(new Animated.Value(0)).current;
-  const pronto = fundo !== null || esperaEsgotada;
+
+  const pronto = fundo !== null || esperaEsgotada ||
+    (Platform.OS !== 'web' && alturaTeclado === 0 && larguraJanela > 0 && alturaJanela > 0);
+  const visibilidadeMedida = useRef(new Animated.Value(pronto ? 1 : 0)).current;
   useEffect(() => {
     visibilidadeMedida.setValue(pronto ? 1 : 0);
   }, [pronto, visibilidadeMedida]);
@@ -728,7 +730,7 @@ export default function Granachat({
     [carregando, palcoVazio, pulsoMascote, saudacaoFalaCurta, saudacaoTitulo]
   );
 
-  if (!montado) return null;
+  if (!visivel && !montado) return null;
 
   return (
     /* Fundo escurecido: toca fora e fecha, como qualquer janela flutuante.
