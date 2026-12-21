@@ -164,7 +164,7 @@ export default function InicioScreen() {
      54 px e partia "Alimentação" e "Moradia" no meio (20/12/2026). A ordem
      não muda: a primeira metade vem antes da segunda. */
   const legendaUmaColuna = larguraJanela / (escalaFonte || 1) < LEGENDA_DUAS_COLUNAS_DESDE;
-  const atalhosCompactos = larguraJanela < ATALHOS_COMPACTOS_ATE;
+  const atalhosCompactos = larguraJanela / (escalaFonte || 1) < ATALHOS_COMPACTOS_ATE;
   const tamanhoRosca = Math.round(Math.min(larguraJanela * 0.4, 168));
   /* Legenda da rosca no piso da escala (12) em toda largura: a escala de 5 tamanhos
      não tem degrau menor, e 12 cabe nas duas colunas a 360 (medido em 15/12). */
@@ -1928,6 +1928,7 @@ export default function InicioScreen() {
     estiloTexto: StyleProp<TextStyle>,
   ) => (
         <VoiceEntryButton
+          emGrade={!entradasNoCabecalho}
           label="Lançar por voz"
           onSaved={() => { void load(); }}
           onRevisaoNoSino={(destino) => {
@@ -1957,6 +1958,9 @@ export default function InicioScreen() {
         />
   );
 
+  const alturaAtalho = atalhosCompactos
+    ? Math.max(touchTarget, 20 + spacing.fio + Math.ceil(lh(type.micro, 'apoio') * escalaFonte) + 2 * (spacing.xs + cardTokens.borderWidth))
+    : touchTarget;
   const smartActionCells: ReactElement[] = [
     ligado('lancamento_voz') ? (
       <View key="lancamento-voz" style={styles.smartActionCell}>
@@ -1970,6 +1974,7 @@ export default function InicioScreen() {
     fotoNotaDisponivel ? (
       <View key="foto-nota" style={styles.smartActionCell}>
         <AppPressable
+          scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
           onPress={() => setFotoNotaOpen(true)}
           accessibilityRole="button"
@@ -1983,6 +1988,7 @@ export default function InicioScreen() {
     ligado('colar_comprovante') ? (
       <View key="colar-comprovante" style={styles.smartActionCell}>
         <AppPressable
+          scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
           onPress={() => setPasteModalOpen(true)}
           accessibilityRole="button"
@@ -1996,6 +2002,7 @@ export default function InicioScreen() {
     ligado('importar_extrato') ? (
       <View key="importar-extrato" style={styles.smartActionCell}>
         <AppPressable
+          scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
           onPress={() => setCsvModalOpen(true)}
           accessibilityRole="button"
@@ -2128,10 +2135,11 @@ export default function InicioScreen() {
             }}
             collapsable={false}
           >
-          <View style={styles.smartActionsGrid}>
+          <View style={[styles.smartActionsGrid, larguraJanela / escalaFonte < 300 && { marginHorizontal: -spacing.sm }]}>
             {smartActionRows.map((row, index) => (
-              <View key={`smart-action-row-${index}`} style={styles.smartActionsGridRow}>
+              <View key={`smart-action-row-${index}`} style={[styles.smartActionsGridRow, { height: alturaAtalho }]}>
                 {row}
+                {row.length === 1 && <View style={styles.smartActionCell} />}
               </View>
             ))}
           </View>
@@ -2575,13 +2583,9 @@ const styles = StyleSheet.create({
   },
   vozCabecalhoHover: { borderColor: theme.accent2 },
   vozCabecalhoTexto: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
-  /* Rótulo inteiro numa linha e sem encolher a fonte (regra de 20/12/2026).
-     Cada atalho parte da largura do próprio rótulo (flexBasis auto) e divide a
-     sobra; quando os dois de uma linha não cabem lado a lado (ex.: 277 px a
-     130%, "Colar comprovante" cortava em reticências), o segundo desce e cada
-     um ocupa a linha inteira. */
-  smartActionsGridRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  smartActionCell: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0 },
+  // A coluna não depende do texto de voz. A altura reserva o ícone e uma linha.
+  smartActionsGridRow: { flexDirection: 'row', gap: spacing.sm },
+  smartActionCell: { flex: 1, flexBasis: 0, minWidth: 0 },
   smartActionBtn: {
     flex: 1,
     flexDirection: 'row',
@@ -2600,7 +2604,7 @@ const styles = StyleSheet.create({
      Lado a lado com o ícone sobravam 111 e o rótulo cortava. Ícone em cima do rótulo
      devolve os 24 do ícone e do vão: o texto inteiro cabe na escala, sem reticências,
      e os três atalhos mudam juntos para continuarem iguais entre si. */
-  smartActionBtnCompacto: { paddingHorizontal: spacing.sm, flexDirection: 'column', gap: spacing.fio },
+  smartActionBtnCompacto: { paddingHorizontal: spacing.fio, flexDirection: 'column', gap: spacing.fio },
   smartActionBtnHover: { borderColor: theme.ruleStrong },
   smartActionText: {
     color: theme.ink,
@@ -2610,7 +2614,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     flexShrink: 1,
   },
-  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), textAlign: 'center' },
+  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: 0, lineHeight: lh(type.micro, 'apoio'), textAlign: 'center' },
   card: { backgroundColor: theme.paperRaised, borderRadius: cardTokens.radius, borderWidth: cardTokens.borderWidth, borderColor: theme.rule, padding: cardTokens.padding, gap: spacing.md },
   /* `flexWrap` + `rowGap`: nos cards de fluxo e de categoria o valor à
      direita (PrivacyValue/flowValue) é dinheiro real, sem limite de tamanho

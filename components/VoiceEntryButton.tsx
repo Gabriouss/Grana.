@@ -137,6 +137,7 @@ export default function VoiceEntryButton({
   onRevisaoNoSino,
   onSaved,
   label,
+  emGrade = false,
   style,
   hoverStyle,
   textStyle,
@@ -149,6 +150,7 @@ export default function VoiceEntryButton({
   onSaved?: () => void;
   /** Com rótulo, vira uma pílula (ex: ao lado de "Colar comprovante" no Início). Sem rótulo, vira só o ícone (ex: cabeçalho de Lançamentos). */
   label?: string;
+  emGrade?: boolean;
   /** Sobrepõe o formato/cor padrão do botão — use para igualar a família visual de onde ele entra (ex: styles.smartActionBtn no Início). */
   style?: StyleProp<ViewStyle>;
   /** Estilo aplicado só no hover (web), somado ao `style` — espelha o padrão `hovered && stylesXHover` do resto do app. */
@@ -478,7 +480,7 @@ export default function VoiceEntryButton({
 
   const escutaAtiva = gravando && !enviando && focada && !appEmFundo;
   useEffect(() => {
-    if (!pulsoEscuta) return;
+    if (!pulsoEscuta || emGrade) return;
     if (!escutaAtiva || reduzirMovimento || !Animated?.loop || !Animated?.sequence || !Animated?.timing) {
       pulsoEscuta.setValue(0.55);
       return;
@@ -508,7 +510,7 @@ export default function VoiceEntryButton({
       loop.stop();
       pulsoEscuta.setValue(0.55);
     };
-  }, [escutaAtiva, pulsoEscuta, reduzirMovimento]);
+  }, [escutaAtiva, pulsoEscuta, reduzirMovimento, emGrade]);
 
   const estadoVisual = enviando ? 'enviando' : gravando ? 'gravando' : 'repouso';
   useEffect(() => {
@@ -534,18 +536,19 @@ export default function VoiceEntryButton({
   return (
     <>
       <AppPressable
+      scaleOnPress={!emGrade}
       onPress={handlePress}
       accessibilityLabel={gravando ? 'Encerrar gravação e lançar' : 'Lançar por voz'}
       accessibilityState={{ busy: enviando }}
       style={({ hovered }) => [
-        label ? styles.pill : styles.iconBtn,
+        !emGrade && (label ? styles.pill : styles.iconBtn),
         style,
         hovered && !gravando && !enviando && (hoverStyle ?? styles.hover),
-        gravando && styles.active,
+        gravando && (emGrade ? styles.escutaGrade : styles.active),
       ]}
-      hitSlop={8}
+      hitSlop={emGrade ? 0 : 8}
     >
-      {gravando && !enviando && (
+      {!emGrade && gravando && !enviando && (
         <CaixaAnimada
           pointerEvents="none"
           importantForAccessibility="no"
@@ -561,13 +564,13 @@ export default function VoiceEntryButton({
       <CaixaAnimada
         style={[
           { width: iconSize + 2, height: iconSize + 2, alignItems: 'center', justifyContent: 'center' },
-          opacidadeIcone ? { opacity: opacidadeIcone } : null,
+          !emGrade && opacidadeIcone ? { opacity: opacidadeIcone } : null,
         ]}
       >
         {enviando ? (
           <ActivityIndicator size="small" color={iconColor} />
         ) : (
-          <Ionicons name={gravando ? 'mic' : 'mic-outline'} size={iconSize} color={gravando ? theme.paper : iconColor} />
+          <Ionicons name={gravando && !emGrade ? 'mic' : 'mic-outline'} size={iconSize} color={gravando ? theme.paper : iconColor} />
         )}
       </CaixaAnimada>
       {label && (
@@ -623,6 +626,7 @@ const styles = StyleSheet.create({
      via alarme onde o app estava só funcionando. `accent2` é o token mais
      claro da marca, então o botão fica igualmente impossível de ignorar, e o
      ícone/rótulo em `paper` (#052229 sobre #aeffe3) continua legível. */
+  escutaGrade: { backgroundColor: theme.accent2 },
   active: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
   anelEscuta: {
     position: 'absolute',
