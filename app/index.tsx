@@ -1160,8 +1160,14 @@ function ConteudoWeb() {
         {/* Logo + Entrar; os sete atalhos vivem no menu flutuante. */}
         <View style={[colunaConteudo, styles.faixa, ehCompacto && styles.faixaCompacta]}>
           <View style={[styles.cabecalho, { paddingTop: insets.top + spacing.sm }]}>
-            <BrandLogotype width={104} />
-            <AppPressable href="/sign-in" style={styles.rodapeLinkAlvo}><Text style={styles.rodapeLink}>Entrar</Text></AppPressable>
+            {/* DS 2.2.1, aba Site: marca em texto Regular com o ponto menta e
+                "Entrar" em pílula de vidro. O logotipo em gradiente fica no rodapé. */}
+            <Text style={styles.marcaTopo} accessibilityLabel="Grana">
+              Grana<Text style={styles.marcaTopoPonto}>.</Text>
+            </Text>
+            <AppPressable href="/sign-in" style={({ hovered }) => [styles.entrarPilula, hovered && styles.entrarPilulaHover]} hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}>
+              <Text style={styles.entrarPilulaTexto}>Entrar</Text>
+            </AppPressable>
           </View>
         </View>
       </SuperficieVidro>
@@ -1906,6 +1912,21 @@ const styles = StyleSheet.create({
   // cima sobrescreve só o topo) ficava 3px abaixo — visível no logotipo.
   cabecalho: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.sm, paddingBottom: spacing.sm - 1 },
   instagramCabecalhoHover: { borderColor: theme.ruleStrong, backgroundColor: theme.hover },
+  // Medidas da aba Site do DS 2.2.1: marca 18–20 px Regular e pílula de vidro no "Entrar".
+  marcaTopo: { color: theme.ink, fontSize: 20, lineHeight: 24, letterSpacing: -0.4, fontFamily: fonts.regular },
+  marcaTopoPonto: { color: theme.accent2 },
+  entrarPilula: {
+    minHeight: 34,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: vidro.bordaSutil,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    ...({ transitionProperty: 'border-color, background-color', transitionDuration: '180ms' } as any),
+  },
+  entrarPilulaHover: { borderColor: vidro.bordaForte, backgroundColor: 'rgba(255,255,255,0.08)' },
+  entrarPilulaTexto: { color: theme.inkSoft, fontSize: type.legenda, lineHeight: lh(type.legenda), fontFamily: fonts.regular },
 
   palcoHero: { position: 'relative' },
   palcoCtaFinal: { position: 'relative', overflow: 'hidden' },

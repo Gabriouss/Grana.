@@ -441,7 +441,15 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px; text-align: cen
   box-shadow: inset 0 1px 0 var(--glass-specular), var(--shadow-card);
 }
 .plano.principal { background: var(--glass-hero); border-color: rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), var(--shadow-hero); }
-.nav-cta { min-height: 44px; display: inline-flex; align-items: center; background: transparent; color: var(--ink-soft); }
+/* Fidelidade à aba Site do DS 2.2.1 (21/12): marca Regular com ponto menta e "Entrar" em pílula de vidro. */
+.marca { font-size: 18px; font-weight: 400; letter-spacing: -0.02em; }
+.marca .ponto { color: var(--mint); }
+.nav-cta {
+  min-height: 34px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px;
+  border: 1px solid var(--glass-rule); background: rgba(255,255,255,.04); color: var(--ink-soft);
+  font-size: 13px; text-decoration: none; transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.nav-cta:hover { transform: none; border-color: rgba(255,255,255,.20); background: rgba(255,255,255,.08); }
 @media (prefers-reduced-transparency: reduce) {
   .cabecalho, .browser-frame, .card-dor, .solucao-caixa, .bento-card:not(.destaque), .mobile-card, .hab-card, .chat-caixa, .plano, .faq-item, .garantia-caixa {
     background: var(--glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--shadow-card);
