@@ -2688,7 +2688,10 @@ const styles = StyleSheet.create({
   legendaDuplaColuna: { flex: 1, minWidth: 0 },
   legendaUmaColuna: { flexDirection: 'column', gap: 0 },
   legendaColunaInteira: { flex: 0, alignSelf: 'stretch' },
-  legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.fio, borderRadius: radius.pill },
+  /* Respiro de 12 dos dois lados em toda célula, não só na ativa: a pílula de
+     destaque abraça a bolinha e o % com folga e o texto das outras linhas fica
+     na mesma posição (pedido do Gabriel, 21/12/2026). */
+  legendaDuplaCelula: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 36, paddingHorizontal: spacing.md, borderRadius: radius.pill },
   legendaDuplaAtiva: { backgroundColor: theme.paperSelected },
   legendaDuplaLinha: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: spacing.fio },
   legendaDuplaNome: { flex: 1, minWidth: 0, color: theme.ink, fontFamily: fonts.regular },
