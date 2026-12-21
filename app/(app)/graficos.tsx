@@ -455,7 +455,7 @@ export default function GraficosScreen() {
                   const conteudo = <>
                     <View style={[styles.legendDot, { backgroundColor: slice.color }]} />
                     <Text style={styles.legendName}>{slice.name}</Text>
-                    <Text style={[styles.legendPct, { width: Math.ceil(type.nota * 4 * fontScale) }]} numberOfLines={1}>{percentualDaFatia(slice.value, totalPeriodo)}%</Text>
+                    <Text style={[styles.legendPct, { width: Math.ceil(type.nota * 3.5 * fontScale) }]} numberOfLines={1}>{percentualDaFatia(slice.value, totalPeriodo)}%</Text>
                     <PrivacyValue style={styles.legendAmount}><Text style={styles.legendVal}>R${formatMoney(slice.value)}</Text></PrivacyValue>
                   </>;
                   return categoria ? (
@@ -679,7 +679,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   legendName: {
-    flex: 1,
+    flex: 1.1, minWidth: 0,
     color: theme.ink,
     fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
