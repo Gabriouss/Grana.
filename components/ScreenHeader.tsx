@@ -78,7 +78,7 @@ export default function ScreenHeader({
                   o título continua numa linha só onde cabe (nada muda em tela
                   folgada) e QUEBRA em vez de truncar onde aperta. Reticências
                   voltam a ser o último recurso, não o primeiro. */}
-              <Text style={styles.title} numberOfLines={saudacaoCompacta ? 1 : 2} adjustsFontSizeToFit={saudacaoCompacta} minimumFontScale={saudacaoCompacta ? 1 / Math.max(1, fontScale) : undefined} accessibilityRole="header">
+              <Text style={[styles.title, saudacaoCompacta && styles.saudacao]} numberOfLines={saudacaoCompacta ? 1 : 2} adjustsFontSizeToFit={saudacaoCompacta} minimumFontScale={saudacaoCompacta ? 1 / Math.max(1, fontScale) : undefined} accessibilityRole="header">
                 {title}
               </Text>
             </View>
@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
      ainda mais evidente ao lado dos ícones e da pílula de carteira, que são
      pequenos por design. textStyles.title (20) já existe pra esse papel
      intermediário — reaproveitado em vez de inventar um tamanho novo. */
+  saudacao: { ...textStyles.tituloBloco, color: theme.inkSoft },
   title: {
     ...textStyles.title,
     color: theme.ink,

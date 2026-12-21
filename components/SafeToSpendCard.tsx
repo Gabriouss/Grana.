@@ -153,13 +153,13 @@ const styles = StyleSheet.create({
   label: { ...textStyles.tituloBloco },
   labelCompacto: { ...textStyles.tituloBloco },
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
-  headline: { color: theme.ink, fontSize: type.cabecalho, letterSpacing: tracking.titulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
+  headline: { color: theme.ink, fontSize: type.marca, letterSpacing: tracking.destaque, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   headlineDestaque: { fontSize: type.marca, lineHeight: lh(type.marca, 'valor'), fontFamily: fonts.light, letterSpacing: tracking.destaque },
   headlineSuffixDestaque: { fontSize: type.micro, fontFamily: fonts.light, letterSpacing: tracking.pequeno },
   zeroText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
-  breakdown: { gap: 4, marginTop: 2 },
-  breakdownCompacto: { gap: 2, marginTop: 0 },
+  breakdown: { gap: spacing.sm, marginTop: 2 },
+  breakdownCompacto: { gap: spacing.icone, marginTop: 0 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   /* Fidelidade ao DS 2.2.1 (21/12/2026): rótulo em ink-soft e valor em ink,
      como na proposta aprovada; antes os dois ficavam em ink-faint e o card
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   rowEntrada: { color: theme.up },
   /* O total fecha a conta: divisor acima e o valor em menta. */
   rowTotal: { marginTop: spacing.xs, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: theme.rule },
-  rowValStrong: { color: theme.accent2 },
+  rowValStrong: { fontSize: type.nota, letterSpacing: tracking.rotulo, color: theme.accent2 },
   acimaDaCota: { color: theme.ink },
   hint: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
 });
