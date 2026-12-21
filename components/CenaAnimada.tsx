@@ -49,44 +49,55 @@ export default function CenaAnimada({ indice, children }: PropsWithChildren<{ in
   const deslocamento = useRef(new Animated.Value(0)).current;
   const { ehAmplo } = useBreakpoint();
   const soFade = Platform.OS === 'web' && ehAmplo;
+  const estavaFocada = useRef(false);
+  const entradaPendente = useRef<'reduzido' | 'fade' | 'deslize' | null>(null);
 
-  useEffect(() => {
-    if (!focada) return;
-
+  /* Prepara opacidade alta (0.86) e deslocamento curto ANTES do primeiro paint
+     da aba focada: elimina tanto o apagão de `opacity: 0` quanto o salto de um
+     quadro em `1 -> 0.82` que acontecia quando o `setValue` só rodava no efeito. */
+  if (focada && !estavaFocada.current) {
     const veioDaEsquerda = indice > ultimoIndice;
     const mesmaAba = indice === ultimoIndice;
     ultimoIndice = indice;
+    if (!mesmaAba) {
+      progresso.setValue(0.86);
+      if (reduzirMovimento) {
+        deslocamento.setValue(0);
+        entradaPendente.current = 'reduzido';
+      } else if (soFade) {
+        deslocamento.setValue(0);
+        entradaPendente.current = 'fade';
+      } else {
+        deslocamento.setValue(veioDaEsquerda ? DESLOCAMENTO : -DESLOCAMENTO);
+        entradaPendente.current = 'deslize';
+      }
+    }
+  }
+  estavaFocada.current = focada;
 
-    /* Primeira montagem (ou retorno à mesma aba) não é uma troca: animar aqui
-       faria a tela inicial do app entrar deslizando sem que ninguém tenha
-       navegado. */
-    if (mesmaAba) return;
+  useEffect(() => {
+    if (!focada) return;
+    const modo = entradaPendente.current;
+    entradaPendente.current = null;
+    if (!modo) return;
 
-    if (reduzirMovimento) {
-      /* Movimento reduzido não é ausência de transição: o fade continua
-         ajudando a perceber que a tela mudou, só sem deslocamento. */
-      deslocamento.setValue(0);
-      progresso.setValue(0.82);
+    if (modo === 'reduzido') {
       Animated.timing(progresso, {
-        toValue: 1, duration: 120, easing: CURVA, useNativeDriver: true,
+        toValue: 1, duration: 100, easing: CURVA, useNativeDriver: true,
       }).start();
       return;
     }
 
-    if (soFade) {
-      deslocamento.setValue(0);
-      progresso.setValue(0.82);
+    if (modo === 'fade') {
       Animated.timing(progresso, { toValue: 1, duration: DURACAO_FADE_WEB, easing: CURVA, useNativeDriver: true }).start();
       return;
     }
 
-    progresso.setValue(0.82);
-    deslocamento.setValue(veioDaEsquerda ? DESLOCAMENTO : -DESLOCAMENTO);
     Animated.parallel([
       Animated.timing(progresso, { toValue: 1, duration: DURACAO, easing: CURVA, useNativeDriver: true }),
       Animated.timing(deslocamento, { toValue: 0, duration: DURACAO, easing: CURVA, useNativeDriver: true }),
     ]).start();
-  }, [focada, indice, progresso, deslocamento, reduzirMovimento, soFade]);
+  }, [focada, progresso, deslocamento]);
 
   return (
     // Fundo sólido fora da parte animada de propósito: as telas não pintam
