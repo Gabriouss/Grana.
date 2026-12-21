@@ -166,7 +166,7 @@ export default function SeletorMesCompacto({
             style={[
               styles.painel,
               ancora ? { top: ancora.top, left: ancora.left } : styles.painelSemAncora,
-              progresso ? { opacity: progresso } : null,
+              Platform.OS !== 'web' && progresso ? { opacity: progresso } : null,
               escala ? { transform: [{ scale: escala }] } : null,
               Platform.OS === 'web'
                 ? ({ transformOrigin: ancora ? `${ancora.origemX}px top` : 'left top' } as object)

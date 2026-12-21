@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import AppPressable from '@/components/AppPressable';
 import AppModal from '@/components/AppModal';
 import CamadaVidro from '@/components/CamadaVidro';
@@ -141,7 +141,7 @@ export default function HomeTourOverlay({ visible, steps, targets, onFinish, onS
             { maxWidth: Math.min(340, larguraJanela - spacing.xl * 2) },
             tooltipTop !== undefined ? { top: tooltipTop } : { bottom: tooltipBottom },
             {
-              opacity: anim,
+              opacity: Platform.OS === 'web' ? undefined : anim,
               transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [abaixo ? -8 : 8, 0] }) }],
             },
           ]}

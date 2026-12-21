@@ -114,7 +114,7 @@ export default function MenuNovoLancamento({ itens, compacto = false }: { itens:
             style={[
               styles.menu,
               ancora ? { top: ancora.top, right: ancora.right } : styles.menuSemAncora,
-              { opacity: progresso },
+              Platform.OS !== 'web' ? { opacity: progresso } : null,
               escala ? { transform: [{ scale: escala }] } : null,
               Platform.OS === 'web'
                 ? ({ transformOrigin: ancora ? `${ancora.origemX}px top` : 'right top' } as object)

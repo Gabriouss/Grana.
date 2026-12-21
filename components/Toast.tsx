@@ -113,7 +113,6 @@ export default function Toast({
         styles.toastContainer,
         {
           bottom: tabBarTotal + spacing.sm,
-          opacity,
           transform: [{ translateY }],
           pointerEvents: 'none',
         },
@@ -125,9 +124,11 @@ export default function Toast({
           `backdrop-filter`); em transparência reduzida e no nativo a
           própria camada cai para o sólido `#0b2d35`. */}
       <CamadaVidro raio={radius.pill} nativo="janela" borda={vidro?.bordaSutil} />
-      <EntradaUI key={message} tipo="recibo">
-        <Text style={styles.toastText}>{message}</Text>
-      </EntradaUI>
+      <Animated.View style={{ opacity }}>
+        <EntradaUI key={message} tipo="recibo">
+          <Text style={styles.toastText}>{message}</Text>
+        </EntradaUI>
+      </Animated.View>
     </Animated.View>
   );
 }
