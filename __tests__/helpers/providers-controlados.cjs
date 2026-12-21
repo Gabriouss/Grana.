@@ -29,7 +29,9 @@ function ambiente(mocks={}) {
     // Expor a função privada da base só cria a mesma porta de teste. Não
     // altera a guarda ou o fluxo que se pretende reproduzir em RED.
     if(relative==='app/_layout.tsx'&&!source.includes('export function RootNavigator'))source+='\nexport { RootNavigator };\n';
-    const defaults={react:{__esModule:true,default:react,...react},'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'}};
+    const defaults={react:{__esModule:true,default:react,...react},'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'},
+      // Sincronizações de fundo esperam a primeira pintura no app; aqui rodam na hora, como antes.
+      '@/lib/depois-da-pintura':{depoisDaPrimeiraPintura:(tarefa)=>{tarefa();return()=>{};}}};
     vm.runInNewContext(ts.transpileModule(source,{fileName:rel,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,
       {exports,require(key){if(key in mocks)return mocks[key];if(key in defaults)return defaults[key];if(key.startsWith('.')){const p=path.resolve(path.dirname(rel),key);return load(fs.existsSync(p+'.ts')?p+'.ts':p+'.tsx');}throw Error('Import sem dublê: '+key);},
         Date:class extends Date{constructor(...a){a.length?super(...a):super(agora);}static now(){return agora;}},atob,Promise,Map,Set,AbortController,
