@@ -276,7 +276,7 @@ Regras permanentes para qualquer sessão que abrir este repositório:
     `GET /v1/projects/<ref>/functions` ANTES de publicar, e publique só o que
     de fato mudou.
 
-    **Leitura do Supabase pelos agentes — autorização permanente do autor,
+    **Leitura do Supabase pelos agentes: autorização permanente do autor,
     09/11/2026 (adendo das 10:25).** Os agentes podem acessar o Supabase
     somente para leitura, usando a credencial do `.env` local dentro do próprio
     processo. Nunca imprimir, gravar ou colar seu valor em comando, log,
