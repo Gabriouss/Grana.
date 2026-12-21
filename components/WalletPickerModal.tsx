@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -53,6 +53,14 @@ export default function WalletPickerModal({
     setCreating(false);
     setEditingId(null);
   }
+
+  useEffect(() => {
+    if (visible && !deleteTarget) {
+      setSelectedId(activeWalletId);
+      setCreating(false);
+      setEditingId(null);
+    }
+  }, [visible, deleteTarget, activeWalletId]);
 
   function handleStartEdit(w: (typeof wallets)[number]) {
     if (isDemoMode) {
