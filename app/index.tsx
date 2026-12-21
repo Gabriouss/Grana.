@@ -36,6 +36,11 @@ import { abrirPreferenciasMarketing, atribuirCampanha, consentimentoMarketingAtu
 // A landing é uma superfície de marca. O produto logado usa a família do
 // sistema; aqui a Neue Machina continua sendo a voz editorial do Grana.
 const fonts = { regular: uiFonts.brandRegular, light: uiFonts.brandLight };
+/* Medidas da aba Site da proposta DS 2.2.1 aprovada (21/12/2026). */
+const CTA_CLARO = '#edfff6';
+const CTA_CLARO_HOVER = '#d4ffed';
+const RAIO_CTA = 14;
+const RAIO_CARTAO_DS = 18;
 
 /**
  * Página pública em `/` — recebe quem nunca ouviu falar do Grana.: clique de
@@ -1993,21 +1998,26 @@ const styles = StyleSheet.create({
      auditoria Leis de UI). Antes ele era vidro escuro com borda e o "Entrar"
      do cabeçalho era o verde, e quem chegava do anúncio sem conta via
      primeiro o botão de entrar numa conta. */
+  /* DS 2.2.1, aba Site (21/12/2026): o botão principal é o menta quase branco
+     `#edfff6`, raio 14, altura 48, sem brilho colorido. Segue sendo o único
+     elemento claro da página, então o peso (Von Restorff) continua dele. */
   ctaPrimario: {
     flexDirection: 'row',
     alignSelf: 'flex-start',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.sm,
-    backgroundColor: theme.accent2,
+    backgroundColor: CTA_CLARO,
     borderWidth: 1,
-    borderColor: theme.accent2,
-    borderRadius: radius.md,
-    paddingVertical: 16,
+    borderColor: CTA_CLARO,
+    borderRadius: RAIO_CTA,
+    minHeight: 48,
+    paddingVertical: 14,
     paddingHorizontal: spacing.xl + spacing.xs,
     position: 'relative',
     overflow: 'hidden',
     ...({
-      boxShadow: sombras.ctaPrimarioHover,
+      boxShadow: 'none',
       transitionProperty: 'border-color, background-color, box-shadow, transform',
       transitionDuration: '180ms',
     } as any),
@@ -2019,15 +2029,15 @@ const styles = StyleSheet.create({
      discreta sobre fundo transparente; o primário continua sendo o único
      com sombra colorida e reflexo. */
   ctaSecundario: {
-    backgroundColor: 'transparent',
-    borderColor: theme.rule,
+    backgroundColor: 'rgba(255,255,255,0.024)',
+    borderColor: 'rgba(255,255,255,0.208)',
     ...({ boxShadow: 'none' } as any),
   },
-  ctaSecundarioTexto: { color: theme.inkSoft, fontSize: type.corpo, lineHeight: type.corpo * 1.2, fontFamily: fonts.regular },
+  ctaSecundarioTexto: { color: theme.ink, fontSize: type.corpo, lineHeight: type.corpo * 1.2, fontFamily: fonts.regular },
   ctaSecundarioHover: {
-    borderColor: theme.accent2,
-    backgroundColor: theme.hover,
-    ...({ boxShadow: 'none', transform: [{ translateY: -2 }] } as any),
+    borderColor: 'rgba(255,255,255,0.32)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    ...({ boxShadow: 'none' } as any),
   },
   // Tira fina de luz cor de menta que atravessa o botão uma vez no hover.
   // `overflow:'hidden'` do pai corta a faixa nas bordas arredondadas e o
@@ -2047,9 +2057,9 @@ const styles = StyleSheet.create({
     backgroundImage: 'linear-gradient(90deg, transparent, rgba(174,255,227,0.55), transparent)',
   } as any,
   ctaPrimarioHover: {
-    borderColor: theme.ink,
-    backgroundColor: theme.ink,
-    ...({ boxShadow: sombras.ctaPrimarioHover, transform: [{ translateY: -2 }] } as any),
+    borderColor: CTA_CLARO_HOVER,
+    backgroundColor: CTA_CLARO_HOVER,
+    ...({ boxShadow: 'none' } as any),
   },
   ctaPrimarioTexto: { color: theme.paper, fontSize: type.corpo, lineHeight: type.corpo * 1.2, fontFamily: fonts.regular },
   // A altura da janela (`height`) e o quanto a trilha sobe no hover vêm
@@ -2068,7 +2078,7 @@ const styles = StyleSheet.create({
     right: 3,
     bottom: 3,
     left: 3,
-    borderRadius: radius.md - 2,
+    borderRadius: RAIO_CTA - 2,
     backgroundColor: 'rgba(174,255,227,0.14)',
     opacity: 0,
     transform: [{ scale: 0.78 }],

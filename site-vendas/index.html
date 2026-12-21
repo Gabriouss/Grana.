@@ -454,6 +454,14 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px; text-align: cen
 .eyebrow { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); font-weight: 400; }
 .eyebrow::before { content: none; }
 .plano .nome { text-transform: none; letter-spacing: 0; }
+/* Botões: menta quase branco, raio 14, altura 48, sem brilho nem faixa de luz; secundário em contorno de vidro. */
+.btn-shiny, .btn-ghost { min-height: 48px; padding: 0 24px; border-radius: 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.btn-shiny { background: #edfff6; color: #082327; box-shadow: none; transition: background-color 0.18s ease, transform 0.18s ease; }
+.btn-shiny:hover { background: #d4ffed; transform: none; box-shadow: none; }
+.btn-shiny:active, .btn-ghost:active { transform: scale(0.97); }
+.btn-shiny::before { content: none; animation: none; }
+.btn-ghost { background: rgba(255,255,255,.024); border: 1px solid rgba(255,255,255,.208); color: var(--ink); }
+.btn-ghost:hover { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.06); transform: none; }
 @media (prefers-reduced-transparency: reduce) {
   .cabecalho, .browser-frame, .card-dor, .solucao-caixa, .bento-card:not(.destaque), .mobile-card, .hab-card, .chat-caixa, .plano, .faq-item, .garantia-caixa {
     background: var(--glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--shadow-card);
