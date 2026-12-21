@@ -1005,9 +1005,10 @@ const styles = StyleSheet.create({
   /* `paddingBottom`: os chips ficam fixos e a lista rola por baixo. Sem esse
      respiro a borda de corte da lista encostava nos chips e o título do item
      que subia parecia escondido sob eles (pedido do Gabriel, 21/12/2026). */
-  filtrosWrap: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.padding, paddingBottom: spacing.sm, gap: screenRhythm.gap },
+  /* Respiro entre os chips e a lista (autor, 21/12/2026: "margem invisível aqui, levemente entre a lista de gastos e as categorias"). A lista rola por baixo dos chips fixos e era cortada 8dp abaixo deles; agora o corte fica 12dp abaixo, e o topo da lista desce 4dp a menos para o primeiro item ficar onde estava. */
+  filtrosWrap: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.padding, paddingBottom: spacing.md, gap: screenRhythm.gap },
   /* paddingBottom vem do useTabBarInset() no JSX — depende da barra flutuante. */
-  listContent: { paddingHorizontal: screenRhythm.padding, paddingTop: screenRhythm.gap },
+  listContent: { paddingHorizontal: screenRhythm.padding, paddingTop: spacing.md },
   exportWrap: { marginTop: spacing.xl },
   emptyText: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, textAlign: 'center', marginTop: spacing.xxl, lineHeight: lh(type.apoio, 'corpo'), fontFamily: fonts.light },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.rule },
