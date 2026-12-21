@@ -65,7 +65,7 @@ grupo('celular: rosca sem rótulos com foco e legenda só com nome e %', () => {
 
 grupo('rosca central acima da legenda de largura cheia, nome e percentual na legenda da escala', () => {
   assert.match(inicio, /pieCompacta: .*flexDirection: 'column'.*alignItems: 'center'/);
-  assert.match(ramoCelular, /<PieChart .*size=\{tamanhoRosca\}[\s\S]+<View style=\{styles\.legendaDupla\}>/);
+  assert.match(ramoCelular, /<PieChart .*size=\{tamanhoRosca\}[\s\S]+<View style=\{\[?styles\.legendaDupla\b/);
   assert.match(inicio, /legendaDupla: .*alignSelf: 'stretch'.*flexDirection: 'row'/);
   assert.match(inicio, /legendaDuplaColuna: .*flex: 1/);
   const tamanho = new Function('larguraJanela', 'return ' + inicio.match(/const tamanhoRosca = ([^;]+);/)[1]);

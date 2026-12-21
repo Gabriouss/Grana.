@@ -954,6 +954,20 @@ export default function InicioScreen() {
   // Leitura de cima para baixo, na mesma ordem decrescente do gráfico.
   const metadeLegenda = Math.ceil(pieData.length / 2);
   const colunasLegenda = pieData.length <= 1 ? [pieData] : [pieData.slice(0, metadeLegenda), pieData.slice(metadeLegenda)];
+  /* Duas colunas só quando a célula comporta o nome mais longo e o % em uma
+     linha. Com o respiro de 12 da pílula (21/12/2026), o limite fixo de 340
+     deixava "Alimentação" e "Assinaturas" partidos no meio a 360. A conta usa
+     a largura medida da legenda e a largura média de um caractere da Neue
+     Machina no tamanho da legenda (~0,68 em, medido no navegador). */
+  const [larguraLegenda, setLarguraLegenda] = useState(0);
+  const legendaEmUmaColuna = (() => {
+    if (pieData.length <= 1) return false;
+    if (larguraLegenda <= 0) return legendaUmaColuna;
+    const caracteres = Math.max(...pieData.map((seg, i) => seg.name.length + `${percentuais[i] ?? 100}%`.length));
+    const textoPrecisa = caracteres * 0.68 * fonteLegenda * (escalaFonte || 1);
+    const enfeitePrecisa = 2 * spacing.md + 6 + spacing.xs + spacing.fio;
+    return (larguraLegenda - spacing.sm) / 2 < textoPrecisa + enfeitePrecisa;
+  })();
 
   // Quick categories ordered by usage
   const quickCategories = useMemo(() => {
@@ -1668,9 +1682,9 @@ export default function InicioScreen() {
             <EntradaRosca>
               <PieChart data={pieData} size={tamanhoRosca} rotulos={false} percentuais={percentuais} destaque={fatiaFocada?.name ?? null} onPressFatia={alternarFoco} />
             </EntradaRosca>
-            <View style={[styles.legendaDupla, legendaUmaColuna && styles.legendaUmaColuna]}>
+            <View style={[styles.legendaDupla, legendaEmUmaColuna && styles.legendaUmaColuna]} onLayout={e => { const largura = Math.round(e.nativeEvent.layout.width); setLarguraLegenda(atual => (Math.abs(atual - largura) < 2 ? atual : largura)); }}>
               {colunasLegenda.map((coluna, i) => (
-                <View key={i} style={[styles.legendaDuplaColuna, legendaUmaColuna && styles.legendaColunaInteira]}>
+                <View key={i} style={[styles.legendaDuplaColuna, legendaEmUmaColuna && styles.legendaColunaInteira]}>
                   {coluna.map((seg, j) => {
                     const ativa = fatiaFocada?.name === seg.name;
                     const pct = percentuais[i * metadeLegenda + j];
@@ -2691,7 +2705,8 @@ const styles = StyleSheet.create({
   legendaDupla: { alignSelf: 'stretch', flexDirection: 'row', gap: spacing.sm },
   legendaDuplaColuna: { flex: 1, minWidth: 0 },
   legendaUmaColuna: { flexDirection: 'column', gap: 0 },
-  legendaColunaInteira: { flex: 0, alignSelf: 'stretch' },
+  // flex: 0 na web vira base 0% e a coluna fica sem altura (as duas metades se sobrepunham).
+  legendaColunaInteira: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', alignSelf: 'stretch' },
   /* Respiro de 12 dos dois lados em toda célula, não só na ativa: a pílula de
      destaque abraça a bolinha e o % com folga e o texto das outras linhas fica
      na mesma posição (pedido do Gabriel, 21/12/2026). */
