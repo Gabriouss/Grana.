@@ -93,6 +93,17 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-21 - M1 - Atalhos de entrada, Gráficos, Desafios e teste de vidro (078b7be7, b435e7e7, b09b21ed, f8b7588a, 365048e7, 61ae7b8e)
+
+- Commits locais no clone play-store, sem push nem build. Relatados pelo Front-end nas ordens 15c1996d e 8445a487; nenhum dos seis hashes existe em `E:\Grana\codigo` (o branch play-store não está aqui). Registrados como relatados e não verificados.
+- `078b7be7`: os quatro botões de entrada (Voz, Foto, Colar, Importar) ficam com o mesmo formato, e só a voz muda de cor. O grupo existe só na Início (`app/(app)/index.tsx`, `components/VoiceEntryButton.tsx`).
+- `b435e7e7` e `b09b21ed`: porcentagens centralizadas em Gráficos (`app/(app)/graficos.tsx`), com números tabulares e valor à direita.
+- `f8b7588a`: "Padrão de gastos" em Desafios passa a ter três tópicos com pontos, e o método vai como nota de rodapé (`components/DesafiosPadraoGastos.tsx`).
+- `365048e7` e `61ae7b8e`: teste de vidro (SuperfícieVidro com menta a 82% ao ouvir) nos botões de entrada. `61ae7b8e` adia o cálculo da cor para a escuta na grade. Para reverter: desfazer `61ae7b8e` primeiro e depois `365048e7`.
+- Medições relatadas: botões de 145×49 px na web 360 e 488×129 px no Pixel a 100%, raio de 16 px ou dp; centro dos três percentuais em 175,6 px (web 360) e 573 px (Pixel a 100%).
+- Pendências, não verificadas: microfone e conta real não testados; a tela de verificação foi um ensaio local com dados fictícios; o vidro não ficou comprovado como ganho ou perda de desempenho (25 de 202 quadros lentos antes, 9 de 211 com vidro, amostra curta).
+- Testes relatados: tsc, rotulos-sem-quebra, sem-viuva (16 de 16) e test:blur passaram.
+
 # 2026-12-21 - M1 - Sem vermelho em dado financeiro (e08cf592) e fim da faixa abaixo da lista (9af0a94f)
 
 - Commits locais no clone play-store, sem build e sem push. Relatados pelo Front-end; os hashes não existem em `E:\Grana\codigo` (o branch play-store não está aqui). Registrados como relatados e não verificados.
