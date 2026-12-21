@@ -1744,11 +1744,11 @@ export default function InicioScreen() {
                         <Text style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, over && { color: theme.ink }]}>{limitFormatted}</Text>
                       </PrivacyValue>
                     </View>
-                    {over && <Text numberOfLines={1} style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.danger }]}>{'\u00A0·\u00A0excedido'}</Text>}
+                    {over && <Text numberOfLines={1} style={[styles.categoryAmount, blocosEmCard && styles.textoMicro, { color: theme.ink }]}>{'\u00A0·\u00A0excedido'}</Text>}
                   </View>
                 </View>
                 <View style={[styles.budgetTrack, blocosEmCard && styles.budgetTrackCompacta]}>
-                  <ProgressoAnimado fracao={pct / 100} cor={over ? theme.danger : b.color} />
+                  <ProgressoAnimado fracao={pct / 100} cor={b.color} />
                 </View>
               </AppPressable>
             );

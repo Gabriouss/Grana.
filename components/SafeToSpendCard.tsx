@@ -166,6 +166,6 @@ const styles = StyleSheet.create({
   rowVal: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   rowValCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
   rowValStrong: { color: theme.ink},
-  acimaDaCota: { color: theme.danger },
+  acimaDaCota: { color: theme.ink },
   hint: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
 });

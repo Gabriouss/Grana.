@@ -108,9 +108,6 @@ class ProximoCompromissoWidgetProvider : GranaResumoWidgetProvider() {
     /* Atrasada se lê pela cor E pelo texto "atrasado": cor sozinha não basta. */
     val cor = context.getColor(if (conta.overdue) R.color.grana_widget_perigo else R.color.grana_widget_texto_suave)
     linha.setTextColor(R.id.grana_compromisso_linha_data, cor)
-    if (conta.overdue) {
-      linha.setTextColor(R.id.grana_compromisso_linha_valor, context.getColor(R.color.grana_widget_perigo))
-    }
     return linha
   }
 

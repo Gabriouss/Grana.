@@ -79,11 +79,11 @@ const conta = (lista, hoje = '2026-12-08') => app.calcularSafeToSpend(lista, [],
 for (const destaque of [false, true]) {
   const onde = destaque ? 'web larga' : 'celular';
   const semGasto = textos(conta(BASE), destaque);
-  ok(/R\$21,75\s*\|?\s*livre hoje/.test(semGasto), `${onde}: sem gasto, "R$ 21,75 livre hoje": ${semGasto}`);
+  ok(/R\$21,75\s*\|?\s*livre hoje/.test(semGasto), `${onde}: sem gasto, "R$21,75 livre hoje": ${semGasto}`);
   ok(/Cota de hoje \| R\$21,75\/dia/.test(semGasto), `${onde}: linha da cota: ${semGasto}`);
 
   const acima = textos(conta([...BASE, tx('jantar', 'out', 50, '2026-12-08')]), destaque);
-  ok(/− R\$28,25\s*\|?\s*acima da cota de hoje/.test(acima), `${onde}: R$ 50 gastos, "− R$ 28,25 acima da cota de hoje": ${acima}`);
+  ok(/− R\$28,25\s*\|?\s*acima da cota de hoje/.test(acima), `${onde}: R$50 gastos, "− R$28,25 acima da cota de hoje": ${acima}`);
   ok(/Cota de hoje \| R\$21,75\/dia/.test(acima), `${onde}: a cota não muda com o gasto de hoje`);
   ok(!/-R\$|R\$ *-/.test(acima), `${onde}: sinal tipográfico antes do R$, nunca hífen`);
 
@@ -102,6 +102,7 @@ for (const destaque of [false, true]) {
 {
   const kt = ler('modules/grana-voice-widget/android/src/main/java/com/gabriouss/grana/voicewidget/WidgetText.kt');
   const card = ler('components/SafeToSpendCard.tsx');
+  ok(/acimaDaCota: *\{ *color: theme\.ink *\}/.test(card), 'Acima da cota usa texto neutro');
   for (const rotulo of ['livre hoje', 'acima da cota de hoje']) {
     ok(card.includes(`'${rotulo}'`) && kt.includes(` ${rotulo}"`), `"${rotulo}" igual na Início e no widget`);
   }
