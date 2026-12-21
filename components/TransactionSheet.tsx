@@ -312,6 +312,9 @@ export default function TransactionSheet({
     return () => anim.stop?.();
   }, [chaveBotao, opacidadeBotao]);
   const CaixaBotao = Animated?.View ?? View;
+  const jaAbriu = useRef(visible);
+  if (visible) jaAbriu.current = true;
+  if (!jaAbriu.current) return null;
 
   return (
     <>
