@@ -20,6 +20,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { desfechoDaOperacaoVoz, registrarOperacaoVoz } from '@/lib/voice-operations';
 import { mensagemDeErroVoz } from '@/lib/voz';
+import { depoisDoQuadro } from '@/lib/depois-do-quadro';
+import { manterSeIgual } from '@/lib/mesmo-valor';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAberturaPorParametro } from '@/lib/abertura-por-parametro';
 import {
@@ -459,10 +461,10 @@ export default function CreditoScreen() {
       }
       if (!vigente()) return;
       setFaturaIncompleta(faltouAlgumMes);
-      setDatasDasCompras(datas);
-      setCards(c);
-      setTransactions(selectedTransactions);
-      setInvoicePayments(p);
+      setDatasDasCompras(manterSeIgual(datas));
+      setCards(manterSeIgual(c));
+      setTransactions(manterSeIgual(selectedTransactions));
+      setInvoicePayments(manterSeIgual(p));
       setErroCarga(null);
       /* O que a pessoa veio ver já está na tela. Daqui para baixo é trabalho
          de fundo, e ele não pode prender o indicador de carregamento. */
@@ -485,7 +487,7 @@ export default function CreditoScreen() {
           const recarregados = await buscarMeses(false);
           if (!vigente()) return;
           selectedTransactions = dedup(recarregados.flat());
-          setTransactions(selectedTransactions);
+          setTransactions(manterSeIgual(selectedTransactions));
         }
       } catch (erro) {
         if (!isLikelyNetworkError(erro)) {
@@ -541,9 +543,7 @@ export default function CreditoScreen() {
 
   useRecarregarAoChegarDadoNovo(() => { void loadData(); });
   useFocusEffect(
-    useCallback(() => {
-      loadData();
-    }, [loadData])
+    useCallback(() => depoisDoQuadro(() => { void loadData(); }), [loadData])
   );
 
   // Só a carteira ativa — "Total" mantém tudo. Mesmo filtro usado nas outras telas principais.

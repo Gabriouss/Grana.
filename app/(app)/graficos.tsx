@@ -9,6 +9,8 @@ import { categoriasDaVisao } from '@/lib/categorias-cliente';
 import { abrirCategoria } from '@/lib/abrir-categoria';
 import CategoriasContexto from '@/components/CategoriasContexto';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { depoisDoQuadro } from '@/lib/depois-do-quadro';
+import { manterSeIgual } from '@/lib/mesmo-valor';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
@@ -105,9 +107,11 @@ export default function GraficosScreen() {
 
   const [tabModo, setTabModo] = useState<TabModo>('despesas');
   const [granularidade, setGranularidade] = useState<Granularidade>('meses');
+  const escolhas = useRef({ tabModo, granularidade });
+  useEffect(() => { escolhas.current = { tabModo, granularidade }; }, [tabModo, granularidade]);
   useFocusEffect(useCallback(() => {
-    setTabModo('despesas');
-    setGranularidade('meses');
+    if (escolhas.current.tabModo !== 'despesas') setTabModo('despesas');
+    if (escolhas.current.granularidade !== 'meses') setGranularidade('meses');
   }, []));
   const hoje = todayISO();
   const [periodoInicio, setPeriodoInicio] = useState(() => {
@@ -145,7 +149,7 @@ export default function GraficosScreen() {
           : await fetchTransactions();
       if (pedido !== cargaAtual.current) return;
       if (granularidade !== 'periodo') historicoCache.current = data;
-      setTransactions(data || []);
+      setTransactions(manterSeIgual(data || []));
       setErroCarga(null);
     } catch (e) {
       if (pedido !== cargaAtual.current) return;
@@ -160,8 +164,8 @@ export default function GraficosScreen() {
   }, [isDemoMode, granularidade, periodoInicio, periodoFim]);
 
   useEffect(() => {
-    carregarDados();
-    return () => { cargaAtual.current++; };
+    const cancelar = depoisDoQuadro(() => { void carregarDados(); });
+    return () => { cancelar(); cargaAtual.current++; };
   }, [carregarDados]);
   useRecarregarAoChegarDadoNovo(() => { void carregarDados(true); });
 
