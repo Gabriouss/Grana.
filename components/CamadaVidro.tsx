@@ -93,10 +93,13 @@ const DegradeBloco = memo(function DegradeBloco({
     const h = Math.round(height);
     setCaixa((atual) => (atual && atual.w === w && atual.h === h ? atual : { w, h }));
   };
-  if (!caixa || !caixa.w || !caixa.h) {
+  // A tinta e o gradiente Expo nascem juntos. Antes do layout, uma caixa
+  // quadrada preserva o sentido do degradê sem dividir por zero.
+  const medida = caixa && caixa.w > 0 && caixa.h > 0;
+  if (!medida && nativo !== 'janela') {
     return <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={aoMedir} />;
   }
-  const { w, h } = caixa;
+  const { w, h } = medida ? caixa : { w: 1, h: 1 };
   const paradas = vidro[`${variante}Paradas`];
   const angulo = variante === 'heroi' ? vidro.heroiAngulo : vidro.cartaoAngulo;
   const linha = linhaDoAngulo(angulo, w, h);
@@ -119,7 +122,7 @@ const DegradeBloco = memo(function DegradeBloco({
           start={{ x: linha.x1 / w, y: linha.y1 / h }}
           end={{ x: linha.x2 / w, y: linha.y2 / h }} />
       )}
-      {(halo || !GradienteExpo) && (
+      {medida && (halo || !GradienteExpo) && (
         <Svg width={w} height={h}>
           <Defs>
             {!GradienteExpo && (
