@@ -218,6 +218,8 @@ export default function InicioScreen() {
   const [carregandoFontesLivre, setCarregandoFontesLivre] = useState(true);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [lifetimeXp, setLifetimeXp] = useState(0);
+  /* Cofrinhos, pagamentos e XP já chegaram (a Início aparece antes deles). */
+  const [extrasCarregados, setExtrasCarregados] = useState(false);
   const [diagnostico, setDiagnostico] = useState<DiagnosticoCarregado | null>(null);
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [creditCards, setCreditCards] = useState<CreditCard[]>([]);
@@ -471,25 +473,15 @@ export default function InicioScreen() {
       if (seguro()) setError(mensagemErro(e, 'Erro ao carregar dados'));
     }
     if (!seguro()) return;
-    try {
-      const goals = await fetchGoals();
-      if (!seguro()) return;
-      setGoals(goals);
-    } catch (erro) {
-      if (!seguro()) return;
-      if (ehTabelaNovaAusente(erro)) setGoals([]);
-      else if (!isLikelyNetworkError(erro)) console.error('[inicio] fetchGoals falhou (carga leve)', erro);
-    }
+    // Cofrinhos e XP em paralelo: são independentes e cada um falha sozinho.
+    const [rGoals, rXp] = await Promise.allSettled([fetchGoals(), fetchGamification()]);
     if (!seguro()) return;
-    try {
-      const xp = (await fetchGamification()).lifetime_xp;
-      if (!seguro()) return;
-      setLifetimeXp(xp);
-    } catch (erro) {
-      if (!seguro()) return;
-      if (ehTabelaNovaAusente(erro)) setLifetimeXp(0);
-      else if (!isLikelyNetworkError(erro)) console.error('[inicio] fetchGamification falhou (carga leve)', erro);
-    }
+    if (rGoals.status === 'fulfilled') setGoals(rGoals.value);
+    else if (ehTabelaNovaAusente(rGoals.reason)) setGoals([]);
+    else if (!isLikelyNetworkError(rGoals.reason)) console.error('[inicio] fetchGoals falhou (carga leve)', rGoals.reason);
+    if (rXp.status === 'fulfilled') setLifetimeXp(rXp.value.lifetime_xp);
+    else if (ehTabelaNovaAusente(rXp.reason)) setLifetimeXp(0);
+    else if (!isLikelyNetworkError(rXp.reason)) console.error('[inicio] fetchGamification falhou (carga leve)', rXp.reason);
   }, [isDemoMode]);
 
   const load = useCallback(async () => {
@@ -505,6 +497,7 @@ export default function InicioScreen() {
       setBudgets(DEMO_BUDGETS);
       setGoals(DEMO_GOALS);
       setLifetimeXp(DEMO_LIFETIME_XP);
+      setExtrasCarregados(true);
       setInvoicePayments([]);
       setFontesLivreDisponiveis(true);
       setCarregandoFontesLivre(false);
@@ -534,6 +527,15 @@ export default function InicioScreen() {
       // outro: não repetir esta busca cara a cada foco de tela que não
       // mexeu em lançamento nenhum — ver `carregarDadosLeves` acima e o
       // `useFocusEffect` abaixo.
+      /* Cofrinhos, pagamentos de fatura e XP saem JUNTO com a carga principal,
+         não depois dela (antes eram 3 idas à rede em série, uns 340 ms a mais
+         na abertura). `allSettled` mantém o isolamento de falha descrito
+         acima: um erro aqui nunca derruba lançamentos, contas e cartões. */
+      const extras = Promise.allSettled([
+        fetchGoals(),
+        fetchCardInvoicePayments(),
+        fetchGamification(),
+      ]);
       const [tx, b, bg, cc] = await Promise.all([
         fetchTransactions(),
         fetchBills(),
@@ -550,6 +552,11 @@ export default function InicioScreen() {
       setBudgets(bg);
       setCreditCards(cc);
       setError(null);
+      /* Libera o esqueleto já com os dados principais. O Livre continua
+         "carregando" pelo próprio estado (carregandoFontesLivre) até os
+         extras chegarem; a Retrospectiva espera `extrasCarregados`. */
+      setExtrasCarregados(false);
+      setLoading(false);
 
       // Reagenda o lembrete diário de hábito toda vez que os lançamentos são
       // recarregados de verdade (abrir o app, puxar pra atualizar, ou depois
@@ -571,47 +578,39 @@ export default function InicioScreen() {
 
       let cofrinhosConferidos = false;
       setFontesLivreDisponiveis(false);
-      try {
-        const goals = await fetchGoals();
-        if (!vigente()) return;
-        setGoals(goals);
-        cofrinhosConferidos = true;
-      } catch (erro) {
-        if (!vigente()) return;
-        repetirFontesNoFoco.current = true;
-        if (ehTabelaNovaAusente(erro)) setGoals([]);
-        console.error('[inicio] fetchGoals falhou', erro);
-      }
+      const [rGoals, rPagamentos, rXp] = await extras;
       if (!vigente()) return;
-      /* Fora do Promise.all principal pelo mesmo motivo dos cofrinhos: sem os
-         pagamentos, o resumo de faturas esconde o "A pagar agora" (ver o
-         estado), e o resto da Início não pode cair junto. */
-      try {
-        const pagamentos = await fetchCardInvoicePayments();
-        if (!vigente()) return;
-        setInvoicePayments(pagamentos);
+      if (rGoals.status === 'fulfilled') {
+        setGoals(rGoals.value);
+        cofrinhosConferidos = true;
+      } else {
+        repetirFontesNoFoco.current = true;
+        if (ehTabelaNovaAusente(rGoals.reason)) setGoals([]);
+        console.error('[inicio] fetchGoals falhou', rGoals.reason);
+      }
+      /* Sem os pagamentos, o resumo de faturas esconde o "A pagar agora" (ver
+         o estado), e o resto da Início não pode cair junto. */
+      if (rPagamentos.status === 'fulfilled') {
+        setInvoicePayments(rPagamentos.value);
         setFontesLivreDisponiveis(cofrinhosConferidos);
-      } catch (erro) {
-        if (!vigente()) return;
+      } else {
         repetirFontesNoFoco.current = true;
         setInvoicePayments(null);
-        console.error('[inicio] fetchCardInvoicePayments falhou', erro);
+        console.error('[inicio] fetchCardInvoicePayments falhou', rPagamentos.reason);
       }
-      if (!vigente()) return;
       setCarregandoFontesLivre(false);
-      try {
-        const xp = (await fetchGamification()).lifetime_xp;
-        if (!vigente()) return;
-        setLifetimeXp(xp);
-      } catch (erro) {
-        if (!vigente()) return;
-        if (ehTabelaNovaAusente(erro)) setLifetimeXp(0);
-        else if (!isLikelyNetworkError(erro)) console.error('[inicio] fetchGamification falhou', erro);
+      if (rXp.status === 'fulfilled') {
+        setLifetimeXp(rXp.value.lifetime_xp);
+      } else {
+        if (ehTabelaNovaAusente(rXp.reason)) setLifetimeXp(0);
+        else if (!isLikelyNetworkError(rXp.reason)) console.error('[inicio] fetchGamification falhou', rXp.reason);
       }
+      setExtrasCarregados(true);
     } catch (e: any) {
       if (!vigente()) return;
       repetirFontesNoFoco.current = true;
       setCarregandoFontesLivre(false);
+      setExtrasCarregados(true);
       setError(mensagemErro(e, 'Erro ao carregar dados'));
     } finally {
       if (vigente()) {
@@ -708,7 +707,7 @@ export default function InicioScreen() {
      "resumo" de listas ainda vazias, e nunca abre no modo de exemplo — um
      wrapped de dados fictícios não diz nada sobre o mês da pessoa. */
   useEffect(() => {
-    if (loading || isDemoMode || onboardingOpen) return;
+    if (loading || !extrasCarregados || isDemoMode || onboardingOpen) return;
     const w = gerarMonthlyWrapped(transactions, bills, budgets, lifetimeXp, new Date(), goals, new Set((invoicePayments ?? []).flatMap(p => [p.paid_transaction_id, ...(p.extra_transaction_ids ?? [])].filter((id): id is string => !!id))));
     if (w.vazio) return;
     let cancelado = false;
@@ -720,7 +719,7 @@ export default function InicioScreen() {
     return () => {
       cancelado = true;
     };
-  }, [loading, isDemoMode, onboardingOpen, transactions, bills, budgets, lifetimeXp, goals, invoicePayments]);
+  }, [loading, extrasCarregados, isDemoMode, onboardingOpen, transactions, bills, budgets, lifetimeXp, goals, invoicePayments]);
 
   /* Saldo por carteira depois de cada mudança nas transações.
    *
