@@ -57,10 +57,32 @@ function prefere(consulta: string) {
   return Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.(consulta).matches;
 }
 
-/** Mantém as animações não essenciais alinhadas à preferência do sistema. */
-export function useReducedMotion() {
-  const [reduzir, setReduzir] = useState(() => prefere('(prefers-reduced-motion: reduce)'));
+// Uma consulta por árvore montada, em vez de uma chamada nativa por botão.
+const ouvintes = new Set<(valor: boolean) => void>();
+let preferencia: boolean | undefined;
+let desconectar: (() => void) | undefined;
 
+function observarMovimento() {
+  const publicar = (valor: boolean) => {
+    preferencia = valor;
+    ouvintes.forEach(ouvir => ouvir(valor));
+  };
+  let aguardaLeitura = true;
+  const assinatura = AccessibilityInfo.addEventListener?.('reduceMotionChanged', valor => {
+    aguardaLeitura = false;
+    publicar(valor);
+  });
+  AccessibilityInfo.isReduceMotionEnabled?.().then(valor => {
+    if (aguardaLeitura) publicar(valor);
+  }).catch(() => {});
+  return () => {
+    aguardaLeitura = false;
+    assinatura?.remove?.();
+  };
+}
+
+export function useReducedMotion() {
+  const [reduzir, setReduzir] = useState(() => Platform.OS === 'web' ? prefere('(prefers-reduced-motion: reduce)') : preferencia ?? false);
   useEffect(() => {
     if (Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia) {
       const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,17 +91,16 @@ export function useReducedMotion() {
       media.addEventListener?.('change', atualizar);
       return () => media.removeEventListener?.('change', atualizar);
     }
-    let ativo = true;
-    AccessibilityInfo.isReduceMotionEnabled?.()
-      .then((valor) => {
-        if (ativo) setReduzir(valor);
-      })
-      .catch(() => {});
-
-    const assinatura = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setReduzir);
+    ouvintes.add(setReduzir);
+    if (ouvintes.size === 1) desconectar = observarMovimento();
+    if (preferencia !== undefined) setReduzir(preferencia);
     return () => {
-      ativo = false;
-      assinatura?.remove?.();
+      ouvintes.delete(setReduzir);
+      if (!ouvintes.size) {
+        desconectar?.();
+        desconectar = undefined;
+        preferencia = undefined;
+      }
     };
   }, []);
 
