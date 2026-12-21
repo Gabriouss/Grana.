@@ -74,6 +74,8 @@ function ambiente(op = {}) {
     '@/lib/theme': { tracking: tokens, theme: tokens, spacing: tokens, radius: tokens, fonts: tokens, type: tokens, lh: () => 20, touchTarget: 48, screenRhythm: tokens, sombras: {}, menta: () => '#fff' },
     'react-native-safe-area-context': { initialWindowMetrics: { insets: { top: 0, bottom: 0 } } },
     'expo-blur': { BlurView: 'BlurView' }, '@expo/vector-icons/Ionicons': visual,
+    '@/components/CamadaVidro': visual,
+    '@/components/EntradaUI': visual,
     '@/components/AppPressable': { __esModule: true, default: 'AppPressable' },
     '@/components/IconeGrana': visual, '@/components/SuperficieVidro': visual,
     '@/components/DenunciarRespostaModal': visual, '@/components/Granabo3D': visual,
