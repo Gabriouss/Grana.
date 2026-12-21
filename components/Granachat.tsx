@@ -1,4 +1,5 @@
 import IconeGrana from '@/components/IconeGrana';
+import CamadaVidro from '@/components/CamadaVidro';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { semViuva } from '@/lib/sem-viuva';
@@ -628,6 +629,7 @@ export default function Granachat({
             item.erro ? styles.bolhaErro : null,
           ]}
         >
+          {!isUser && !item.erro && <CamadaVidro variante="cartao" raio={radius.lg} />}
           <Text
             style={[
               styles.bolhaTexto,
@@ -671,7 +673,7 @@ export default function Granachat({
               <Text style={styles.balaoFalaTexto}>{saudacaoFalaCurta}</Text>
             </View>
             <Granabo3D
-              tamanho={104}
+              tamanho={112}
               variante="hero"
               estado={pulsoMascote > 0 ? 'feliz' : 'saudacao'}
               pulsoInteracao={pulsoMascote}
@@ -694,7 +696,7 @@ export default function Granachat({
                   inputRef.current?.focus();
                 }}
               >
-                <Ionicons name={item.icone} size={15} color={theme.accent2} />
+                <Ionicons name={item.icone} size={18} color={theme.accent2} />
                 <Text style={styles.chipTexto}>{item.pergunta}</Text>
               </AppPressable>
             ))}
@@ -1042,7 +1044,6 @@ const styles = StyleSheet.create({
   },
   bolhaAssistente: {
     backgroundColor: theme.paperRaised,
-    borderBottomLeftRadius: spacing.xs,
     borderWidth: 1,
     borderColor: theme.rule,
   },
@@ -1136,24 +1137,26 @@ const styles = StyleSheet.create({
     maxWidth: 340,
   },
   sugestoes: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+    width: '100%',
+    maxWidth: 400,
     gap: spacing.sm,
     marginTop: spacing.sm,
   },
   chipSugestao: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.icone,
+    gap: spacing.md,
+    minHeight: 48,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: theme.ruleStrong,
-    backgroundColor: menta(0.07),
+    borderColor: theme.rule,
+    backgroundColor: menta(0.05),
   },
   chipTexto: {
+    flex: 1,
+    lineHeight: lh(type.nota, 'apoio'),
     fontFamily: fonts.light,
     fontSize: type.nota, letterSpacing: tracking.rotulo,
     color: theme.ink,
