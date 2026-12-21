@@ -143,11 +143,11 @@ secundário é um verde-água dessaturado, não um cinza.
 - **Calm Cyan** (#00a6ca): saída de dinheiro. Deliberadamente ciano — não vermelho. Ver a Regra abaixo.
 
 ### Named Rules
-**The No-Red Rule.** Vermelho não existe no vocabulário de **dado financeiro**. Saída de dinheiro usa Calm Cyan, não uma cor de alerta — o produto nunca trata "você gastou" como um evento negativo a ser sinalizado.
+**The No-Red Rule.** Vermelho não existe no vocabulário de **dado financeiro**. Saída de dinheiro usa Calm Cyan, não uma cor de alerta — o produto nunca trata "você gastou" como um evento negativo a ser sinalizado. `danger` vale só para exclusão, erro e atraso, nunca para gasto, teto ou cota.
 
 Duas cores ficam fora dessa regra, as duas por função e não por decoração:
 
-- **Danger** (#e08a7d): ação destrutiva e estado de atraso — excluir conta, excluir cartão, erro de reautenticação, fatura "Atrasada". É um salmão dessaturado, não um vermelho de alarme, e mede 6,39:1 sobre Deep Petroleum e 5,62:1 sobre Raised Tide. Nunca aparece em valor de gasto: a fronteira é "isto vai destruir algo ou já venceu", não "isto é dinheiro saindo". Substituiu um `#bb6b60` cru (a cor da categoria Alimentação, reaproveitada por engano) que dava 3,74:1, abaixo do AA.
+- **Danger** (#e08a7d): ação destrutiva e estado de atraso — excluir conta, excluir cartão, erro de reautenticação, fatura "Atrasada". É um salmão dessaturado, não um vermelho de alarme, e mede 6,39:1 sobre Deep Petroleum e 5,62:1 sobre Raised Tide. Nunca aparece em valor de gasto: a fronteira é "isto vai destruir algo ou já venceu", não "isto é dinheiro saindo". Excedido, acima da cota e teto usam ink (texto), e a barra de orçamento usa a cor da categoria. Substituiu um `#bb6b60` cru (a cor da categoria Alimentação, reaproveitada por engano) que dava 3,74:1, abaixo do AA.
 - **Verde do WhatsApp** (#25D366): num botão que abre o WhatsApp de verdade — cor emprestada com propósito funcional, citada como exceção no próprio comentário do código. **Esses botões estão ocultos desde 05/09/2026**, pelo interruptor remoto `whatsapp`, e a exceção fica registrada para o caso de o canal voltar; não usar essa cor em nenhum lugar novo.
 
 **The Mint-Is-Rare Rule.** Instrument Mint é a cor mais chamativa da paleta e por isso a mais restrita — marca, ação em foco, valor em destaque. Se ela aparece em mais de um ou dois lugares na mesma tela, algo que devia ser silencioso está gritando.

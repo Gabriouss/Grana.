@@ -93,6 +93,13 @@ vault do Obsidian NÃO é fonte (está desatualizado).
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2026-12-21 - M1 - Sem vermelho em dado financeiro (e08cf592) e fim da faixa abaixo da lista (9af0a94f)
+
+- Commits locais no clone play-store, sem build e sem push. Relatados pelo Front-end; os hashes não existem em `E:\Grana\codigo` (o branch play-store não está aqui). Registrados como relatados e não verificados.
+- `e08cf592`: "excedido" e "acima da cota" passaram de `danger` para `ink`. A barra de orçamento fica na cor da categoria. No widget de próximos compromissos, o valor ficou neutro e o atraso continua na data e no aviso. `danger` vale só para exclusão, erro e atraso (DESIGN.md, No-Red Rule).
+- `9af0a94f`: a reserva externa criada em edc35781 foi desfeita. A lista agora rola por trás do + e da barra, com `paddingBottom` no conteúdo. Telas: Início, Lançamentos, Crédito e Boletos.
+- Pendências, não verificadas: cota negativa e widget, sem conferência visual; desfazer pagamento, Pular por agora e "N contas vencem esta semana" não apareceram na conta de teste; "Reserva de emergência" (meta compacta, web larga) mediu 178 px em 174 px, com possível reticência.
+
 # 2026-12-20 - M1 - Gabriel decide a pendência (a): "2 contas vencem esta semana" pode ocupar 2 linhas na web a 360 px e 130%
 
 - Decisão do Gabriel, 20/12 (pedido do Gerente b6b52bee): a frase é aviso, não rótulo de botão, então pode ocupar 2 linhas na web a 360 px e 130%. Decidido; não há mudança de código pedida por este registro.
