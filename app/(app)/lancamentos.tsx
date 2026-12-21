@@ -6,7 +6,9 @@ import ChipsCategoria from '@/components/ChipsCategoria';
 import { useCategorias } from '@/lib/use-categorias';
 import { linhasDaCategoria } from '@/lib/categorias-cliente';
 import CategoriasContexto from '@/components/CategoriasContexto';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type Ref, useImperativeHandle, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { depoisDoQuadro } from '@/lib/depois-do-quadro';
+import { manterSeIgual } from '@/lib/mesmo-valor';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAberturaPorParametro } from '@/lib/abertura-por-parametro';
 import {
@@ -148,6 +150,26 @@ const LinhaLancamento = memo(function LinhaLancamento({
   );
 });
 
+// A seleção e a saída da janela não precisam redesenhar a lista.
+function AcoesDaLinha({ abrir, editar, excluir }: {
+  abrir: Ref<(tx: Transaction) => void>;
+  editar: (tx: Transaction) => void;
+  excluir: (tx: Transaction) => void;
+}) {
+  const [item, selecionar] = useState<Transaction | null>(null);
+  const [aberta, mostrar] = useState(false);
+  useImperativeHandle(abrir, () => tx => { selecionar(tx); mostrar(true); }, []);
+  return (
+    <ItemActionSheet
+      visible={aberta}
+      title={item ? `${item.description} · ${formatBRL(Number(item.amount))}` : 'Lançamento'}
+      onClose={() => mostrar(false)}
+      onEdit={() => { if (item) editar(item); }}
+      onDelete={() => { if (item) excluir(item); }}
+    />
+  );
+}
+
 export default function LancamentosScreen() {
   const router = useRouter();
   const { novoLancamento, origem, modo, categoria, inicio, fim } = useLocalSearchParams<{ novoLancamento?: string; origem?: string; modo?: string; categoria?: string; inicio?: string; fim?: string; forma?: string }>();
@@ -228,7 +250,7 @@ export default function LancamentosScreen() {
   // Aux Modals
 
   // Action Sheet
-  const [actionSheetOpen, setActionSheetOpen] = useState(false);
+  const abrirAcoes = useRef<((tx: Transaction) => void) | null>(null);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
 
   // Toast
@@ -311,7 +333,7 @@ export default function LancamentosScreen() {
          (achado do Codex, 19/09/2026) deixava a resposta velha ainda escrever
          por cima da lista do mês que a pessoa já tinha trocado. */
       if (!vigente()) return;
-      setTransactions(tx);
+      setTransactions(manterSeIgual(tx));
       /* Só decide o texto do mês vazio; falhar aqui não pode derrubar a lista. */
       fetchTemLancamento().then((tem) => { if (vigente()) setTemHistorico(tem); }).catch((erro) => {
         if (!isLikelyNetworkError(erro)) console.error('[lancamentos] consulta de historico falhou', erro);
@@ -334,7 +356,7 @@ export default function LancamentosScreen() {
           tx = await fetchTransactionsDoPeriodo(inicioDoMes, fimDoMes);
           await guardarNoCache(tx);
           if (!vigente()) return;
-          setTransactions(tx);
+          setTransactions(manterSeIgual(tx));
           const pendentesAposSync = await getPendingCount();
           if (!vigente()) return;
           setPendingCount(pendentesAposSync);
@@ -362,7 +384,7 @@ export default function LancamentosScreen() {
           tx = await fetchTransactionsDoPeriodo(inicioDoMes, fimDoMes);
           await guardarNoCache(tx);
           if (!vigente()) return;
-          setTransactions(tx);
+          setTransactions(manterSeIgual(tx));
         }
       } catch (erro) {
         if (!isLikelyNetworkError(erro)) console.error('[lancamentos] acerto de recorrências falhou', erro);
@@ -373,7 +395,7 @@ export default function LancamentosScreen() {
       if (cached) {
         /* O cache guarda a união dos meses já visitados, então offline ainda
            dá para navegar entre os meses que a pessoa abriu com rede. */
-        setTransactions(cached);
+        setTransactions(manterSeIgual(cached));
         setOffline(true);
         setPendingCount(await getPendingCount());
       } else {
@@ -388,13 +410,12 @@ export default function LancamentosScreen() {
   }, [isDemoMode, inicioDoMes, fimDoMes, guardarNoCache]);
   loadRef.current = load;
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => depoisDoQuadro(() => { void load(); }), [load]));
   useRecarregarAoChegarDadoNovo(() => { void load(); });
 
   /* Estáveis entre renders: é o que permite ao `memo` da linha funcionar. */
   const abrirAcoesDoLancamento = useCallback((tx: Transaction) => {
-    setSelectedTx(tx);
-    setActionSheetOpen(true);
+    abrirAcoes.current?.(tx);
   }, []);
   const renderizarLinha = useCallback(
     ({ item, index }: { item: Transaction; index: number }) => (
@@ -425,6 +446,7 @@ export default function LancamentosScreen() {
   }, [load]);
 
   function openNewModal(kind: TxType, prefillCat?: string) {
+    setSelectedTx(null);
     setEditingTxId(null);
     setType(kind);
     setDesc('');
@@ -449,10 +471,10 @@ export default function LancamentosScreen() {
 
   function openEditModal(tx: Transaction) {
     if (isCreditTx(tx)) {
-      setActionSheetOpen(false);
       router.push({ pathname: '/(app)/credito', params: { editarCompra: tx.id, compraData: tx.occurred_on } });
       return;
     }
+    setSelectedTx(tx);
     setEditingTxId(tx.id);
     setType(tx.type);
     setDesc(tx.description);
@@ -612,9 +634,7 @@ export default function LancamentosScreen() {
      toque em "Excluir" da folha de ações, sem confirmação e sem desfazer,
      enquanto a de Crédito perguntava. A pergunta mora em
      lib/excluir-lancamento.ts para as duas dizerem o mesmo. */
-  async function handleDeleteSelectedTx() {
-    const tx = selectedTx;
-    if (!tx) return;
+  async function handleDeleteSelectedTx(tx: Transaction) {
     /* Se este lançamento pagou uma conta, apagar reabre a conta (gatilho do
        servidor), e a pergunta tem de dizer isso (L1, 08/10/2026). */
     const conta = isDemoMode ? undefined : await conferirContaPaga(tx, () => fetchBills({ status: 'paid' }));
@@ -978,15 +998,7 @@ export default function LancamentosScreen() {
 
       />
       {/* Item Action Sheet (Editar / Excluir) */}
-      <ItemActionSheet
-        visible={actionSheetOpen}
-        title={selectedTx ? `${selectedTx.description} · ${formatBRL(Number(selectedTx.amount))}` : 'Lançamento'}
-        onClose={() => setActionSheetOpen(false)}
-        onEdit={() => {
-          if (selectedTx) openEditModal(selectedTx);
-        }}
-        onDelete={handleDeleteSelectedTx}
-      />
+      <AcoesDaLinha abrir={abrirAcoes} editar={openEditModal} excluir={handleDeleteSelectedTx} />
 
       {/* Toast */}
       <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
