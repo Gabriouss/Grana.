@@ -40,6 +40,7 @@ import { fetchTransactions } from '@/lib/data';
 import { contextoDoLembrete } from '@/lib/contexto-lembrete';
 // Registra o handler de notificações locais e remotas assim que o app abre.
 import '@/lib/notifications';
+import { depoisDaPrimeiraPintura } from '@/lib/depois-da-pintura';
 
 const FAVICON_SVG = '/favicon.svg?v=grana-gradiente-20260830';
 const FAVICON_PNG = '/favicon.png?v=grana-gradiente-20260830';
@@ -274,7 +275,9 @@ export function RootNavigator() {
     };
     const tentarSincronizar = () => void sincronizar().catch(() => {});
 
-    tentarSincronizar();
+    /* A primeira rodada espera a Início pintar: ela busca lançamentos e dias
+       de atividade, que a Início também pede ao abrir. */
+    const cancelarPrimeira = depoisDaPrimeiraPintura(tentarSincronizar);
     const appState = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') tentarSincronizar();
     });
@@ -282,6 +285,7 @@ export function RootNavigator() {
 
     return () => {
       encerrado = true;
+      cancelarPrimeira();
       appState.remove();
       token?.remove();
     };
@@ -302,13 +306,15 @@ export function RootNavigator() {
       }).catch(() => {});
     };
 
-    tentar();
+    // Fila de voz é de segundo plano: a primeira rodada espera a Início pintar.
+    const cancelarPrimeira = depoisDaPrimeiraPintura(tentar);
     const intervaloVoz = setInterval(tentar, 30_000);
     const appState = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') tentar();
     });
     return () => {
       encerrado = true;
+      cancelarPrimeira();
       clearInterval(intervaloVoz);
       appState.remove();
     };
@@ -366,12 +372,14 @@ export function RootNavigator() {
     };
     const tentar = () => void acertar().catch((erro) => console.error('[lembretes] acerto das contas falhou', erro));
 
-    tentar();
+    // Lembretes não têm pressa: a primeira rodada espera a Início pintar.
+    const cancelarPrimeira = depoisDaPrimeiraPintura(tentar);
     const appState = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') tentar();
     });
     return () => {
       encerrado = true;
+      cancelarPrimeira();
       appState.remove();
     };
   }, [session?.user.id, estadoAcesso?.allowed, isLoading, emRecuperacao]);
