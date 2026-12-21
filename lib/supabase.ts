@@ -31,6 +31,18 @@ function chaveNoSecureStore(chave: string): string {
  * em texto plano em nenhum dos dois.
  */
 class LargeSecureStore {
+  /* Cópia do que já foi lido ou gravado neste processo (21/12/2026). O
+     `auth-js` lê a sessão do armazenamento em TODA consulta ao banco, e cada
+     leitura passava pelo SecureStore e pela decifragem AES em JavaScript:
+     medido no Pixel_8, umas 37 leituras por troca de aba, de 15 a 50 ms cada,
+     na mesma linha de execução que desenha a tela. A cópia só nasce de uma
+     leitura ou de uma gravação que terminou, e toda escrita a invalida antes
+     de começar; se a gravação falhar, a próxima leitura volta ao disco. O
+     valor decifrado já vive na memória do app enquanto a sessão está em uso,
+     então guardar a cópia aqui não expõe nada novo. */
+  private memoria = new Map<string, string | null>();
+  private versoes = new Map<string, number>();
+
   private async _encrypt(key: string, value: string) {
     const encryptionKey = crypto.getRandomValues(new Uint8Array(256 / 8));
 
@@ -55,21 +67,35 @@ class LargeSecureStore {
   }
 
   async getItem(key: string) {
+    if (this.memoria.has(key)) return this.memoria.get(key) ?? null;
+    const versao = this.versoes.get(key) ?? 0;
     const encrypted = await AsyncStorage.getItem(key);
-    if (!encrypted) {
-      return encrypted;
-    }
-    return await this._decrypt(key, encrypted);
+    const valor = encrypted ? await this._decrypt(key, encrypted) : encrypted;
+    if ((this.versoes.get(key) ?? 0) === versao) this.memoria.set(key, valor);
+    return valor;
   }
 
   async removeItem(key: string) {
+    const versao = this.invalidar(key);
     await AsyncStorage.removeItem(key);
     await SecureStore.deleteItemAsync(chaveNoSecureStore(key));
+    if (this.versoes.get(key) === versao) this.memoria.set(key, null);
   }
 
   async setItem(key: string, value: string) {
+    const versao = this.invalidar(key);
     const encrypted = await this._encrypt(key, value);
     await AsyncStorage.setItem(key, encrypted);
+    if (this.versoes.get(key) === versao) this.memoria.set(key, value);
+  }
+
+  /* Escrita em andamento: ninguém lê a cópia antiga, e uma leitura do disco
+     que começou antes dela não pode guardar o valor que ela substituiu. */
+  private invalidar(key: string): number {
+    const versao = (this.versoes.get(key) ?? 0) + 1;
+    this.versoes.set(key, versao);
+    this.memoria.delete(key);
+    return versao;
   }
 }
 
