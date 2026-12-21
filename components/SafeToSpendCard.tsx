@@ -109,7 +109,7 @@ export default function SafeToSpendCard({
         {entradasPrevistas > 0 && (
           <View style={styles.row}>
             <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>Entradas previstas no mês</Text>
-            <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>{formatBRL(entradasPrevistas, '+')}</Text></PrivacyValue>
+            <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto, styles.rowEntrada]}>{formatBRL(entradasPrevistas, '+')}</Text></PrivacyValue>
           </View>
         )}
         {/* Sem "Contas a vencer este mês" (autor, 25/09/2026, regra 20): boleto
@@ -121,7 +121,7 @@ export default function SafeToSpendCard({
           <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>Guardado do mês em cofrinhos</Text>
           <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto]}>{formatBRLSubtraido(reservadoEmMetas)}</Text></PrivacyValue>
         </View>
-        <View style={styles.row}>
+        <View style={[styles.row, styles.rowTotal]}>
           <Text style={[styles.rowKey, destaque && styles.rowKeyCompacto]}>{`Livre no total · ${destaque ? rotuloDiasRestantes(diasRestantes).replace(/ (\S+)$/, '\u00a0$1') : rotuloDiasRestantes(diasRestantes)}`}</Text>
           <PrivacyValue><Text style={[styles.rowVal, destaque && styles.rowValCompacto, styles.rowValStrong]}>{`R$${formatMoney(livreTotal)}`}</Text></PrivacyValue>
         </View>
@@ -161,11 +161,19 @@ const styles = StyleSheet.create({
   breakdown: { gap: 4, marginTop: 2 },
   breakdownCompacto: { gap: 2, marginTop: 0 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowKey: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, flex: 1, marginRight: spacing.sm, fontFamily: fonts.light },
+  /* Fidelidade ao DS 2.2.1 (21/12/2026): rótulo em ink-soft e valor em ink,
+     como na proposta aprovada; antes os dois ficavam em ink-faint e o card
+     inteiro lia como texto de apoio. */
+  rowKey: { color: theme.inkSoft, fontSize: type.nota, letterSpacing: tracking.rotulo, flex: 1, marginRight: spacing.sm, fontFamily: fonts.light },
   rowKeyCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
-  rowVal: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
+  rowVal: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   rowValCompacto: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light, fontVariant: ['tabular-nums'] },
-  rowValStrong: { color: theme.ink},
+  /* A linha "Inclui sobra" fica alinhada com Saldo atual, sem recuo nem filete
+     (decisão do autor, 23/11/2026), embora a proposta do DS 2.2.1 tenha o filete. */
+  rowEntrada: { color: theme.up },
+  /* O total fecha a conta: divisor acima e o valor em menta. */
+  rowTotal: { marginTop: spacing.xs, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: theme.rule },
+  rowValStrong: { color: theme.accent2 },
   acimaDaCota: { color: theme.ink },
   hint: { color: theme.accent2, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'corpo'), marginTop: 4, fontFamily: fonts.regular },
 });
