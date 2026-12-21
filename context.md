@@ -5,91 +5,27 @@
 > PRIMEIRO do arquivo, acima do alerta de segurança. Nenhuma entrada nova entra
 > acima dele, nem as de sessão: entradas novas entram DEPOIS dele e do alerta.
 
-**Quando vale.** Nas sessões da M1 (repositório em `E:\Grana\codigo`) todo
-trabalho vai a agentes. Nas sessões da M2 os multiagentes NÃO são usados
-(autor, 02/10/2026: só deixam de ser usados quando a sessão acontece na M2).
+**Quando vale.** Todo trabalho no repositório `E:\Grana\codigo` segue esta regra.
 
-**Quem faz o quê.**
+**Quem faz o quê (regra 19 do `AGENTS.md`).**
 
-- O terminal maestro/"Codex" só encaminha, coordena e consolida; não corrige
-  código, não escreve rascunho para outro agente terminar e não escreve
-  registro (`AGENTS.md`, regra 19). Vale seja qual for o modelo rodando nele.
-- **Documentação é do Ledger** (time Codex) **ou do Quill** (time Claude):
-  `context.md`, notas de sessão, vault. Os outros agentes não editam esses
-  arquivos; mandam o relatório ao maestro em
-  `E:\Grana\temporarios\<rodada>\relatorio-<agente>-<etapa>.md`, respondendo
-  às seis perguntas da regra 12, e o maestro repassa ao documentador.
-- **Dois times, Codex e Claude, com pares por papel.** Quando um bate o limite
-  de uso, quem tem limite executa, o outro julga, e há consenso.
-- **Workspace e delegação (pedido do autor em 07/10/2026).** Este trabalho
-  vive em um workspace Maestri com dois times paralelos, Codex e Claude,
-  compostos por agentes de funções específicas correspondentes que trabalham
-  em pares. No início de cada sessão, situe-se no workspace ativo, liste os
-  agentes disponíveis e suas funções e delegue pelo time correto.
-- **Regra 10:** uma linha de trabalho só. Sem branch, sem worktree, sem stash.
-- **Regra 16:** o Codex é revisor e o que ele acha é hipótese até alguém
-  conferir no código.
-- **Regra 17:** o maestro confere cada achado no código; o confirmado vai ao
-  dono da área, em commit próprio; o incerto fica marcado "sem confiabilidade
-  suficiente" e vai ao relatório final ao autor.
-- **Regras 4 e 22:** build (`eas build`) só com pedido explícito do autor na
-  sessão, e no máximo 3 por semana, de segunda a domingo.
+- O Gerente de Operações coordena e encaminha. Não corrige código e não escreve registro.
+- Documentação (`context.md`, vault e notas de sessão) é do Documentador Grana. Os outros agentes não editam esses arquivos: mandam o relatório ao Gerente, que repassa.
+- Times, papéis e fluxo de ordem e recibo: `C:\Users\user\OpenBot\Shared\Grana\REGRAS-GRANA.md`.
 
-**Inicialização do time Codex (decisão do autor, 28/10/2026).** Preservar
-exatamente os modelos, esforços e contas atuais dos agentes ao inicializar,
-incluindo Gabriel Codex e Codex PH. Em futuras inicializações, usar o helper
-`.maestri/codex-modelos.sh` ou o preset salvo correspondente, consultando
-`.maestri/codex-inicializacao.json`. Esta decisão supera os padrões antigos por
-cargo. Não inventar dados ausentes, alterar esforços ou reiniciar agentes nesta
-rodada; Compass concluiu o manifesto e os dez presets.
+**Execução (o texto completo está no `AGENTS.md`).**
 
-**Inventário Compass confirmado (28/10/2026):** Codex — Gabriel Codex,
-`gpt-6.1-sol` ultra; Compass e Forge — Codex PH, `gpt-6.1-sol` xhigh;
-Prism — Gabriel Codex, `gpt-6.1-sol` medium; Harbor — Codex PH,
-`gpt-6.1-sol` xhigh; Beacon — Codex PH, `gpt-6.1-sol` medium; Ledger —
-Gabriel Codex, `gpt-6.1-terra` low. Parent confirmou Sentinel, Gabriel Codex,
-`gpt-6.1-sol` medium, e terminal Codex PH, Codex PH, `gpt-6.1-sol` high.
-Watchtower confirmado pelo parent como Gabriel Codex, `gpt-6.1-sol` medium;
-Compass confirmado também por check do parent. Dez presets completos criados e
-relidos; Codex #2 fora por falta de conexão. Comandos dos nós existentes não
-foram alterados; plano anterior de edição na UI não foi executado. Não afirmar
-que Restart da UI já usa os comandos corrigidos: usar helper/preset correto em
-futuras inicializações.
+- Regra 10: só as branches `main` e `play-store`, com cherry-pick entre elas.
+- Regra 16: o Codex é revisor. O que ele aponta é hipótese até alguém conferir no código.
+- Regra 17: o Gerente confere cada achado no código. O confirmado vai ao dono da área, em commit próprio. O incerto fica marcado como "sem confiabilidade suficiente" e vai ao relatório final.
+- Regras 4 e 22: build (`eas build`) só com pedido explícito do autor, e no máximo 3 por semana.
 
-**Como enviar mensagem a um agente.**
+**Registro e memória (regra 12 do `AGENTS.md`).** O repositório é a fonte. O vault do Obsidian (`G:\Meu Drive\Obsidian\Gabriel\Grana`) é o registro: notas perenes com fonte e data de revisão, notas de sessão em `00 - Sessões` (só acrescentar) e espelhos gerados em `01 - Código`, que ninguém edita à mão. Se uma nota contradiz o arquivo, vale o arquivo.
 
-- Terminal Codex: SÓ por `bash .maestri/enviar.sh "Agente" "texto"`. Nunca
-  `maestri ask` puro: o Enter vai colado no texto e o texto fica PARADO na
-  caixa do Codex. Só vale como entregue se a saída for "enviado para <agente>".
-- Terminal Claude: `maestri ask "Agente" --raw "texto"`, depois um segundo
-  `--raw` com só o Enter (`\r`), e conferir com `maestri check` que a caixa
-  ficou vazia.
-- O guardião `.maestri/guardiao-caixas.sh` libera o que ainda assim ficar
-  parado na caixa de um Codex (sobe junto com o Maestri). Para ver se uma caixa
-  tem texto parado, olhe a ÚLTIMA linha com `›`: se não for "Ask Codex to do
-  anything", há texto nela.
+- **Início de sessão:** leia o `context.md` e as notas do vault antes de agir.
+- **Fim de sessão:** atualize a nota de sessão e confira que ela não contradiz o repositório.
 
-**Notas do fichário do workspace do Maestri = memória do projeto** (decisão do
-autor, 02/10/2026). Funcionam como a memória de trabalho dos agentes, parecida
-com o vault: uma nota de entrada, notas perenes por assunto (com tipo, fonte e
-revisado), um registro por sessão (`AAAA-MM-DD - M1 - assunto`, com as seis
-respostas da regra 12) e espelhos resumidos dos arquivos do repositório
-(Contexto - AGENTS, context, PRODUCT, DESIGN, CLAUDE e FUNIL). **O repositório
-continua sendo a fonte; a nota é resumo e, em contradição, vale o arquivo.** O
-vault do Obsidian NÃO é fonte (está desatualizado).
-
-- **No INÍCIO de toda sessão de trabalho**, todo agente lê essas notas
-  (`maestri note read`) para recuperar o contexto quando ele foi perdido
-  (reinício do terminal, `/clear`, sessão nova), e depois lê o arquivo do
-  repositório quando o trabalho depender do detalhe. ("Todos os agentes em
-  início de sessão de trabalho deverão ler as notas do workspace para recuperar
-  seus contextos quando perdidos.")
-- **No FINAL de toda sessão de trabalho**, o Ledger (time Codex) ou o Quill
-  (time Claude) atualiza as seis notas a partir dos arquivos atuais do
-  repositório e confere que não contradizem o repositório (por exemplo: bloqueio
-  de assinatura, regras 15 a 22, este bloco do topo). Ao encerrar a sessão, o
-  maestro cobra isso antes de dar a sessão por encerrada. ("Tem que atualizar
-  sempre em todo o final das sessões de trabalho.")
+_Revisado em 21/12/2026: saíram o fluxo de dois times e o workspace do Maestri, o envio de mensagens por `maestri` e `enviar.sh`, o inventário de modelos Codex de 28/10 e as notas do fichário do Maestri. Eles não existem mais no fluxo; o texto completo está no histórico do git, nos commits anteriores a esta revisão._
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
