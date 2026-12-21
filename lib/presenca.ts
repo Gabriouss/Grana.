@@ -22,20 +22,21 @@ export const useProgressoModal = () => useContext(ProgressoModal);
 export function usePresenca(aberto: boolean, duracao: number = TEMPO.painel, imediato = false) {
   const reduzir = useReducedMotion();
   const direto = imediato || reduzir;
-  const [retido, reter] = useState(() => aberto && !direto);
+  const retido = useRef(false);
+  const [, desmontar] = useState(0);
   const progresso = useRef(new Animated.Value(direto && aberto ? 1 : 0)).current;
 
   useEffect(() => {
     if (direto) {
       progresso.setValue(aberto ? 1 : 0);
-      reter(false);
+      retido.current = false;
       return;
     }
-    if (!aberto && !retido) {
+    if (!aberto && !retido.current) {
       progresso.setValue(0);
       return;
     }
-    if (aberto && !retido) reter(true);
+    if (aberto) retido.current = true;
     let atual = true;
     const animacao = Animated.timing(progresso, {
       toValue: aberto ? 1 : 0,
@@ -44,13 +45,16 @@ export function usePresenca(aberto: boolean, duracao: number = TEMPO.painel, ime
       useNativeDriver: true,
     });
     animacao.start(({ finished }) => {
-      if (atual && finished && !aberto) reter(false);
+      if (atual && finished && !aberto) {
+        retido.current = false;
+        desmontar(n => n + 1);
+      }
     });
     return () => {
       atual = false;
       animacao.stop();
     };
-  }, [aberto, direto, duracao, progresso, retido]);
+  }, [aberto, direto, duracao, progresso]);
 
-  return { presente: aberto || (!direto && retido), progresso, reduzir };
+  return { presente: aberto || (!direto && retido.current), progresso, reduzir };
 }
