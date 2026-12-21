@@ -67,6 +67,10 @@ export const ENTRADAS = {
   conta: { x: 0, y: 4, escala: 0.99, ms: TEMPO.painel },
 } as const;
 
+/** Navegação: o ícone sobe 2 px com a seleção. Botões e chips voltam com mola curta. */
+export const ABA_ATIVA = { y: -2, ms: TEMPO.entrada } as const;
+export const SOLTAR = { speed: 23, bounciness: 3, curva: 'cubic-bezier(.2,.85,.35,1.14)' } as const;
+
 function prefere(consulta: string) {
   return Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.(consulta).matches;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
+import { SOLTAR, TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 import { useWebLarga } from '@/lib/breakpoints';
 
 type HoverState = { pressed: boolean; hovered: boolean };
@@ -153,7 +153,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
   function handlePressOut(e: GestureResponderEvent) {
     setPressed(false);
     if (animarPressao && Platform.OS !== 'web') {
-      Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20, bounciness: 0 }).start();
+      Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: SOLTAR.speed, bounciness: SOLTAR.bounciness, isInteraction: false }).start();
     }
     onPressOut?.(e);
   }
@@ -193,6 +193,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
        e o desabilitado seguem trocando de uma vez, e só a escala transita. */
     const duracaoCss = `${TEMPO?.menu ?? 150}ms`;
     const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
+    const curvaEscala = pressed ? curvaCss : SOLTAR?.curva ?? curvaCss;
     const webTransition: any = reduzirMovimento
       ? null
       : webLarga
@@ -200,14 +201,14 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
             ...(animarPressao ? { transform: [{ scale: pressed ? 0.96 : 1 }] } : null),
             transitionProperty: animarPressao ? 'transform, background-color, border-color, opacity' : 'background-color, border-color, opacity',
             transitionDuration: duracaoCss,
-            transitionTimingFunction: curvaCss,
+            transitionTimingFunction: animarPressao ? `${curvaEscala}, ${curvaCss}, ${curvaCss}, ${curvaCss}` : curvaCss,
           }
         : animarPressao
           ? {
               transform: [{ scale: pressed ? 0.96 : 1 }],
               transitionProperty: 'transform',
               transitionDuration: duracaoCss,
-              transitionTimingFunction: curvaCss,
+              transitionTimingFunction: curvaEscala,
             }
           : null;
     return (
