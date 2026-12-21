@@ -15,7 +15,8 @@ function find(predicate) {
 const callback = find(n => ts.isVariableDeclaration(n) && n.name.getText(ast) === 'load').initializer;
 const card = find(n => ts.isJsxSelfClosingElement(n) && n.tagName.getText(ast) === 'SafeToSpendCard');
 const timeline = find(n => ts.isPropertyAssignment(n) && n.name.getText(ast) === 'timeline').initializer;
-const foco = find(n => ts.isCallExpression(n) && n.expression.getText(ast) === 'useFocusEffect').arguments[0];
+// 21/12/2026: a Início tem mais de um `useFocusEffect`; este é o das cargas.
+const foco = find(n => ts.isCallExpression(n) && n.expression.getText(ast) === 'useFocusEffect' && n.getText(ast).includes('carregarDadosLeves')).arguments[0];
 const jsx = (type, props) => typeof type === 'function' ? type(props) : ({ type, props });
 const runtime = { jsx, jsxs: jsx, Fragment: 'Fragment' };
 function compile(code, filename, env = {}, mocks = {}) {
