@@ -1,7 +1,12 @@
 import { useEffect, useId, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { useJanela, useMidia } from '@/lib/janela-hidratavel';
-import { theme, spacing, fonts, type } from '@/lib/theme';
+import { theme, spacing, fonts, type, vidro } from '@/lib/theme';
+
+/* DS 2.2.1, aba Site (21/12/2026): a página inteira fica no fundo #052229, sem
+   faixa menta sólida e sem caixa-alta. A faixa continua, agora como uma linha
+   de vidro discreta com texto em tinta suave. */
+const FUNDO_FAIXA = 'rgba(255,255,255,0.03)';
 import { CORTES, LARGURA_MAXIMA_CONTEUDO } from '@/lib/breakpoints';
 
 type Props = { itens: string[] };
@@ -170,13 +175,13 @@ function TrustMarqueeFaixa({
 }
 
 const styles = StyleSheet.create({
-  container: { position: 'relative', backgroundColor: theme.accent2, borderBottomWidth: 1, borderBottomColor: theme.paper },
+  container: { position: 'relative', backgroundColor: FUNDO_FAIXA, borderBottomWidth: 1, borderBottomColor: vidro.bordaSutil },
   faixaEstatica: {
     minHeight: 44,
     justifyContent: 'center',
-    backgroundColor: theme.accent2,
+    backgroundColor: FUNDO_FAIXA,
     borderBottomWidth: 1,
-    borderBottomColor: theme.paper,
+    borderBottomColor: vidro.bordaSutil,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
   },
@@ -192,18 +197,16 @@ const styles = StyleSheet.create({
   listaEstaticaCompacta: { flexWrap: 'wrap', gap: spacing.sm },
   itemEstatico: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
   itemEstaticoCompacto: { width: '48%', alignItems: 'flex-start' },
-  pontoEstatico: { width: 5, height: 5, borderRadius: 3, backgroundColor: theme.paper, marginTop: 1 },
+  pontoEstatico: { width: 5, height: 5, borderRadius: 3, backgroundColor: theme.accent2, marginTop: 1 },
   textoEstatico: {
     flexShrink: 1,
-    color: theme.paper,
+    color: theme.inkSoft,
     fontSize: type.micro,
     lineHeight: type.micro * 1.4,
-    fontFamily: fonts.regular,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    fontFamily: fonts.light,
   },
   faixa: {
-    backgroundColor: theme.accent2,
+    backgroundColor: FUNDO_FAIXA,
     paddingVertical: spacing.xs,
     minHeight: 44,
     justifyContent: 'center',
@@ -234,11 +237,9 @@ const styles = StyleSheet.create({
   // garante uma linha só, sem precisar de nenhuma lógica de corte.
   textoLoop: {
     flexShrink: 0,
-    color: theme.paper,
+    color: theme.inkSoft,
     fontSize: type.legenda,
     fontFamily: fonts.light,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
     ...({ whiteSpace: 'nowrap' } as any),
   },
 });
