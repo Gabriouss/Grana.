@@ -105,6 +105,7 @@ async function main() {
     './auth-context': { useSession: () => ({ session: semSessao ? null : { user: { id: usuario } } }) },
     './categorias-cliente': api, './gastos-categoria': core,
     '@/components/FaixaOffline': { useRecarregarAoChegarDadoNovo: () => {} },
+    './mesmo-valor': carregar('lib/mesmo-valor.ts'),
   });
   const render = (inicio = '2026-11-01', fim = '2026-11-30') => { cursor = 0; return hook.useCategorias(inicio, fim, false, []); };
   semSessao = true;

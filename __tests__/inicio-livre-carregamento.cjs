@@ -17,6 +17,8 @@ const card = find(n => ts.isJsxSelfClosingElement(n) && n.tagName.getText(ast) =
 const timeline = find(n => ts.isPropertyAssignment(n) && n.name.getText(ast) === 'timeline').initializer;
 // 21/12/2026: a Início tem mais de um `useFocusEffect`; este é o das cargas.
 const foco = find(n => ts.isCallExpression(n) && n.expression.getText(ast) === 'useFocusEffect' && n.getText(ast).includes('carregarDadosLeves')).arguments[0];
+/* Mesmo módulo da tela: a igualdade real. */
+const auxiliares = { ...compile(fs.readFileSync(path.join(root, 'lib/mesmo-valor.ts'), 'utf8'), 'mesmo-valor.ts') };
 const jsx = (type, props) => typeof type === 'function' ? type(props) : ({ type, props });
 const runtime = { jsx, jsxs: jsx, Fragment: 'Fragment' };
 function compile(code, filename, env = {}, mocks = {}) {
@@ -57,7 +59,7 @@ function scenario(failCore = { on: false }) {
   const calls = [], states = { fontesLivreDisponiveis: true, carregandoFontesLivre: false, invoicePayments: [{ old: true }] };
   let goals = deferred(), payments = deferred();
   const env = {
-    useCallback: fn => fn, cargaAtualInicio: { current: 0 }, versaoLancamentosCarregada: { current: -1 }, repetirFontesNoFoco: { current: false },
+    ...auxiliares, useCallback: fn => fn, cargaAtualInicio: { current: 0 }, versaoLancamentosCarregada: { current: -1 }, repetirFontesNoFoco: { current: false },
     versaoDosLancamentos: () => 7, isDemoMode: false,
     fetchTransactions: async () => { calls.push('transactions'); if (failCore.on) throw Error('rede indisponivel'); return [{ id: 'novo' }]; },
     fetchBills: async () => { calls.push('bills'); return []; },
@@ -72,7 +74,7 @@ function scenario(failCore = { on: false }) {
   };
   for (const key of ['Transactions', 'Bills', 'Budgets', 'CreditCards', 'Error', 'Goals', 'LifetimeXp', 'Loading', 'Refreshing', 'InvoicePayments', 'FontesLivreDisponiveis', 'CarregandoFontesLivre', 'SobraDoMes', 'ExtrasCarregados']) {
     const state = key[0].toLowerCase() + key.slice(1);
-    env['set' + key] = value => { states[state] = value; };
+    env['set' + key] = value => { states[state] = typeof value === 'function' ? value(states[state]) : value; };
   }
   const load = compile(`exports.load = ${callback.getText(ast)};`, 'load.tsx', env).load;
   function render() {

@@ -137,6 +137,7 @@ import { LIMITS } from '@/lib/limits';
 import { DEMO_CREDIT_CARDS } from '@/lib/demo-data';
 import type { CreditCard, CreditCardInvoicePayment } from '@/lib/types';
 import { atrasoBloco } from '@/lib/motion';
+import { manterSeIgual } from '@/lib/mesmo-valor';
 
 
 type ChartView = 'in' | 'out' | 'both';
@@ -242,7 +243,7 @@ export default function InicioScreen() {
     const carga = cargaLayoutRef.current;
     const geracao = ++carga.geracao;
     return carregarLayoutHomeEmEtapas((novo) => {
-      if (cargaLayoutRef.current === carga && carga.geracao === geracao) setHomeLayout(novo);
+      if (cargaLayoutRef.current === carga && carga.geracao === geracao) setHomeLayout(manterSeIgual(novo));
     });
   }, []);
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -473,9 +474,10 @@ export default function InicioScreen() {
     try {
       const [b, bg, cc] = await Promise.all([fetchBills(), fetchBudgets(), fetchCreditCards()]);
       if (!seguro()) return;
-      setBills(b);
-      setBudgets(bg);
-      setCreditCards(cc);
+      /* Recarga com os mesmos dados não desenha a Início de novo (21/12/2026). */
+      setBills(manterSeIgual(b));
+      setBudgets(manterSeIgual(bg));
+      setCreditCards(manterSeIgual(cc));
       setError(null);
     } catch (e: any) {
       if (seguro()) setError(mensagemErro(e, 'Erro ao carregar dados'));
@@ -484,8 +486,8 @@ export default function InicioScreen() {
     // Cofrinhos e XP em paralelo: são independentes e cada um falha sozinho.
     const [rGoals, rXp] = await Promise.allSettled([fetchGoals(), fetchGamification()]);
     if (!seguro()) return;
-    if (rGoals.status === 'fulfilled') setGoals(rGoals.value);
-    else if (ehTabelaNovaAusente(rGoals.reason)) setGoals([]);
+    if (rGoals.status === 'fulfilled') setGoals(manterSeIgual(rGoals.value));
+    else if (ehTabelaNovaAusente(rGoals.reason)) setGoals(manterSeIgual<Goal[]>([]));
     else if (!isLikelyNetworkError(rGoals.reason)) console.error('[inicio] fetchGoals falhou (carga leve)', rGoals.reason);
     if (rXp.status === 'fulfilled') setLifetimeXp(rXp.value.lifetime_xp);
     else if (ehTabelaNovaAusente(rXp.reason)) setLifetimeXp(0);
@@ -556,9 +558,10 @@ export default function InicioScreen() {
       setCarregandoFontesLivre(true);
       setInvoicePayments(null);
       versaoLancamentosCarregada.current = versaoAoComecar;
-      setBills(b);
-      setBudgets(bg);
-      setCreditCards(cc);
+      /* Recarga com os mesmos dados não desenha a Início de novo (21/12/2026). */
+      setBills(manterSeIgual(b));
+      setBudgets(manterSeIgual(bg));
+      setCreditCards(manterSeIgual(cc));
       setError(null);
       /* Libera o esqueleto já com os dados principais. O Livre continua
          "carregando" pelo próprio estado (carregandoFontesLivre) até os
@@ -785,10 +788,10 @@ export default function InicioScreen() {
       }
       carregarPerfil().then((p) => {
         if (!p) return;
-        setPerfil(p);
+        setPerfil(manterSeIgual<Perfil | null>(p));
         setNomeExibicao(nomeDeExibicao(p));
       });
-      carregarDiagnostico().then(setDiagnostico);
+      carregarDiagnostico().then((d) => setDiagnostico(manterSeIgual(d)));
       if (!isDemoMode) void carregarHomeLayout();
     }, [load, carregarDadosLeves, isDemoMode, carregarHomeLayout])
   );
