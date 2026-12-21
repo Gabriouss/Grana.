@@ -92,6 +92,7 @@ vm.runInNewContext(
       if (nome === '@/lib/motion') {
         return { UI_OUT: [0.23, 1, 0.32, 1], useReducedMotion: () => reduzirMovimento };
       }
+      if (nome === './EntradaUI') return { __esModule: true, default: 'EntradaUI' };
       if (nome === './CamadaVidro') return { __esModule: true, default: 'CamadaVidro' };
       throw new Error(`import inesperado: ${nome}`);
     },

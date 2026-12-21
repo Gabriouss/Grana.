@@ -1,4 +1,5 @@
 import IconeGrana from '@/components/IconeGrana';
+import EntradaUI from '@/components/EntradaUI';
 import CamadaVidro from '@/components/CamadaVidro';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -591,6 +592,7 @@ export default function Granachat({
     .find((m) => m.papel === 'assistente' && !m.carregando && !m.erro)?.id;
 
   /* ── Render de cada mensagem ──────────────────────────────────────── */
+  const ultimaMensagem = mensagensDoDono[mensagensDoDono.length - 1]?.id;
   const renderMensagem = useCallback(({ item }: { item: MensagemLocal }) => {
     const isUser = item.papel === 'usuario';
 
@@ -616,43 +618,48 @@ export default function Granachat({
       celebrandoResposta && item.id === idUltimaAssistente ? 'feliz' : 'repouso';
 
     return (
-      <View style={[styles.bolhaWrap, isUser ? styles.bolhaWrapUsuario : styles.bolhaWrapAssistente]}>
-        {!isUser && (
-          <View style={styles.avatarBot}>
-            <Granabo3D tamanho={30} variante="avatar" estado={estadoBolha} />
-          </View>
-        )}
-        <View
-          style={[
-            styles.bolha,
-            isUser ? styles.bolhaUsuario : styles.bolhaAssistente,
-            item.erro ? styles.bolhaErro : null,
-          ]}
-        >
-          {!isUser && !item.erro && <CamadaVidro variante="cartao" raio={radius.lg} />}
-          <Text
+      <EntradaUI
+        tipo={isUser ? 'pergunta' : 'resposta'}
+        animar={item.id === ultimaMensagem && !item.erro}
+      >
+        <View style={[styles.bolhaWrap, isUser ? styles.bolhaWrapUsuario : styles.bolhaWrapAssistente]}>
+          {!isUser && (
+            <View style={styles.avatarBot}>
+              <Granabo3D tamanho={30} variante="avatar" estado={estadoBolha} />
+            </View>
+          )}
+          <View
             style={[
-              styles.bolhaTexto,
-              isUser ? styles.bolhaTextoUsuario : styles.bolhaTextoAssistente,
-              item.erro ? styles.bolhaTextoErro : null,
+              styles.bolha,
+              isUser ? styles.bolhaUsuario : styles.bolhaAssistente,
+              item.erro ? styles.bolhaErro : null,
             ]}
           >
-            {item.texto}
-          </Text>
+            {!isUser && !item.erro && <CamadaVidro variante="cartao" raio={radius.lg} />}
+            <Text
+              style={[
+                styles.bolhaTexto,
+                isUser ? styles.bolhaTextoUsuario : styles.bolhaTextoAssistente,
+                item.erro ? styles.bolhaTextoErro : null,
+              ]}
+            >
+              {item.texto}
+            </Text>
+          </View>
+          {!isUser && !item.erro && (
+            <AppPressable
+              onPress={() => setDenunciando({ id: item.id, texto: item.texto })}
+              style={styles.denunciar}
+              accessibilityRole="button"
+              accessibilityLabel="Denunciar esta resposta"
+            >
+              <Ionicons name="flag-outline" size={16} color={theme.inkFaint} />
+            </AppPressable>
+          )}
         </View>
-        {!isUser && !item.erro && (
-          <AppPressable
-            onPress={() => setDenunciando({ id: item.id, texto: item.texto })}
-            style={styles.denunciar}
-            accessibilityRole="button"
-            accessibilityLabel="Denunciar esta resposta"
-          >
-            <Ionicons name="flag-outline" size={16} color={theme.inkFaint} />
-          </AppPressable>
-        )}
-      </View>
+      </EntradaUI>
     );
-  }, [celebrandoResposta, idUltimaAssistente]);
+  }, [celebrandoResposta, idUltimaAssistente, ultimaMensagem]);
 
   /* ── Tela vazia (sem histórico): palco 3D de saudação ────────────── */
   const saudacaoTitulo = obterTituloSaudacao(pulsoMascote);
@@ -686,19 +693,20 @@ export default function Granachat({
           </Text>
 
           <View style={styles.sugestoes}>
-            {SUGESTOES_DETALHADAS.map((item) => (
-              <AppPressable
-                key={item.pergunta}
-                style={styles.chipSugestao}
-                onPress={() => {
-                  setPulsoMascote((atual) => atual + 1);
-                  setTexto(item.pergunta);
-                  inputRef.current?.focus();
-                }}
-              >
-                <Ionicons name={item.icone} size={18} color={theme.accent2} />
-                <Text style={styles.chipTexto}>{item.pergunta}</Text>
-              </AppPressable>
+            {SUGESTOES_DETALHADAS.map((item, indice) => (
+              <EntradaUI tipo="sugestao" key={item.pergunta} indice={indice}>
+                <AppPressable
+                  style={styles.chipSugestao}
+                  onPress={() => {
+                    setPulsoMascote((atual) => atual + 1);
+                    setTexto(item.pergunta);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <Ionicons name={item.icone} size={18} color={theme.accent2} />
+                  <Text style={styles.chipTexto}>{item.pergunta}</Text>
+                </AppPressable>
+              </EntradaUI>
             ))}
           </View>
         </View>
