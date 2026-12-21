@@ -30,6 +30,20 @@ export interface SuperficieVidroProps extends ViewProps {
   children?: ReactNode;
 }
 
+function VidroFlutuante({ raio, alvoBlurNativo, reduzirTransparencia }: Pick<SuperficieVidroProps, 'alvoBlurNativo'> & { raio: number; reduzirTransparencia: boolean }) {
+  const fundo = useFundoDosBlocos();
+  const alvo = alvoBlurNativo ?? (fundo || null);
+  /* Só a flutuante desfoca no nativo. O bloco pinta o petróleo com o degradê
+     (CamadaVidro): atrás dele só há o fundo liso, e o desfoque devolvia cinza. */
+  const capturar = fundo !== false && !reduzirTransparencia &&
+    (Platform.OS === 'ios' || (Platform.OS === 'android' && !!alvo?.current));
+  return (
+    <CamadaVidro raio={raio} testID="superficie-vidro-fundo" variante="flutuante" nativo={capturar ? 'tinta' : 'solido'}>
+      {capturar && <TabBarBlur target={alvo} />}
+    </CamadaVidro>
+  );
+}
+
 function SuperficieVidroBase({
   variante = 'cartao',
   alvoBlurNativo = null,
@@ -41,12 +55,6 @@ function SuperficieVidroBase({
 }: SuperficieVidroProps) {
   const reduzirTransparencia = usePrefersReducedTransparency();
   const raioFinal = raio ?? (variante === 'heroi' ? radius.xl : card.radius);
-  const fundo = useFundoDosBlocos();
-  const alvo = alvoBlurNativo ?? (fundo || null);
-  /* Só a flutuante desfoca no nativo. O bloco pinta o petróleo com o degradê
-     (CamadaVidro): atrás dele só há o fundo liso, e o desfoque devolvia cinza. */
-  const capturar = variante === 'flutuante' && fundo !== false && !reduzirTransparencia &&
-    (Platform.OS === 'ios' || (Platform.OS === 'android' && !!alvo?.current));
   return (
     <View
       {...resto}
@@ -62,9 +70,11 @@ function SuperficieVidroBase({
         styles.integrado,
       ]}
     >
-      <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" variante={variante} nativo={capturar ? 'tinta' : 'solido'}>
-        {capturar && <TabBarBlur target={alvo} />}
-      </CamadaVidro>
+      {variante === 'flutuante' ? (
+        <VidroFlutuante raio={raioFinal} alvoBlurNativo={alvoBlurNativo} reduzirTransparencia={reduzirTransparencia} />
+      ) : (
+        <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" variante={variante} nativo="solido" />
+      )}
       {children}
     </View>
   );
