@@ -2,7 +2,7 @@ import FundoDosBlocos from './FundoDosBlocos';
 import { useEffect, useRef, type PropsWithChildren } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import { UI_OUT, useReducedMotion } from '@/lib/motion';
+import { TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
 import { theme } from '@/lib/theme';
 import { useBreakpoint } from '@/lib/breakpoints';
 
@@ -19,23 +19,23 @@ import { useBreakpoint } from '@/lib/breakpoints';
  * 1. **A barra não se move.** Ela é o ponto fixo do app; animá-la junto faria
  *    a âncora escorregar. Só a cena entra.
  * 2. **A navegação não espera.** A troca de rota acontece na hora; isto é uma
- *    camada visual por cima. Nenhum toque fica bloqueado por 180ms.
+ *    camada visual por cima. Nenhum toque fica bloqueado por 125ms.
  * 3. **Não toca no alvo do blur.** Este wrapper mora DENTRO do
  *    `TabBlurTarget`, como filho — a árvore que a barra amostra continua
  *    exatamente a mesma.
  *
- * 8dp e 180ms de propósito: troca de aba é ação de dezenas de vezes por dia,
+ * 6dp e 125ms de propósito: troca de aba é ação de dezenas de vezes por dia,
  * e nessa frequência o movimento tem que ser quase imperceptível. Deslocamento
  * grande aqui viraria enjoo na terceira troca.
  */
 
 /** Deslocamento lateral da entrada. Curto por ser interação frequente. */
-const DESLOCAMENTO = 8;
-const DURACAO = 180;
+const DESLOCAMENTO = 6;
+const DURACAO = TEMPO.entrada;
 const CURVA = Easing.bezier(...UI_OUT);
 /* Web larga: a navegação é vertical (trilho lateral), então deslizar de lado
-   não diz de onde a tela veio. Ali a troca é só um fade de 150 ms. */
-const DURACAO_FADE_WEB = 150;
+   não diz de onde a tela veio. Ali a troca é só um fade de 115 ms. */
+const DURACAO_FADE_WEB = TEMPO.menu;
 
 /* Última aba visitada, compartilhada entre as instâncias do wrapper (uma por
    tela). É o que permite saber a DIREÇÃO: sem comparar com a anterior, a cena
@@ -66,7 +66,7 @@ export default function CenaAnimada({ indice, children }: PropsWithChildren<{ in
       /* Movimento reduzido não é ausência de transição: o fade continua
          ajudando a perceber que a tela mudou, só sem deslocamento. */
       deslocamento.setValue(0);
-      progresso.setValue(0);
+      progresso.setValue(0.82);
       Animated.timing(progresso, {
         toValue: 1, duration: 120, easing: CURVA, useNativeDriver: true,
       }).start();
@@ -75,12 +75,12 @@ export default function CenaAnimada({ indice, children }: PropsWithChildren<{ in
 
     if (soFade) {
       deslocamento.setValue(0);
-      progresso.setValue(0);
+      progresso.setValue(0.82);
       Animated.timing(progresso, { toValue: 1, duration: DURACAO_FADE_WEB, easing: CURVA, useNativeDriver: true }).start();
       return;
     }
 
-    progresso.setValue(0);
+    progresso.setValue(0.82);
     deslocamento.setValue(veioDaEsquerda ? DESLOCAMENTO : -DESLOCAMENTO);
     Animated.parallel([
       Animated.timing(progresso, { toValue: 1, duration: DURACAO, easing: CURVA, useNativeDriver: true }),

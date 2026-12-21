@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react';
 import { Animated, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -219,7 +219,7 @@ function TabButton({
       toValue: focused ? 1 : 0,
       useNativeDriver: true,
       isInteraction: false,
-      speed: 16,
+      speed: 30,
       bounciness: 0,
     }).start();
   }, [focused, progress, reduzirMovimento]);
@@ -297,7 +297,7 @@ function BotaoGranabo({
     Animated.spring(pressao, {
       toValue: valor,
       useNativeDriver: Platform.OS !== 'web',
-      speed: 20,
+      speed: 44,
       bounciness: 0,
     }).start();
   };
@@ -449,6 +449,37 @@ function AbasEmJavaScript() {
     setReservaDaBarra((atual) => (Math.abs(atual - reserva) < 0.5 ? atual : reserva));
   }, []);
 
+  const screenLayout = useCallback<NonNullable<ComponentProps<typeof Tabs>['screenLayout']>>(({ children, route }) => (
+    <ReservaDaBarra.Provider value={reservaDaBarra}>
+      <TabBlurTarget routeKey={route.key} register={register}>
+        <CenaAnimada indice={ORDEM_ABAS.indexOf(route.name)}>{children}</CenaAnimada>
+      </TabBlurTarget>
+    </ReservaDaBarra.Provider>
+  ), [reservaDaBarra, register]);
+  const tabBar = useCallback<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>((props) =>
+    temBarraLateral ? (
+      <SideNav
+        itens={Platform.OS === 'web' ? ITENS_LATERAIS.filter(item => item.rota !== 'assistente') : ITENS_LATERAIS}
+        rodape={RODAPE_LATERAL}
+        rotaAtiva={props.state.routes[props.state.index]?.name ?? 'index'}
+        assistenteAtivo={chatAberto}
+        onNavegar={(rota) =>
+          rota === 'assistente'
+            ? setChatAberto((v) => !v)
+            : props.navigation.navigate(rota as never)
+        }
+      />
+    ) : (
+      <FloatingTabBar
+        {...props}
+        blurTarget={targets[props.state.routes[props.state.index].key] ?? null}
+        chatAberto={chatAberto}
+        onAlternarChat={() => setChatAberto((v) => !v)}
+        onMedirReserva={aoMedirReserva}
+      />
+    ), [temBarraLateral, chatAberto, targets, aoMedirReserva]);
+  const screenOptions = useMemo<NonNullable<ComponentProps<typeof Tabs>['screenOptions']>>(() => ({ headerShown: false, freezeOnBlur: true, lazy: true, tabBarPosition: temBarraLateral ? 'left' : 'bottom' } as const), [temBarraLateral]);
+
   /* `tabBarPosition: 'left'` faz o próprio BottomTabView virar a orientação
      do container para linha e renderizar a barra ANTES das telas — ou seja,
      a lateral entra no fluxo normal e as telas ocupam o que sobra, sem
@@ -456,13 +487,7 @@ function AbasEmJavaScript() {
   return (
     <View style={{ flex: 1 }}>
         <Tabs
-          screenLayout={({ children, route }) => (
-            <ReservaDaBarra.Provider value={reservaDaBarra}>
-              <TabBlurTarget routeKey={route.key} register={register}>
-                <CenaAnimada indice={ORDEM_ABAS.indexOf(route.name)}>{children}</CenaAnimada>
-              </TabBlurTarget>
-            </ReservaDaBarra.Provider>
-          )}
+          screenLayout={screenLayout}
           /* O app usa uma barra de abas em JavaScript, mas o navigator ainda
              pode destacar e reciclar as telas nativas inativas. No Fabric do
              RN 0.86 isso abriu uma corrida na primeira montagem após o login:
@@ -471,30 +496,8 @@ function AbasEmJavaScript() {
              custa memória, mas evita que a árvore nativa fique fora de
              sincronia — integridade vence essa otimização. */
           detachInactiveScreens={false}
-          tabBar={(props) =>
-            temBarraLateral ? (
-              <SideNav
-                itens={Platform.OS === 'web' ? ITENS_LATERAIS.filter(item => item.rota !== 'assistente') : ITENS_LATERAIS}
-                rodape={RODAPE_LATERAL}
-                rotaAtiva={props.state.routes[props.state.index]?.name ?? 'index'}
-                assistenteAtivo={chatAberto}
-                onNavegar={(rota) =>
-                  rota === 'assistente'
-                    ? setChatAberto((v) => !v)
-                    : props.navigation.navigate(rota as never)
-                }
-              />
-            ) : (
-              <FloatingTabBar
-                {...props}
-                blurTarget={targets[props.state.routes[props.state.index].key] ?? null}
-                chatAberto={chatAberto}
-                onAlternarChat={() => setChatAberto((v) => !v)}
-                onMedirReserva={aoMedirReserva}
-              />
-            )
-          }
-          screenOptions={{ headerShown: false, freezeOnBlur: true, lazy: true, tabBarPosition: temBarraLateral ? 'left' : 'bottom' }}
+          tabBar={tabBar}
+          screenOptions={screenOptions}
         >
           {/* A ordem aqui é a ordem da barra: `state.routes` sai na sequência
               em que as seis telas principais são declaradas. O Granabô é
