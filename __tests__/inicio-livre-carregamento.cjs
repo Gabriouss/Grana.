@@ -69,7 +69,7 @@ function scenario(failCore = { on: false }) {
     carregarNotifPrefs: async () => ({ lembreteDiarioAtivo: false }), cancelDailyHabitReminder: async () => {},
     ehTabelaNovaAusente: () => false, isLikelyNetworkError: () => false, mensagemErro: () => 'falha principal',
   };
-  for (const key of ['Transactions', 'Bills', 'Budgets', 'CreditCards', 'Error', 'Goals', 'LifetimeXp', 'Loading', 'Refreshing', 'InvoicePayments', 'FontesLivreDisponiveis', 'CarregandoFontesLivre', 'SobraDoMes']) {
+  for (const key of ['Transactions', 'Bills', 'Budgets', 'CreditCards', 'Error', 'Goals', 'LifetimeXp', 'Loading', 'Refreshing', 'InvoicePayments', 'FontesLivreDisponiveis', 'CarregandoFontesLivre', 'SobraDoMes', 'ExtrasCarregados']) {
     const state = key[0].toLowerCase() + key.slice(1);
     env['set' + key] = value => { states[state] = value; };
   }
@@ -94,8 +94,11 @@ function scenario(failCore = { on: false }) {
 }
 async function main() {
   const s = scenario(), work = s.load(); await turn();
-  assert.deepEqual(s.calls, ['transactions', 'bills', 'budgets', 'cards', 'goals']);
+  // 21/12/2026: cofrinhos, pagamentos e XP saem junto com a carga principal, não em série.
+  assert.deepEqual(s.calls, ['goals', 'payments', 'transactions', 'bills', 'budgets', 'cards']);
   assert.equal(s.states.transactions[0].id, 'novo', 'lista atualizada antes das fontes opcionais');
+  assert.equal(s.states.loading, false, 'esqueleto sai com os dados principais, sem esperar cofrinhos, pagamentos e XP');
+  assert.equal(s.states.extrasCarregados, false, 'Retrospectiva ainda espera os extras');
   assert.equal(s.states.invoicePayments, null, 'pagamentos antigos nunca combinam com lancamentos novos');
   assert.doesNotMatch(s.render().card, /indisponível|Atualize/, 'busca pendente nao e falha do Livre');
   assert.match(s.render().card, /Conferindo/, 'recarga tem recibo neutro');
@@ -116,10 +119,11 @@ async function main() {
   const reservedTimeline = views(s.render().timelineTree).find(n => n.props.style?.minHeight === 168);
   assert.ok(reservedTimeline, 'projecao reserva espaco enquanto busca');
   s.goals.resolve([]); await turn();
-  assert.equal(s.calls.at(-1), 'payments');
+  assert.match(s.render().card, /Conferindo/, 'Livre espera cofrinhos e pagamentos juntos');
   assert.doesNotMatch(s.render().timeline, /Não consegui/);
   s.payments.resolve([]); await work;
   assert.match(s.render().card, /10\.00/); assert.match(s.render().timeline, /PROJECAO/);
+  assert.equal(s.states.extrasCarregados, true, 'extras conferidos liberam a Retrospectiva');
   assert.equal(views(s.render().cardTree).some(n => n.props.style?.minHeight), false, 'sem sobra de altura no sucesso');
   assert.ok(views(s.render().timelineTree).find(n => n.props.style?.minHeight === 168), 'mesmo espaco no sucesso');
   assert.equal(s.env.versaoLancamentosCarregada.current, 7);
@@ -134,14 +138,14 @@ async function main() {
     assert.match(s.render().card, /Livre indisponível/);
     assert.equal(s.states.transactions[0].id, 'novo', 'falha opcional preserva lancamentos');
     assert.equal(s.states.error, null, 'falha opcional nao derruba tela');
-    assert.deepEqual(s.calls, ['transactions', 'bills', 'budgets', 'cards', 'goals', 'payments']);
+    assert.deepEqual(s.calls, ['goals', 'payments', 'transactions', 'bills', 'budgets', 'cards']);
     assert.equal(/Não consegui confirmar os pagamentos/.test(s.render().timeline), fail === 'payments');
     console.log('ok: falha real de ' + fail + ' visivel sem derrubar lista');
   }
   const failedCore = scenario({ on: true });
   Object.assign(failedCore.states, { fontesLivreDisponiveis: false, carregandoFontesLivre: true, invoicePayments: null });
   await failedCore.load();
-  assert.deepEqual(failedCore.calls, ['transactions', 'bills', 'budgets', 'cards']);
+  assert.deepEqual(failedCore.calls, ['goals', 'payments', 'transactions', 'bills', 'budgets', 'cards']);
   assert.equal(failedCore.states.error, 'falha principal');
   assert.match(failedCore.render().card, /Livre indisponível/, 'falha principal nao deixa recibo de busca pendente');
   console.log('ok: falha da busca principal encerra carregamento');
@@ -155,7 +159,7 @@ async function main() {
   const corte = { on: false }, comCorte = scenario(corte); a = comCorte.load(); await turn(); corte.on = true; await comCorte.load();
   assert.equal(comCorte.states.carregandoFontesLivre, false, 'substituta com falha principal nao prende em Conferindo');
   assert.match(comCorte.render().card, /Livre indisponível/);
-  comCorte.goals.reject(Error('resposta velha')); await a;
+  comCorte.goals.reject(Error('resposta velha')); comCorte.payments.resolve([]); await a;
   assert.equal(comCorte.states.carregandoFontesLivre, false);
   console.log('ok: carga substituida nunca prende o estado neutro');
 
