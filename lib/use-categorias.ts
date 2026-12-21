@@ -6,37 +6,41 @@ import { consultarCategorias, type CategoriasConsultadas } from './categorias-cl
 import { apurarGastosCategoria, type Visao } from './gastos-categoria';
 import { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import type { Transaction } from './types';
+import { manterSeIgual } from './mesmo-valor';
+
+/* `atualizadoEm` muda a cada consulta e nenhuma tela o mostra: fica fora da
+   comparação para uma volta à aba com os mesmos gastos não desenhar a tela
+   de novo (21/12/2026). */
+const SEM_HORA = ['atualizadoEm'] as const;
 
 export function useCategorias(inicio: string, fim: string, demo: boolean, linhasDemo: Transaction[], ativo = true) {
   const { session } = useSession();
   const userId = demo ? 'demo' : session?.user.id;
   const [resultado, setResultado] = useState<CategoriasConsultadas | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [carregando, setCarregando] = useState(true);
   const anterior = useRef<CategoriasConsultadas | null>(null);
   const geracao = useRef(0);
   const carregar = useCallback(async () => {
     const atual = ++geracao.current;
-    if (!ativo) { setCarregando(false); return; }
-    setCarregando(true);
+    if (!ativo) return;
     if (demo) {
-      setResultado({ userId: 'demo', inicio, fim, atualizadoEm: new Date().toISOString(), linhas: linhasDemo, consumo: apurarGastosCategoria(linhasDemo, { inicio, fim }), doCache: false });
-      setErro(null); setCarregando(false); return;
+      setResultado(manterSeIgual<CategoriasConsultadas | null>({ userId: 'demo', inicio, fim, atualizadoEm: new Date().toISOString(), linhas: linhasDemo, consumo: apurarGastosCategoria(linhasDemo, { inicio, fim }), doCache: false }, SEM_HORA));
+      setErro(null); return;
     }
     try {
       const r = await consultarCategorias(inicio, fim, anterior.current);
       if (atual !== geracao.current) return;
       anterior.current = r.resultado;
-      setResultado(r.resultado); setErro(r.erro);
+      setResultado(manterSeIgual<CategoriasConsultadas | null>(r.resultado, SEM_HORA)); setErro(r.erro);
     } catch (e) {
       console.error('[categorias] sessão indisponível', e);
       if (atual === geracao.current) setErro('Não foi possível consultar as categorias.');
-    } finally { if (atual === geracao.current) setCarregando(false); }
+    }
   }, [inicio, fim, demo, linhasDemo, userId, ativo]);
   useFocusEffect(useCallback(() => { void carregar(); return () => { geracao.current++; }; }, [carregar]));
   useRecarregarAoChegarDadoNovo(() => { void carregar(); });
   const resultadoDoPeriodo = resultado !== null && resultado.userId === userId && resultado.inicio === inicio && resultado.fim === fim ? resultado : null;
-  return { resultado: resultadoDoPeriodo, erro, carregando, carregar };
+  return { resultado: resultadoDoPeriodo, erro, carregar };
 }
 
 export function useVisaoCategorias() {

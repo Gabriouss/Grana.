@@ -3,6 +3,7 @@ import SuperficieVidro from '@/components/SuperficieVidro';
 import { apurarGastosCategoria } from '@/lib/gastos-categoria';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { manterSeIgual } from '@/lib/mesmo-valor';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -132,7 +133,8 @@ export default function DesafiosScreen() {
         setRefreshing(false);
         return;
       }
-      setDias(diasCarregados);
+      /* Mesmos dados na volta à aba: a tela não desenha de novo (21/12/2026). */
+      setDias(manterSeIgual<ReadonlySet<string>>(diasCarregados));
       const idsDePagamento = new Set(pagamentos.flatMap(p => [p.paid_transaction_id, ...(p.extra_transaction_ids ?? [])].filter((id): id is string => !!id)));
       let gState: GamificationState;
       if (historical) {
@@ -147,12 +149,12 @@ export default function DesafiosScreen() {
         }
         gState = getGamificationState(fallback.transactions, fallback.bills, bg, undefined, conquistadas, { dias: diasCarregados, consumoCategorias: apurarGastosCategoria(tx, { inicio: inicioConsumo, fim: fimConsumo, idsPagamentos: idsDePagamento }) });
       }
-      setState(gState);
+      setState(manterSeIgual<GamificationState | null>(gState));
       temDados.current = true;
-      setGoals(metas);
-      setAcoes({ bills: b, cards: cartoes, tx });
+      setGoals(manterSeIgual(metas));
+      setAcoes(manterSeIgual({ bills: b, cards: cartoes, tx }));
       const hoje = new Date();
-      setPadrao(calcularPadraoDeGastos(tx, hoje.getFullYear(), hoje.getMonth(), hoje, { idsDePagamento }));
+      setPadrao(manterSeIgual<PadraoDeGastos | null>(calcularPadraoDeGastos(tx, hoje.getFullYear(), hoje.getMonth(), hoje, { idsDePagamento })));
       setLoadError(null);
 
       /* O desbloqueio vira evento gravado, e ganha um momento.
