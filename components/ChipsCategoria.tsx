@@ -1,3 +1,4 @@
+import { startTransition, useOptimistic } from 'react';
 import { usePrefersReducedTransparency } from '@/lib/motion';
 import { ScrollView, StyleSheet, Text, View, type ScrollViewProps } from 'react-native';
 import AppPressable from './AppPressable';
@@ -8,15 +9,20 @@ export default function ChipsCategoria({ opcoes, selecionada, onSelect, onTodas,
   onSelect: (categoria: string | null) => void; onTodas?: () => void;
   keyboardShouldPersistTaps?: ScrollViewProps['keyboardShouldPersistTaps'];
 }) {
+  /* O chip acende no quadro do toque; a tela refiltra a lista logo depois,
+     numa transição que não segura o destaque. Se a tela recusar a escolha,
+     o valor otimista volta sozinho ao que ela manda. */
+  const [marcada, marcar] = useOptimistic(selecionada);
+  const escolher = (categoria: string | null, acao: () => void) => startTransition(() => { marcar(categoria); acao(); });
   const selecao = usePrefersReducedTransparency() ? theme.seletorSolido : styles.categoryChipActive;
   if (!opcoes.length && !onTodas) return null;
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryChipsRow} keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
-    <AppPressable onPress={onTodas ?? (() => onSelect(null))} hitSlop={{ top: 7, bottom: 7 }} style={[styles.categoryChip, !selecionada && selecao]}>
-      <Text style={[styles.categoryChipText, !selecionada && styles.categoryChipTextActive]}>Todas</Text>
+    <AppPressable onPress={() => escolher(null, onTodas ?? (() => onSelect(null)))} hitSlop={{ top: 7, bottom: 7 }} style={[styles.categoryChip, !marcada && selecao]}>
+      <Text style={[styles.categoryChipText, !marcada && styles.categoryChipTextActive]}>Todas</Text>
     </AppPressable>
     {opcoes.map(([name, color]) => {
-      const active = selecionada === name;
-      return <AppPressable key={name} onPress={() => onSelect(active ? null : name)} hitSlop={{ top: 7, bottom: 7 }} style={[styles.categoryChip, active && selecao]}>
+      const active = marcada === name;
+      return <AppPressable key={name} onPress={() => { const proxima = active ? null : name; escolher(proxima, () => onSelect(proxima)); }} hitSlop={{ top: 7, bottom: 7 }} style={[styles.categoryChip, active && selecao]}>
         <View style={[styles.categoryChipDot, { backgroundColor: color }]} />
         <Text style={[styles.categoryChipText, active && styles.categoryChipTextActive]}>{name}</Text>
       </AppPressable>;
