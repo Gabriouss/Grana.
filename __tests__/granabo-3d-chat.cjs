@@ -4,8 +4,8 @@
  *   node __tests__/granabo-3d-chat.cjs
  *
  * Verifica:
- * 1. Os 7 ativos 3D extraídos do Blender (W3 + boca L3, Cycles) existem em
- *    assets/granabo/ e não estão vazios.
+ * 1. Os 8 ativos 3D do pacote v3 B (6 poses, laço da barra e saudação) existem
+ *    em assets/granabo/v3/ e não estão vazios.
  * 2. O módulo real `components/Granabo3D.tsx` transpila e executa em sandbox
  *    com hooks e animações simulados, escolhendo a pose 3D correta para cada
  *    estado (`saudacao`, `repouso`, `pensando`, `feliz`, `inclinado`) e
@@ -39,16 +39,25 @@ const ativosEsperados = [
   'granabo-feliz.png',
   'granabo-tres-quartos.png',
   'granabo-saudacao.webp',
+  'granabo-aba-loop.webp',
 ];
 for (const arquivo of ativosEsperados) {
-  const abs = path.join(root, 'assets', 'granabo', arquivo);
-  ok(fs.existsSync(abs), `ativo 3D existe: assets/granabo/${arquivo}`);
+  const abs = path.join(root, 'assets', 'granabo', 'v3', arquivo);
+  ok(fs.existsSync(abs), `ativo 3D existe: assets/granabo/v3/${arquivo}`);
   const stat = fs.statSync(abs);
   ok(stat.size > 10_000, `ativo 3D tem conteúdo real (>10KB): ${arquivo} (${stat.size} bytes)`);
 }
 
+/* Os filmes são animados: o da barra repete para sempre, a saudação toca uma vez. */
+for (const [arquivo, voltas] of [['granabo-aba-loop.webp', 0], ['granabo-saudacao.webp', 1]]) {
+  const webp = fs.readFileSync(path.join(root, 'assets', 'granabo', 'v3', arquivo));
+  const anim = webp.indexOf('ANIM');
+  ok(anim > 0, `${arquivo} é WebP animado`);
+  ok(webp.readUInt16LE(anim + 12) === voltas, `${arquivo} repete ${voltas || 'sem parar'}`);
+}
+
 /* ── 2. Execução do módulo real components/Granabo3D.tsx ─────────────────── */
-function renderizarGranabo3D({ estado, variante, pulsoInteracao = 0, reduzirMovimento = false, plataforma = 'android' }) {
+function renderizarGranabo3D({ estado, variante, pulsoInteracao = 0, reduzirMovimento = false, plataforma = 'android', app = 'active' }) {
   const codigo = fs.readFileSync(path.join(root, 'components', 'Granabo3D.tsx'), 'utf8');
   const js = ts.transpileModule(codigo, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React },
@@ -99,16 +108,18 @@ function renderizarGranabo3D({ estado, variante, pulsoInteracao = 0, reduzirMovi
               timing: () => ({ start() {}, stop() {} }),
               spring: () => ({ start() {}, stop() {} }),
             },
+            AppState: { currentState: app },
             Easing: { inOut: (x) => x, out: (x) => x, sin: 'sin', cubic: 'cubic' },
             Image: 'Image',
             Platform: { OS: plataforma },
-            StyleSheet: { create: (s) => s },
+            StyleSheet: { create: (s) => s, absoluteFill: {} },
             View: 'View',
           };
         }
         if (id === 'expo-asset') {
           return { Asset: { fromModule: () => ({ downloadAsync: async () => {} }) } };
         }
+        if (id === 'expo-image') return { Image: 'ImagemAnimada' };
         if (id === '@/lib/theme') {
           return {
             menta: (a) => `rgba(174,255,227,${a})`,
@@ -119,8 +130,8 @@ function renderizarGranabo3D({ estado, variante, pulsoInteracao = 0, reduzirMovi
         if (id === '@/lib/motion') {
           return { useReducedMotion: () => reduzirMovimento };
         }
-        if (id.startsWith('@/assets/granabo/')) {
-          return id.replace('@/assets/granabo/', '');
+        if (id.startsWith('@/assets/granabo/v3/')) {
+          return id.replace('@/assets/granabo/v3/', '');
         }
         throw new Error(`Import não simulado em Granabo3D: ${id}`);
       },
@@ -130,13 +141,23 @@ function renderizarGranabo3D({ estado, variante, pulsoInteracao = 0, reduzirMovi
 
   const Granabo3D = exports.default;
   Granabo3D({ tamanho: 80, variante, estado, pulsoInteracao });
-  const img = elementos.find((e) => e.tipo === 'Image');
+  const img = elementos.find((e) => e.tipo === 'Image' || e.tipo === 'ImagemAnimada');
   return { img, elementos };
 }
 
 {
   const repouso = renderizarGranabo3D({ estado: 'repouso', variante: 'botao' });
-  ok(repouso.img && repouso.img.props.source === 'granabo-frente.png', 'repouso usa granabo-frente.png');
+  ok(repouso.img.tipo === 'ImagemAnimada' && repouso.img.props.source === 'granabo-aba-loop.webp', 'repouso na barra toca o laço');
+  ok(repouso.img.props.placeholder === 'granabo-frente.png', 'a pose de frente segura o lugar enquanto o laço carrega');
+
+  const barraParada = renderizarGranabo3D({ estado: 'repouso', variante: 'botao', reduzirMovimento: true });
+  ok(barraParada.img.tipo === 'Image' && barraParada.img.props.source === 'granabo-frente.png', 'com reduzirMovimento ligado, a barra fica na pose parada');
+
+  const barraFundo = renderizarGranabo3D({ estado: 'repouso', variante: 'botao', app: 'background' });
+  ok(barraFundo.img.props.source === 'granabo-frente.png', 'em segundo plano, o laço sai e fica a pose parada');
+
+  const avatar = renderizarGranabo3D({ estado: 'repouso', variante: 'avatar' });
+  ok(avatar.img.props.source === 'granabo-frente.png', 'avatar em repouso continua na pose parada');
 
   const pensando = renderizarGranabo3D({ estado: 'pensando', variante: 'avatar' });
   ok(pensando.img && pensando.img.props.source === 'granabo-pensando.png', 'pensando usa granabo-pensando.png');
@@ -144,8 +165,10 @@ function renderizarGranabo3D({ estado, variante, pulsoInteracao = 0, reduzirMovi
   const feliz = renderizarGranabo3D({ estado: 'feliz', variante: 'avatar' });
   ok(feliz.img && feliz.img.props.source === 'granabo-feliz.png', 'feliz usa granabo-feliz.png');
 
-  const saudacaoWeb = renderizarGranabo3D({ estado: 'saudacao', variante: 'hero', plataforma: 'web' });
-  ok(saudacaoWeb.img && saudacaoWeb.img.props.source === 'granabo-saudacao.webp', 'saudacao na web usa o WebP 3D animado granabo-saudacao.webp');
+  for (const plataforma of ['web', 'android']) {
+    const saudacao = renderizarGranabo3D({ estado: 'saudacao', variante: 'hero', plataforma });
+    ok(saudacao.img.tipo === 'ImagemAnimada' && saudacao.img.props.source === 'granabo-saudacao.webp', `saudação toca o filme no ${plataforma}`);
+  }
 
   const saudacaoReduzido = renderizarGranabo3D({ estado: 'saudacao', variante: 'hero', reduzirMovimento: true });
   ok(saudacaoReduzido.img && saudacaoReduzido.img.props.source === 'granabo-inclinado.png', 'com reduzirMovimento ligado, saudacao usa pose 3D estática granabo-inclinado.png');
