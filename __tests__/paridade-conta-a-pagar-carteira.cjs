@@ -180,11 +180,23 @@ function carregarDeno(file) {
 global.Deno = { env: { get: () => 'test' }, serve: (fn) => { handler = fn; } };
 carregarDeno(path.join(root, 'supabase/functions/assistente-financeiro/index.ts'));
 
-async function peloGranabo(frase) {
+async function peloGranabo(frase, esperado) {
   const ferramenta = { role: 'assistant', content: null, tool_calls: [{ id: '1', function: { name: 'criarLancamento', arguments: JSON.stringify({ texto: frase }) } }] };
   completions = [ferramenta, { content: 'ok' }];
   const antes = escritasGranabo.length;
   const res = await handler(new Request('http://local', { method: 'POST', headers: { Authorization: 'Bearer test', 'Content-Type': 'application/json' }, body: JSON.stringify({ mensagem: frase, historico: [] }) }));
+  if (!esperado) {
+    /* Desde a v63 (daa7b273, decisão da Gerência em 22/12/2026): carteira citada e
+       inexistente é barrada antes do modelo, com 400 corpo_invalido e a mensagem
+       que o app mostra. Nada é gravado e o modelo nem é chamado. */
+    const corpo = await res.json();
+    assert.equal(res.status, 400, `Granabô, "${frase}": carteira inexistente devolve 400`);
+    assert.equal(corpo.code, 'corpo_invalido', `Granabô, "${frase}": code corpo_invalido`);
+    assert.match(corpo.mensagem ?? '', /Não consegui identificar uma única carteira com esse nome/, `Granabô, "${frase}": mensagem pede a carteira`);
+    assert.equal(escritasGranabo.length, antes, `Granabô, "${frase}": zero escrita`);
+    assert.equal(completions.length, 2, `Granabô, "${frase}": o modelo não é chamado`);
+    return { grava: false };
+  }
   assert.equal(res.status, 200);
   assert.ok(escritasGranabo.length - antes <= 1, 'no máximo uma escrita por frase');
   const e = escritasGranabo[antes];
@@ -194,7 +206,7 @@ async function peloGranabo(frase) {
 (async () => {
   let checagens = 0;
   for (const [frase, esperado] of Object.entries(FRASES)) {
-    const granabo = await peloGranabo(frase);
+    const granabo = await peloGranabo(frase, esperado);
     assert.deepEqual(granabo, esperado ?? { grava: false }, `Granabô, "${frase}": ${JSON.stringify(granabo)} | resposta: ${respostas.at(-1)}`);
     for (const fonte of ['app', 'widget']) {
       const antes = revisoesVoz.length;
@@ -203,7 +215,6 @@ async function peloGranabo(frase) {
       if (!esperado) assert.deepEqual(revisoesVoz.slice(antes), ['Qual carteira?'], `${fonte}, "${frase}": carteira citada e inexistente pergunta a carteira`);
       checagens++;
     }
-    if (!esperado) assert.match(respostas.at(-1) ?? '', /Não existe carteira com esse nome/, `Granabô, "${frase}"`);
     console.log(`  ok  ${JSON.stringify(frase)} -> ${granabo.grava ? `${granabo.kind} ${granabo.amount} na carteira ${granabo.wallet_id}` : 'pergunta a carteira'} (Granabô, app e widget)`);
   }
   /* As telas de revisão (colar/voz, Contas, Crédito) usavam a regex antiga e
