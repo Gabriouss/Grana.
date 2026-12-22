@@ -3,7 +3,7 @@ import { Animated, Platform, StyleSheet, useWindowDimensions, View } from 'react
 import { Tabs, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import TabBlurTarget, { type RegisterTabBlur, type TabBlurRef } from '@/components/TabBlurTarget';
-import TabBarBlur from '@/components/TabBarBlur';
+import { BlurDasAbas } from '@/components/TabBarBlur';
 import CamadaVidro from '@/components/CamadaVidro';
 import IconeGrana, { type NomeIconeGrana } from '@/components/IconeGrana';
 import CenaAnimada from '@/components/CenaAnimada';
@@ -65,9 +65,9 @@ const PREENCHIMENTO_ATIVO = 'rgba(174,255,227,0.20)';
  * `alignItems:'center'`), o alinhamento deixa de depender de nenhum cálculo
  * interno de terceiros.
  */
-function FloatingTabBar({ state, descriptors, navigation, blurTarget, chatAberto, onAlternarChat, onMedirReserva }:
+function FloatingTabBar({ state, descriptors, navigation, alvosDoBlur, chatAberto, onAlternarChat, onMedirReserva }:
   TabBarProps & {
-    blurTarget: RefObject<View | null> | null;
+    alvosDoBlur: Record<string, TabBlurRef>;
     chatAberto: boolean;
     onAlternarChat: () => void;
     onMedirReserva: (reserva: number) => void;
@@ -134,7 +134,7 @@ function FloatingTabBar({ state, descriptors, navigation, blurTarget, chatAberto
               O véu `tinta` da camada devolve a cor petróleo da marca sem fechar
               o desfoque. Com transparência reduzida a camada não monta isto e
               fica no petróleo sólido. */}
-          {Platform.OS !== 'web' && <TabBarBlur key={state.routes[state.index].key} target={blurTarget} />}
+          {Platform.OS !== 'web' && <BlurDasAbas alvos={alvosDoBlur} ativa={state.routes[state.index].key} />}
         </CamadaVidro>
 
         {/* O botão do Granabô é o único item que NÃO é rota: ele abre o
@@ -500,7 +500,7 @@ function AbasEmJavaScript() {
     ) : (
       <FloatingTabBar
         {...props}
-        blurTarget={targets[props.state.routes[props.state.index].key] ?? null}
+        alvosDoBlur={targets}
         chatAberto={chatAberto}
         onAlternarChat={alternarChat}
         onMedirReserva={aoMedirReserva}
