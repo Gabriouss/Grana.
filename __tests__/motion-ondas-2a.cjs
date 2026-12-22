@@ -275,6 +275,12 @@ caso('Esqueleto Raised Tide pulsa 0.45 a 0.85 e fica parado com movimento reduzi
   assert.match(f, /OPACIDADE_MIN = 0\.45/);
   assert.match(f, /OPACIDADE_MAX = 0\.85/);
   assert.match(f, /backgroundColor: theme\.paperRaised/);
+  // 22/12/2026: a barra é lisa; o contorno vazio era o "carregamento feio" da Início.
+  assert.match(f, /barra: \{\s*backgroundColor: theme\.superficieInativa,\s*borderRadius: radius\.sm,\s*\}/);
+  assert.match(f, /NUMEROS_SURGEM_MS = 140/);
+  // A frase só aparece depois de 1,5 s de espera.
+  assert.match(f, /ESPERA_ATE_EXPLICAR_MS = 1500/);
+  assert.match(f, /demorou && <Text/);
   assert.match(f, /if \(!ativo \|\| reduzir/);
 });
 
