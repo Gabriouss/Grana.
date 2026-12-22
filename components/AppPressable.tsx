@@ -246,11 +246,11 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
         }
       : undefined;
     /* Hover e pressão com transição curta (fase 2 da web desktop, 07/12/2026):
-       o fundo e a borda do hover trocavam num corte seco. 150 ms na curva
+       o fundo e a borda do hover trocavam num corte seco. `TEMPO.toque` na curva
        UI_OUT de lib/motion.ts; com movimento reduzido, nada transita. Só na
        web larga (auditoria M2): no celular web e na faixa média o pressionado
        e o desabilitado seguem trocando de uma vez, e só a escala transita. */
-    const duracaoCss = `${TEMPO?.toque ?? 85}ms`;
+    const duracaoCss = `${TEMPO?.toque ?? 55}ms`;
     const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
     const curvaEscala = pressed ? curvaCss : SOLTAR?.curva ?? curvaCss;
     const webTransition: any = reduzirMovimento

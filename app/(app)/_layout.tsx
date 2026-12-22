@@ -220,7 +220,7 @@ function TabButton({
       toValue: focused ? 1 : 0,
       useNativeDriver: true,
       isInteraction: false,
-      speed: 30,
+      speed: 48,
       bounciness: 0,
     }).start();
   }, [focused, progress, reduzirMovimento]);

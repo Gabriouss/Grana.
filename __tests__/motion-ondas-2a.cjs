@@ -112,7 +112,7 @@ const presenca = carregar('lib/presenca.ts', { './motion': motion });
 
 /* ── 2.0 Tokens centrais ────────────────────────────────────────────────── */
 caso('TEMPO tem só durações de interface <= 300ms', () => {
-  assert.deepEqual({ ...motion.TEMPO }, { toque: 85, menu: 115, entrada: 125, painel: 150, recibo: 170 });
+  assert.deepEqual({ ...motion.TEMPO }, { toque: 55, menu: 85, entrada: 90, painel: 105, recibo: 125 });
   Object.values(motion.TEMPO).forEach((ms) => assert.ok(ms <= 300, `${ms}ms passa de 300`));
 });
 caso('UI_OUT tem par CSS e tupla com os mesmos números', () => {
@@ -120,12 +120,12 @@ caso('UI_OUT tem par CSS e tupla com os mesmos números', () => {
   assert.equal(motion.UI_OUT_CSS, 'cubic-bezier(0.23, 1, 0.32, 1)');
 });
 caso('saída é ~20% mais rápida que a entrada', () => {
-  assert.equal(motion.saida(motion.TEMPO.menu), 92);
+  assert.equal(motion.saida(motion.TEMPO.menu), 68);
   for (const t of Object.values(motion.TEMPO)) assert.ok(motion.saida(t) < t);
   assert.equal(motion.saida(150), 120);
 });
-caso('cascata da Início para em 3 degraus de 25ms (125 + 75 = 200)', () => {
-  assert.deepEqual([0, 1, 2, 3, 9].map(motion.atrasoBloco), [0, 25, 50, 75, 75]);
+caso('cascata da Início para em 3 degraus de 16ms (90 + 48 = 138)', () => {
+  assert.deepEqual([0, 1, 2, 3, 9].map(motion.atrasoBloco), [0, 16, 32, 48, 48]);
   assert.ok(motion.TEMPO.entrada + motion.atrasoBloco(99) <= 200);
 });
 caso('nenhuma curva ease-in nem transition: all nos arquivos da Parte 2A', () => {
@@ -216,7 +216,7 @@ caso('AppModal usa presença, não fade genérico, e oculta direto no bloqueio',
   assert.match(f, /<SafeAreaProvider>/);
 });
 for (const [arquivo, rotuloFoco] of [['components/MenuNovoLancamento.tsx', 'fechar'], ['components/SeletorMesCompacto.tsx', 'fechar']]) {
-  caso(`${path.basename(arquivo)}: ancorado ao gatilho, 115/92ms, chevron gira, Esc e foco`, () => {
+  caso(`${path.basename(arquivo)}: ancorado ao gatilho, 85/68ms, chevron gira, Esc e foco`, () => {
     const f = ler(arquivo);
     assert.match(f, /usePresenca\(aberto, TEMPO\.menu\)/);
     assert.match(f, /transformOrigin/);
@@ -250,9 +250,9 @@ caso('GoalDepositModal bloqueia duplo envio e não anuncia o check em dobro', ()
 });
 
 /* ── 2.3 Onda 3: FadeIn, voz, mês e esqueleto ───────────────────────────── */
-caso('FadeIn: 125ms UI_OUT, teto de 75ms e não repete com animar=false', () => {
+caso('FadeIn: 90ms UI_OUT, teto de 48ms e não repete com animar=false', () => {
   const f = ler('components/FadeIn.tsx');
-  assert.match(f, /const ATRASO_MAXIMO_MS = 75;/);
+  assert.match(f, /const ATRASO_MAXIMO_MS = 48;/);
   assert.match(f, /duration: TEMPO\.entrada/);
   assert.match(f, /if \(jaEntrou\.current\) return;/);
   const inicio = ler('app/(app)/index.tsx');
@@ -264,7 +264,7 @@ caso('voz: pulso só com escuta real (gravando, sem envio, foco e app à frente)
   assert.match(f, /if \(!escutaAtiva \|\| reduzirMovimento/);
   assert.match(f, /loop\.stop\(\);\s*\n\s*pulsoEscuta\.setValue\(0\.55\);/);
 });
-caso('TransicaoMes: 8dp em 125ms, esquerda ao avançar e direita ao voltar', () => {
+caso('TransicaoMes: 8dp em 90ms, esquerda ao avançar e direita ao voltar', () => {
   const f = ler('components/TransicaoMes.tsx');
   assert.match(f, /const PASSO_DP = 8;/);
   assert.match(f, /indice > anterior \? PASSO_DP : -PASSO_DP/);

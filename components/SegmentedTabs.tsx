@@ -2,7 +2,7 @@ import { startTransition, useEffect, useOptimistic, useRef, useState } from 'rea
 import { Animated, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { theme, radius, fonts, type, touchTarget, vidro, tracking, spacing } from '@/lib/theme';
 import AppPressable from './AppPressable';
-import { usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
+import { SOLTAR, usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 
 /* Recuo interno do trilho e espaço entre os botões. */
 const PAD = spacing.xs;
@@ -46,7 +46,7 @@ export default function SegmentedTabs<T extends string>({
       translateX.setValue(escolhida.x);
       return;
     }
-    Animated.spring(translateX, { toValue: escolhida.x, useNativeDriver: true, speed: 34, bounciness: 2 }).start();
+    Animated.spring(translateX, { toValue: escolhida.x, useNativeDriver: true, speed: SOLTAR.speed, bounciness: SOLTAR.bounciness }).start();
   }, [escolhida?.x, reduzirMovimento, translateX]);
 
   function medir(key: string, e: LayoutChangeEvent) {

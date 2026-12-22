@@ -52,7 +52,7 @@ function iconeDoItem(icone: ItemNovoLancamento['icone']): NomeIconeGrana | null 
  * menu que fecha.
  *
  * Abre ancorado ao botão gatilho (`transform-origin` apontando para o centro
- * horizontal do botão em 150ms `UI_OUT` e saída em 120ms `UI_OUT`, mantendo a
+ * horizontal do botão em 85ms `UI_OUT` e saída em 68ms `UI_OUT`, mantendo a
  * presença até terminar), fecha com Escape, clique fora ou ao escolher, e
  * devolve o foco ao botão.
  */
