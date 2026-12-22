@@ -18,6 +18,8 @@ const STORAGE_KEY = '@grana_active_wallet_id';
 type WalletContextType = {
   wallets: Wallet[];
   activeWalletId: string; // 'total' ou UUID da carteira
+  /** A escolha guardada no aparelho já foi lida; antes disso, 'total' é só o valor inicial. */
+  selecaoConhecida: boolean;
   activeWallet: Wallet | null; // null quando 'total'
   activeWalletName: string;
   activeWalletColor: string;
@@ -59,6 +61,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     porCarteira: {},
     total: 0,
   });
+  const [selecaoLida, setSelecaoLida] = useState<object | null>(null);
   const dono = isDemoMode ? 'demo' : session?.user.id ?? null;
   const cicloRef = useRef({ dono, carga: 0, saldo: 0, entrada: 0, selecao: 0, vivo: true });
   if (cicloRef.current.dono !== dono) cicloRef.current = { dono, carga: 0, saldo: 0, entrada: 0, selecao: 0, vivo: true };
@@ -111,7 +114,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       if (atual() && ciclo.selecao === selecao && saved) {
         setActiveWalletIdState(saved);
       }
-    }).catch(() => console.warn('[carteiras] não foi possível ler a seleção'));
+    }).catch(() => console.warn('[carteiras] não foi possível ler a seleção'))
+      .finally(() => { if (atual()) setSelecaoLida(ciclo); });
   }, [ciclo]);
 
   const setActiveWalletId = useCallback((id: string) => {
@@ -239,6 +243,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       value={{
         wallets: carteirasAtuais,
         activeWalletId: selecaoAtual,
+        selecaoConhecida: selecaoLida === ciclo,
         activeWallet,
         activeWalletName,
         activeWalletColor,

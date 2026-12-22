@@ -183,7 +183,7 @@ function montar({ tela, linha = LEGADA, lista = [salario], noServidor = lista, r
       selectedYear: 2026, selectedMonth: m.mes, now: new Relogio(), wallets: [{ id: 'p', user_id: 'u', is_default: true, created_at: '2026-01-01' }],
       carteiraPrincipalId: 'p', activeWalletId: 'total', creditCards: [], goals: [], walletGoals: [], invoicePayments: [], modoCategoria: false,
       consultaCategoria: { resultado: null }, categoryFilter: null, search: '',
-      carregandoFontesLivre: false, fontesLivreDisponiveis: true,
+      carregandoFontesLivre: false, fontesLivreDisponiveis: true, livreRetratado: null,
       offline: m.offline, pendingCount: 0, motivoOffline: m.offline ? 'sem-rede' : null,
       textoDaFaixaOffline: (motivo) => motivo ?? 'sem-rede',
     };
@@ -194,6 +194,9 @@ function montar({ tela, linha = LEGADA, lista = [salario], noServidor = lista, r
     montado = true; cursor = 0; efeitos = [];
     const env = ambiente();
     const antes = fonte.decl.has('vendoMesAtual') ? `const vendoMesAtual = ${fonte.decl.get('vendoMesAtual')};\n` : '';
+    /* 22/12/2026: estados do card em constantes. `livreRetratado: null` = sem
+       retrato, o caso em que só estas janelas protegem o número. */
+    const estados = ['livreCarregando', 'livreSemFonte'].map((n) => `const ${n} = ${fonte.decl.get(n)};\n`).join('');
     const opcoes = avaliar(`${antes}exports.r = (${fonte.opcoes});`, env);
     const r = useSobraDoMes('u', true, opcoes);
     m.resultado = r;
@@ -202,8 +205,8 @@ function montar({ tela, linha = LEGADA, lista = [salario], noServidor = lista, r
     if (tela === 'inicio') {
       const s = avaliar(`exports.r = ${fonte.decl.get('safeToSpend')};`, env);
       m.quadros.push({ lido: !m.loading, saldo: s.saldoAtual, inclui: s.sobraConfirmada,
-        oculto: !!avaliar(`exports.r = !!((${fonte.attrs.carregando}) || (${fonte.attrs.indisponivel}));`, env),
-        indisponivel: !!avaliar(`exports.r = !!(${fonte.attrs.indisponivel});`, env) });
+        oculto: !!avaliar(`${estados}exports.r = !!((${fonte.attrs.carregando}) || (${fonte.attrs.indisponivel}));`, env),
+        indisponivel: !!avaliar(`${estados}exports.r = !!(${fonte.attrs.indisponivel});`, env) });
     } else {
       const nomesDecl = ['vendoMesAtual', 'walletTransactions', 'monthTransactions', 'transacoesDoResumo', '{ monthIn, monthOut }', 'mesSelecionado', 'sobraDoSaldo', 'monthBalance', 'avisoDaSobra'];
       const codigo = nomesDecl.filter((n) => fonte.decl.has(n)).map((n) => `const ${n} = ${fonte.decl.get(n)};`).join('\n');

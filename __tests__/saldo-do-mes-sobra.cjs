@@ -180,7 +180,7 @@ async function main() {
   const inicioOffline = await abrirHook(inic.chamadaDoHook[2]
     ? vm.runInNewContext(`(${inic.chamadaDoHook[2]})`, { loading: false, transactions, loadRef: { current: null } }) : {});
   igual(inicioOffline.erro, true, 'Início offline com sobra guardada: erro, como hoje');
-  igual(vm.runInNewContext(inic.indisponivel, { fontesLivreDisponiveis: true, erroSobra: inicioOffline.erro, sobraForaDaLista: inicioOffline.sobraForaDaLista }), true,
+  igual(vm.runInNewContext(`const livreSemFonte = ${inic.mapa.get('livreSemFonte')}; ${inic.indisponivel}`, { livreRetratado: null, fontesLivreDisponiveis: true, erroSobra: inicioOffline.erro, sobraForaDaLista: inicioOffline.sobraForaDaLista }), true,
     'Livre da Início offline continua indisponível mesmo com sobra guardada');
   // 8. Hook real: sem cache, cache de outro mês, ou erro que não é de rede.
   cenario.disco = new Map();
