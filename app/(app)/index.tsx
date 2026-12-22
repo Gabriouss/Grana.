@@ -2524,10 +2524,12 @@ export default function InicioScreen() {
       <DepositoCofrinho ref={depositoRef} onDepositar={handleDepositGoal} />
 
       <HomeCustomizerModal
+        key={session?.user.id}
         visible={customizerOpen}
         config={layoutNaTela}
         onChange={webLarga ? (novo) => handleModeloWebChange(modeloDoLayout(novo)) : handleLayoutChange}
         onClose={() => setCustomizerOpen(false)}
+        onFalhaFechado={() => triggerToast('Não foi possível salvar a personalização')}
       />
 
       {/* Floating Animated Toast */}
