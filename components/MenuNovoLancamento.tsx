@@ -79,7 +79,7 @@ export default function MenuNovoLancamento({ itens, compacto = false }: { itens:
   }
 
   const escala = !reduzir && progresso.interpolate
-    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] })
     : null;
   const giro = !reduzir && progresso.interpolate
     ? progresso.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] })
@@ -114,7 +114,7 @@ export default function MenuNovoLancamento({ itens, compacto = false }: { itens:
             style={[
               styles.menu,
               ancora ? { top: ancora.top, right: ancora.right } : styles.menuSemAncora,
-              Platform.OS !== 'web' ? { opacity: progresso } : null,
+              Platform.OS !== 'web' ? { opacity: progresso.interpolate({ inputRange: [0, 1], outputRange: [aberto ? 0.6 : 0, 1] }) } : null,
               escala ? { transform: [{ scale: escala }] } : null,
               Platform.OS === 'web'
                 ? ({ transformOrigin: ancora ? `${ancora.origemX}px top` : 'right top' } as object)

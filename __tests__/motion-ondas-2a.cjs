@@ -200,10 +200,10 @@ caso('bloqueio de privacidade some na hora, sem animação de saída', () => {
 });
 
 /* ── 2.1 Estrutura de Sheet, AppModal e popovers ────────────────────────── */
-caso('Sheet separa véu e painel; painel escala 0.96 -> 1', () => {
+caso('Sheet separa véu e painel; painel escala 0.97 -> 1', () => {
   const f = ler('components/Sheet.tsx');
   assert.match(f, /useProgressoModal\(\)/);
-  assert.match(f, /outputRange: \[0\.96, 1\]/);
+  assert.match(f, /outputRange: \[0\.97, 1\]/);
   assert.match(f, /StyleSheet\.absoluteFill/);
   assert.match(f, /usePrefersReducedTransparency\(\)/);
   assert.doesNotMatch(f, /scale\(0\)|outputRange: \[0, 1\] \}\) : null;\s*\n\s*const CaixaAnimada/);
