@@ -46,7 +46,7 @@ const SafeToSpendCard = compile(fs.readFileSync(path.join(root, 'components/Safe
   './PrivacyValue': { default: ({ children }) => jsx('PrivacyValue', { children }) },
     './NumeroAnimado': { default: ({ texto }) => texto },
     // Parte 2A de motion: o esqueleto de recarga só aparece com carregando; aqui vira marcador.
-    './EsqueletoRecarga': { EsqueletoBarra: 'EsqueletoBarra' },
+    './EsqueletoRecarga': { EsqueletoDoLivre: 'EsqueletoDoLivre', SurgirNumeros: 'View' },
 }).default;
 const data = { livrePorDia: 10, livreTotal: 150, saldoAtual: 200, entradasPrevistas: 0, reservadoEmMetas: 50, semSaldo: false, diasRestantes: 10 };
 function visible(node) {
@@ -123,6 +123,8 @@ async function main() {
     if (node.type === 'View') out.push(node);
     views(node.props?.children, out); return out;
   }
+  assert.ok(JSON.stringify(s.render().cardTree).includes('"EsqueletoDoLivre"'), 'espera mostra o esqueleto do card');
+  assert.doesNotMatch(s.render().card, /Conferindo/, 'sem frase na espera curta (Gabriel, 22/12/2026)');
   // O espaço vem dos próprios valores, que seguem no fluxo: altura fixa sobrava no card normal.
   assert.equal(views(s.render().cardTree).some(n => n.props.style?.minHeight), false, 'card sem altura minima escrita a mao');
   const hiddenValues = views(s.render().cardTree).find(n => n.props.importantForAccessibility === 'no-hide-descendants');

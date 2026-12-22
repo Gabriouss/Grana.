@@ -7,7 +7,7 @@ import type { SafeToSpend } from '@/lib/projections';
 import type { Arquetipo } from '@/lib/diagnostico';
 import PrivacyValue from './PrivacyValue';
 import NumeroAnimado from './NumeroAnimado';
-import { EsqueletoBarra } from './EsqueletoRecarga';
+import { EsqueletoDoLivre, SurgirNumeros } from './EsqueletoRecarga';
 
 /**
  * Card minimalista de "Livre para gastar" — Épico 2 do PLANO_DE_EVOLUCAO.md.
@@ -46,19 +46,20 @@ export default function SafeToSpendCard({
       <Text style={[styles.label, destaque && styles.labelCompacto]}>Livre para gastar</Text>
 
       <View>
-      {(carregando || indisponivel) && (
-        <View style={styles.estado}>
-          {carregando && <EsqueletoBarra largura="54%" altura={destaque ? 24 : 18} style={{ marginBottom: spacing.xs }} />}
-          <Text style={styles.zeroText} accessibilityRole={carregando ? undefined : 'alert'}>
-            {carregando ? 'Conferindo cofrinhos e pagamentos…' : 'Livre indisponível. Atualize a Início para conferir cofrinhos e pagamentos.'}
+      {carregando ? <EsqueletoDoLivre style={styles.estado} /> : indisponivel && (
+        <View style={[styles.estado, styles.estadoAviso]}>
+          <Text style={styles.zeroText} accessibilityRole="alert">
+            Livre indisponível. Atualize a Início para conferir lançamentos e cofrinhos.
           </Text>
         </View>
       )}
       {/* Mantém o espaço dos dados, sem expor valores de fontes ainda não conferidas. */}
-      <View style={{ gap: destaque ? spacing.icone : spacing.sm, opacity: carregando || indisponivel ? 0 : 1 }}
+      <View style={{ opacity: carregando || indisponivel ? 0 : 1 }}
         aria-hidden={carregando || indisponivel}
         accessibilityElementsHidden={carregando || indisponivel}
         importantForAccessibility={carregando || indisponivel ? 'no-hide-descendants' : 'auto'}>
+      <SurgirNumeros visivel={!carregando && !indisponivel}>
+      <View style={{ gap: destaque ? spacing.icone : spacing.sm }}>
 
       {semSaldo && !acimaDaCota ? (
         /* \u00a0: "ainda." ficava sozinha em fonte 1,3 (51-C, regra 29). */
@@ -127,6 +128,8 @@ export default function SafeToSpendCard({
         </View>
       </View>
       </View>
+      </SurgirNumeros>
+      </View>
       </View>
 
       {sugestaoArquetipo && (
@@ -152,7 +155,8 @@ const styles = StyleSheet.create({
   cardCompacto: { borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
   label: { ...textStyles.tituloBloco },
   labelCompacto: { ...textStyles.tituloBloco },
-  estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
+  estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
+  estadoAviso: { justifyContent: 'center' },
   headline: { color: theme.ink, fontSize: type.marca, letterSpacing: tracking.destaque, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   headlineSuffix: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
   headlineDestaque: { fontSize: type.marca, lineHeight: lh(type.marca, 'valor'), fontFamily: fonts.light, letterSpacing: tracking.destaque },

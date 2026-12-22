@@ -67,7 +67,7 @@ function textoDoCard(diasRestantes) {
     './PrivacyValue': { __esModule: true, default: 'PrivacyValue' },
     './NumeroAnimado': { __esModule: true, default: ({ texto }) => texto },
     // Parte 2A de motion: o esqueleto de recarga só aparece com carregando; aqui vira marcador.
-    './EsqueletoRecarga': { EsqueletoBarra: 'EsqueletoBarra' },
+    './EsqueletoRecarga': { EsqueletoDoLivre: 'EsqueletoDoLivre', SurgirNumeros: 'View' },
   });
   const textos = [];
   (function juntar(no) {

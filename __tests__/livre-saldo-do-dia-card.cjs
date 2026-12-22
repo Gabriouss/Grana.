@@ -50,7 +50,7 @@ const { default: Card } = carregar('components/SafeToSpendCard.tsx', {
   './PrivacyValue': { __esModule: true, default: 'PrivacyValue' },
   './NumeroAnimado': { __esModule: true, default: ({ texto }) => texto },
   // Parte 2A de motion: o esqueleto de recarga só aparece com carregando; aqui vira marcador.
-  './EsqueletoRecarga': { EsqueletoBarra: 'EsqueletoBarra' },
+  './EsqueletoRecarga': { EsqueletoDoLivre: 'EsqueletoDoLivre', SurgirNumeros: 'View' },
 });
 
 function textos(data, destaque = false) {
