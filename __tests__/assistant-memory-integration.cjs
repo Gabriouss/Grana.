@@ -19,6 +19,8 @@ class Query {
   select() { return this; } order() { return this; } limit() { return this; }
   eq(k, v) { this.filters.push((r) => r[k] === v); return this; }
   neq(k, v) { this.filters.push((r) => r[k] !== v); return this; }
+  // No Total a chave escopada e a legada de mesmo nome são lidas/excluídas juntas.
+  in(k, v) { this.filters.push((r) => v.includes(r[k])); return this; }
   gte() { return this; } lte() { return this; }
   delete() { this.remover = true; return this; }
   maybeSingle() { this.single = true; return this; }

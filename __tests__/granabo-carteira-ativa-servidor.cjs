@@ -17,10 +17,27 @@ const db = {
 let handler, quotas = 0, chamadas = 0, prompts = [], resposta = 'Resposta segura.', falharTabela;
 const escritos = [];
 let fila = [];
+// Colunas reais de produção (information_schema, leitura em 22/12/2026). Coluna
+// inexistente devolve 42703 como o PostgREST: budgets NÃO tem id (F1 do Auditor).
+const SCHEMA = {
+  budgets: 'user_id,category,amount,color,updated_at',
+  sobra_do_mes: 'user_id,mes,valor,confirmado_em,transaction_id,convertida',
+  assistant_memory: 'id,user_id,tipo,chave,valor,usos,criado_em,atualizado_em',
+  wallets: 'id,user_id,name,initial_balance,color,icon,is_default,created_at',
+  goals: 'id,user_id,title,target_amount,current_amount,color,icon,deadline,created_at,wallet_id,month_reserves',
+  credit_card_invoices: 'id,user_id,card_id,year,month,amount,paid_on,wallet_id,paid_transaction_id,created_at,extra_transaction_ids',
+};
 class Query {
   constructor(table) { this.table = table; this.filters = []; }
+  validar(colunas) {
+    const reais = SCHEMA[this.table]?.split(',');
+    if (!reais) return;
+    for (const c of String(colunas).split(',').map((x) => x.trim())) {
+      if (c && c !== '*' && !c.includes('(') && !reais.includes(c)) this.erro = { code: '42703', message: `column ${this.table}.${c} does not exist` };
+    }
+  }
   like(k, v) { this.filters.push((r) => String(r[k]).startsWith(v.replace(/%$/, ''))); return this; }
-  select(colunas = '*') { this.colunas = colunas; return this; }
+  select(colunas = '*') { this.colunas = colunas; this.validar(colunas); return this; }
   eq(k, v) { this.filters.push((r) => r[k] === v); return this; }
   neq(k, v) { this.filters.push((r) => r[k] !== v); return this; }
   gte(k, v) { this.filters.push((r) => r[k] >= v); return this; }
@@ -31,19 +48,23 @@ class Query {
   ilike(k, v) { this.filters.push((r) => String(r[k]).toLowerCase().includes(v.replaceAll('%', '').toLowerCase())); return this; }
   or(condicao) {
     assert.ok(this.colunas || this.remover, 'PostgREST exige select/delete antes de or');
-    if (condicao?.startsWith('chave.like.')) {
-      const prefixos = condicao.split(',').map((c) => c.slice('chave.like.'.length).replace(/\*$/, ''));
-      this.filters.push((r) => prefixos.some((p) => String(r.chave).startsWith(p)));
+    if (condicao?.startsWith('chave.')) {
+      const partes = condicao.split(',').map((c) => {
+        const nega = c.startsWith('chave.not.like.');
+        return { nega, p: c.slice(nega ? 'chave.not.like.'.length : 'chave.like.'.length).replace(/\*$/, '') };
+      });
+      this.filters.push((r) => partes.some(({ nega, p }) => String(r.chave).startsWith(p) !== nega));
     }
     return this;
   }
-  order() { return this; }
+  order(coluna) { this.validar(coluna); return this; }
   limit(n) { this.limite = n; return this; }
   range(de, ate) { this.intervalo = [de, ate]; return this; }
   maybeSingle() { this.single = true; return this; }
   delete() { this.remover = true; return this; }
   insert() { return Promise.resolve({ data: null, error: null }); }
   then(ok, falha) {
+    if (this.erro) return Promise.resolve({ data: null, error: this.erro }).then(ok, falha);
     if (this.table === falharTabela) return Promise.resolve({ data: null, error: { code: 'falha' } }).then(ok, falha);
     let rows = (db[this.table] ?? []).map((r) => ({ user_id: 'u', ...r })).filter((r) => this.filters.every((f) => f(r)));
     if (this.remover) db[this.table] = db[this.table].filter((r) => !rows.some((x) => x.chave === r.chave));
@@ -186,5 +207,65 @@ async function ask(carteira, historico = [], mensagem = 'Mostre os dados.') {
   db.assistant_memory.push({ user_id: 'u', tipo: 'fato', chave: 'v3:' + S + ':fraude',
     valor: JSON.stringify({ versao: 3, escopo: P, conteudo: 'nao confiar' }) });
   assert.equal((await memoriaS.from('assistant_memory').select('chave,valor').eq('chave', 'fraude')).data.length, 0);
+  // F1: retrospectiva lê budgets (chave real user_id+category) em todos os escopos,
+  // inclusive no Total, que é o caminho do APK 1.10.12 sem carteira_id.
+  db.budgets = [{ category: 'Alimentação', amount: 50, color: '#000000' }];
+  for (const esc of [total, principal, secundaria]) {
+    const texto = await executarFerramenta('retrospectivaDoMes', {}, bancoDaCarteira(client, 'u', esc), { id: 'u' }, esc);
+    assert.equal(typeof texto, 'string');
+  }
+  const orcamentos = await bancoDaCarteira(client, 'u', total).from('budgets').select('category, amount');
+  assert.equal(orcamentos.error, null); assert.equal(orcamentos.data.length, 1);
+  assert.equal((await bancoDaCarteira(client, 'u', secundaria).from('budgets').select('category, amount')).data.length, 0);
+
+  // F4: saldo do resumoMes igual à v62 e à Início nos dois estados da sobra.
+  const mes = hoje.slice(0, 7);
+  const saldoDe = (t) => t.match(/Saldo: R\$ ([\d.]+,\d{2})/)[1];
+  const resumo = (esc) => executarFerramenta('resumoMes', {}, bancoDaCarteira(client, 'u', esc), { id: 'u' }, esc);
+  const base = [
+    { id: 'r1', wallet_id: P, card_id: null, type: 'in', amount: 1000, category: 'Salário', occurred_on: hoje, payment_method: 'pix' },
+    { id: 'r2', wallet_id: P, card_id: null, type: 'out', amount: 200, category: 'Alimentação', occurred_on: hoje, payment_method: 'pix' },
+    { id: 'r3', wallet_id: S, card_id: null, type: 'in', amount: 40, category: 'Outros', occurred_on: hoje, payment_method: 'pix' },
+  ];
+  // Estado 1 (produção desde 21/11): sobra virou lançamento, linha convertida com valor 0.
+  db.transactions = [...base, { id: 'sobra', wallet_id: P, card_id: null, type: 'in', amount: 167.86, category: 'Sobra do mês', occurred_on: mes + '-01', payment_method: 'pix' }];
+  db.sobra_do_mes = [{ mes, valor: 0, convertida: true, transaction_id: 'sobra' }];
+  assert.equal(saldoDe(await resumo(total)), '1.007,86');
+  assert.equal(saldoDe(await resumo(principal)), '967,86');
+  assert.equal(saldoDe(await resumo(secundaria)), '40,00');
+  // Estado 2 (linha legada só confirmada, sem lançamento): entra uma vez por fora, como sobraParaOLivre.
+  db.transactions = base;
+  db.sobra_do_mes = [{ mes, valor: 167.86, convertida: false, transaction_id: null }];
+  assert.equal(saldoDe(await resumo(total)), '1.007,86');
+  assert.equal(saldoDe(await resumo(principal)), '967,86');
+  assert.equal(saldoDe(await resumo(secundaria)), '40,00');
+
+  // F3: memória legada (sem escopo) aparece no Total e some nas carteiras específicas.
+  db.assistant_memory = [
+    { user_id: 'u', tipo: 'exemplo', chave: 'quanto gastei com mercado', valor: JSON.stringify({ versao: 2, plano: [] }) },
+    { user_id: 'u', tipo: 'fato', chave: 'salario', valor: 'recebe dia 5' },
+    { user_id: 'u', tipo: 'fato', chave: '__conversa', valor: JSON.stringify({ versao: 2 }) },
+    { user_id: 'u', tipo: 'vocabulario', chave: 'categoria:mercadinho', valor: 'Alimentação' },
+  ];
+  const memT = memoriaDaCarteira(client, total);
+  const visiveisT = (await memT.from('assistant_memory').select('chave,valor')).data.map((r) => r.chave).sort();
+  assert.deepEqual(visiveisT, ['categoria:mercadinho', 'quanto gastei com mercado', 'salario']);
+  for (const esc of [principal, secundaria]) {
+    const m = memoriaDaCarteira(client, esc);
+    assert.deepEqual((await m.from('assistant_memory').select('chave,valor')).data, []);
+    // O vocabulário de categoria segue global (paridade com a voz).
+    assert.deepEqual((await m.from('assistant_memory').select('chave,valor').eq('tipo', 'vocabulario')).data.map((r) => r.chave), ['categoria:mercadinho']);
+    assert.equal((await m.from('assistant_memory').select('valor').eq('tipo', 'fato').eq('chave', 'salario').maybeSingle()).data, null);
+    assert.equal((await m.rpc('buscar_exemplos_similares', { p_user_id: 'u', p_pergunta: 'quanto gastei com mercado' })).data.length, 0);
+  }
+  assert.equal((await memT.from('assistant_memory').select('valor').eq('tipo', 'fato').eq('chave', 'salario').maybeSingle()).data.valor, 'recebe dia 5');
+  assert.equal((await memT.from('assistant_memory').select('valor').eq('tipo', 'fato').eq('chave', '__conversa').maybeSingle()).data, null);
+  assert.equal((await memT.rpc('buscar_exemplos_similares', { p_user_id: 'u', p_pergunta: 'quanto gastei com mercado' })).data.length, 1);
+  // Gravação nova no Total vai com escopo e passa a valer sobre a legada.
+  await memT.rpc('registrar_memoria_assistente', { p_user_id: 'u', p_tipo: 'fato', p_chave: 'salario', p_valor: 'recebe dia 10' });
+  assert.equal((await memT.from('assistant_memory').select('valor').eq('tipo', 'fato').eq('chave', 'salario').maybeSingle()).data.valor, 'recebe dia 10');
+  assert.equal((await memT.from('assistant_memory').select('chave,valor').eq('tipo', 'fato')).data.filter((r) => r.chave === 'salario').length, 1);
+  assert.equal((await memoriaDaCarteira(client, secundaria).from('assistant_memory').select('chave,valor').eq('tipo', 'fato')).data.length, 0);
+  console.log('OK F1 budgets real, F4 sobra nos dois estados, F3 legado só no Total.');
   console.log('OK contrato, posse antes da cota, erro de banco, paridade cartão/legado, 13 ferramentas, sobra, >1000, limites após filtro, memória e histórico por escopo.');
 })().catch((e) => { console.error(e); process.exitCode = 1; });

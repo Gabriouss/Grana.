@@ -111,6 +111,17 @@ const chamarLancamento = () => ({
   tool_calls: [{ id: '1', function: { name: 'criarLancamento', arguments: JSON.stringify({ texto: 'lançamento de 999 reais' }) } }],
 });
 
+/* O app guarda e reenvia a resposta já transformada por `textoDoAssistente`
+   (R$ colado no número, lista com "•", sem markdown). O histórico do teste passa
+   pela MESMA função do cliente, lida do arquivo, para não divergir dela (F2 do
+   Auditor, 22/12/2026). */
+const textoDoAssistenteCliente = (() => {
+  const src = fs.readFileSync(path.resolve(__dirname, '../lib/assistente.ts'), 'utf8')
+    .match(/export function textoDoAssistente\(texto: string\): string \{[\s\S]*?\n\}/)[0];
+  const js = ts.transpileModule(src.replace('export ', ''), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  return new Function(js + '\nreturn textoDoAssistente;')();
+})();
+
 /** Manda as falas em sequência, com o histórico real da conversa. */
 async function conversa(falas) {
   const historico = [];
@@ -125,7 +136,7 @@ async function conversa(falas) {
     assert.equal(res.status, 200);
     const { resposta } = await res.json();
     respostas.push(resposta);
-    historico.push({ papel: 'usuario', texto: fala }, { papel: 'assistente', texto: resposta });
+    historico.push({ papel: 'usuario', texto: fala }, { papel: 'assistente', texto: textoDoAssistenteCliente(resposta) });
   }
   return respostas;
 }

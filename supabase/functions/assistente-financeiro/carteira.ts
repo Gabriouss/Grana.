@@ -40,8 +40,11 @@ type Banco = { from: (tabela: string) => Construtor };
 const COLUNAS: Record<string, string> = {
   transactions: 'id,wallet_id,card_id', credit_cards: 'id,wallet_id',
   goals: 'id,wallet_id', bills: 'id,wallet_id',
-  credit_card_invoices: 'id,card_id', sobra_do_mes: 'mes', budgets: 'id',
+  credit_card_invoices: 'id,card_id', sobra_do_mes: 'mes', budgets: 'category',
 };
+// Ordem estável da paginação pela chave real de cada tabela (com user_id já fixo):
+// budgets tem PK (user_id, category) e sobra_do_mes (user_id, mes); não há coluna id.
+const ORDEM: Record<string, string> = { sobra_do_mes: 'mes', budgets: 'category' };
 
 /**
  * Leitor financeiro local ao assistente. Pagina antes de filtrar e só então
@@ -63,7 +66,7 @@ export function bancoDaCarteira<T extends Banco>(banco: T, userId: string, escop
         for (let de = 0;; de += 1000) {
           let q = alvo.from(tabela);
           for (const [metodo, args] of operacoes) q = q[metodo](...args);
-          q = q.eq('user_id', userId).order(tabela === 'sobra_do_mes' ? 'mes' : 'id').range(de, de + 999);
+          q = q.eq('user_id', userId).order(ORDEM[tabela] ?? 'id').range(de, de + 999);
           const res = await q;
           if (res.error) return { data: null, error: res.error };
           const pagina = (res.data ?? []) as Linha[];
@@ -129,19 +132,31 @@ export async function resolverEscopo(banco: Banco, userId: string, valor: unknow
 /** Chaves versionadas isolam fatos, vocabulário e planos sem alterar a RPC. */
 export function memoriaDaCarteira<T extends Banco & { rpc: Construtor }>(banco: T, escopo: EscopoCarteira): T {
   const prefixo = `v3:${escopo.id}:`;
+  // Spec aprovada: memória legada (sem escopo, anterior à v63) vale só no Total.
+  // Estados internos legados (`__*`) não comprovam escopo e ficam de fora.
+  const noTotal = escopo.id === 'total';
+  const legado = (valor: string) => noTotal && !valor.startsWith('v3:') && !valor.startsWith('__');
+  const filtroLeitura = noTotal ? `chave.like.${prefixo}*,chave.like.categoria:*,chave.not.like.v3:*` : `chave.like.${prefixo}*,chave.like.categoria:*`;
   const chave = (valor: string, categoriaGlobal = false) => categoriaGlobal && valor.startsWith('categoria:') ? valor : prefixo + valor;
-  const filtrar = (linhas: Linha[], categoriaGlobal = false) => linhas.flatMap((r) => {
-    if (typeof r.chave !== 'string') return [];
-    // Categorias pertencem ao usuário, não à carteira. Mantém o vocabulário
-    // compartilhado com a voz; nomes de cartão/carteira permanecem isolados.
-    if (categoriaGlobal && r.chave.startsWith('categoria:')) return [r];
-    if (!r.chave.startsWith(prefixo)) return [];
-    try {
-      const payload = JSON.parse(String(r.valor));
-      if (payload.versao !== 3 || payload.escopo !== escopo.id || typeof payload.conteudo !== 'string') return [];
-      return [{ ...r, chave: r.chave.slice(prefixo.length), valor: payload.conteudo }];
-    } catch { return []; }
-  });
+  const filtrar = (linhas: Linha[], categoriaGlobal = false) => {
+    const escopadas: Linha[] = [];
+    const legadas: Linha[] = [];
+    for (const r of linhas) {
+      if (typeof r.chave !== 'string') continue;
+      // Categorias pertencem ao usuário, não à carteira. Mantém o vocabulário
+      // compartilhado com a voz; nomes de cartão/carteira permanecem isolados.
+      if (categoriaGlobal && r.chave.startsWith('categoria:')) { escopadas.push(r); continue; }
+      if (!r.chave.startsWith(prefixo)) { if (legado(r.chave)) legadas.push(r); continue; }
+      try {
+        const payload = JSON.parse(String(r.valor));
+        if (payload.versao !== 3 || payload.escopo !== escopo.id || typeof payload.conteudo !== 'string') continue;
+        escopadas.push({ ...r, chave: r.chave.slice(prefixo.length), valor: payload.conteudo });
+      } catch { /* Payload inválido não comprova escopo. */ }
+    }
+    // A gravação nova do Total vence a legada de mesma chave, sem duplicar.
+    const vistas = new Set(escopadas.map((r) => r.chave));
+    return [...escopadas, ...legadas.filter((r) => !vistas.has(r.chave))];
+  };
   return new Proxy(banco, { get(alvo, propriedade) {
     if (propriedade === 'rpc') return async (nome: string, args: Record<string, unknown>) => {
       if (nome === 'registrar_memoria_assistente') {
@@ -153,7 +168,8 @@ export function memoriaDaCarteira<T extends Banco & { rpc: Construtor }>(banco: 
       }
       if (nome === 'buscar_exemplos_similares') {
         const res = await alvo.from('assistant_memory').select('chave,valor')
-          .eq('user_id', args.p_user_id).eq('tipo', 'exemplo').like('chave', prefixo + '%')
+          .eq('user_id', args.p_user_id).eq('tipo', 'exemplo')
+          .or(noTotal ? `chave.like.${prefixo}*,chave.not.like.v3:*` : `chave.like.${prefixo}*`)
           .order('usos', { ascending: false }).order('atualizado_em', { ascending: false }).limit(100);
         if (res.error) return res;
         const termos = String(args.p_pergunta ?? '').toLowerCase().split(/\s+/).filter((t) => t.length > 2);
@@ -182,9 +198,18 @@ export function memoriaDaCarteira<T extends Banco & { rpc: Construtor }>(banco: 
           if (metodo === 'maybeSingle' || metodo === 'single') { unico = true; return consulta; }
           if (metodo === 'select' && args[0] !== '*') args[0] = [...new Set((String(args[0]) + ',chave').split(','))].join(',');
           if (metodo === 'eq' && args[0] === 'tipo') categoriaGlobal = args[1] === 'vocabulario';
-          if (['eq', 'neq'].includes(metodo) && args[0] === 'chave') args[1] = chave(String(args[1]), categoriaGlobal);
+          if (['eq', 'neq'].includes(metodo) && args[0] === 'chave') {
+            const bruta = String(args[1]);
+            const escopada = chave(bruta, categoriaGlobal);
+            // No Total, a chave legada de mesmo nome também vale (leitura e exclusão).
+            if (escopada !== bruta && legado(bruta)) {
+              q = metodo === 'eq' ? q.in('chave', [escopada, bruta]) : q.neq('chave', escopada).neq('chave', bruta);
+              return consulta;
+            }
+            args[1] = escopada;
+          }
           q = q[metodo](...args);
-          if (metodo === 'select' || metodo === 'delete') q = q.or(`chave.like.${prefixo}*,chave.like.categoria:*`);
+          if (metodo === 'select' || metodo === 'delete') q = q.or(filtroLeitura);
           return consulta;
         };
       } });
