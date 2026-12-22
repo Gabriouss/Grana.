@@ -104,6 +104,9 @@ const Modal = carregar('components/CategoryPickerModal.tsx', {
   './AppPressable': { default: 'AppPressable' },
   './AccessibleModalPanel': { default: 'AccessibleModalPanel' },
   './ColorGridPicker': { default: 'ColorGridPicker' },
+  './IconeCategoria': { default: 'IconeCategoria', resolverIconeCategoria: () => 'outros' },
+  './SeletorIconeCategoria': { default: 'SeletorIconeCategoria' },
+  '@/lib/ordem-categorias': carregar('lib/ordem-categorias.ts', {}),
   './Sheet': { useKeyboardHeight: () => 300 },
 }).default;
 
@@ -156,11 +159,12 @@ async function cenario() {
 }
 
 (async () => {
+  // "Outros" fecha a lista (21/12/2026): a categoria da pessoa é a nona linha.
   let rolagens = await cenario();
-  assert.deepEqual(JSON.parse(JSON.stringify(rolagens)), [{ y: 9 * 44, animated: true }], 'a lista rola até a linha editada');
+  assert.deepEqual(JSON.parse(JSON.stringify(rolagens)), [{ y: 8 * 44, animated: true }], 'a lista rola até a linha editada');
   reduzir = true;
   rolagens = await cenario();
-  assert.deepEqual(JSON.parse(JSON.stringify(rolagens)), [{ y: 9 * 44, animated: false }], 'movimento reduzido rola sem animar');
+  assert.deepEqual(JSON.parse(JSON.stringify(rolagens)), [{ y: 8 * 44, animated: false }], 'movimento reduzido rola sem animar');
   console.log('OK categoria em edição: a lista rola até o formulário e encolhe com o painel (T18).');
   for (const tipo of ['in', 'out']) {
     slots = []; efeitosPendentes = [];

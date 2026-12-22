@@ -23,9 +23,13 @@ import { LIMITS } from '@/lib/limits';
 import AppPressable from './AppPressable';
 import AccessibleModalPanel from './AccessibleModalPanel';
 import ColorGridPicker from './ColorGridPicker';
+import IconeCategoria, { resolverIconeCategoria } from './IconeCategoria';
+import type { NomeIconeGrana } from './IconeGrana';
+import SeletorIconeCategoria from './SeletorIconeCategoria';
+import { outrosPorUltimo } from '@/lib/ordem-categorias';
 import { useKeyboardHeight } from './Sheet';
 
-type ListItem = { id: string; name: string; color: string; isDefault: boolean };
+type ListItem = { id: string; name: string; color: string; icon?: string | null; isDefault: boolean };
 
 export default function CategoryPickerModal({
   visible,
@@ -59,11 +63,13 @@ export default function CategoryPickerModal({
   const [creatingNew, setCreatingNew] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatColor, setNewCatColor] = useState(PALETTE_30[0]);
+  const [newCatIcon, setNewCatIcon] = useState<NomeIconeGrana>('outros');
   const [saving, setSaving] = useState(false);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editColor, setEditColor] = useState(PALETTE_30[0]);
+  const [editIcon, setEditIcon] = useState<NomeIconeGrana>('outros');
   /* O formulário de edição abre DENTRO da lista rolável, logo abaixo da
      linha. Sem rolar até ele, numa linha perto do fim da lista a paleta e
      "Salvar categoria" ficavam abaixo da área visível, por baixo do teclado
@@ -79,18 +85,20 @@ export default function CategoryPickerModal({
      padrão só troca de cor: sem lixeira e sem renomear (achados G10 e G10b). */
   const items: ListItem[] = categoriasLocais
     ? categoriasLocais.map((c) => ({ id: c.name, name: c.name, color: c.color, isDefault: c.is_default ?? false }))
-    : custom.map((c) => ({ id: c.id, name: c.name, color: c.color, isDefault: c.is_default }));
-  const itemsVisiveis = mode === 'manage' || !tipo
+    : custom.map((c) => ({ id: c.id, name: c.name, color: c.color, icon: c.icon, isDefault: c.is_default }));
+  const itemsVisiveis = outrosPorUltimo(mode === 'manage' || !tipo
     ? items
-    : items.filter((item) => categoriaServeAoTipo(item.name, item.isDefault, tipo));
+    : items.filter((item) => categoriaServeAoTipo(item.name, item.isDefault, tipo)), (item) => item.name);
 
   function resetForms() {
     setCreatingNew(false);
     setNewCatName('');
     setNewCatColor(PALETTE_30[0]);
+    setNewCatIcon('outros');
     setEditingId(null);
     setEditName('');
     setEditColor(PALETTE_30[0]);
+    setEditIcon('outros');
   }
 
   useEffect(() => {
@@ -170,7 +178,7 @@ export default function CategoryPickerModal({
     }
     setSaving(true);
     try {
-      const created = await addCategory({ name, color: newCatColor });
+      const created = await addCategory({ name, color: newCatColor, icon: newCatIcon });
       setCustom((prev) => [...prev, created]);
       resetForms();
       if (mode === 'pick') {
@@ -189,6 +197,7 @@ export default function CategoryPickerModal({
     setEditingId(item.id);
     setEditName(item.name);
     setEditColor(item.color);
+    setEditIcon(resolverIconeCategoria(item.name, item.icon));
   }
 
   async function handleSaveEdit() {
@@ -208,8 +217,10 @@ export default function CategoryPickerModal({
     }
     setSaving(true);
     try {
-      await updateCategory(editingId, oldItem.name, { name, color: editColor });
-      setCustom((prev) => prev.map((c) => (c.id === editingId ? { ...c, name, color: editColor } : c)));
+      // Ícone intocado não vai na gravação: quem nunca escolheu segue com o padrão do nome.
+      const icon = editIcon === resolverIconeCategoria(oldItem.name, oldItem.icon) ? oldItem.icon : editIcon;
+      await updateCategory(editingId, oldItem.name, { name, color: editColor, icon });
+      setCustom((prev) => prev.map((c) => (c.id === editingId ? { ...c, name, color: editColor, icon } : c)));
       // Se a categoria em edição era a selecionada na tela de origem, mantém a seleção sincronizada.
       if (mode === 'pick' && oldItem.name === currentCategory) {
         onSelectCategory?.({ name, color: editColor });
@@ -265,13 +276,13 @@ export default function CategoryPickerModal({
             </AppPressable>
           </View>
 
-          {!loading && itemsVisiveis.length > 6 && (
+          {!loading && !creatingNew && itemsVisiveis.length > 6 && (
             <Text style={styles.scrollHint}>Role para ver todas as categorias.</Text>
           )}
 
-          <ScrollView
+          {!creatingNew && <ScrollView
             ref={listaRef}
-            style={[styles.catList, mode === 'manage' && styles.catListTall]}
+            style={[styles.catList, mode === 'manage' && styles.catListTall, editingId !== null && styles.areaDoFormulario]}
             contentContainerStyle={{ gap: 2 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator
@@ -299,7 +310,9 @@ export default function CategoryPickerModal({
                         onClose();
                       }}
                     >
-                      <View style={[styles.dot, { backgroundColor: item.color }]} />
+                      <View style={[styles.emblema, { backgroundColor: item.color + '20' }]}>
+                        <IconeCategoria nome={item.name} icone={item.icon} cor={item.color} tamanho={16} />
+                      </View>
                       <Text style={[styles.catName, selected && { color: theme.ink}]}>
                         {item.name}
                       </Text>
@@ -338,14 +351,14 @@ export default function CategoryPickerModal({
                       style={styles.newForm}
                       onLayout={() => listaRef.current?.scrollTo({ y: topoDaLinha.current[item.id] ?? 0, animated: !reduzirMovimento })}
                     >
-                      {/* Padrão troca só a cor. Renomear mudava o nome da
+                      {/* Padrão troca só o ícone e a cor. Renomear mudava o nome da
                           linha, e `seedDefaultCategories`, que casa pelo nome,
                           recriava a original na próxima abertura: a pessoa
                           ficava com "Comida" e "Alimentação" (achado G10b,
                           19/09/2026). É a mesma razão da lixeira ausente. */}
                       {item.isDefault ? (
                         <Text style={styles.nomeFixo}>
-                          Categoria padrão: o nome fica, a cor você escolhe.
+                          Categoria padrão: o nome fica, o ícone e a cor você escolhe.
                         </Text>
                       ) : (
                         <TextInput
@@ -359,6 +372,7 @@ export default function CategoryPickerModal({
                           autoFocus
                         />
                       )}
+                      <SeletorIconeCategoria value={editIcon} cor={editColor} onChange={setEditIcon} />
                       <ColorGridPicker
                         value={editColor}
                         onChange={setEditColor}
@@ -366,7 +380,7 @@ export default function CategoryPickerModal({
                       />
                       <View style={styles.formActionsRow}>
                         <AppPressable onPress={resetForms} style={styles.cancelBtn}>
-                          <Text style={styles.cancelBtnText}>Cancelar</Text>
+                          <Text style={styles.cancelBtnText} numberOfLines={1}>Cancelar</Text>
                         </AppPressable>
                         <AppPressable
                           style={({ hovered }) => [styles.addBtn, { flex: 1 }, hovered && styles.addBtnHover]}
@@ -376,7 +390,7 @@ export default function CategoryPickerModal({
                           {saving ? (
                             <ActivityIndicator color={theme.paper} />
                           ) : (
-                            <Text style={styles.addBtnText}>Salvar categoria</Text>
+                            <Text style={styles.addBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Salvar categoria</Text>
                           )}
                         </AppPressable>
                       </View>
@@ -385,33 +399,46 @@ export default function CategoryPickerModal({
                 </View>
               );
             })}
-          </ScrollView>
+          </ScrollView>}
 
           {categoriasLocais === undefined && (!creatingNew ? (
             <AppPressable onPress={() => { resetForms(); setCreatingNew(true); }}>
               <Text style={styles.createToggle}>+ Criar categoria</Text>
             </AppPressable>
           ) : (
-            <View style={styles.newForm}>
-              <TextInput accessibilityLabel="Nome da nova categoria" maxLength={LIMITS.category}
-                style={styles.newInput}
-                placeholder="Nome da categoria"
-                placeholderTextColor={theme.inkFaint}
-                value={newCatName}
-                onChangeText={setNewCatName}
-                autoFocus
-              />
-
-              <ColorGridPicker value={newCatColor} onChange={setNewCatColor} usedBy={usedByExcept()} />
-
-              <AppPressable
-                style={({ hovered }) => [styles.addBtn, hovered && styles.addBtnHover]}
-                onPress={handleCreateCategory}
-                disabled={saving}
+            <>
+              {/* Nome, ícone e cor não cabem abaixo da lista num celular: ao
+                  criar, o formulário toma o lugar dela e rola sozinho, com os
+                  botões sempre à vista acima do teclado (21/12/2026). */}
+              <ScrollView
+                style={[styles.catList, styles.areaDoFormulario]}
+                contentContainerStyle={styles.newForm}
+                keyboardShouldPersistTaps="handled"
               >
-                {saving ? <ActivityIndicator color={theme.paper} /> : <Text style={styles.addBtnText}>Adicionar categoria</Text>}
-              </AppPressable>
-            </View>
+                <TextInput accessibilityLabel="Nome da nova categoria" maxLength={LIMITS.category}
+                  style={styles.newInput}
+                  placeholder="Nome da categoria"
+                  placeholderTextColor={theme.inkFaint}
+                  value={newCatName}
+                  onChangeText={setNewCatName}
+                  autoFocus
+                />
+                <SeletorIconeCategoria value={newCatIcon} cor={newCatColor} onChange={setNewCatIcon} />
+                <ColorGridPicker value={newCatColor} onChange={setNewCatColor} usedBy={usedByExcept()} />
+              </ScrollView>
+              <View style={styles.formActionsRow}>
+                <AppPressable onPress={resetForms} style={styles.cancelBtn}>
+                  <Text style={styles.cancelBtnText} numberOfLines={1}>Cancelar</Text>
+                </AppPressable>
+                <AppPressable
+                  style={({ hovered }) => [styles.addBtn, { flex: 1 }, hovered && styles.addBtnHover]}
+                  onPress={handleCreateCategory}
+                  disabled={saving}
+                >
+                  {saving ? <ActivityIndicator color={theme.paper} /> : <Text style={styles.addBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Adicionar categoria</Text>}
+                </AppPressable>
+              </View>
+            </>
           ))}
         </AccessibleModalPanel>
       </Pressable>
@@ -438,6 +465,8 @@ const styles = StyleSheet.create({
      o fim do painel para baixo do teclado. */
   catList: { maxHeight: 280, flexShrink: 1 },
   catListTall: { maxHeight: 420 },
+  /* Com formulário aberto, só o teto do painel limita: ícones e cores pedem altura. */
+  areaDoFormulario: { maxHeight: undefined },
   /* Contêiner de layout — não é Pressable. Ver o comentário no ponto de uso
      sobre por que os botões de ação não podem ser filhos do botão da linha. */
   catRow: {
@@ -461,7 +490,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   catRowHover: { backgroundColor: theme.hover },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  emblema: { width: 28, height: 28, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   catName: { color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, flex: 1, flexShrink: 1, fontFamily: fonts.light },
   defaultTag: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   /* Cada botão é uma caixa de `touchTarget` no fluxo da linha, sem `hitSlop`: as
@@ -475,7 +504,7 @@ const styles = StyleSheet.create({
   formActionsRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   cancelBtn: { paddingVertical: 12, paddingHorizontal: 14 },
   cancelBtnText: { color: theme.inkFaint, fontSize: type.acaoSecundaria, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
-  addBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
+  addBtn: { backgroundColor: theme.ink, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', marginTop: 4 },
   addBtnHover: { opacity: 0.88 },
   addBtnText: { color: theme.paper, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
 });
