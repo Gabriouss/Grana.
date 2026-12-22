@@ -35,14 +35,20 @@ const ok = (cond, nome) => { assert.ok(cond, nome); passou++; };
 let handler;
 let completions = [];
 const gravados = [];
+const memories = [];
 class Query {
-  constructor(table) { this.table = table; }
-  select() { return this; } order() { return this; } limit() { return this; } eq() { return this; }
-  neq() { return this; } gte() { return this; } lte() { return this; } in() { return this; } delete() { return this; }
+  constructor(table) { this.table = table; this.filters = []; }
+  range(de, ate) { this.intervalo = [de, ate]; return this; }
+  like(k, v) { return this; }
+  or() { return this; }
+  select() { return this; } order() { return this; } limit() { return this; } eq(k, v) { this.filters.push((r) => r[k] === v); return this; }
+  neq(k, v) { this.filters.push((r) => r[k] === v); return this; } gte() { return this; } lte() { return this; } in() { return this; } delete() { return this; }
   maybeSingle() { this.single = true; return this; }
   insert() { return Promise.resolve({ error: null }); }
   then(resolve, reject) {
-    const rows = this.table === 'credit_cards' ? CARTOES : this.table === 'wallets' ? CARTEIRAS : [];
+    let rows = this.table === 'assistant_memory' ? memories : this.table === 'credit_cards' ? CARTOES.map((r) => ({ ...r, user_id: 'u-1' })) : this.table === 'wallets' ? CARTEIRAS.map((r) => ({ ...r, user_id: 'u-1' })) : [];
+    rows = rows.filter((r) => this.filters.every((f) => f(r)));
+    if (this.intervalo) rows = rows.slice(this.intervalo[0], this.intervalo[1] + 1);
     return Promise.resolve({ data: this.single ? rows[0] ?? null : rows, error: null }).then(resolve, reject);
   }
 }
@@ -50,6 +56,12 @@ const client = {
   auth: { getUser: async () => ({ data: { user: { id: 'u-1' } }, error: null }) },
   from: (table) => new Query(table),
   rpc: async (name, args) => {
+    if (name === 'registrar_memoria_assistente') {
+      const row = memories.find((r) => r.chave === args.p_chave);
+      if (row) row.valor = args.p_valor;
+      else memories.push({ user_id: args.p_user_id, tipo: args.p_tipo, chave: args.p_chave, valor: args.p_valor });
+      return { error: null };
+    }
     if (name === 'tem_direito_acesso') return { data: true, error: null };
     if (name === 'consumir_cota_ia') return { data: [{ permitido: true, motivo: null, minuto_restante: 9, dia_restante: 119 }], error: null };
     if (name === 'registrar_operacao_voz') { gravados.push(args.p_payload); return { data: { status: 'committed', ids: ['tx'] }, error: null }; }

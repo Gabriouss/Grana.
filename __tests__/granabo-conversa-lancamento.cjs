@@ -38,9 +38,13 @@ let handler;
 let completions = [];
 let gravados = [];
 let cartoes = [C6];
+const memories = [];
 
 class Query {
   constructor(table) { this.table = table; this.filters = []; }
+  range(de, ate) { this.intervalo = [de, ate]; return this; }
+  like(k, v) { return this; }
+  or() { return this; }
   select() { return this; } order() { return this; } limit() { return this; }
   eq(k, v) { this.filters.push((r) => r[k] === v); return this; }
   neq() { return this; } gte() { return this; } lte() { return this; } in() { return this; }
@@ -48,8 +52,9 @@ class Query {
   maybeSingle() { this.single = true; return this; }
   insert() { return Promise.resolve({ error: null }); }
   then(resolve, reject) {
-    let rows = this.table === 'wallets' ? [CARTEIRA] : this.table === 'credit_cards' ? cartoes : [];
+    let rows = this.table === 'assistant_memory' ? memories : this.table === 'wallets' ? [CARTEIRA] : this.table === 'credit_cards' ? cartoes : [];
     rows = rows.filter((r) => this.filters.every((f) => f(r)));
+    if (this.intervalo) rows = rows.slice(this.intervalo[0], this.intervalo[1] + 1);
     return Promise.resolve({ data: this.single ? rows[0] ?? null : rows, error: null }).then(resolve, reject);
   }
 }
@@ -62,6 +67,12 @@ const client = {
        __tests__/granabo-recusa-conta-bloqueada.cjs. */
     if (name === 'tem_direito_acesso') return { data: true, error: null };
     if (name === 'consumir_cota_ia') return { data: [{ permitido: true, motivo: null, minuto_restante: 9, dia_restante: 119 }], error: null };
+    if (name === 'registrar_memoria_assistente') {
+      const row = memories.find((r) => r.chave === args.p_chave && r.user_id === args.p_user_id);
+      if (row) row.valor = args.p_valor;
+      else memories.push({ user_id: args.p_user_id, tipo: args.p_tipo, chave: args.p_chave, valor: args.p_valor });
+      return { error: null };
+    }
     if (name === 'buscar_exemplos_similares') return { data: [], error: null };
     if (name === 'registrar_operacao_voz') { gravados.push(args); return { data: { status: 'committed' }, error: null }; }
     return { data: null, error: null };
