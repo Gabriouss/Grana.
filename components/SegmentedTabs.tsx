@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useOptimistic, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { theme, radius, fonts, type, touchTarget, vidro, tracking, spacing } from '@/lib/theme';
 import AppPressable from './AppPressable';
@@ -33,7 +33,10 @@ export default function SegmentedTabs<T extends string>({
   const translateX = useRef(new Animated.Value(0)).current;
   const reduzirMovimento = useReducedMotion();
   const reduzirTransparencia = usePrefersReducedTransparency();
-  const escolhida = medidas[value];
+  /* A pílula e o texto respondem no quadro do toque; a tela troca o
+     conteúdo numa transição logo depois. Recusada a troca, volta ao valor real. */
+  const [marcado, marcar] = useOptimistic(value);
+  const escolhida = medidas[marcado];
   const primeiraVez = useRef(true);
 
   useEffect(() => {
@@ -80,14 +83,14 @@ export default function SegmentedTabs<T extends string>({
           <AppPressable
             key={opt.key}
             scaleOnPress={false}
-            onPress={() => onChange(opt.key)}
+            onPress={() => startTransition(() => { marcar(opt.key); onChange(opt.key); })}
             onLayout={(e: LayoutChangeEvent) => medir(opt.key, e)}
             accessibilityRole="tab"
-            accessibilityState={{ selected: value === opt.key }}
+            accessibilityState={{ selected: marcado === opt.key }}
             android_ripple={{ color: theme.hover, borderless: false }}
-            style={({ hovered }) => [styles.segmentBtn, { minWidth: minimo }, hovered && value !== opt.key && styles.segmentBtnHover]}
+            style={({ hovered }) => [styles.segmentBtn, { minWidth: minimo }, hovered && marcado !== opt.key && styles.segmentBtnHover]}
           >
-            <Text numberOfLines={1} style={[styles.segmentText, value === opt.key && styles.segmentTextOn]}>{opt.label}</Text>
+            <Text numberOfLines={1} style={[styles.segmentText, marcado === opt.key && styles.segmentTextOn]}>{opt.label}</Text>
           </AppPressable>
         ))}
       </ScrollView>
