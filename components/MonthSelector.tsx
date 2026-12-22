@@ -36,9 +36,11 @@ type MonthSelectorProps = {
       setas no recuo do cartão. Evita cartão dentro de cartão e devolve a
       largura que faltava para o período inteiro numa linha a 130%. */
   embutido?: boolean;
+  /** Fora de lista que rola: as setas agem já no encostar (só no nativo). */
+  fixo?: boolean;
 };
 
-export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas, embutido = false }: MonthSelectorProps) {
+export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas, embutido = false, fixo = false }: MonthSelectorProps) {
   const { ehAmplo } = useBreakpoint();
   /* O rótulo do mês troca no quadro do toque; a tela recalcula lista e totais
      numa transição logo depois, sem segurar o rótulo. Dois toques rápidos
@@ -97,7 +99,8 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
         style={({ hovered }) => [styles.arrowBtn, hovered && styles.btnHover]}
         onPress={handlePrev}
         hitSlop={12}
-        tatil="acao"
+        tatil={fixo ? 'toque' : 'acao'}
+        acaoNoToque={fixo}
         accessibilityLabel={anteriorLabel}
         disabled={anteriorDesabilitado}
       >
@@ -133,7 +136,8 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
         style={({ hovered }) => [styles.arrowBtn, hovered && styles.btnHover]}
         onPress={handleNext}
         hitSlop={12}
-        tatil="acao"
+        tatil={fixo ? 'toque' : 'acao'}
+        acaoNoToque={fixo}
         accessibilityLabel={proximoLabel}
         disabled={proximoDesabilitado}
       >

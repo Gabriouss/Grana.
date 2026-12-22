@@ -108,6 +108,8 @@ export default function FabButton({
           <AppPressable
             accessibilityRole="button"
             accessibilityLabel="Entrada"
+            tatil="toque"
+            acaoNoToque
             style={({ hovered }) => [styles.menuItem, hovered && styles.menuItemHover]}
             onPress={() => {
               setOpen(false);
@@ -121,6 +123,8 @@ export default function FabButton({
           <AppPressable
             accessibilityRole="button"
             accessibilityLabel="Saída"
+            tatil="toque"
+            acaoNoToque
             style={({ hovered }) => [styles.menuItem, hovered && styles.menuItemHover]}
             onPress={() => {
               setOpen(false);
@@ -135,6 +139,8 @@ export default function FabButton({
             <AppPressable
               accessibilityRole="button"
               accessibilityLabel="Boleto"
+              tatil="toque"
+              acaoNoToque
               style={({ hovered }) => [styles.menuItem, hovered && styles.menuItemHover]}
               onPress={() => {
                 setOpen(false);
@@ -150,6 +156,8 @@ export default function FabButton({
             <AppPressable
               accessibilityRole="button"
               accessibilityLabel="Crédito"
+              tatil="toque"
+              acaoNoToque
               style={({ hovered }) => [styles.menuItem, hovered && styles.menuItemHover]}
               onPress={() => {
                 setOpen(false);
@@ -166,6 +174,7 @@ export default function FabButton({
       <AppPressable
         onLayout={medirFab}
         tatil="toque"
+        acaoNoToque
         style={({ hovered }) => [styles.fabBtn, open && styles.fabBtnOpen, hovered && styles.fabBtnHover]}
         onPress={() => { setMounted(true); setOpen((prev) => !prev); }}
         accessibilityRole="button"

@@ -504,6 +504,7 @@ export default function PerfilScreen() {
           <HeaderAction
             icon="arrow-back"
             label="Voltar"
+            naRolagem
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             accessibilityLabel="Voltar para a tela anterior"
           />
