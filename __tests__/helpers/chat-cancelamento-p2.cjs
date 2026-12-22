@@ -13,7 +13,7 @@ function observar(promise) {
 function ambiente(op = {}) {
   let agora = Date.parse('2026-11-11T12:00:00Z'), timerId = 0, atual;
   const timers = new Map(), listeners = new Set(), cache = new Map();
-  const c = { posts: [], logs: [], sessionCalls: 0, historyCalls: 0, ownerSDK: 'A', ownerUI: 'A', visible: true, focuses: 0, writes: 0, writesAfterUnmount: 0, uiMounted: false };
+  const c = { posts: [], logs: [], sessionCalls: 0, historyCalls: 0, ownerSDK: 'A', ownerUI: 'A', carteira: 'total', visible: true, focuses: 0, writes: 0, writesAfterUnmount: 0, uiMounted: false };
   const session = dono => dono ? { user: { id: dono }, access_token: 'token-sintetico-' + dono } : null;
   const st = (fn, ms) => { const id = ++timerId; timers.set(id, { fn, em: agora + ms }); return id; };
   const ct = id => timers.delete(id);
@@ -67,6 +67,7 @@ function ambiente(op = {}) {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' }, 'react-native': rn,
     './supabase': { supabase: sdk }, './modo-teste': { MODO_TESTE: op.modoTeste === true }, './assistente-teste': { respostaDoTeste: () => 'resposta sintética' },
     '@/lib/auth-context': { useSession: () => ({ session: session(c.ownerUI) }) },
+    '@/lib/wallet-context': { useWallet: () => ({ activeWalletId: c.carteira }) },
     '@/lib/sem-viuva': { semViuva: s => s }, '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },
     '@/lib/erros': { mensagemErro: (_, fallback) => fallback }, '@/lib/modal-accessibility': { useModalAccessibility() {} },
     '@/lib/janelas-abertas': { registrarJanelaAberta: () => () => {} },
