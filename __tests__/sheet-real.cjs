@@ -13,7 +13,7 @@ module.exports = function sheetReal(imports, DateImpl = Date) {
     useRef(initial) { const k = cursor++; if (!(k in cells)) cells[k] = { current: initial }; return cells[k]; },
     useEffect(fn, deps) { const k = cursor++; const old = cells[k]; if (!old || !deps || deps.some((v, i) => v !== old[i])) { cells[k] = deps; fn(); } },
   };
-  const mocked = { ...imports, react, './AppModal': imports['./AppModal'], './ToggleSwitch': 'ToggleSwitch',
+  const mocked = { '@/lib/motion': { usePrefersReducedTransparency: () => false }, ...imports, react, '@/lib/theme': { vidro: {}, ...imports['@/lib/theme'] }, './AppModal': imports['./AppModal'], './ToggleSwitch': 'ToggleSwitch',
     '@/components/AppPressable': imports['./AppPressable'], '@/components/Sheet': imports['./Sheet'],
     '@/components/DatePickerModal': 'DatePickerModal', '@/components/CategoryPickerModal': 'CategoryPickerModal',
     '@/components/LinhaDataDaCompra': { dataEscolhidaNoSeletor: (iso, today) => iso > today ? today : iso },

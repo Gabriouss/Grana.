@@ -9,7 +9,7 @@ function componente(arquivo, complemento = '') {
   const jsx = (type, props) => ({ type, props });
   const inertes = new Set(['@expo/vector-icons/Ionicons', '@/lib/haptics',
     './PrivacyValue', './AppPressable', './ChipCategoria', './AppModal', '@/lib/modal-accessibility',
-    './ExportPdfButton', './SegmentedTabs', '@/lib/breakpoints']);
+    './ExportPdfButton', './SegmentedTabs', '@/lib/breakpoints', '@/components/CamadaVidro', './SuperficieVidro']);
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText + complemento, { exports: api, console, Date, require(id) {

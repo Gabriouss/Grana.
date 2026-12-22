@@ -32,10 +32,12 @@ const badges = gamification.evaluateBadges([], [], [], 0, undefined, ['superavit
 for (const badge of badges) {
   ok(!antigos.test(badge.title), `medalha ${badge.id}: título atual`);
   ok(!/—|não é .+, é /i.test(badge.description), `medalha ${badge.id}: copy`);
-  ok(!/R\$ /.test(badge.description + badge.progressLabel), `medalha ${badge.id}: moeda unida`);
-  ok(/\u00a0\S+$/.test(semViuva(badge.title)), 'últimas palavras unidas');
+  ok(!/R\$\s/.test(badge.description + badge.progressLabel), `medalha ${badge.id}: moeda unida`);
+  // semViuva só une o par final quando ele cabe em PAR_MAXIMO (14, desde 20/12/2026).
+  const par = badge.title.trim().split(/\s+/).slice(-2).join(' ');
+  ok(semViuva(badge.title) === (par.length <= 14 ? badge.title.trim().replace(/\s+(\S+)$/, '\u00a0$1') : badge.title.trim()), 'últimas palavras unidas quando o par cabe');
 }
-ok(formatBRL(5000).startsWith('R$\u00a0'), 'moeda unida ao número');
+ok(/^R\$\d/.test(formatBRL(5000)), 'moeda unida ao número');
 
 // Executa os componentes reais, com adaptadores de plataforma e JSX de árvore.
 const routes = [];
@@ -53,9 +55,9 @@ const data = {
   fetchDiasComRegistro: async () => new Set(['2026-11-01']), registrarConquistas: async () => {},
 };
 const mocks = {
-  react: { useState: initial => { const i = index++; if (!(i in values)) values[i] = typeof initial === 'function' ? initial() : initial; return [values[i], v => { values[i] = typeof v === 'function' ? v(values[i]) : v; }]; }, useMemo: f => f(), useCallback: f => { callbacks.push(f); return f; }, useRef: v => { const i = index++; if (!(i in values)) values[i] = { current: v }; return values[i]; }, useEffect: () => {} },
+  react: { memo: c => c, useOptimistic: v => [v, () => {}], startTransition: f => f(), useState: initial => { const i = index++; if (!(i in values)) values[i] = typeof initial === 'function' ? initial() : initial; return [values[i], v => { values[i] = typeof v === 'function' ? v(values[i]) : v; }]; }, useMemo: f => f(), useCallback: f => { callbacks.push(f); return f; }, useRef: v => { const i = index++; if (!(i in values)) values[i] = { current: v }; return values[i]; }, useEffect: () => {} },
   'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
-  'react-native': { Text: 'Text', View: 'View', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', StyleSheet: { create: x => x }, ActivityIndicator: 'ActivityIndicator' },
+  'react-native': { Text: 'Text', View: 'View', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', StyleSheet: { create: x => x }, ActivityIndicator: 'ActivityIndicator', Platform: { OS: 'android' } },
   'expo-router': { useRouter: () => ({ push: r => routes.push(r) }), useFocusEffect: () => {} },
   '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Icon' },
   '@/lib/theme': { tracking: {}, theme, spacing: token, radius: token, fonts: { light: 'Light', regular: 'Regular' }, type: token, lh: x => x, screenRhythm: token, card: token, touchTarget: 48, menta: a => `rgba(174,255,227,${a})` },
@@ -78,6 +80,8 @@ function load(file) {
       if (mocks[id]) return mocks[id];
       if (id.includes('AppPressable')) return { __esModule: true, default: 'AppPressable' };
       if (id.includes('PrivacyValue')) return { __esModule: true, default: 'PrivacyValue' };
+      // Camada de vidro decorativa: aqui só embrulha o conteúdo.
+      if (id === './SuperficieVidro') return { __esModule: true, default: 'SuperficieVidro' };
       // Parte 2A de motion: a troca de mês animada só embrulha o conteúdo; aqui vira marcador.
       if (id.includes('TransicaoMes')) return { __esModule: true, default: 'TransicaoMes' };
       if (id.includes('SeletorMesCompacto')) return { __esModule: true, default: 'SeletorMesCompacto' };
@@ -109,7 +113,7 @@ function testarContrasteCalendario() {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText, { exports: api, Date: Relogio, Set, console, require(id) {
     if (imports[id]) return imports[id];
-    if (['./AppPressable', './MonthSelector', './PrivacyValue'].includes(id)) return { __esModule: true, default: id.slice(2) };
+    if (['./AppPressable', './MonthSelector', './PrivacyValue', './SuperficieVidro'].includes(id)) return { __esModule: true, default: id.slice(2) };
     throw new Error('import não simulado no contraste: ' + id);
   } });
   const style = value => Array.isArray(value) ? Object.assign({}, ...value.map(style)) : value || {};

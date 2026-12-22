@@ -950,7 +950,7 @@ async function main() {
     let r = await lista(estorno(), { historico: [lancamento] });
     let { arvore } = cartaoDoEstorno(r.card);
     assert.deepEqual(rotulos(arvore), ['Manter lançamento', 'Remover lançamento']);
-    assert.match(texto(arvore), /Estorno de R\$/);
+    assert.match(texto(arvore), /Estorno de[ \u00a0]R\$/);
     assert.match(texto(arvore), /parece desfazer o lançamento de .*Loja.Modelo/);
     ok('estorno com um lançamento candidato: cartão próprio com Manter e Remover, sem Confirmar nem Editar');
 
@@ -1014,7 +1014,7 @@ async function main() {
     modalRecibo.props.onRequestClose(); elementos(jr.tree).find((e) => e.type === './Sheet').props.onClose();
     await jr.settle();
     assert.equal(elementos(jr.tree).find((e) => e.type === './AppModal').props.visible, true, 'Voltar e tocar fora não fecham');
-    assert.match(texto(jr.tree), /Compra de R\$.*Loja Modelo foi estornada\. Tirei as duas da.lista\./);
+    assert.match(texto(jr.tree), /Compra de[ \u00a0]R\$.*Loja Modelo foi estornada\. Tirei as duas da.lista\./);
     assert.ok(elementos(jr.tree).some((e) => e.props.accessibilityLiveRegion === 'polite' && /estornada/.test(texto(e))), 'leitor de tela anuncia');
     // Expande o PrivacyValue REAL: o texto e o anúncio reais não sobrevivem ao modo oculto.
     const PrivacyValue = carregar('components/PrivacyValue.tsx').default;

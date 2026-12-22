@@ -110,7 +110,7 @@ caso('Geral: duas linhas como o "Ambos" da Início, cada uma com o próprio valo
   // Teto 2000 nas duas: Set/26 entradas e Out/26 saídas tocam o topo (y=18); total somado não entra no desenho.
   const ys = p.pontos.map(pt => pt[1]);
   assert.equal(ys[0], 18); assert.equal(ys[4], 18);
-  assert.match(p.toques[0], /entradas R\$ 2000,00, saídas R\$ 500,00$/);
+  assert.match(p.toques[0], /entradas R\$2000,00, saídas R\$500,00$/);
 });
 caso('nenhuma cor fora das da Início e eixos no formato do FlowChart', () => {
   for (const modo of ['saidas', 'entradas', 'ambos']) {
@@ -120,7 +120,7 @@ caso('nenhuma cor fora das da Início e eixos no formato do FlowChart', () => {
     assert.equal(p.rotulosSvg, 0, `${modo}: rótulos em <SvgText>, a Início usa <Text>`);
     assert.deepEqual(p.grade.map(g => g[1]), Array(5).fill(COR.rule));
     // Eixo Y da Início: 5 linhas em maxVal/4, rótulo em <Text> 8px acima da linha; eixo X só início e fim.
-    assert.deepEqual(p.rotulos.filter(r => r[1] !== null).map(r => r[0]), ['R$ 0', 'R$ 500', 'R$ 1 mil', 'R$ 1,5 mil', 'R$ 2 mil']);
+    assert.deepEqual(p.rotulos.filter(r => r[1] !== null).map(r => r[0]), ['R$0', 'R$500', 'R$1 mil', 'R$1,5 mil', 'R$2 mil']);
     assert.deepEqual(p.rotulos.filter(r => r[1] === null).map(r => r[0]), ['Set/26', 'Nov/26']);
   }
 });

@@ -21,7 +21,8 @@ function ambiente(opts = {}) {
     useEffect(fn, deps) { const c = atual, i = c.i++, old = c.slots[i]; if (mudaram(old?.deps, deps)) c.efeitos.push(() => { old?.limpar?.(); c.slots[i] = { deps, limpar: fn() }; }); },
   };
   react.useMemo = (fn, deps) => { const c = atual, i = c.i++; if (mudaram(c.slots[i]?.deps, deps)) c.slots[i] = { valor: fn(), deps }; return c.slots[i].valor; };
-  const jsx = (tipo, props, key) => ({ tipo, props: props ?? {}, key });
+  /* `ComPrivacidade` só entrega o estado do olho a quem está dentro: aqui abre na hora, com valores à mostra. */
+  const jsx = (tipo, props, key) => ({ tipo, props: tipo === 'ComPrivacidade' ? { children: props.children(false) } : props ?? {}, key });
   class Relogio extends Date {
     constructor(...args) { super(...(args.length ? args : [new Date(hoje + 'T12:00:00').getTime()])); }
     static now() { return new Date(hoje + 'T12:00:00').getTime(); }
@@ -30,7 +31,7 @@ function ambiente(opts = {}) {
     screenRhythm: { padding: 20 }, card: {}, graficoLinha: { raioPonto: 3, raioPontoSelecionado: 5 } };
   const mods = {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
-    'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', StyleSheet: { create: v => v, absoluteFill: {} },
+    'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', useWindowDimensions: () => ({ width: 400, height: 800, fontScale: 1 }), StyleSheet: { create: v => v, absoluteFill: {} },
       Animated: { View: 'AnimatedView', Value: class { setValue() {} }, timing: () => ({ start() {} }) }, Easing: { bezier: () => () => {} } },
     'react-native-svg': { __esModule: true, default: 'Svg', ...Object.fromEntries(['Circle', 'Defs', 'Line', 'LinearGradient', 'Path', 'Stop'].map(v => [v, v])) },
     'expo-router': { useRouter: () => ({ push() {} }), useFocusEffect: () => {} },
@@ -49,6 +50,9 @@ function ambiente(opts = {}) {
     },
     '@/components/FaixaOffline': { __esModule: true, default: 'FaixaOffline', useRecarregarAoChegarDadoNovo: fn => { recarga = fn; } },
     '@expo/vector-icons/Ionicons': 'Icon', './AppPressable': 'AppPressable',
+    './ComPrivacidade': { __esModule: true, default: 'ComPrivacidade' },
+    'expo-blur': { BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' },
+    './SuperficieVidro': { __esModule: true, default: 'View' },
   };
   function carregar(rel) {
     if (cache.has(rel)) return cache.get(rel);
@@ -140,7 +144,7 @@ function fluxo(rows, props = {}) {
 }
 function somasDosRotulos(a) {
   const moeda = v => Number(v.replaceAll('.', '').replace(',', '.'));
-  return a.toques().map(n => { const v = n.props.accessibilityLabel.match(/entradas R\$ (.*), saídas R\$ (.*)$/); assert.ok(v); return [moeda(v[1]), moeda(v[2])]; });
+  return a.toques().map(n => { const v = n.props.accessibilityLabel.match(/entradas R\$(\d.*), saídas R\$(\d.*)$/); assert.ok(v); return [moeda(v[1]), moeda(v[2])]; });
 }
 caso('toques e layout não agregam novamente histórico longo; geometria/totais preservados', async () => {
   const rows = Array.from({ length: 5000 }, (_, i) => tx('f' + i, 1, `2026-11-${String(i % 30 + 1).padStart(2, '0')}`, { type: i % 2 ? 'in' : 'out' }));

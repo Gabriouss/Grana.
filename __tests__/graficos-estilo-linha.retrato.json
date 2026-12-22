@@ -160,31 +160,31 @@
  ],
  "rotulos": [
   [
-   "R$ 0",
+   "R$0",
    120,
    0,
    null
   ],
   [
-   "R$ 500",
+   "R$500",
    92.5,
    0,
    null
   ],
   [
-   "R$ 1 mil",
+   "R$1 mil",
    65,
    0,
    null
   ],
   [
-   "R$ 1,5 mil",
+   "R$1,5 mil",
    37.5,
    0,
    null
   ],
   [
-   "R$ 2 mil",
+   "R$2 mil",
    10,
    0,
    null
@@ -204,12 +204,12 @@
  ],
  "rotulosSvg": 0,
  "toques": [
-  "01 a 05/11: entradas R$ 2000,00, saídas R$ 300,00",
-  "06 a 10/11: entradas R$ 0,00, saídas R$ 0,00",
-  "11 a 15/11: entradas R$ 0,00, saídas R$ 900,00",
-  "16 a 20/11: entradas R$ 0,00, saídas R$ 0,00",
-  "21 a 25/11: entradas R$ 0,00, saídas R$ 0,00",
-  "26 a 28/11: entradas R$ 150,00, saídas R$ 0,00",
-  "29 a 30/11: entradas R$ 0,00, saídas R$ 0,00"
+  "01 a 05/11: entradas R$2000,00, saídas R$300,00",
+  "06 a 10/11: entradas R$0,00, saídas R$0,00",
+  "11 a 15/11: entradas R$0,00, saídas R$900,00",
+  "16 a 20/11: entradas R$0,00, saídas R$0,00",
+  "21 a 25/11: entradas R$0,00, saídas R$0,00",
+  "26 a 28/11: entradas R$150,00, saídas R$0,00",
+  "29 a 30/11: entradas R$0,00, saídas R$0,00"
  ]
 }

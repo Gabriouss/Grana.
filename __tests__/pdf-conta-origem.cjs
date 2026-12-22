@@ -43,7 +43,7 @@ function ambiente(opts = {}) {
   const consumo = { origemSintetica: 'categorias-A' };
   const mods = {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx },
-    'react-native': { Platform: { OS: opts.web ? 'web' : 'android' }, ActivityIndicator: 'Busy', Text: 'Text', StyleSheet: { create: v => v } },
+    'react-native': { Platform: { OS: opts.web ? 'web' : 'android' }, ActivityIndicator: 'Busy', Text: 'Text', useWindowDimensions: () => ({ width: 400, height: 800, fontScale: 1 }), StyleSheet: { create: v => v } },
     '@/lib/alerta': { Alert: { alert: (...v) => alertas.push(v) } },
     '@/lib/auth-context': { useSession: () => ({ session }) },
     '@/lib/demo-context': { useDemo: () => ({ isDemoMode: demo }) },

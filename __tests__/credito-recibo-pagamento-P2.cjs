@@ -33,7 +33,9 @@ function ambiente(opts = {}) {
   const pagar = tipo => async input => { chamadas.push([tipo, input]); const registro = await rpc.promise; servidor = registro; return registro; };
   const mods = {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
-    'react-native': { Platform: { OS: 'android' }, ActivityIndicator: 'Busy', FlatList: 'FlatList', SectionList: 'SectionList', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', Text: 'Text', TextInput: 'TextInput', View: 'View', StyleSheet: { create: v => v } },
+    'react-native': { Platform: { OS: 'android' }, ActivityIndicator: 'Busy', FlatList: 'FlatList', SectionList: 'SectionList', ScrollView: 'ScrollView', RefreshControl: 'RefreshControl', Text: 'Text', TextInput: 'TextInput', View: 'View', StyleSheet: { create: v => v },
+      Animated: { View: 'AnimatedView' } },
+    '@/lib/useFabRolagem': { useFabRolagem: () => ({ onScroll() {}, props: {} }) },
     'expo-router': { useRouter: () => ({ push() {}, setParams() {} }), useFocusEffect: () => {}, useLocalSearchParams: () => ({}) },
     'expo-crypto': { randomUUID: () => 'uuid-sintetico' }, '@expo/vector-icons/Ionicons': 'Icon',
     '@/lib/auth-context': { useSession: () => ({ session }) }, '@/lib/demo-context': { useDemo: () => ({ isDemoMode: demo }) },
@@ -77,7 +79,10 @@ function ambiente(opts = {}) {
     }
     vm.runInNewContext(ts.transpileModule(source, { fileName: rel, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText,
       { exports, Date: Relogio, atob, setTimeout, clearTimeout, console: { warn: (...v) => logs.push(v), error: (...v) => logs.push(v) }, require(id) {
-        if (id in mods) return mods[id]; if (id.startsWith('@/components/')) return id.slice(id.lastIndexOf('/') + 1);
+        if (id in mods) return mods[id];
+        // Estado que mora na tela sem redesenhá-la: o recibo (toast) passa por ele, então é o real.
+        if (id === '@/components/EstadoIsolado') return carregar('components/EstadoIsolado.tsx');
+        if (id.startsWith('@/components/')) return id.slice(id.lastIndexOf('/') + 1);
         const relativo = id.startsWith('@/lib/') ? id.slice(2) : id.startsWith('.') ? path.join(path.dirname(rel), id).replaceAll('\\', '/') : null;
         assert.ok(relativo, 'import inesperado ' + id); return carregar(relativo + '.ts');
       } }, { filename: rel });
