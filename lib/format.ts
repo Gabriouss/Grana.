@@ -2,8 +2,13 @@ import { ehLancamentoDeSobra } from './transaction-rules';
 
 export { isCreditTx } from './transaction-rules';
 
+/* Um formatador só, criado uma vez (22/12/2026): `toLocaleString` monta outro a
+   cada número, e no Android isso custava alguns milissegundos por valor. A
+   Início refaz mais de 40 deles quando os valores voltam a aparecer. */
+const REAIS = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 export function formatMoney(n: number): string {
-  return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return REAIS.format(n);
 }
 
 /**
