@@ -482,7 +482,7 @@ export function evaluateBadges(
       category: 'saving',
       unlocked: incomeTotal >= 5000,
       progress: Math.min(1, incomeTotal / 5000),
-      progressLabel: 'R$\u00a05.000',
+      progressLabel: 'R$5.000',
     },
 
     // Agilidade & Domínio
