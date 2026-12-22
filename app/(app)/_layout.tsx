@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type RefObject } from 'react';
 import { Animated, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -65,10 +65,10 @@ const PREENCHIMENTO_ATIVO = 'rgba(174,255,227,0.20)';
  * `alignItems:'center'`), o alinhamento deixa de depender de nenhum cálculo
  * interno de terceiros.
  */
-function FloatingTabBar({ state, descriptors, navigation, alvosDoBlur, chatAberto, onAlternarChat, onMedirReserva }:
+function FloatingTabBar({ state, descriptors, navigation, alvosDoBlur, sinalDoChat, onAlternarChat, onMedirReserva }:
   TabBarProps & {
     alvosDoBlur: Record<string, TabBlurRef>;
-    chatAberto: boolean;
+    sinalDoChat: SinalDoChat;
     onAlternarChat: () => void;
     onMedirReserva: (reserva: number) => void;
   }) {
@@ -162,7 +162,7 @@ function FloatingTabBar({ state, descriptors, navigation, alvosDoBlur, chatAbert
                fileira, o próprio flex resolve em qualquer altura de barra. */
             const destaque =
               posicao === 3 ? (
-                <BotaoGranabo key="granabo" ativo={chatAberto} onPress={onAlternarChat} discoRef={discoRef} />
+                <BotaoGranabo key="granabo" sinal={sinalDoChat} onPress={onAlternarChat} discoRef={discoRef} />
               ) : null;
 
             return [
@@ -291,15 +291,27 @@ function TabButton({
  * sozinha — que o marca como "o de fora da fileira" mesmo pra quem vê a barra
  * em escala de cinza.
  */
+/** Liga o "conversa aberta" ao botão central sem passar pela barra de abas. */
+type SinalDoChat = RefObject<{ aberto: boolean; avisar?: (aberto: boolean) => void }>;
+
 function BotaoGranabo({
-  ativo,
+  sinal,
   onPress,
   discoRef,
 }: {
-  ativo: boolean;
+  sinal: SinalDoChat;
   onPress: () => void;
   discoRef: RefObject<View | null>;
 }) {
+  /* Só o botão desenha quando a conversa abre ou fecha. Antes o estado passava
+     pela barra inteira, e com ela o navegador e as telas (22/12/2026). */
+  const [ativo, setAtivo] = useState(sinal.current.aberto);
+  useEffect(() => {
+    const canal = sinal.current;
+    canal.avisar = setAtivo;
+    setAtivo(canal.aberto);
+    return () => { if (canal.avisar === setAtivo) canal.avisar = undefined; };
+  }, [sinal]);
   const pressao = useRef(new Animated.Value(0)).current;
   const reduzirMovimento = useReducedMotion();
 
@@ -320,6 +332,7 @@ function BotaoGranabo({
     <AppPressable
       onPress={onPress}
       tatil="toque"
+      acaoNoToque
       /* Resposta no toque, não na soltura: a escala começa a ceder no
          `pressIn`. Esperar o `onPress` pra dar sinal é o que faz um botão
          parecer morto por 100ms. */
@@ -474,6 +487,13 @@ function AbasEmJavaScript() {
   const { temBarraLateral } = useBreakpoint();
   const [chatAberto, setChatAberto] = useState(false);
   const alternarChat = useCallback(() => setChatAberto((v) => !v), []);
+  const sinalDoChat = useRef<{ aberto: boolean; avisar?: (aberto: boolean) => void }>({ aberto: false });
+  useEffect(() => {
+    sinalDoChat.current.aberto = chatAberto;
+    sinalDoChat.current.avisar?.(chatAberto);
+  }, [chatAberto]);
+  /* A barra inferior não depende da conversa; só a lateral marca o item. */
+  const assistenteNaLateral = temBarraLateral && chatAberto;
   const [reservaDaBarra, setReservaDaBarra] = useState(0);
   const aoMedirReserva = useCallback((reserva: number) => {
     setReservaDaBarra((atual) => (Math.abs(atual - reserva) < 0.5 ? atual : reserva));
@@ -492,7 +512,7 @@ function AbasEmJavaScript() {
         itens={Platform.OS === 'web' ? ITENS_LATERAIS.filter(item => item.rota !== 'assistente') : ITENS_LATERAIS}
         rodape={RODAPE_LATERAL}
         rotaAtiva={props.state.routes[props.state.index]?.name ?? 'index'}
-        assistenteAtivo={chatAberto}
+        assistenteAtivo={assistenteNaLateral}
         onNavegar={(rota) =>
           rota === 'assistente'
             ? alternarChat()
@@ -503,45 +523,51 @@ function AbasEmJavaScript() {
       <FloatingTabBar
         {...props}
         alvosDoBlur={targets}
-        chatAberto={chatAberto}
+        sinalDoChat={sinalDoChat}
         onAlternarChat={alternarChat}
         onMedirReserva={aoMedirReserva}
       />
-    ), [temBarraLateral, chatAberto, targets, alternarChat, aoMedirReserva]);
+    ), [temBarraLateral, assistenteNaLateral, targets, alternarChat, aoMedirReserva]);
   const screenOptions = temBarraLateral ? OPCOES_ABAS_LATERAL : OPCOES_ABAS_FUNDO;
 
+  /* Elemento guardado: abrir ou fechar a conversa redesenha só o Granachat, e
+     não o navegador com as sete telas. */
   /* `tabBarPosition: 'left'` faz o próprio BottomTabView virar a orientação
      do container para linha e renderizar a barra ANTES das telas — ou seja,
      a lateral entra no fluxo normal e as telas ocupam o que sobra, sem
      posicionamento absoluto nem cálculo de margem manual. */
+  const abas = useMemo(() => (
+    <Tabs
+      screenLayout={screenLayout}
+      /* O app usa uma barra de abas em JavaScript, mas o navigator ainda
+         pode destacar e reciclar as telas nativas inativas. No Fabric do
+         RN 0.86 isso abriu uma corrida na primeira montagem após o login:
+         o SurfaceMountingManager tentou inserir uma tela no índice 1 de
+         um pai vazio e o processo Android caiu. Manter as telas montadas
+         custa memória, mas evita que a árvore nativa fique fora de
+         sincronia — integridade vence essa otimização. */
+      detachInactiveScreens={false}
+      tabBar={tabBar}
+      screenOptions={screenOptions}
+    >
+      {/* A ordem aqui é a ordem da barra: `state.routes` sai na sequência
+          em que as seis telas principais são declaradas. O Granabô é
+          inserido entre a terceira e a quarta, no centro visual. */}
+      <Tabs.Screen name="index" options={{ title: 'Início' }} />
+      <Tabs.Screen name="lancamentos" options={{ title: 'Débito e Pix' }} />
+      <Tabs.Screen name="credito" options={{ title: 'Crédito' }} />
+      <Tabs.Screen name="contas" options={{ title: 'Boletos' }} />
+      <Tabs.Screen name="graficos" options={{ title: 'Gráficos' }} />
+      <Tabs.Screen name="desafios" options={{ title: 'Desafios' }} />
+      {/* href: null tira da barra inferior. Perfil continua acessível pelo
+          avatar do cabeçalho da Início e pela lateral do desktop. */}
+      <Tabs.Screen name="perfil" options={{ href: null }} />
+    </Tabs>
+  ), [screenLayout, tabBar, screenOptions]);
+
   return (
     <View style={{ flex: 1 }}>
-        <Tabs
-          screenLayout={screenLayout}
-          /* O app usa uma barra de abas em JavaScript, mas o navigator ainda
-             pode destacar e reciclar as telas nativas inativas. No Fabric do
-             RN 0.86 isso abriu uma corrida na primeira montagem após o login:
-             o SurfaceMountingManager tentou inserir uma tela no índice 1 de
-             um pai vazio e o processo Android caiu. Manter as telas montadas
-             custa memória, mas evita que a árvore nativa fique fora de
-             sincronia — integridade vence essa otimização. */
-          detachInactiveScreens={false}
-          tabBar={tabBar}
-          screenOptions={screenOptions}
-        >
-          {/* A ordem aqui é a ordem da barra: `state.routes` sai na sequência
-              em que as seis telas principais são declaradas. O Granabô é
-              inserido entre a terceira e a quarta, no centro visual. */}
-          <Tabs.Screen name="index" options={{ title: 'Início' }} />
-          <Tabs.Screen name="lancamentos" options={{ title: 'Débito e Pix' }} />
-          <Tabs.Screen name="credito" options={{ title: 'Crédito' }} />
-          <Tabs.Screen name="contas" options={{ title: 'Boletos' }} />
-          <Tabs.Screen name="graficos" options={{ title: 'Gráficos' }} />
-          <Tabs.Screen name="desafios" options={{ title: 'Desafios' }} />
-          {/* href: null tira da barra inferior. Perfil continua acessível pelo
-              avatar do cabeçalho da Início e pela lateral do desktop. */}
-          <Tabs.Screen name="perfil" options={{ href: null }} />
-        </Tabs>
+        {abas}
 
 
         {/* Irmão das abas, não filho de nenhuma tela: assim o Granachat

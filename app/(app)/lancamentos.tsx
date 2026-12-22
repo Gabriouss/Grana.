@@ -43,6 +43,7 @@ import Toast from '@/components/Toast';
 import PrivacyValue from '@/components/PrivacyValue';
 import { usePrivacy } from '@/lib/privacy-context';
 import Sheet from '@/components/Sheet';
+import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import SegmentedTabs from '@/components/SegmentedTabs';
 import MenuNovoLancamento from '@/components/MenuNovoLancamento';
@@ -234,24 +235,33 @@ export default function LancamentosScreen() {
 
 
   // New / Edit Transaction Modal
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingTxId, setEditingTxId] = useState<string | null>(null);
-  const [type, setType] = useState<TxType>('out');
-  const [desc, setDesc] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0].name);
-  const [catColor, setCatColor] = useState(CATEGORIES[0].color);
-  const [occurredOn, setOccurredOn] = useState(todayISO());
-  const [recurring, setRecurring] = useState(false);
-  const [installment, setInstallment] = useState(false);
-  const [installmentCount, setInstallmentCount] = useState('2');
-  const [saving, setSaving] = useState(false);
+  const formulario = useEstadoIsolado(() => ({
+    aberto: false,
+    editando: null as Transaction | null,
+    salvando: false,
+    type: 'out' as TxType,
+    desc: '',
+    amount: '',
+    category: CATEGORIES[0].name,
+    catColor: CATEGORIES[0].color,
+    occurredOn: todayISO(),
+    recurring: false,
+  }));
+  const setModalOpen = formulario.campo('aberto');
+  const setEditando = formulario.campo('editando');
+  const setSaving = formulario.campo('salvando');
+  const setType = formulario.campo('type');
+  const setDesc = formulario.campo('desc');
+  const setAmount = formulario.campo('amount');
+  const setCategory = formulario.campo('category');
+  const setCatColor = formulario.campo('catColor');
+  const setOccurredOn = formulario.campo('occurredOn');
+  const setRecurring = formulario.campo('recurring');
 
   // Aux Modals
 
   // Action Sheet
   const abrirAcoes = useRef<((tx: Transaction) => void) | null>(null);
-  const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
 
   // Toast
   const [toastMsg, setToastMsg] = useState('');
@@ -446,8 +456,7 @@ export default function LancamentosScreen() {
   }, [load]);
 
   function openNewModal(kind: TxType, prefillCat?: string) {
-    setSelectedTx(null);
-    setEditingTxId(null);
+    setEditando(null);
     setType(kind);
     setDesc('');
     setAmount('');
@@ -463,8 +472,6 @@ export default function LancamentosScreen() {
     setOccurredOn(initialDate);
 
     setRecurring(false);
-    setInstallment(false);
-    setInstallmentCount('2');
     setModalOpen(true);
   }
 
@@ -474,8 +481,7 @@ export default function LancamentosScreen() {
       router.push({ pathname: '/(app)/credito', params: { editarCompra: tx.id, compraData: tx.occurred_on } });
       return;
     }
-    setSelectedTx(tx);
-    setEditingTxId(tx.id);
+    setEditando(tx);
     setType(tx.type);
     setDesc(tx.description);
     setAmount(formatMoney(Number(tx.amount)));
@@ -483,13 +489,10 @@ export default function LancamentosScreen() {
     setCatColor(tx.color);
     setOccurredOn(tx.occurred_on);
     setRecurring(!!tx.recurring);
-    // Parcelamento só se aplica à criação — editar uma parcela já existente edita só ela mesma.
-    setInstallment(false);
-    setInstallmentCount('2');
     setModalOpen(true);
   }
 
-  async function handleSave(v: ValoresLancamento) {
+  async function handleSave(v: ValoresLancamento, editingTxId: string | null) {
     const value = parseAmount(v.amount);
     if (!value || value <= 0) {
       Alert.alert('Informe um valor válido');
@@ -829,6 +832,7 @@ export default function LancamentosScreen() {
         )}
 
         <MonthSelector
+          fixo
           year={selectedYear}
           month={selectedMonth}
           onChange={(y, m) => {
@@ -972,28 +976,30 @@ export default function LancamentosScreen() {
       )}
 
       {/* Sheet de lançamento — mesmo componente da tela de Crédito. */}
+      <EstadoIsolado de={formulario}>{(f) => (
       <TransactionSheet
-        visible={modalOpen}
+        visible={f.aberto}
         onClose={() => setModalOpen(false)}
         modo="carteira"
-        editando={!!editingTxId}
-        salvando={saving}
+        editando={!!f.editando}
+        salvando={f.salvando}
         carteiras={wallets}
         inicial={{
-          type,
-          description: desc,
-          amount,
-          category,
-          color: catColor,
-          occurred_on: occurredOn,
-          recurring,
-          installments: installment ? Math.max(2, Math.round(Number(installmentCount) || 2)) : 1,
+          type: f.type,
+          description: f.desc,
+          amount: f.amount,
+          category: f.category,
+          color: f.catColor,
+          occurred_on: f.occurredOn,
+          recurring: f.recurring,
+          // Parcelamento só se aplica à criação, e nasce desligado: a pessoa liga no formulário.
+          installments: 1,
           card_id: null,
-          wallet_id: selectedTx?.wallet_id ?? activeWallet?.id ?? wallets.find((w) => w.is_default)?.id ?? wallets[0]?.id ?? '',
+          wallet_id: f.editando?.wallet_id ?? activeWallet?.id ?? wallets.find((w) => w.is_default)?.id ?? wallets[0]?.id ?? '',
         }}
-        onSalvar={handleSave}
-
+        onSalvar={(v) => handleSave(v, f.editando?.id ?? null)}
       />
+      )}</EstadoIsolado>
       {/* Item Action Sheet (Editar / Excluir) */}
       <AcoesDaLinha abrir={abrirAcoes} editar={openEditModal} excluir={handleDeleteSelectedTx} />
 

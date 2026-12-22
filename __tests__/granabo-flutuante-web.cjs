@@ -90,7 +90,7 @@ const jsx=(type,props)=>({type,props});
 vm.runInNewContext(ts.transpileModule(layout+'\nexport { AbasEmJavaScript };',{
  compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022},
 }).outputText,{exports:layoutExports,require(id){
- if(id==='react')return {useState:v=>[v,()=>{}],useRef:v=>({current:v}),useCallback:f=>f,useEffect:()=>{}};
+ if(id==='react')return {useState:v=>[v,()=>{}],useRef:v=>({current:v}),useCallback:f=>f,useMemo:f=>f(),useEffect:()=>{}};
  if(id==='react/jsx-runtime')return {jsx,jsxs:jsx};
  if(id==='react-native')return {Platform:{get OS(){return plataforma;}},StyleSheet:{create:v=>v},View:'View',useWindowDimensions:()=>({width:lateral?1440:390,height:900})};
  if(id==='expo-router')return {Tabs:'Tabs'};

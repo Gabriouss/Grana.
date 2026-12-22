@@ -113,6 +113,7 @@ import { HOME_TOUR_STEPS, homeTourJaVisto, marcarHomeTourVisto, type HomeTourSte
 import DatePickerModal from '@/components/DatePickerModal';
 import CategoryPickerModal from '@/components/CategoryPickerModal';
 import ItemActionSheet from '@/components/ItemActionSheet';
+import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import Toast from '@/components/Toast';
 import FabButton from '@/components/FabButton';
@@ -254,7 +255,9 @@ export default function InicioScreen() {
       setModeloWeb(web);
     });
   }, []);
-  const [customizerOpen, setCustomizerOpen] = useState(false);
+  /* Janelas que abrem por toque: só elas desenham, não a Início inteira. */
+  const janelas = useEstadoIsolado(() => ({ personalizar: false, csv: false, foto: false, orcamentos: false }));
+  const setCustomizerOpen = janelas.campo('personalizar');
   const [error, setError] = useState<string | null>(null);
   const [nomeExibicao, setNomeExibicao] = useState(() => {
     const meta = session?.user.user_metadata;
@@ -277,22 +280,28 @@ export default function InicioScreen() {
   const [budgetSaving, setBudgetSaving] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
 
-  const [pasteModalOpen, setPasteModalOpen] = useState(false);
-  const [voiceText, setVoiceText] = useState<string | undefined>(undefined);
-  /* A data da captura da fala em revisão (data na voz, 30/09/2026). */
-  const [referenciaDaVoz, setReferenciaDaVoz] = useState<ReferenciaDaFala | undefined>(undefined);
-  /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
-  const [falaGuardadaDaRevisao, setFalaGuardadaDaRevisao] = useState<string | undefined>(undefined);
+  const colar = useEstadoIsolado(() => ({
+    aberta: false,
+    texto: undefined as string | undefined,
+    /* A data da captura da fala em revisão (data na voz, 30/09/2026). */
+    referencia: undefined as ReferenciaDaFala | undefined,
+    /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
+    falaGuardada: undefined as string | undefined,
+  }));
+  const setPasteModalOpen = colar.campo('aberta');
+  const setVoiceText = colar.campo('texto');
+  const setReferenciaDaVoz = colar.campo('referencia');
+  const setFalaGuardadaDaRevisao = colar.campo('falaGuardada');
   /* A janela de depósito guarda o próprio estado (ver `DepositoCofrinho`):
      abrir e fechar não redesenham a Início inteira. */
   const depositoRef = useRef<ControleDeposito>(null);
   const abrirDeposito = useCallback((goal: Goal | null) => depositoRef.current?.abrir(goal), []);
   const [widgetGoalId, setWidgetGoalId] = useState<string | null>(null);
-  const [csvModalOpen, setCsvModalOpen] = useState(false);
-  const [fotoNotaOpen, setFotoNotaOpen] = useState(false);
+  const setCsvModalOpen = janelas.campo('csv');
+  const setFotoNotaOpen = janelas.campo('foto');
   const [wrappedOpen, setWrappedOpen] = useState(false);
   const [wrapped, setWrapped] = useState<MonthlyWrapped | null>(null);
-  const [templatesModalOpen, setTemplatesModalOpen] = useState(false);
+  const setTemplatesModalOpen = janelas.campo('orcamentos');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   /* O updateUser dispara um evento de sessão antes de garantir que o objeto
      entregue ao listener já contém o metadata novo. Sem esta trava, concluir
@@ -301,16 +310,28 @@ export default function InicioScreen() {
   const onboardingDismissedForUser = useRef<string | null>(null);
 
   // New Transaction Sheet
-  const [txSheetOpen, setTxSheetOpen] = useState(false);
-  const [txType, setTxType] = useState<TxType>('out');
-  const [txDesc, setTxDesc] = useState('');
-  const [txAmount, setTxAmount] = useState('');
-  const [txCategory, setTxCategory] = useState(CATEGORIES[0].name);
-  const [txCatColor, setTxCatColor] = useState(CATEGORIES[0].color);
-  const [txDate, setTxDate] = useState(todayISO());
-  const [txRecurring, setTxRecurring] = useState(false);
-  const [editingTxId, setEditingTxId] = useState<string | null>(null);
-  const [txSaving, setTxSaving] = useState(false);
+  const formulario = useEstadoIsolado(() => ({
+    aberto: false,
+    editandoId: null as string | null,
+    salvando: false,
+    type: 'out' as TxType,
+    desc: '',
+    amount: '',
+    category: '',
+    catColor: '',
+    date: todayISO(),
+    recurring: false,
+  }));
+  const setTxSheetOpen = formulario.campo('aberto');
+  const setEditingTxId = formulario.campo('editandoId');
+  const setTxSaving = formulario.campo('salvando');
+  const setTxType = formulario.campo('type');
+  const setTxDesc = formulario.campo('desc');
+  const setTxAmount = formulario.campo('amount');
+  const setTxCategory = formulario.campo('category');
+  const setTxCatColor = formulario.campo('catColor');
+  const setTxDate = formulario.campo('date');
+  const setTxRecurring = formulario.campo('recurring');
 
   // New Bill Sheet
   const [billSheetOpen, setBillSheetOpen] = useState(false);
@@ -324,13 +345,13 @@ export default function InicioScreen() {
 
   // Date and Category pickers
   const [datePickerOpen, setDatePickerOpen] = useState(false);
-  const [datePickerTarget, setDatePickerTarget] = useState<'tx' | 'bill'>('tx');
   const [catPickerOpen, setCatPickerOpen] = useState(false);
-  const [catPickerTarget, setCatPickerTarget] = useState<'tx' | 'bill' | 'budget'>('tx');
+  const [catPickerTarget, setCatPickerTarget] = useState<'bill' | 'budget'>('bill');
 
   // Item Long Press Action Sheet
-  const [actionSheetOpen, setActionSheetOpen] = useState(false);
-  const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const acoes = useEstadoIsolado(() => ({ aberta: false, tx: null as Transaction | null }));
+  const setActionSheetOpen = acoes.campo('aberta');
+  const setSelectedTx = acoes.campo('tx');
 
   // Toast
   const [toastMsg, setToastMsg] = useState('');
@@ -1068,7 +1089,7 @@ export default function InicioScreen() {
     setBillSheetOpen(true);
   }
 
-  async function handleSaveTx(v: ValoresLancamento) {
+  async function handleSaveTx(v: ValoresLancamento, editingTxId: string | null) {
     const val = parseAmount(v.amount);
     if (!val || val <= 0) {
       Alert.alert('Informe um valor válido');
@@ -1283,8 +1304,7 @@ export default function InicioScreen() {
 
   /* Mesma pergunta das telas de Lançamentos e Crédito (lib/excluir-lancamento.ts).
      Até 19/09/2026 esta também apagava no primeiro toque. */
-  async function handleDeleteSelectedTx() {
-    const tx = selectedTx;
+  async function handleDeleteSelectedTx(tx: Transaction | null) {
     if (!tx) return;
     /* Se este lançamento pagou uma conta, apagar reabre a conta (gatilho do
        servidor), e a pergunta tem de dizer isso (L1, 08/10/2026). */
@@ -2245,27 +2265,29 @@ export default function InicioScreen() {
           }}
         />
       )}</ComFoco>)}
+      <EstadoIsolado de={formulario}>{(f) => (
       <TransactionSheet
-        visible={txSheetOpen}
+        visible={f.aberto}
         onClose={() => setTxSheetOpen(false)}
         modo="carteira"
-        editando={!!editingTxId}
-        salvando={txSaving}
+        editando={!!f.editandoId}
+        salvando={f.salvando}
         carteiras={wallets}
         inicial={{
-          type: txType,
-          description: txDesc,
-          amount: txAmount,
-          category: txCategory,
-          color: txCatColor,
-          occurred_on: txDate,
-          recurring: txRecurring,
+          type: f.type,
+          description: f.desc,
+          amount: f.amount,
+          category: f.category,
+          color: f.catColor,
+          occurred_on: f.date,
+          recurring: f.recurring,
           installments: 1,
           card_id: null,
-          wallet_id: transactions.find((t) => t.id === editingTxId)?.wallet_id ?? activeWallet?.id ?? wallets.find((w) => w.is_default)?.id ?? wallets[0]?.id ?? '',
+          wallet_id: transactions.find((t) => t.id === f.editandoId)?.wallet_id ?? activeWallet?.id ?? wallets.find((w) => w.is_default)?.id ?? wallets[0]?.id ?? '',
         }}
-        onSalvar={handleSaveTx}
+        onSalvar={(v) => handleSaveTx(v, f.editandoId)}
       />
+      )}</EstadoIsolado>
 
       {/* Sheet: Novo Boleto */}
       <AppModal visible={billSheetOpen} transparent onRequestClose={() => setBillSheetOpen(false)}>
@@ -2316,7 +2338,6 @@ export default function InicioScreen() {
             <AppPressable
               style={styles.fieldRow}
               onPress={() => {
-                setDatePickerTarget('bill');
                 setDatePickerOpen(true);
               }}
             >
@@ -2389,26 +2410,20 @@ export default function InicioScreen() {
       {/* Date Picker Modal */}
       <DatePickerModal
         visible={datePickerOpen}
-        currentISO={datePickerTarget === 'tx' ? txDate : billDueDate}
-        title={datePickerTarget === 'tx' ? 'Data do lançamento' : 'Vencimento da conta'}
+        currentISO={billDueDate}
+        title="Vencimento da conta"
         onClose={() => setDatePickerOpen(false)}
-        onSelectDate={(iso) => {
-          if (datePickerTarget === 'tx') setTxDate(iso);
-          else setBillDueDate(iso);
-        }}
+        onSelectDate={setBillDueDate}
       />
 
       {/* Category Picker Modal */}
       <CategoryPickerModal
         visible={catPickerOpen}
-        tipo={catPickerTarget === 'tx' ? txType : 'out'}
-        currentCategory={catPickerTarget === 'tx' ? txCategory : catPickerTarget === 'bill' ? billCategory : budgetCategory}
+        tipo="out"
+        currentCategory={catPickerTarget === 'bill' ? billCategory : budgetCategory}
         onClose={() => setCatPickerOpen(false)}
         onSelectCategory={(cat) => {
-          if (catPickerTarget === 'tx') {
-            setTxCategory(cat.name);
-            setTxCatColor(cat.color);
-          } else if (catPickerTarget === 'bill') {
+          if (catPickerTarget === 'bill') {
             setBillCategory(cat.name);
             setBillCatColor(cat.color);
           } else {
@@ -2418,22 +2433,25 @@ export default function InicioScreen() {
       />
 
       {/* Item Action Sheet (Editar / Excluir) */}
+      <EstadoIsolado de={acoes}>{({ aberta, tx }) => (
       <ItemActionSheet
-        visible={actionSheetOpen}
+        visible={aberta}
         title="Lançamento"
         onClose={() => setActionSheetOpen(false)}
         onEdit={() => {
-          if (selectedTx) openTxEdit(selectedTx);
+          if (tx) openTxEdit(tx);
         }}
-        onDelete={handleDeleteSelectedTx}
+        onDelete={() => void handleDeleteSelectedTx(tx)}
       />
+      )}</EstadoIsolado>
 
       {/* Paste Receipt Modal (também recebe a transcrição do lançamento por voz) */}
+      <EstadoIsolado de={colar}>{(c) => (
       <PasteReceiptModal
-        visible={pasteModalOpen}
-        initialText={voiceText}
-        falaGuardada={falaGuardadaDaRevisao}
-        referenciaDaVoz={referenciaDaVoz}
+        visible={c.aberta}
+        initialText={c.texto}
+        falaGuardada={c.falaGuardada}
+        referenciaDaVoz={c.referencia}
         onClose={() => { setPasteModalOpen(false); setVoiceText(undefined); setFalaGuardadaDaRevisao(undefined); setReferenciaDaVoz(undefined); }}
         onSuccess={() => {
           triggerToast('Lançamento reconhecido e salvo');
@@ -2442,6 +2460,7 @@ export default function InicioScreen() {
           load();
         }}
       />
+      )}</EstadoIsolado>
 
       {/* Retrospectiva do mês fechado (abre sozinha uma vez por mês) */}
       <MonthlyWrappedModal
@@ -2462,35 +2481,41 @@ export default function InicioScreen() {
 
       {/* Foto da nota: valor total lido no aparelho (OCR). Não monta na web. */}
       {fotoNotaDisponivel && (
+        <EstadoIsolado de={janelas}>{({ foto }) => (
         <FotoNotaModal
-          visible={fotoNotaOpen}
+          visible={foto}
           onClose={() => setFotoNotaOpen(false)}
           onSuccess={() => {
             triggerToast('Nota fotografada e lançada');
             load();
           }}
         />
+        )}</EstadoIsolado>
       )}
 
       {/* CSV Import Modal */}
+      <EstadoIsolado de={janelas}>{({ csv }) => (
       <ImportarExtratoModal
-        visible={csvModalOpen}
+        visible={csv}
         onClose={() => setCsvModalOpen(false)}
         onSuccess={() => {
           triggerToast('Lançamentos importados');
           load();
         }}
       />
+      )}</EstadoIsolado>
 
       {/* Budget Templates Modal */}
+      <EstadoIsolado de={janelas}>{({ orcamentos }) => (
       <BudgetTemplatesModal
-        visible={templatesModalOpen}
+        visible={orcamentos}
         onClose={() => setTemplatesModalOpen(false)}
         onSuccess={() => {
           triggerToast('Orçamento sugerido aplicado');
           carregarDadosLeves();
         }}
       />
+      )}</EstadoIsolado>
 
       {/* Onboarding Diagnostic Modal */}
       <OnboardingModal
@@ -2520,14 +2545,16 @@ export default function InicioScreen() {
 
       <DepositoCofrinho ref={depositoRef} onDepositar={handleDepositGoal} />
 
+      <EstadoIsolado de={janelas}>{({ personalizar }) => (
       <HomeCustomizerModal
         key={session?.user.id}
-        visible={customizerOpen}
+        visible={personalizar}
         config={layoutNaTela}
         onChange={webLarga ? (novo) => handleModeloWebChange(modeloDoLayout(novo)) : handleLayoutChange}
         onClose={() => setCustomizerOpen(false)}
         onFalhaFechado={() => triggerToast('Não foi possível salvar a personalização')}
       />
+      )}</EstadoIsolado>
 
       {/* Floating Animated Toast */}
       <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
