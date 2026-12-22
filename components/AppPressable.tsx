@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { SOLTAR, TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 import { useWebLarga } from '@/lib/breakpoints';
+import { hapticSelection } from '@/lib/haptics';
+import { theme } from '@/lib/theme';
 
 type HoverState = { pressed: boolean; hovered: boolean };
 
@@ -9,6 +11,10 @@ type Props = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle> | ((state: HoverState) => StyleProp<ViewStyle>);
   /** Ativa o leve "encolher" de toque (padrão true). Desative se o alvo não pode oscilar de tamanho. */
   scaleOnPress?: boolean;
+  /** Só nativo: vibração curta de seleção. `toque` vibra quando o dedo encosta
+      (botão fixo na tela); `acao`, só quando o toque se confirma (item dentro
+      de rolagem, para arrastar a lista não vibrar). */
+  tatil?: 'toque' | 'acao';
   /** Só web: repassado até o `View` por baixo do Pressable, que o
       react-native-web reconhece e usa pra renderizar o nó como uma tag `<a
       href>` de verdade (mantendo todo o resto do componente — estilo função,
@@ -23,6 +29,22 @@ type Props = Omit<PressableProps, 'style'> & {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+const NATIVO = Platform.OS !== 'web';
+/* O encolher do toque é uma curva curta com fim certo, e não mola: a mola
+   ainda andava quando o dedo já tinha saído. */
+const AFUNDAR_MS = 55;
+
+/* Onda do Android para quem não escolheu uma. É a resposta mais rápida que o
+   app tem, porque o sistema a desenha sem passar pelo React. No Android ela é
+   um retângulo e só acompanha a curva do botão que recorta o que passa da
+   borda. Por isso entra só em botão com raio, e junto com o recorte. */
+const ONDA = { color: theme.hover, borderless: false, foreground: true };
+const RECORTE: ViewStyle = { overflow: 'hidden' };
+function aceitaOnda(estilo: StyleProp<ViewStyle>) {
+  const plano = StyleSheet.flatten(estilo);
+  return !!plano?.borderRadius && plano.overflow !== 'visible';
+}
+
 /**
  * No navegador, Pressable sozinho não dá nenhuma pista visual ao passar o
  * mouse por cima — só existe feedback de "pressed" (clique/toque). Este
@@ -34,7 +56,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  *
  * Também aplica um encolher sutil (1 -> 0.96) no press-in/press-out em
  * todo o app pro toque parecer "premium" em vez de trocar de estilo sem
- * transição nenhuma. No nativo isso usa Animated (spring). Na web, em vez
+ * transição nenhuma. No nativo isso usa Animated (curva curta ao encostar, mola ao soltar). Na web, em vez
  * de embrulhar o Pressable com Animated.createAnimatedComponent — o que
  * faz o react-native-web vazar a prop interna `collapsable` do Animated
  * pra um atributo DOM inválido e disparar um erro visível na tela — a
@@ -91,7 +113,7 @@ function bordasDoHitSlop(hitSlop: PressableProps['hitSlop']) {
   };
 }
 
-export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, onPressOut, scaleOnPress = true, accessibilityRole, target, rel, ...rest }: Props) {
+export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, onPressOut, scaleOnPress = true, tatil, accessibilityRole, target, rel, ...rest }: Props) {
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const scale = useRef(new Animated.Value(1)).current;
@@ -124,7 +146,13 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     if (reduzirMovimento) scale.setValue(1);
   }, [reduzirMovimento, scale]);
 
-  const merged: HoverState = { pressed, hovered: Platform.OS === 'web' && hovered };
+  /* No nativo, o estilo em função só vale um desenho a mais por toque se ele
+     olhar `pressed`. Quase todos olham só `hovered`, que ali nunca muda: a
+     leitura fica anotada, e os outros não redesenham ao encostar nem ao soltar. */
+  const usaPressed = useRef(false);
+  const merged: HoverState = NATIVO
+    ? { get pressed() { usaPressed.current = true; return pressed; }, hovered: false }
+    : { pressed, hovered };
   const resolvedStyle = typeof style === 'function' ? style(merged) : style;
 
   /* `onHoverIn` também dispara num TOQUE em telemóvel/tablet — o comentário
@@ -149,17 +177,22 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     setHovered(false);
     onHoverOut?.(e);
   }
+  function handlePress(e: GestureResponderEvent) {
+    if (tatil === 'acao') hapticSelection();
+    rest.onPress?.(e);
+  }
   function handlePressIn(e: GestureResponderEvent) {
-    if (Platform.OS === 'web' || typeof style === 'function') setPressed(true);
-    if (animarPressao && Platform.OS !== 'web') {
+    if (!NATIVO || usaPressed.current) setPressed(true);
+    if (animarPressao && NATIVO) {
       if (!escalaLigada) setEscalaLigada(true);
-      Animated.spring(scale, { toValue: escalaPressionada(), useNativeDriver: true, speed: 40, bounciness: 0 }).start();
+      Animated.timing(scale, { toValue: escalaPressionada(), duration: AFUNDAR_MS, easing: Easing.bezier(...UI_OUT), useNativeDriver: true, isInteraction: false }).start();
     }
+    if (NATIVO && tatil === 'toque') hapticSelection();
     onPressIn?.(e);
   }
   function handlePressOut(e: GestureResponderEvent) {
-    if (Platform.OS === 'web' || typeof style === 'function') setPressed(false);
-    if (animarPressao && Platform.OS !== 'web') {
+    if (!NATIVO || usaPressed.current) setPressed(false);
+    if (animarPressao && NATIVO) {
       Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: SOLTAR.speed, bounciness: SOLTAR.bounciness, isInteraction: false }).start();
     }
     onPressOut?.(e);
@@ -239,9 +272,13 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     );
   }
 
+  const onda = Platform.OS === 'android' && rest.android_ripple === undefined && !!rest.onPress && !rest.disabled && aceitaOnda(resolvedStyle);
+  const estilo = onda ? [resolvedStyle, RECORTE] : resolvedStyle;
   return (
     <AnimatedPressable
       {...rest}
+      android_ripple={onda ? ONDA : rest.android_ripple}
+      onPress={tatil === 'acao' ? handlePress : rest.onPress}
       accessibilityRole={papel}
       onHoverIn={handleHoverIn}
       onHoverOut={handleHoverOut}
@@ -253,7 +290,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
         if (maior) ladoMaior.current = maior;
         rest.onLayout?.(e);
       }}
-      style={escalaLigada ? [resolvedStyle, { transform: [{ scale }] }] : resolvedStyle}
+      style={escalaLigada ? [estilo, { transform: [{ scale }] }] : estilo}
     />
   );
 }

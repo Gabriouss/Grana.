@@ -34,6 +34,7 @@ export default function WalletPill() {
     <AppPressable
       onPress={() => setAberta(true)}
       hitSlop={8}
+      tatil="toque"
       style={styles.pill}
       accessibilityLabel={`Carteira ${activeWalletName}. Trocar de carteira`}
     >

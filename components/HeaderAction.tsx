@@ -33,6 +33,7 @@ export default function HeaderAction({
     <AppPressable
       onPress={onPress}
       hitSlop={8}
+      tatil="toque"
       android_ripple={{ color: theme.hover, borderless: false, foreground: true }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}

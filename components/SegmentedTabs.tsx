@@ -83,11 +83,11 @@ export default function SegmentedTabs<T extends string>({
           <AppPressable
             key={opt.key}
             scaleOnPress={false}
+            tatil="acao"
             onPress={() => startTransition(() => { marcar(opt.key); onChange(opt.key); })}
             onLayout={(e: LayoutChangeEvent) => medir(opt.key, e)}
             accessibilityRole="tab"
             accessibilityState={{ selected: marcado === opt.key }}
-            android_ripple={{ color: theme.hover, borderless: false }}
             style={({ hovered }) => [styles.segmentBtn, { minWidth: minimo }, hovered && marcado !== opt.key && styles.segmentBtnHover]}
           >
             <Text numberOfLines={1} style={[styles.segmentText, marcado === opt.key && styles.segmentTextOn]}>{opt.label}</Text>

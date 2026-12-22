@@ -16,7 +16,7 @@ export default function ChipCategoria({ children, categoria, cor, icone, ativo, 
   onPress: () => void;
 }) {
   const selecao = usePrefersReducedTransparency() ? theme.seletorSolido : styles.ativo;
-  return <AppPressable onPress={onPress} accessibilityRole="button" accessibilityState={ativo === undefined ? undefined : { selected: ativo }}
+  return <AppPressable tatil="acao" onPress={onPress} accessibilityRole="button" accessibilityState={ativo === undefined ? undefined : { selected: ativo }}
     style={({ hovered }) => [styles.chip, compacto && styles.compacto, hovered && styles.sobre, ativo && selecao]}>
     {categoria !== undefined && <IconeCategoria nome={categoria} icone={icone} tamanho={16} cor={cor} />}
     <Text style={[styles.rotulo, compacto && styles.rotuloCompacto]} numberOfLines={1}>{children}</Text>

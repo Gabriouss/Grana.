@@ -626,7 +626,8 @@ const styles = StyleSheet.create({
      via alarme onde o app estava só funcionando. `accent2` é o token mais
      claro da marca, então o botão fica igualmente impossível de ignorar, e o
      ícone/rótulo em `paper` (#052229 sobre #aeffe3) continua legível. */
-  active: { backgroundColor: theme.accent2, borderColor: theme.accent2 },
+  /* `overflow`: o anel de escuta passa da borda; o recorte da onda do toque o cortaria. */
+  active: { backgroundColor: theme.accent2, borderColor: theme.accent2, overflow: 'visible' },
   anelEscuta: {
     position: 'absolute',
     top: -3,
