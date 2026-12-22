@@ -66,12 +66,15 @@ const TX = [
 ].map((t) => ({ user_id: userId, occurred_on: dia, description: 'AUDIT', ...t }));
 
 const consultasTx = [];
+const { casaLike, predicadoOr } = require('./helpers/postgrest-filtro.cjs');
 class Query {
   constructor(table) { this.table = table; this.filters = []; this.colunas = null; }
   select(c) { this.colunas = c; return this; } order() { return this; } limit() { return this; }
   eq(k, v) { this.filters.push((r) => r[k] === v); return this; }
   neq(k, v) { this.filters.push((r) => r[k] !== v); return this; }
   gte() { return this; } lte() { return this; } is() { return this; } in() { return this; }
+  like(k, p) { this.filters.push((r) => casaLike(r[k], p)); return this; }
+  or(expr) { this.filters.push(predicadoOr(expr)); return this; }
   range(de, ate) { this.slice = [de, ate]; return this; }
   maybeSingle() { this.single = true; return this; }
   insert() { return Promise.resolve({ error: null }); }

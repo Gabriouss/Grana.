@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
 const ts = require('typescript');
+const { casaLike, predicadoOr } = require('./helpers/postgrest-filtro.cjs');
 const assert = require('node:assert/strict');
 let handler, completions = [], prompts = [], userId = 'usuario-a', rpcFails = false;
 const memories = [];
@@ -28,6 +29,11 @@ class Query {
   gte() { return this; } lte() { return this; }
   delete() { this.remover = true; return this; }
   maybeSingle() { this.single = true; return this; }
+  /* v63 (carteira.ts): paginação e escopo da memória, com a semântica do PostgREST. */
+  range(de, ate) { this.intervalo = [de, ate]; return this; }
+  like(k, v) { this.filters.push((r) => casaLike(r[k], v)); return this; }
+  or(expr) { this.filters.push(predicadoOr(expr)); return this; }
+  in(k, vs) { this.filters.push((r) => vs.includes(r[k])); return this; }
   insert(rows) { history.push(...[].concat(rows).map((r) => ({ tabela: this.table, ...r }))); return Promise.resolve({ error: null }); }
   then(resolve, reject) {
     let rows = this.table === 'assistant_memory' ? memories : this.table === 'credit_cards'
@@ -36,6 +42,7 @@ class Query {
       : this.table === 'wallets' ? [{ user_id: userId, id: 'w', name: 'Pessoal', is_default: true }]
       : this.table === 'transactions' ? linhasCredito : [];
     rows = rows.filter((r) => this.filters.every((f) => f(r)));
+    if (this.intervalo) rows = rows.slice(this.intervalo[0], this.intervalo[1] + 1);
     if (this.remover) rows.forEach((r) => memories.splice(memories.indexOf(r), 1));
     return Promise.resolve({ data: this.single ? rows[0] ?? null : rows, error: null }).then(resolve, reject);
   }

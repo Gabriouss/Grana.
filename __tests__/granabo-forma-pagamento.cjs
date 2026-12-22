@@ -32,6 +32,7 @@ const TX = [
   { amount: 81.91, payment_method: null, card_id: null },
 ].map((t) => ({ user_id: userId, occurred_on: dia, description: 'AUDIT', category: 'Alimentação', type: 'out', ...t }));
 
+const { casaLike, predicadoOr } = require('./helpers/postgrest-filtro.cjs');
 class Query {
   constructor(table) { this.table = table; this.filters = []; }
   select() { return this; } order() { return this; } limit() { return this; }
@@ -42,9 +43,12 @@ class Query {
   or(expr) {
     if (expr === 'payment_method.eq.credit,card_id.not.is.null') this.filters.push((r) => r.payment_method === 'credit' || r.card_id != null);
     else if (expr === 'payment_method.is.null,payment_method.neq.credit') this.filters.push((r) => r.payment_method == null || r.payment_method !== 'credit');
+    else if (/chave\./.test(expr)) this.filters.push(predicadoOr(expr)); // filtro de carteira da memória (v63)
     else throw new Error('or() nao simulado: ' + expr);
     return this;
   }
+  like(k, p) { this.filters.push((r) => casaLike(r[k], p)); return this; }
+  range(de, ate) { this.slice = [de, ate]; return this; }
   gte() { return this; } lte() { return this; } in() { return this; } ilike() { return this; } gt() { return this; }
   maybeSingle() { this.single = true; return this; }
   insert() { return Promise.resolve({ error: null }); }
@@ -54,6 +58,7 @@ class Query {
       : this.table === 'transactions' ? TX
       : [];
     rows = rows.filter((r) => this.filters.every((f) => f(r)));
+    if (this.slice) rows = rows.slice(this.slice[0], this.slice[1] + 1);
     return Promise.resolve({ data: this.single ? rows[0] ?? null : rows, error: null }).then(resolve, reject);
   }
 }

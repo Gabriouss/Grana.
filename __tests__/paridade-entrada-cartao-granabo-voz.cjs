@@ -149,10 +149,15 @@ class Query {
   constructor(table) { this.table = table; }
   select() { return this; } order() { return this; } limit() { return this; } eq() { return this; }
   neq() { return this; } gte() { return this; } lte() { return this; } delete() { return this; }
+  in() { return this; } like() { return this; }
+  or(expr) { this.filtroOr = require('./helpers/postgrest-filtro.cjs').predicadoOr(expr); return this; }
+  range(de, ate) { this.slice = [de, ate]; return this; }
   maybeSingle() { this.single = true; return this; }
   insert() { return Promise.resolve({ error: null }); }
   then(resolve, reject) {
-    const rows = this.table === 'credit_cards' ? CARTOES : this.table === 'wallets' ? CARTEIRAS : [];
+    let rows = this.table === 'credit_cards' ? CARTOES : this.table === 'wallets' ? CARTEIRAS : [];
+    if (this.filtroOr) rows = rows.filter(this.filtroOr);
+    if (this.slice) rows = rows.slice(this.slice[0], this.slice[1] + 1);
     return Promise.resolve({ data: this.single ? rows[0] ?? null : rows, error: null }).then(resolve, reject);
   }
 }

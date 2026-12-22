@@ -42,6 +42,7 @@ let PAYMENTS = [];
 let SOBRA = [];
 let SOBRA_ERRO = null;
 const tabelasLidas = [];
+const { casaLike, predicadoOr } = require('./helpers/postgrest-filtro.cjs');
 class Query {
   constructor(table) { this.table = table; this.filters = []; }
   select() { return this; } order() { return this; } limit() { return this; } in() { return this; } is() { return this; }
@@ -49,6 +50,8 @@ class Query {
   neq(k, v) { this.filters.push((r) => r[k] !== v); return this; }
   gte(k, v) { this.filters.push((r) => String(r[k]) >= v); return this; }
   lte(k, v) { this.filters.push((r) => String(r[k]) <= v); return this; }
+  like(k, p) { this.filters.push((r) => casaLike(r[k], p)); return this; }
+  or(expr) { this.filters.push(predicadoOr(expr)); return this; }
   range(de, ate) { this.slice = [de, ate]; return this; }
   maybeSingle() { this.single = true; return this; }
   insert() { return Promise.resolve({ error: null }); }

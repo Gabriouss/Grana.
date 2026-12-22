@@ -32,6 +32,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
+const { casaLike, predicadoOr } = require('./helpers/postgrest-filtro.cjs');
 
 let total = 0;
 let falhas = 0;
@@ -47,27 +48,49 @@ const codigo = ts.transpileModule(fs.readFileSync(FONTE, 'utf8'), {
   fileName: FONTE,
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
 }).outputText;
+/* O pacote legado (scripts/pacote-granabo-legado.cjs) roda esta suíte contra o
+   handler anterior à v63, que não tem carteira.ts: as checagens de memória
+   seguem a geração do handler carregado, e cada geração tem as suas. */
+const COM_CARTEIRA = /from '\.\/carteira\.ts'/.test(fs.readFileSync(FONTE, 'utf8'));
 
 /* Carrega o módulo e devolve o handler que ele registrou em `Deno.serve`,
    junto com o diário do que foi chamado. */
 /* Memória que o banco "devolve" para o usuário do teste. Cada item tem um
    marcador próprio para conferir, no prompt, que ele chegou lá. */
-const MEMORIA = {
-  vocabulario: [{ chave: 'categoria:rango', valor: 'Alimentacao' }],
-  fatos: [
-    { chave: 'salario', valor: 'recebe no dia 5' },
-    { chave: 'preferencia:formato', valor: 'respostas curtas' },
-  ],
-  exemplos: [{ chave: 'quanto gastei com rango?', valor: JSON.stringify({ versao: 2, validacao: 'execucao_verificada', plano: [] }) }],
-};
+/* Desde a v63 a memória é lida por `memoriaDaCarteira` (carteira.ts): no Total
+   valem as chaves `v3:total:` e as legadas sem `v3:`; estado interno legado
+   (`__*`) e chaves de outra carteira nunca chegam ao prompt. As duas últimas
+   linhas abaixo existem para provar isso: o banco as devolve, o prompt não. */
+const LINHAS_MEMORIA = [
+  { user_id: 'usuario-1', tipo: 'vocabulario', chave: 'categoria:rango', valor: 'Alimentacao' },
+  { user_id: 'usuario-1', tipo: 'fato', chave: 'salario', valor: 'recebe no dia 5' },
+  { user_id: 'usuario-1', tipo: 'fato', chave: 'preferencia:formato', valor: 'respostas curtas' },
+  { user_id: 'usuario-1', tipo: 'exemplo', chave: 'quanto gastei com rango?', valor: JSON.stringify({ versao: 2, validacao: 'execucao_verificada', plano: [] }) },
+  { user_id: 'usuario-1', tipo: 'fato', chave: '__conversa', valor: 'ESTADO-INTERNO-LEGADO' },
+  { user_id: 'usuario-1', tipo: 'fato', chave: 'v3:carteira-b:salario', valor: JSON.stringify({ versao: 3, escopo: 'carteira-b', conteudo: 'FATO-DE-OUTRA-CARTEIRA' }) },
+  { user_id: 'outro-usuario', tipo: 'fato', chave: 'salario', valor: 'FATO-DE-OUTRO-USUARIO' },
+];
 
-/* O que a leitura encadeada devolve, decidido pelos filtros que ela recebeu. */
+/* O que a leitura encadeada devolve, decidido pelos filtros que ela recebeu,
+   com a semântica do PostgREST (helpers/postgrest-filtro.cjs). */
 function dadosDaConsulta(consulta) {
   if (consulta.tabela !== 'assistant_memory') return [];
-  const tipo = consulta.ops.find(([op, args]) => op === 'eq' && args[0] === 'tipo')?.[1][1];
-  if (tipo === 'vocabulario') return MEMORIA.vocabulario;
-  if (tipo === 'fato') return MEMORIA.fatos;
-  return [];
+  let linhas = LINHAS_MEMORIA.slice();
+  let limite;
+  let intervalo;
+  for (const [op, args] of consulta.ops) {
+    const [k, v] = args;
+    if (op === 'eq') linhas = linhas.filter((r) => r[k] === v);
+    else if (op === 'neq') linhas = linhas.filter((r) => r[k] !== v);
+    else if (op === 'in') linhas = linhas.filter((r) => v.includes(r[k]));
+    else if (op === 'like') linhas = linhas.filter((r) => casaLike(r[k], v));
+    else if (op === 'or') linhas = linhas.filter(predicadoOr(k));
+    else if (op === 'limit') limite = k;
+    else if (op === 'range') intervalo = [k, v];
+  }
+  if (intervalo) linhas = linhas.slice(intervalo[0], intervalo[1] + 1);
+  if (limite !== undefined) linhas = linhas.slice(0, limite);
+  return linhas;
 }
 
 function carregar({ acesso, acessoError = null, cotaResposta, cotaError = null }) {
@@ -80,14 +103,20 @@ function carregar({ acesso, acessoError = null, cotaResposta, cotaError = null }
       diario.rpcs.push(nome);
       if (nome === 'tem_direito_acesso') return { data: acesso, error: acessoError };
       if (nome === 'consumir_cota_ia') { diario.cota++; return { data: cotaResposta, error: cotaError }; }
-      if (nome === 'buscar_exemplos_similares') return { data: MEMORIA.exemplos, error: null };
+      /* Desde a v63 os exemplos são lidos por memoriaDaCarteira direto na tabela,
+         com filtro de escopo; a RPC antiga não pode voltar a ser usada (ela não
+         filtra carteira). */
+      if (nome === 'buscar_exemplos_similares') {
+        if (COM_CARTEIRA) throw new Error('RPC sem escopo de carteira nao deve ser chamada');
+        return { data: LINHAS_MEMORIA.filter((r) => r.user_id === args.p_user_id && r.tipo === 'exemplo'), error: null };
+      }
       return { data: null, error: null };
     },
     from: (tabela) => {
       const consulta = { tabela, ops: [] };
       diario.consultas.push(consulta);
       const q = {};
-      for (const op of ['select', 'eq', 'neq', 'order', 'limit', 'gte', 'lte', 'not', 'delete']) {
+      for (const op of ['select', 'eq', 'neq', 'in', 'like', 'or', 'order', 'limit', 'range', 'gte', 'lte', 'not', 'delete']) {
         q[op] = (...args) => { consulta.ops.push([op, args]); return q; };
       }
       q.insert = async (...args) => { consulta.ops.push(['insert', args]); return { error: null }; };
@@ -108,6 +137,16 @@ function carregar({ acesso, acessoError = null, cotaResposta, cotaError = null }
 
   const requireStub = (nome) => {
     if (nome.includes('request-body')) return require('./helpers/request-body-real.cjs')();
+    /* O escopo por carteira (v63) decide o que o handler lê; ele roda de
+       verdade aqui, nunca pelo Proxy inofensivo lá embaixo. */
+    if (nome === './carteira.ts') {
+      const api = {};
+      vm.runInNewContext(ts.transpileModule(fs.readFileSync('supabase/functions/assistente-financeiro/carteira.ts', 'utf8'), {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+      }).outputText, { exports: api, TextEncoder });
+      return api;
+    }
+    if (nome.startsWith('./')) throw new Error(`import local sem duble: ${nome}`);
     if (nome.includes('supabase-js/cors')) return { corsHeaders: {} };
     if (nome.includes('supabase-js')) return { createClient: () => clienteFake };
     if (nome.includes('ai-quota')) {
@@ -240,12 +279,33 @@ if (require.main === module) (async () => {
     conferir('le o vocabulario do proprio usuario',
       memoria.some((c) => temOp(c, 'eq', 'user_id', 'usuario-1') && temOp(c, 'eq', 'tipo', 'vocabulario') && temOp(c, 'limit', 20)),
       memoria.map((c) => c.ops));
-    conferir('le os fatos sem o estado da conversa (.neq chave __conversa)',
-      memoria.some((c) => temOp(c, 'eq', 'user_id', 'usuario-1') && temOp(c, 'eq', 'tipo', 'fato') && temOp(c, 'neq', 'chave', '__conversa') && temOp(c, 'limit', 10)),
-      memoria.map((c) => c.ops));
-    conferir('busca os exemplos parecidos', diario.rpcs.includes('buscar_exemplos_similares'), diario.rpcs);
+    /* v63: no Total o estado da conversa é a chave escopada `v3:total:__conversa`;
+       a legada `__conversa` o banco devolve (filtro de legado), e quem a barra é
+       memoriaDaCarteira — conferido abaixo pelo prompt. */
+    if (COM_CARTEIRA) {
+      conferir('le os fatos sem o estado da conversa (.neq chave v3:total:__conversa)',
+        memoria.some((c) => temOp(c, 'eq', 'user_id', 'usuario-1') && temOp(c, 'eq', 'tipo', 'fato') && temOp(c, 'neq', 'chave', 'v3:total:__conversa') && temOp(c, 'limit', 10)),
+        memoria.map((c) => c.ops));
+      conferir('toda leitura da memoria leva o filtro de escopo do Total',
+        memoria.filter((c) => c.ops.some(([o]) => o === 'select')).every((c) =>
+          c.ops.some(([o, args]) => o === 'or' && String(args[0]).includes('chave.like.v3:total:*'))),
+        memoria.map((c) => c.ops));
+      conferir('busca os exemplos parecidos (na tabela, com escopo, sem a RPC antiga)',
+        memoria.some((c) => temOp(c, 'eq', 'user_id', 'usuario-1') && temOp(c, 'eq', 'tipo', 'exemplo') && temOp(c, 'or', 'chave.like.v3:total:*,chave.not.like.v3:*'))
+          && !diario.rpcs.includes('buscar_exemplos_similares'),
+        { rpcs: diario.rpcs, memoria: memoria.map((c) => c.ops) });
+    } else {
+      conferir('le os fatos sem o estado da conversa (.neq chave __conversa)',
+        memoria.some((c) => temOp(c, 'eq', 'user_id', 'usuario-1') && temOp(c, 'eq', 'tipo', 'fato') && temOp(c, 'neq', 'chave', '__conversa') && temOp(c, 'limit', 10)),
+        memoria.map((c) => c.ops));
+      conferir('busca os exemplos parecidos', diario.rpcs.includes('buscar_exemplos_similares'), diario.rpcs);
+    }
 
     const prompt = diario.prompts[0] ?? '';
+    conferir('estado interno legado nao chega ao prompt', !prompt.includes('ESTADO-INTERNO-LEGADO'));
+    conferir('memoria de outro usuario nao chega ao prompt', !prompt.includes('FATO-DE-OUTRO-USUARIO'));
+    // Antes da v63 não havia carteira na memória; o isolamento só existe com carteira.ts.
+    if (COM_CARTEIRA) conferir('memoria de outra carteira nao chega ao prompt do Total', !prompt.includes('FATO-DE-OUTRA-CARTEIRA'));
     conferir('a conversa recebe um prompt so', diario.prompts.length === 1, diario.prompts.length);
     conferir('o vocabulario carregado chega ao prompt', prompt.includes('"rango" = Alimentacao'), prompt.slice(0, 400));
     conferir('o fato carregado chega ao prompt', prompt.includes('chave=salario: recebe no dia 5'));

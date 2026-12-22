@@ -187,7 +187,7 @@ const casos = [
   // nem entra na fatia "com categoria" (autor, 23/11: "faz tudo").
   {
     const retrato = (lista) => gam.calculateScoreBreakdown(lista, [], [], 0, agora).factors.find((f) => f.label === 'Retrato completo');
-    const doGranabo = async (lista) => { banco = lista; return Number((await score.f()).match(/Score Grana do usuário: (\d+)/)[1]); };
+    const doGranabo = async (lista) => { banco = lista; return Number((await score.f()).match(/Indicador recalculado do recorte consultado: (\d+) de 1000/)[1]); };
     const saida = tx('2026-11-20');
     const semCategoria = tx('2026-11-20', { category: 'Outros' });
     const entrada = tx('2026-11-21', { type: 'in', category: 'Salário' });

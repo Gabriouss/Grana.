@@ -41,7 +41,8 @@ for (const OS of ['web', 'android', 'ios']) {
       const interno = gradeCartoes ? {} : ler(props.contentContainerStyle);
       const topo = s => (s.paddingTop ?? s.paddingVertical ?? 0) + (s.marginTop ?? 0);
       const aviso = temFaturaFechada ? styles.invoicesDueBanner.marginBottom ?? 0 : 0;
-      assert.equal(aviso + topo(lista) + topo(interno), temFaturaFechada ? 16 : gradeCartoes ? 0 : 12,
+      // Carrossel: 16 desde d9cd3a2a (cardsFaixa, ritmo de 16 entre os blocos no celular; eram 12).
+      assert.equal(aviso + topo(lista) + topo(interno), temFaturaFechada ? 16 : gradeCartoes ? 0 : 16,
         JSON.stringify({ OS, gradeCartoes, temFaturaFechada }));
     }
   }
