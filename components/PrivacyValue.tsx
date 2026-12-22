@@ -54,13 +54,9 @@ const SUPORTA_CSS_BLUR = Platform.OS === 'web' || Platform.OS === 'android';
 export default function PrivacyValue({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { hidden } = usePrivacy();
 
-  if (!hidden) {
-    return <View style={[styles.base, style]}>{children}</View>;
-  }
-
   /* Todos os pontos de uso passam um `<Text>` único. O fallback existe para
      não quebrar caso algum dia entre outra coisa aqui. */
-  const mascarado = isValidElement(children) ? (
+  const conteudo = !hidden ? children : isValidElement(children) ? (
     cloneElement(children as ReactElement<{ children?: ReactNode; selectable?: boolean; style?: StyleProp<TextStyle> }>, {
       children: MASCARA,
       selectable: false,
@@ -69,24 +65,25 @@ export default function PrivacyValue({ children, style }: { children: ReactNode;
     <Text style={styles.mascaraPadrao}>{MASCARA}</Text>
   );
 
+  /* A MESMA árvore nos dois estados (22/12/2026): só mudam texto e atributos.
+     Com árvores diferentes, tocar no olho destruía e recriava todos os valores
+     da tela no nativo. `collapsable={false}` segura as duas camadas: sem ele o
+     nativo descarta a de dentro quando não há estilo e a recria no toque. */
   return (
     <View
-      style={[styles.base, styles.oculto, style]}
-      accessible
-      accessibilityLabel="Valor oculto"
+      collapsable={false}
+      style={[styles.base, hidden && styles.oculto, style]}
+      accessible={hidden}
+      accessibilityLabel={hidden ? 'Valor oculto' : undefined}
       /* `no-hide-descendants` no Android e `aria-hidden` na web impedem que o
          leitor de tela leia a máscara — a pessoa ouve "Valor oculto", que é a
          informação verdadeira, e não um R$0.000,00 que não existe. */
-      importantForAccessibility="no-hide-descendants"
-      aria-hidden
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+      aria-hidden={hidden || undefined}
     >
-      <View
-        style={[[styles.camada, SUPORTA_CSS_BLUR && ({ filter: CSS_BLUR } as ViewStyle)], { pointerEvents: 'none' }]}
-      >
-        {mascarado}
-      </View>
-      {!SUPORTA_CSS_BLUR && (
-        <BlurView intensity={26} tint="dark" style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}  />
+      <View collapsable={false} style={hidden ? styles.camadaOculta : undefined}>{conteudo}</View>
+      {hidden && !SUPORTA_CSS_BLUR && (
+        <BlurView intensity={26} tint="dark" style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]} />
       )}
     </View>
   );
@@ -97,6 +94,6 @@ const styles = StyleSheet.create({
   /* Sem `overflow: hidden`: o borrão precisa vazar um pouco além do texto pra
      parecer desfoque, e não um retângulo recortado. */
   oculto: { justifyContent: 'center' },
-  camada: { ...({ userSelect: 'none' } as ViewStyle) },
+  camadaOculta: { userSelect: 'none', pointerEvents: 'none', ...(SUPORTA_CSS_BLUR ? { filter: CSS_BLUR } : null) } as ViewStyle,
   mascaraPadrao: { color: theme.inkFaint, fontFamily: fonts.regular, fontVariant: ['tabular-nums'] },
 });
