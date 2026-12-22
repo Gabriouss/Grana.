@@ -5,6 +5,7 @@ import SuperficieVidro from '@/components/SuperficieVidro';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { semViuva } from '@/lib/sem-viuva';
 import { useSession } from '@/lib/auth-context';
+import { useWallet } from '@/lib/wallet-context';
 import {
   ActivityIndicator,
   Animated,
@@ -84,6 +85,9 @@ export default function Granachat({
 }) {
   const { session } = useSession();
   const dono = session?.user.id ?? null;
+  const { activeWalletId } = useWallet();
+  /* null é o Total, o mesmo contrato do servidor. */
+  const carteira = activeWalletId === 'total' ? null : activeWalletId;
   /* Medir o teclado na mão em vez de usar KeyboardAvoidingView: desde o SDK 54
      o Expo liga edge-to-edge por padrão, e nesse modo o sistema NÃO
      redimensiona a janela — o KAV não tem o que compensar no Android e acaba
@@ -270,6 +274,14 @@ export default function Granachat({
   if (escopoRef.current.dono !== dono || escopoRef.current.visivel !== visivel) {
     escopoRef.current = { dono, visivel, montado: true, geracao: escopoRef.current.geracao + 1 };
   }
+  /* Escopo da carteira (22/12/2026). Cada troca cria um objeto novo, então ir e
+     voltar para a mesma carteira também conta como troca. `desde` separa a
+     conversa anterior: ela continua na tela, mas não vira contexto da nova. */
+  const escopoCarteiraRef = useRef({ carteira, desde: 0 });
+  if (escopoCarteiraRef.current.carteira !== carteira) {
+    escopoCarteiraRef.current = { carteira, desde: Date.now() };
+  }
+  const carteiraDoPedidoRef = useRef(escopoCarteiraRef.current);
   const mensagensDoDono = donoDasMensagensRef.current === dono ? mensagens : [];
   const interromperEnvio = useCallback((recibo: boolean) => {
     const pedido = requisicaoRef.current;
@@ -304,6 +316,11 @@ export default function Granachat({
       setEnviando(false);
     } else if (!visivel) interromperEnvio(true);
   }, [dono, visivel, interromperEnvio]);
+  /* Trocou de carteira com uma pergunta no ar: a resposta seria da carteira
+     anterior, então o pedido para e a bolha vira o recibo de sempre. */
+  useEffect(() => {
+    if (carteiraDoPedidoRef.current !== escopoCarteiraRef.current) interromperEnvio(true);
+  }, [carteira, interromperEnvio]);
 
   const fechar = useCallback(() => {
     fechamentoSolicitadoRef.current = true;
@@ -498,23 +515,26 @@ export default function Granachat({
     const controller = new AbortController();
     requisicaoRef.current = controller;
     respostaEmCursoRef.current = idResposta;
+    const escopoCarteira = escopoCarteiraRef.current;
+    carteiraDoPedidoRef.current = escopoCarteira;
     const geracao = escopoRef.current.geracao;
     const vigente = () => escopoRef.current.montado && escopoRef.current.visivel &&
       escopoRef.current.dono === dono && escopoRef.current.geracao === geracao &&
-      requisicaoRef.current === controller;
+      escopoCarteiraRef.current === escopoCarteira && requisicaoRef.current === controller;
     const avisoDemora = setTimeout(() => {
       if (!vigente() || controller.signal.aborted) return;
       setMensagens((prev) => prev.map((m) => (m.id === idResposta ? { ...m, demorando: true } : m)));
     }, 8_000);
 
     try {
-      // Monta histórico recente para contexto
+      // Monta histórico recente para contexto, só com a conversa desta carteira
       const historicoParaEnviar = mensagens
         .filter((m) => !m.carregando && !m.erro && dentroDoPrazo(m.criado_em))
+        .filter((m) => Date.parse(m.criado_em) > escopoCarteira.desde)
         .slice(-10)
         .map((m) => ({ papel: m.papel, texto: m.texto }));
 
-      const resultado = await enviarPergunta(pergunta, historicoParaEnviar, controller.signal, dono);
+      const resultado = await enviarPergunta(pergunta, historicoParaEnviar, controller.signal, dono, escopoCarteira.carteira);
       if (!vigente() || controller.signal.aborted) return;
 
       setMensagens((prev) =>

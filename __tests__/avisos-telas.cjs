@@ -120,6 +120,7 @@ const caixaVoz = {
 const stub = {
   react,
   '@/lib/auth-context': { useSession: () => ({ session: { user: { id: 'dono' } } }) },
+  '@/lib/wallet-context': { useWallet: () => ({ activeWalletId: 'total' }) },
   '@/lib/privacy-context': { usePrivacy: () => ({ hidden: privacidadeOculta }) },
   'expo-blur': { BlurView: 'BlurView' },
   'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },

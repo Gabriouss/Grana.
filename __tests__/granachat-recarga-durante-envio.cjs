@@ -46,7 +46,7 @@ async function cenario(fonte) {
   const { tela, envios } = await cenario(fonteReal);
   assert.equal(envios.length, 1, 'uma só chamada de envio');
   assert.ok(tela.some((m) => m.papel === 'usuario' && m.texto === 'quanto gastei hoje?'), 'a pergunta continua na tela');
-  const bolha = tela.find((m) => m.texto === 'Hoje você gastou R$ 10,00.');
+  const bolha = tela.find((m) => m.texto === 'Hoje você gastou R$10,00.');
   assert.ok(bolha, 'a resposta aparece (recibo visível)');
   assert.equal(bolha.carregando, false);
   assert.ok(tela.some((m) => m.id === 'antiga'), 'o histórico que já estava continua');
@@ -56,7 +56,7 @@ async function cenario(fonte) {
   assert.match(fonteReal, bloco, 'guarda da leitura obsoleta presente');
   const mutante = await cenario(fonteReal.replace(bloco, ''));
   assert.ok(
-    !mutante.tela.some((m) => m.texto === 'Hoje você gastou R$ 10,00.'),
+    !mutante.tela.some((m) => m.texto === 'Hoje você gastou R$10,00.'),
     'o mutante perde a resposta, então o teste distingue a correção',
   );
   console.log('granachat-recarga-durante-envio: ok');

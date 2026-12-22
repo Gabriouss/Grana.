@@ -144,12 +144,18 @@ export const AVISO_RESPOSTA_INCERTA = 'Não foi possível confirmar a resposta. 
  * Inclui as últimas mensagens como histórico para contexto da conversa.
  * Os três argumentos originais continuam válidos; o chat também fixa o dono
  * conhecido antes de esperar a sessão, sem incluir esse dado no payload.
+ *
+ * `carteiraId` é a carteira ativa no momento do envio e vai como `carteira_id`.
+ * Total (null, ausente ou 'total') não manda o campo: o corpo fica igual ao de
+ * antes. As carteiras do modo de exemplo não têm UUID e também ficam de fora,
+ * porque não existem no servidor.
  */
 export async function enviarPergunta(
   mensagem: string,
   historico: { papel: string; texto: string }[] = [],
   signal?: AbortSignal,
   donoEsperado?: string | null,
+  carteiraId?: string | null,
 ): Promise<RespostaAssistente> {
   const fim = Date.now() + PRAZO_PERGUNTA_MS;
   const controle = new AbortController();
@@ -217,7 +223,10 @@ export async function enviarPergunta(
       return fetch(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mensagem, historico }), signal: controle.signal,
+        body: JSON.stringify({
+          mensagem, historico,
+          ...(carteiraId && UUID.test(carteiraId) ? { carteira_id: carteiraId } : {}),
+        }), signal: controle.signal,
       });
     });
     // Também protegido quando o fetch já entregou os cabeçalhos e o corpo trava.
