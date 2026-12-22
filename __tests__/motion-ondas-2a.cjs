@@ -256,7 +256,7 @@ caso('FadeIn: 90ms UI_OUT, teto de 48ms e não repete com animar=false', () => {
   assert.match(f, /duration: TEMPO\.entrada/);
   assert.match(f, /if \(jaEntrou\.current\) return;/);
   const inicio = ler('app/(app)/index.tsx');
-  assert.ok((inicio.match(/animar=\{!entradaInicialPronta\.current\}/g) || []).length >= 3);
+  assert.ok((inicio.match(/animar=\{!entradaInicialPronta\.current\b/g) || []).length >= 3);
 });
 caso('voz: pulso só com escuta real (gravando, sem envio, foco e app à frente)', () => {
   const f = ler('components/VoiceEntryButton.tsx');

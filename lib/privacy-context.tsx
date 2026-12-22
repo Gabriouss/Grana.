@@ -30,6 +30,13 @@ function lerInicial(): boolean {
   }
 }
 
+/** Resolve quando a preferência já foi lida: antes disso, no nativo, `hidden`
+    ainda é o `false` inicial. Quem mostra valor guardado no aparelho espera por
+    ela; se a leitura falhar, fica pendente e o valor guardado não aparece. */
+let avisarPrivacidadeLida = () => {};
+export const privacidadeConhecida: Promise<void> = Platform.OS === 'web'
+  ? Promise.resolve() : new Promise((resolve) => { avisarPrivacidadeLida = resolve; });
+
 export function usePrivacy() {
   /* `use` condicional: o leitor só depende do mais próximo (bloco, aba, app). */
   const value = use(BlocoContext) ?? use(CenaContext) ?? use(PrivacyContext);
@@ -46,9 +53,11 @@ export function PrivacyProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (Platform.OS === 'web') return; // já leu de forma síncrona em lerInicial()
     AsyncStorage.getItem(CHAVE).then((v) => {
-      if (v !== '1') return;
-      atual.current = true;
-      setHiddenState(true);
+      if (v === '1') {
+        atual.current = true;
+        setHiddenState(true);
+      }
+      avisarPrivacidadeLida();
     });
   }, []);
 

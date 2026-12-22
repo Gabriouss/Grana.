@@ -71,6 +71,8 @@ function render() {
     /* `entradas` (regra 20, seletor de carteira): mesmo par saldos/entradas
        de WalletProvider, useState declarado logo depois de `saldos`. */
     [{ porCarteira: {}, total: 0 }, () => {}],
+    /* `selecaoLida` (22/12/2026): a carteira guardada já foi lida. */
+    [null, () => {}],
   ];
   stateHook = () => valores.shift();
   WalletProvider({ children: null });

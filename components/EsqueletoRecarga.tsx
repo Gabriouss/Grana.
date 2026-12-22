@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LOOP_SUAVE, useReducedMotion } from '@/lib/motion';
-import { radius, screenRhythm, spacing, theme } from '@/lib/theme';
+import { radius, screenRhythm, spacing, theme, touchTarget } from '@/lib/theme';
 
 const DURACAO_PULSO_MS = 900;
 const OPACIDADE_MIN = 0.45;
@@ -82,10 +82,17 @@ export default function EsqueletoRecarga({
   variante = 'lista',
   linhas = 4,
   estilo,
+  topo = false,
+  heroi,
 }: {
   variante?: 'lista' | 'inicio';
   linhas?: number;
   estilo?: StyleProp<ViewStyle>;
+  /** Início no celular: guarda o lugar do cabeçalho, do mês e dos atalhos, para o
+      primeiro card já nascer onde vai ficar. */
+  topo?: boolean;
+  /** Primeiro card já pronto (o Livre guardado no aparelho), no lugar do esqueleto dele. */
+  heroi?: ReactNode;
 }) {
   const opacidade = usePulsoSilencioso(true);
   const Caixa = Animated?.View ?? View;
@@ -93,17 +100,35 @@ export default function EsqueletoRecarga({
   if (variante === 'inicio') {
     return (
       <View
-        style={[styles.inicioWrap, estilo]}
-        accessibilityRole="progressbar"
-        accessibilityLabel="Carregando dados"
+        style={[styles.inicioWrap, topo && styles.inicioComTopo, estilo]}
+        /* Com o card pronto dentro, o leitor de tela precisa entrar nele. */
+        {...(heroi ? null : { accessibilityRole: 'progressbar' as const, accessibilityLabel: 'Carregando dados' })}
       >
-        <Caixa style={[styles.cardHeroi, opacidade ? { opacity: opacidade } : { opacity: OPACIDADE_ESTATICA }]}>
+        {topo && (
+          <Caixa style={{ opacity: opacidade ?? OPACIDADE_ESTATICA }}>
+            <View style={styles.topoCabecalho}>
+              <View style={[styles.traco, styles.topoAvatar]} />
+              <View style={styles.linhaEsq}>
+                <View style={[styles.traco, { width: '24%', height: 10 }]} />
+                <View style={[styles.traco, { width: '46%', height: 14 }]} />
+              </View>
+            </View>
+            <View style={[styles.traco, styles.topoMes]} />
+            {[0, 1].map((i) => (
+              <View key={i} style={styles.topoAtalhos}>
+                <View style={[styles.traco, styles.topoAtalho]} />
+                <View style={[styles.traco, styles.topoAtalho]} />
+              </View>
+            ))}
+          </Caixa>
+        )}
+        {heroi ?? <Caixa style={[styles.cardHeroi, opacidade ? { opacity: opacidade } : { opacity: OPACIDADE_ESTATICA }]}>
           <View style={[styles.traco, { width: '38%', height: 12 }]} />
           <View style={[styles.traco, { width: '64%', height: 28, marginTop: spacing.xs }]} />
           <View style={styles.divisor} />
           <View style={[styles.traco, { width: '82%', height: 12 }]} />
           <View style={[styles.traco, { width: '70%', height: 12 }]} />
-        </Caixa>
+        </Caixa>}
         <Caixa style={[styles.cardBloco, opacidade ? { opacity: opacidade } : { opacity: OPACIDADE_ESTATICA }]}>
           <View style={[styles.traco, { width: '46%', height: 14 }]} />
           <View style={[styles.traco, { width: '92%', height: 64, borderRadius: radius.md }]} />
@@ -147,6 +172,13 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     gap: screenRhythm.gap,
   },
+  /* Medidas da Início carregada: cabeçalho de 62, seletor de mês e grade 2x2. */
+  inicioComTopo: { paddingTop: 0 },
+  topoCabecalho: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 62, marginBottom: screenRhythm.padding },
+  topoAvatar: { width: 36, height: 36, borderRadius: radius.pill },
+  topoMes: { height: touchTarget + 10, borderRadius: radius.md, marginBottom: spacing.md + screenRhythm.gap },
+  topoAtalhos: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
+  topoAtalho: { flex: 1, height: touchTarget, borderRadius: radius.md },
   cardHeroi: {
     backgroundColor: theme.paperRaised,
     borderRadius: radius.lg,

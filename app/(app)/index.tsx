@@ -60,6 +60,7 @@ import { createGoal, deleteGoal, depositToGoal, fetchGamification, fetchGoals, u
 import { calcularSafeToSpend, projetarComprometimentoFuturo, sugerirEvolucaoArquetipo } from '@/lib/projections';
 import { carteiraPrincipalDaSobra, carteiraRecebeSobra, sobraLancadaNoMes, sobraParaOLivre } from '@/lib/sobra-do-mes';
 import { useSobraDoMes } from '@/lib/use-sobra-do-mes';
+import { useRetratoDoLivre } from '@/lib/retrato-livre';
 import { sugerirSobraDoMesAnterior } from '@/lib/safe-to-spend';
 import { notificarDadosDosWidgetsAlterados } from '@/lib/widgets-home-events';
 import { ARQUETIPOS, carregarDiagnostico, type DiagnosticoCarregado } from '@/lib/diagnostico';
@@ -207,10 +208,12 @@ export default function InicioScreen() {
   const router = useRouter();
   const { isDemoMode } = useDemo();
   const { session, sessaoNaoConfirmada } = useSession();
-  const { activeWalletId, activeWallet, activeWalletName, activeWalletColor, wallets, updateSaldosComTransacoes, refreshSaldos, updateEntradasComTransacoes, refreshEntradas } = useWallet();
+  const { activeWalletId, selecaoConhecida, activeWallet, activeWalletName, activeWalletColor, wallets, updateSaldosComTransacoes, refreshSaldos, updateEntradasComTransacoes, refreshEntradas } = useWallet();
   const [revisaoAberta, setRevisaoAberta] = useState(false);
   const [loading, setLoading] = useState(true);
   const entradaInicialPronta = useRef(false);
+  /* O Livre já estava na tela durante o esqueleto: não entra de novo. */
+  const livreNaAbertura = useRef(false);
   useEffect(() => {
     if (!loading) entradaInicialPronta.current = true;
   }, [loading]);
@@ -229,6 +232,7 @@ export default function InicioScreen() {
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [fontesLivreDisponiveis, setFontesLivreDisponiveis] = useState(false);
   const [carregandoFontesLivre, setCarregandoFontesLivre] = useState(true);
+  const [carregandoPagamentos, setCarregandoPagamentos] = useState(true);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [lifetimeXp, setLifetimeXp] = useState(0);
   /* Cofrinhos, pagamentos e XP já chegaram (a Início aparece antes deles). */
@@ -238,6 +242,7 @@ export default function InicioScreen() {
   const [creditCards, setCreditCards] = useState<CreditCard[]>([]);
   /* Nunca vazio: lista vazia desenha uma Início sem nenhum bloco enquanto a sessão renova. */
   const [homeLayout, setHomeLayout] = useState<HomeBlockConfig[]>(layoutPadrao);
+  const [layoutConhecido, setLayoutConhecido] = useState(false);
   /* O computador tem escolha própria: um dos três modelos da grade. */
   const [modeloWeb, setModeloWeb] = useState<HomePreset>('completo');
   const webLarga = useWebLarga();
@@ -253,6 +258,7 @@ export default function InicioScreen() {
       if (cargaLayoutRef.current !== carga || carga.geracao !== geracao) return;
       setHomeLayout(manterSeIgual(novo));
       setModeloWeb(web);
+      setLayoutConhecido(true);
     });
   }, []);
   /* Janelas que abrem por toque: só elas desenham, não a Início inteira. */
@@ -544,6 +550,7 @@ export default function InicioScreen() {
       setInvoicePayments([]);
       setFontesLivreDisponiveis(true);
       setCarregandoFontesLivre(false);
+      setCarregandoPagamentos(false);
       setCreditCards(DEMO_CREDIT_CARDS);
       versaoLancamentosCarregada.current = versaoAoComecar;
       setError(null);
@@ -573,12 +580,13 @@ export default function InicioScreen() {
       /* Cofrinhos, pagamentos de fatura e XP saem JUNTO com a carga principal,
          não depois dela (antes eram 3 idas à rede em série, uns 340 ms a mais
          na abertura). `allSettled` mantém o isolamento de falha descrito
-         acima: um erro aqui nunca derruba lançamentos, contas e cartões. */
-      const extras = Promise.allSettled([
-        fetchGoals(),
-        fetchCardInvoicePayments(),
-        fetchGamification(),
-      ]);
+         acima: um erro aqui nunca derruba lançamentos, contas e cartões. Cada
+         um chega sozinho (22/12/2026): o Livre só usa cofrinhos, e esperava os
+         pagamentos e o XP com o card vazio. */
+      const isolado = <T,>(busca: Promise<T>) => Promise.allSettled([busca]).then(([r]) => r);
+      const cofrinhos = isolado(fetchGoals());
+      const pagamentos = isolado(fetchCardInvoicePayments());
+      const xp = isolado(fetchGamification());
       const [tx, b, bg, cc] = await Promise.all([
         fetchTransactions(),
         fetchBills(),
@@ -587,8 +595,10 @@ export default function InicioScreen() {
       ]);
       if (!vigente()) return;
       setTransactions(tx);
-      // A lista nova invalida os pagamentos anteriores, mas buscar não é falhar.
+      // A lista nova invalida cofrinhos e pagamentos anteriores, mas buscar não é falhar.
       setCarregandoFontesLivre(true);
+      setFontesLivreDisponiveis(false);
+      setCarregandoPagamentos(true);
       setInvoicePayments(null);
       versaoLancamentosCarregada.current = versaoAoComecar;
       /* Recarga com os mesmos dados não desenha a Início de novo (21/12/2026). */
@@ -598,7 +608,7 @@ export default function InicioScreen() {
       setError(null);
       /* Libera o esqueleto já com os dados principais. O Livre continua
          "carregando" pelo próprio estado (carregandoFontesLivre) até os
-         extras chegarem; a Retrospectiva espera `extrasCarregados`. */
+         cofrinhos chegarem; a Retrospectiva espera `extrasCarregados`. */
       setExtrasCarregados(false);
       setLoading(false);
 
@@ -620,40 +630,46 @@ export default function InicioScreen() {
         await scheduleDailyHabitReminder({ ...prefs.horario, ...contextoDoLembrete(tx, new Date(), dias), almocoAtivo: prefs.almocoAtivo });
       }).catch(erro => console.error('[inicio] lembrete de hábito falhou', erro));
 
-      let cofrinhosConferidos = false;
-      setFontesLivreDisponiveis(false);
-      const [rGoals, rPagamentos, rXp] = await extras;
+      await Promise.all([
+        cofrinhos.then((r) => {
+          if (!vigente()) return;
+          if (r.status === 'fulfilled') {
+            setGoals(r.value);
+            setFontesLivreDisponiveis(true);
+          } else {
+            repetirFontesNoFoco.current = true;
+            if (ehTabelaNovaAusente(r.reason)) setGoals([]);
+            console.error('[inicio] fetchGoals falhou', r.reason);
+          }
+          setCarregandoFontesLivre(false);
+        }),
+        /* Sem os pagamentos, o resumo de faturas esconde o "A pagar agora" (ver
+           o estado), e o resto da Início não pode cair junto. */
+        pagamentos.then((r) => {
+          if (!vigente()) return;
+          if (r.status === 'fulfilled') {
+            setInvoicePayments(r.value);
+          } else {
+            repetirFontesNoFoco.current = true;
+            setInvoicePayments(null);
+            console.error('[inicio] fetchCardInvoicePayments falhou', r.reason);
+          }
+          setCarregandoPagamentos(false);
+        }),
+        xp.then((r) => {
+          if (!vigente()) return;
+          if (r.status === 'fulfilled') setLifetimeXp(r.value.lifetime_xp);
+          else if (ehTabelaNovaAusente(r.reason)) setLifetimeXp(0);
+          else if (!isLikelyNetworkError(r.reason)) console.error('[inicio] fetchGamification falhou', r.reason);
+        }),
+      ]);
       if (!vigente()) return;
-      if (rGoals.status === 'fulfilled') {
-        setGoals(rGoals.value);
-        cofrinhosConferidos = true;
-      } else {
-        repetirFontesNoFoco.current = true;
-        if (ehTabelaNovaAusente(rGoals.reason)) setGoals([]);
-        console.error('[inicio] fetchGoals falhou', rGoals.reason);
-      }
-      /* Sem os pagamentos, o resumo de faturas esconde o "A pagar agora" (ver
-         o estado), e o resto da Início não pode cair junto. */
-      if (rPagamentos.status === 'fulfilled') {
-        setInvoicePayments(rPagamentos.value);
-        setFontesLivreDisponiveis(cofrinhosConferidos);
-      } else {
-        repetirFontesNoFoco.current = true;
-        setInvoicePayments(null);
-        console.error('[inicio] fetchCardInvoicePayments falhou', rPagamentos.reason);
-      }
-      setCarregandoFontesLivre(false);
-      if (rXp.status === 'fulfilled') {
-        setLifetimeXp(rXp.value.lifetime_xp);
-      } else {
-        if (ehTabelaNovaAusente(rXp.reason)) setLifetimeXp(0);
-        else if (!isLikelyNetworkError(rXp.reason)) console.error('[inicio] fetchGamification falhou', rXp.reason);
-      }
       setExtrasCarregados(true);
     } catch (e: any) {
       if (!vigente()) return;
       repetirFontesNoFoco.current = true;
       setCarregandoFontesLivre(false);
+      setCarregandoPagamentos(false);
       setExtrasCarregados(true);
       setError(mensagemErro(e, 'Erro ao carregar dados'));
     } finally {
@@ -886,6 +902,14 @@ export default function InicioScreen() {
     const lancada = sobraLancadaNoMes(sobraDoMes, lancamentosDaCarteira(transactions, creditCards, activeWalletId, carteiraPrincipalId), userId, hojeDaSobra.slice(0, 7));
     return lancada > 0 ? { ...r, sobraConfirmada: Math.round((r.sobraConfirmada + lancada) * 100) / 100 } : r;
   }, [transactions, creditCards, activeWalletId, walletGoals, invoicePayments, sobraDoMes, userId, hojeDaSobra, carteiraPrincipalId]);
+  const livreCarregando = carregandoFontesLivre || carregandoSobra || sobraForaDaLista === 'conferindo';
+  const livreSemFonte = !fontesLivreDisponiveis || erroSobra || sobraForaDaLista === 'ausente';
+  /* Recarregando, o card segue com o último conjunto completo (22/12/2026). */
+  const livreRetratado = useRetratoDoLivre({
+    dono: isDemoMode ? undefined : userId, hoje: hojeDaSobra, carteiraId: activeWalletId, carteiraConhecida: selecaoConhecida,
+    carregando: livreCarregando, semFonte: livreSemFonte,
+    principalId: carteiraPrincipalId, transactions, creditCards, goals, sobraDoMes,
+  });
   // O núcleo resolve séries e ciclos com o histórico completo antes de filtrar a carteira.
   const comprometimentoFuturo = useMemo(
     () => invoicePayments === null ? [] : projetarComprometimentoFuturo(transactions, bills, 6, new Date(), {
@@ -1032,9 +1056,17 @@ export default function InicioScreen() {
   }, [transactions, categoriasDaConta, isDemoMode]);
 
   if (loading) {
+    /* Rede lenta: o Livre guardado no aparelho aparece antes da resposta, no
+       lugar em que vai ficar. Só quando ele abre a Início da pessoa. */
+    livreNaAbertura.current = !!livreRetratado && layoutConhecido && !webLarga && layoutNaTela.find((b) => b.visible)?.key === 'saldo';
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-        <EsqueletoRecarga variante="inicio" estilo={reguas.conteudo} />
+        <EsqueletoRecarga
+          variante="inicio"
+          estilo={reguas.conteudo}
+          topo={!webLarga}
+          heroi={livreNaAbertura.current && livreRetratado ? <SafeToSpendCard data={livreRetratado} /> : undefined}
+        />
       </SafeAreaView>
     );
   }
@@ -1471,7 +1503,7 @@ export default function InicioScreen() {
         }}
         collapsable={false}
       >
-        <SafeToSpendCard carregando={carregandoFontesLivre || carregandoSobra || sobraForaDaLista === 'conferindo'} indisponivel={!fontesLivreDisponiveis || erroSobra || sobraForaDaLista === 'ausente'} data={safeToSpend} sugestaoArquetipo={arquetipoSugerido} destaque={entradasNoCabecalho} />
+        <SafeToSpendCard carregando={livreCarregando && !livreRetratado} indisponivel={livreSemFonte && !livreRetratado} data={livreRetratado ?? safeToSpend} sugestaoArquetipo={arquetipoSugerido} destaque={entradasNoCabecalho} />
       </View>
     ),
     cofrinhos: () => {
@@ -1888,8 +1920,8 @@ export default function InicioScreen() {
         </View>
         <View style={blocosEmCard ? undefined : { minHeight: 168, justifyContent: 'center' }}>
           {invoicePayments === null ? (
-            <Text style={styles.emptyText} accessibilityRole={carregandoFontesLivre ? undefined : 'alert'}>
-              {carregandoFontesLivre ? 'Conferindo os pagamentos de fatura…' : 'Não consegui confirmar os pagamentos de fatura. Puxe a tela para tentar de novo.'}
+            <Text style={styles.emptyText} accessibilityRole={carregandoPagamentos ? undefined : 'alert'}>
+              {carregandoPagamentos ? 'Conferindo os pagamentos de fatura…' : 'Não consegui confirmar os pagamentos de fatura. Puxe a tela para tentar de novo.'}
             </Text>
           ) : comprometimentoFuturo.some((mes) => mes.incompleto) ? (
             <Text style={styles.emptyText}>Não consegui confirmar o ciclo de algumas parcelas. Puxe a tela para tentar de novo.</Text>
@@ -2197,7 +2229,7 @@ export default function InicioScreen() {
                 conteudo: (
                   <FadeIn
                     delay={atrasoBloco(idx + (entradasNoCabecalho ? 1 : 2))}
-                    animar={!entradaInicialPronta.current}
+                    animar={!entradaInicialPronta.current && !(b.key === 'saldo' && livreNaAbertura.current)}
                     style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}
                   >
                     <PrivacidadeDoBloco>{HOME_BLOCOS[b.key]()}</PrivacidadeDoBloco>
