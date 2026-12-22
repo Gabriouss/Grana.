@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
+import IconeCategoria from '@/components/IconeCategoria';
+import { outrosPorUltimo } from '@/lib/ordem-categorias';
 import { CATEGORIES } from '@/lib/types';
 import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import AppPressable from '@/components/AppPressable';
@@ -16,10 +18,10 @@ export default function CategoryChips({
    *  e tocar em qualquer outra apagava a escolha sem jeito de voltar. */
   extras?: { name: string; color: string }[];
 }) {
-  /* As 9 fixas primeiro, na ordem de sempre; as da pessoa depois. Uma custom
-     com nome repetido de padrão não duplica o chip. */
+  /* As 9 fixas primeiro, na ordem de sempre; as da pessoa depois, e "Outros"
+     fecha. Uma custom com nome repetido de padrão não duplica o chip. */
   const nomesPadrao = new Set(CATEGORIES.map((c) => c.name));
-  const lista = [...CATEGORIES, ...extras.filter((c) => !nomesPadrao.has(c.name))];
+  const lista = outrosPorUltimo([...CATEGORIES, ...extras.filter((c) => !nomesPadrao.has(c.name))], (c) => c.name);
 
   return (
     <View style={styles.row}>
@@ -38,8 +40,8 @@ export default function CategoryChips({
               hovered && !selected && styles.chipHover,
             ]}
           >
-            <View style={[styles.dot, { backgroundColor: c.color }]} />
-            <Text style={[styles.label, selected && { color: theme.ink }]}>{c.name}</Text>
+            <IconeCategoria nome={c.name} tamanho={16} cor={c.color} />
+            <Text style={[styles.label, selected && { color: theme.ink }]} numberOfLines={1}>{c.name}</Text>
           </AppPressable>
         );
       })}
@@ -67,6 +69,5 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   chipHover: { backgroundColor: theme.paperRaised, borderColor: theme.ruleStrong },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   label: { flexShrink: 1, color: theme.inkSoft, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.light },
 });

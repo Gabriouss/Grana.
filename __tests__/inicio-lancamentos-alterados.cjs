@@ -69,6 +69,7 @@ async function camadaDeDados() {
     './supabase': { supabase },
     './lancamentos-alterados': alterados,
     './cache-de-tela': { comCacheOffline: (_n, buscar) => buscar, invalidarRespostasAtrasadas() {} },
+    './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
     './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => 'u-1' },
     './widgets-home-events': { notificarDadosDosWidgetsAlterados() {} },
     './creditLimitAlert': { checarLimiteCartao: async () => {} },
