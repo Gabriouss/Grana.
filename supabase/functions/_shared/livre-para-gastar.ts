@@ -149,7 +149,9 @@ export function calcularLivre(
   const saidasDeCaixaHoje = transacoes
     .filter(t => t.type !== 'in' && t.occurred_on === hojeISO && entraNoLivreDoMes(t, hojeISO) && criadaHoje(t))
     .reduce((s, t) => s + centavos(t.amount), 0);
-  const aporteHoje = metas.reduce((s, g) => s + (centavos(g.month_reserves?.[hojeISO] ?? 0) || 0), 0);
+  /* Nunca negativo, meta a meta, como a trava do servidor: resgatar hoje uma
+     reserva guardada em outro dia não é receita de hoje; o valor volta pela base. */
+  const aporteHoje = metas.reduce((s, g) => s + Math.max(0, centavos(g.month_reserves?.[hojeISO] ?? 0) || 0), 0);
   const saidasHoje = saidasDeCaixaHoje + aporteHoje;
   const baseDoDia = Math.max(0, caixaDoLivre - reservado + saidasHoje);
   const cotaDoDia = baseDoDia / diasRestantes;
