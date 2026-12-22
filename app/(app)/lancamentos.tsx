@@ -1,4 +1,4 @@
-import { casaComBusca } from '@/lib/filtro-compras';
+import { casaComBusca, opcoesDeCategoria } from '@/lib/filtro-compras';
 import EstadoLancamento from '@/components/EstadoLancamento';
 import IconeCategoria from '@/components/IconeCategoria';
 import CampoBusca from '@/components/CampoBusca';
@@ -118,7 +118,7 @@ const LinhaLancamento = memo(function LinhaLancamento({
       accessibilityHint="Abre as opções de editar e excluir este lançamento."
     >
       <View style={[styles.icon, { backgroundColor: item.color + '25' }]}>
-        <IconeCategoria nome={item.category} />
+        <IconeCategoria nome={item.category} cor={item.color} />
       </View>
       <View style={linhaLista.textoQuebra}>
         {/* Nome do lançamento em destaque principal */}
@@ -763,10 +763,7 @@ export default function LancamentosScreen() {
     [modoCategoria, consultaCategoria.resultado, walletTransactions, selectedYear, selectedMonth]
   );
   const categoryOptions = useMemo(
-    () =>
-      Array.from(
-        baseDasCategorias.filter(t => filter === 'tudo' || t.type === filter).reduce((map, t) => (map.has(t.category) ? map : map.set(t.category, t.color)), new Map<string, string>())
-      ).sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')),
+    () => opcoesDeCategoria(baseDasCategorias.filter(t => filter === 'tudo' || t.type === filter)),
     [baseDasCategorias, filter]
   );
 

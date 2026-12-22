@@ -1,8 +1,7 @@
 import { startTransition, useOptimistic } from 'react';
-import { usePrefersReducedTransparency } from '@/lib/motion';
-import { ScrollView, StyleSheet, Text, View, type ScrollViewProps } from 'react-native';
-import AppPressable from './AppPressable';
-import { vidro, fonts, radius, spacing, theme, type, lh, tracking } from '@/lib/theme';
+import { ScrollView, StyleSheet, type ScrollViewProps } from 'react-native';
+import ChipCategoria from './ChipCategoria';
+import { spacing } from '@/lib/theme';
 
 export default function ChipsCategoria({ opcoes, selecionada, onSelect, onTodas, keyboardShouldPersistTaps }: {
   opcoes: ReadonlyArray<readonly [string, string]>; selecionada: string | null;
@@ -14,27 +13,16 @@ export default function ChipsCategoria({ opcoes, selecionada, onSelect, onTodas,
      o valor otimista volta sozinho ao que ela manda. */
   const [marcada, marcar] = useOptimistic(selecionada);
   const escolher = (categoria: string | null, acao: () => void) => startTransition(() => { marcar(categoria); acao(); });
-  const selecao = usePrefersReducedTransparency() ? theme.seletorSolido : styles.categoryChipActive;
   if (!opcoes.length && !onTodas) return null;
-  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryChipsRow} keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
-    <AppPressable onPress={() => escolher(null, onTodas ?? (() => onSelect(null)))} hitSlop={{ top: 7, bottom: 7 }} style={[styles.categoryChip, !marcada && selecao]}>
-      <Text style={[styles.categoryChipText, !marcada && styles.categoryChipTextActive]}>Todas</Text>
-    </AppPressable>
-    {opcoes.map(([name, color]) => {
-      const active = marcada === name;
-      return <AppPressable key={name} onPress={() => { const proxima = active ? null : name; escolher(proxima, () => onSelect(proxima)); }} hitSlop={{ top: 7, bottom: 7 }} style={[styles.categoryChip, active && selecao]}>
-        <View style={[styles.categoryChipDot, { backgroundColor: color }]} />
-        <Text style={[styles.categoryChipText, active && styles.categoryChipTextActive]}>{name}</Text>
-      </AppPressable>;
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.fila} keyboardShouldPersistTaps={keyboardShouldPersistTaps}>
+    <ChipCategoria ativo={!marcada} onPress={() => escolher(null, onTodas ?? (() => onSelect(null)))}>Todas</ChipCategoria>
+    {opcoes.map(([nome, cor]) => {
+      const ativo = marcada === nome;
+      return <ChipCategoria key={nome} categoria={nome} cor={cor} ativo={ativo}
+        onPress={() => { const proxima = ativo ? null : nome; escolher(proxima, () => onSelect(proxima)); }}>{nome}</ChipCategoria>;
     })}
   </ScrollView>;
 }
 const styles = StyleSheet.create({
-  categoryChipsRow: { gap: spacing.icone },
-  categoryChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, paddingHorizontal: 10,
-    paddingVertical: spacing.icone, borderRadius: radius.pill, borderWidth: 1, borderColor: theme.rule },
-  categoryChipActive: { ...theme.seletorAtivo, borderTopColor: vidro.especular },
-  categoryChipDot: { width: 7, height: 7, borderRadius: 3.5 },
-  categoryChipText: { color: theme.seletorInativo, fontSize: type.nota, letterSpacing: tracking.rotulo, lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.light },
-  categoryChipTextActive: { color: theme.ink },
+  fila: { gap: spacing.sm },
 });

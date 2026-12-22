@@ -53,7 +53,7 @@ import { useTabBarInset } from '@/lib/tab-bar';
 import { supabase } from '@/lib/supabase';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { enfileirarPendente, isLikelyNetworkError, novoIdLocal, salvarOuGuardarNoAparelho } from '@/lib/offline-cache';
-import { addBill, deleteBudget, deleteInstallmentPurchase, deleteTransaction, encerrarSerieAPartirDe, fetchBills, fetchBudgets, fetchCardInvoicePayments, fetchCreditCards, fetchTransactions, updateTransaction, upsertBudget } from '@/lib/data';
+import { addBill, deleteBudget, deleteInstallmentPurchase, deleteTransaction, encerrarSerieAPartirDe, fetchBills, fetchBudgets, fetchCardInvoicePayments, fetchCategories, fetchCreditCards, fetchTransactions, updateTransaction, upsertBudget } from '@/lib/data';
 import { confirmarExclusaoDeLancamento, conferirContaPaga } from '@/lib/excluir-lancamento';
 import { carregarLayoutHomeEmEtapas, modeloDoLayout, layoutPadrao, salvarLayoutHome, type HomeBlockConfig } from '@/lib/home-layout';
 import { createGoal, deleteGoal, depositToGoal, fetchGamification, fetchGoals, updateGoal } from '@/lib/goals';
@@ -78,10 +78,11 @@ import { useWallet } from '@/lib/wallet-context';
 import { DEMO_BILLS, DEMO_BUDGETS, DEMO_GOALS, DEMO_LIFETIME_XP, DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import { guardarLancamentosDeExemplo, lancamentosDeExemplo } from '@/lib/lancamentos-teste';
 import { MODO_TESTE } from '@/lib/modo-teste';
-import type { Bill, Budget, Goal, Transaction, TxType } from '@/lib/types';
+import type { Bill, Budget, Category, Goal, Transaction, TxType } from '@/lib/types';
 import PieChart, { type PieSlice } from '@/components/PieChart';
 import FlowChart, { ChartPeriod } from '@/components/FlowChart';
 import CategoryChips from '@/components/CategoryChips';
+import ChipCategoria from '@/components/ChipCategoria';
 import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
 import HeaderAction, { ALTURA_CABECALHO } from '@/components/HeaderAction';
@@ -138,6 +139,8 @@ import type { CreditCard, CreditCardInvoicePayment } from '@/lib/types';
 import { atrasoBloco } from '@/lib/motion';
 import { manterSeIgual } from '@/lib/mesmo-valor';
 import { depoisDoQuadro } from '@/lib/depois-do-quadro';
+import { outrosPorUltimo } from '@/lib/ordem-categorias';
+import { categoriaServeAoTipo } from '@/lib/heuristics';
 
 
 type ChartView = 'in' | 'out' | 'both';
@@ -468,6 +471,14 @@ export default function InicioScreen() {
      não sobrepor; e erguida de novo se ela falhar. Cada foco tenta uma vez. */
   const repetirFontesNoFoco = useRef(false);
 
+  /* Só as Categorias rápidas usam: falhar não mexe no resto da tela, e a
+     última lista do aparelho já responde sem rede. */
+  const [categoriasDaConta, setCategoriasDaConta] = useState<Category[]>([]);
+  const carregarCategoriasDaConta = useCallback(() => {
+    fetchCategories().then((lista) => setCategoriasDaConta(manterSeIgual(lista)))
+      .catch((erro) => { if (!isLikelyNetworkError(erro)) console.error('[inicio] fetchCategories falhou', erro); });
+  }, []);
+
   const carregarDadosLeves = useCallback(async () => {
     if (isDemoMode) return; // dados de exemplo já são fixos, nada aqui muda sozinho
     const cargaDeLoadAoComecar = cargaAtualInicio.current;
@@ -795,8 +806,8 @@ export default function InicioScreen() {
         setNomeExibicao(nomeDeExibicao(p));
       });
       carregarDiagnostico().then((d) => setDiagnostico(manterSeIgual(d)));
-      if (!isDemoMode) void carregarHomeLayout();
-    }), [load, carregarDadosLeves, isDemoMode, carregarHomeLayout])
+      if (!isDemoMode) { void carregarHomeLayout(); carregarCategoriasDaConta(); }
+    }), [load, carregarDadosLeves, isDemoMode, carregarHomeLayout, carregarCategoriasDaConta])
   );
 
   /* ── Valores derivados ──────────────────────────────────────────────────
@@ -985,16 +996,19 @@ export default function InicioScreen() {
     return (larguraLegenda - spacing.sm) / 2 < textoPrecisa + enfeitePrecisa;
   })();
 
-  // Quick categories ordered by usage
+  // Da mais usada para a menos usada, com as criadas pela pessoa e "Outros" no fim.
   const quickCategories = useMemo(() => {
     const expenseCounts: Record<string, number> = {};
     transactions.filter((t) => t.type === 'out').forEach((t) => {
       expenseCounts[t.category] = (expenseCounts[t.category] || 0) + 1;
     });
-    return CATEGORIES.filter((c) => c.name !== 'Salário')
-      .slice()
-      .sort((a, b) => (expenseCounts[b.name] || 0) - (expenseCounts[a.name] || 0));
-  }, [transactions]);
+    const daConta = isDemoMode ? [] : categoriasDaConta;
+    const lista: { name: string; color: string; icon?: string | null }[] = [
+      ...CATEGORIES.map((c) => daConta.find((d) => d.name === c.name) ?? c).filter((c) => categoriaServeAoTipo(c.name, true, 'out')),
+      ...daConta.filter((d) => d.type !== 'in' && !CATEGORIES.some((c) => c.name === d.name)),
+    ];
+    return outrosPorUltimo(lista.sort((a, b) => (expenseCounts[b.name] || 0) - (expenseCounts[a.name] || 0)), (c) => c.name);
+  }, [transactions, categoriasDaConta, isDemoMode]);
 
   if (loading) {
     return (
@@ -1011,7 +1025,7 @@ export default function InicioScreen() {
     setTxAmount('');
     /* Só a categoria pedida de propósito (atalho com categoria); sem ela, o
        formulário abre sem nenhuma e pergunta ao salvar. Nunca uma padrão. */
-    const catObj = prefillCat ? CATEGORIES.find((c) => c.name === prefillCat) : undefined;
+    const catObj = prefillCat ? (quickCategories.find((c) => c.name === prefillCat) ?? CATEGORIES.find((c) => c.name === prefillCat)) : undefined;
     setTxCategory(catObj?.name ?? '');
     setTxCatColor(catObj?.color ?? '');
 
@@ -1463,14 +1477,7 @@ export default function InicioScreen() {
           contentContainerStyle={styles.faixaChipsLinha}
         >
           {quickCategories.map((c) => (
-            <AppPressable
-              key={c.name}
-              style={({ hovered }) => [styles.quickChip, styles.quickChipFaixa, hovered && styles.quickChipHover]}
-              onPress={() => openTxModal('out', c.name)}
-            >
-              <IconeCategoria nome={c.name} tamanho={16} />
-              <Text style={styles.quickChipTextFaixa}>{c.name}</Text>
-            </AppPressable>
+            <ChipCategoria key={c.name} compacto categoria={c.name} icone={c.icon} cor={c.color} onPress={() => openTxModal('out', c.name)}>{c.name}</ChipCategoria>
           ))}
         </ScrollView>
         {faixaChipsTransborda && (
@@ -1536,14 +1543,7 @@ export default function InicioScreen() {
           contentContainerStyle={styles.quickChipsRow}
         >
           {quickCategories.map((c) => (
-            <AppPressable
-              key={c.name}
-              style={({ hovered }) => [styles.quickChip, hovered && styles.quickChipHover]}
-              onPress={() => openTxModal('out', c.name)}
-            >
-              <IconeCategoria nome={c.name} />
-              <Text style={styles.quickChipText} numberOfLines={1}>{c.name}</Text>
-            </AppPressable>
+            <ChipCategoria key={c.name} categoria={c.name} icone={c.icon} cor={c.color} onPress={() => openTxModal('out', c.name)}>{c.name}</ChipCategoria>
           ))}
         </ScrollView>
       </SuperficieVidro>
@@ -1907,7 +1907,7 @@ export default function InicioScreen() {
               accessibilityHint="Abre as opções de editar e excluir este lançamento."
             >
               <View style={[styles.recentIcon, blocosEmCard && styles.recentIconCompacto, { backgroundColor: t.color + '25' }]}>
-                <IconeCategoria nome={t.category} />
+                <IconeCategoria nome={t.category} cor={t.color} />
               </View>
               {/* A categoria fica abaixo do título, sem disputar espaço com o valor. */}
               <View style={blocosEmCard ? styles.recentTextoLinha : linhaLista.textoQuebra}>
@@ -2568,27 +2568,6 @@ const styles = StyleSheet.create({
   carouselArrow: { width: touchTarget, height: touchTarget, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   carouselArrowHover: { backgroundColor: theme.hover },
   quickChipsRow: { gap: spacing.sm, paddingVertical: spacing.xs },
-  quickChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    /* Na faixa que rola, o chip mede o próprio rótulo e não encolhe: a 130%
-       na menor largura ele partia "Alimentação" no meio (20/12/2026). */
-    flexShrink: 0,
-    gap: spacing.icone,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minHeight: 44,
-    borderRadius: radius.md,
-    backgroundColor: theme.paperRaised,
-    borderWidth: 1,
-    borderColor: theme.rule,
-  },
-  quickChipHover: { backgroundColor: theme.hover },
-  quickChipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  /* Dentro do card (paperRaised), o chip desce para o fundo da tela. */
-  quickChipEmCard: { backgroundColor: theme.paper },
-  quickChipText: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo,
-  lineHeight: lh(type.nota, 'apoio'), fontFamily: fonts.regular },
   smartActionsGrid: { gap: spacing.sm, marginBottom: spacing.sm },
   /* Web larga: voz (secundário, contorno) e "Novo lançamento" (principal). */
   entradasCabecalho: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginLeft: spacing.sm },
@@ -2671,9 +2650,7 @@ const styles = StyleSheet.create({
   faixaChipsRotulo: { flexShrink: 0 },
   faixaChipsTrilho: { flex: 1, minWidth: 0 },
   faixaChipsLinha: { gap: spacing.icone, alignItems: 'center' },
-  quickChipFaixa: { paddingVertical: 4, paddingHorizontal: 10, backgroundColor: theme.paper, borderColor: theme.rule },
   dotFaixa: { width: 6, height: 6, borderRadius: 3 },
-  quickChipTextFaixa: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: lh(type.apoio, 'apoio'), fontFamily: fonts.regular },
   carouselArrowFaixa: { width: 28, height: 28 },
   filtrosLadoALado: { flexDirection: 'row', gap: spacing.sm },
   pieLadoALado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
