@@ -64,14 +64,17 @@ export type MensagemLocal = {
    (negrito, itálico), títulos `#` e crases; item de lista (`*`, `-`, ou travessão
    que o modelo usa como marcador) vira "•". Um * solto
    ou de multiplicação ("R$ 20 * 2", "20*2 + 10*3") fica: o par só vale se
-   nenhum asterisco encosta em letra ou número por fora. */
+   nenhum asterisco encosta em letra ou número por fora. Por último, o R$ que o
+   modelo escreve com espaço (simples ou inquebrável) cola no número, como no
+   resto do app; depois do negrito, para valer também em "R$ **500**". */
 export function textoDoAssistente(texto: string): string {
   return texto
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/(?<![\w*])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?!\w)/g, '$1')
     .replace(/^\s*[*\-—–]\s+/gm, '• ')
     .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-    .replace(/`+/g, '');
+    .replace(/`+/g, '')
+    .replace(/R\$[ \u00a0]+(?=\d)/g, 'R$$');
 }
 
 /**
