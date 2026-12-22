@@ -2,29 +2,34 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import AppModal, { JanelaFlutuante } from './AppModal';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, touchTarget, tracking } from '@/lib/theme';
+import { usePrivacy } from '@/lib/privacy-context';
 import AppPressable from './AppPressable';
 import AccessibleModalPanel from './AccessibleModalPanel';
 
 export default function ItemActionSheet({
   visible,
   title,
+  valor,
   onClose,
   onEdit,
   onDelete,
 }: {
   visible: boolean;
   title: string;
+  /** Vai depois do título e some no modo privacidade. */
+  valor?: string;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { hidden } = usePrivacy();
   return (
     <AppModal visible={visible} transparent onRequestClose={onClose}>
       <JanelaFlutuante>{({ aoMedirFundo, scrimStyle, sheetStyle }) => (
       <Pressable style={[styles.modalScrim, scrimStyle]} onLayout={aoMedirFundo} onPress={onClose}>
         <AccessibleModalPanel ativo={visible} onClose={onClose} style={[styles.sheet, sheetStyle]}>
           <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle} accessibilityRole="header">{title}</Text>
+            <Text style={styles.sheetTitle} accessibilityRole="header">{valor && !hidden ? `${title} · ${valor}` : title}</Text>
             <AppPressable onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Fechar">
               <Ionicons name="close" size={22} color={theme.inkFaint} />
             </AppPressable>

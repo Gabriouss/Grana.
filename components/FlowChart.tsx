@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { theme, spacing, type, fonts, tracking } from '@/lib/theme';
 import { formatMoney, todayISO } from '@/lib/format';
 import type { Transaction } from '@/lib/types';
-import { usePrivacy } from '@/lib/privacy-context';
+import PrivacyValue from './PrivacyValue';
 import { serieEntradas, serieSaidas, useLinhaFluxo } from './LinhaFluxo';
 
 export type ChartPeriod = 'month' | '7days' | 'year';
@@ -162,10 +162,14 @@ export default function FlowChart({
           <Text style={styles.selectionLabel}>{labelSelecionado}</Text>
           <View style={styles.selectionValues}>
             {inSelecionado > 0 && (
-              <Text style={[styles.selectionValor, { color: theme.up }]}>+ R${formatMoney(inSelecionado)}</Text>
+              <PrivacyValue>
+                <Text style={[styles.selectionValor, { color: theme.up }]}>+ R${formatMoney(inSelecionado)}</Text>
+              </PrivacyValue>
             )}
             {outSelecionado > 0 && (
-              <Text style={[styles.selectionValor, { color: theme.down }]}>− R${formatMoney(outSelecionado)}</Text>
+              <PrivacyValue>
+                <Text style={[styles.selectionValor, { color: theme.down }]}>− R${formatMoney(outSelecionado)}</Text>
+              </PrivacyValue>
             )}
             {inSelecionado === 0 && outSelecionado === 0 && (
               <Text style={[styles.selectionValor, { color: theme.inkFaint }]}>Sem movimentação</Text>

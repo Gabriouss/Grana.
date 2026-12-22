@@ -163,7 +163,8 @@ function AcoesDaLinha({ abrir, editar, excluir }: {
   return (
     <ItemActionSheet
       visible={aberta}
-      title={item ? `${item.description} · ${formatBRL(Number(item.amount))}` : 'Lançamento'}
+      title={item?.description ?? 'Lançamento'}
+      valor={item ? formatBRL(Number(item.amount)) : undefined}
       onClose={() => mostrar(false)}
       onEdit={() => { if (item) editar(item); }}
       onDelete={() => { if (item) excluir(item); }}
