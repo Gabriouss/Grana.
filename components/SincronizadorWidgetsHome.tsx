@@ -22,11 +22,14 @@ export default function SincronizadorWidgetsHome() {
   const ocultarNoWidget = hidden || !valoresVisiveis;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userId = session?.user.id;
+  /* Lida na hora de buscar: trocar a privacidade não religa os ouvintes. */
+  const ocultar = useRef(ocultarNoWidget);
+  useEffect(() => { ocultar.current = ocultarNoWidget; }, [ocultarNoWidget]);
 
   const sincronizar = useCallback(() => {
     if (!userId) return;
-    void sincronizarWidgetsHome(userId, ocultarNoWidget);
-  }, [ocultarNoWidget, userId]);
+    void sincronizarWidgetsHome(userId, ocultar.current);
+  }, [userId]);
 
   const agendar = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
@@ -35,7 +38,6 @@ export default function SincronizadorWidgetsHome() {
 
   useEffect(() => {
     if (Platform.OS !== 'android' || !widgetDisponivel) return;
-    definirPrivacidadeWidgets(ocultarNoWidget);
     if (!userId) {
       limparSnapshotWidgets();
       return;
@@ -51,7 +53,19 @@ export default function SincronizadorWidgetsHome() {
       appState.remove();
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [agendar, ocultarNoWidget, sincronizar, userId]);
+  }, [agendar, sincronizar, userId]);
+
+  /* Privacidade (22/12/2026): o aviso ao widget sai logo depois do desenho, para
+     não disputar o quadro do toque no olho. Ocultar basta avisar: a preferência
+     nativa manda no que o widget mostra. Só mostrar pede dado novo, e com a
+     mesma espera dos outros eventos, porque a pessoa pode alternar rápido. */
+  const anterior = useRef(ocultarNoWidget);
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !widgetDisponivel) return;
+    setTimeout(() => definirPrivacidadeWidgets(ocultarNoWidget), 0);
+    if (anterior.current && !ocultarNoWidget) agendar();
+    anterior.current = ocultarNoWidget;
+  }, [agendar, ocultarNoWidget]);
 
   return null;
 }
