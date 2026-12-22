@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Platform, StyleSheet, Switch } from 'react-native';
 import { theme, touchTarget } from '@/lib/theme';
 import { useReducedMotion } from '@/lib/motion';
+import { hapticSelection } from '@/lib/haptics';
 import AppPressable from './AppPressable';
 
 /* Medidas e cores do interruptor aprovado na 2.2.1: trilha 52x28 com recuo
@@ -40,7 +41,7 @@ function NativeToggleSwitch({ value, onToggle, label }: { value: boolean; onTogg
   return (
     <Switch
       value={value}
-      onValueChange={onToggle}
+      onValueChange={() => { hapticSelection(); onToggle(); }}
       accessibilityLabel={label}
       trackColor={{ false: TRILHA_DESLIGADA, true: TRILHA_LIGADA }}
       thumbColor={theme.accent2}

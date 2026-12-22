@@ -251,6 +251,7 @@ function TabButton({
       accessibilityRole="tab"
       accessibilityState={focused ? { selected: true } : {}}
       accessibilityLabel={label}
+      tatil="toque"
       style={styles.tabItem}
       scaleOnPress={false}
       /* O ripple era `transparent` — o retângulo padrão do sistema vazava por
@@ -318,6 +319,7 @@ function BotaoGranabo({
   return (
     <AppPressable
       onPress={onPress}
+      tatil="toque"
       /* Resposta no toque, não na soltura: a escala começa a ceder no
          `pressIn`. Esperar o `onPress` pra dar sinal é o que faz um botão
          parecer morto por 100ms. */

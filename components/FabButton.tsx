@@ -165,6 +165,7 @@ export default function FabButton({
 
       <AppPressable
         onLayout={medirFab}
+        tatil="toque"
         style={({ hovered }) => [styles.fabBtn, open && styles.fabBtnOpen, hovered && styles.fabBtnHover]}
         onPress={() => { setMounted(true); setOpen((prev) => !prev); }}
         accessibilityRole="button"

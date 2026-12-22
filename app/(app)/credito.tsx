@@ -1449,10 +1449,7 @@ export default function CreditoScreen() {
               icon="card-outline"
               label={largura < 420 ? undefined : "+ Cartão"}
               accessibilityLabel="Cadastrar cartão"
-              onPress={() => {
-                hapticTap();
-                abrirNovoCartao();
-              }}
+              onPress={abrirNovoCartao}
             />
             <HeaderAction
               icon={hidden ? 'eye-off-outline' : 'eye-outline'}
@@ -1464,7 +1461,7 @@ export default function CreditoScreen() {
             />
             <WalletPill />
             {Platform.OS === 'web' && (
-              <HeaderAction destaque icon="add" label={webLarga ? "Compra" : undefined} accessibilityLabel="Lançar compra no crédito" onPress={() => { hapticTap(); abrirNovaCompra(); }} />
+              <HeaderAction destaque icon="add" label={webLarga ? "Compra" : undefined} accessibilityLabel="Lançar compra no crédito" onPress={abrirNovaCompra} />
             )}
           </>
         }
@@ -1855,10 +1852,8 @@ export default function CreditoScreen() {
       <AppPressable
         onLayout={medirFab}
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
-        onPress={() => {
-          hapticTap();
-          abrirNovaCompra();
-        }}
+        tatil="toque"
+        onPress={abrirNovaCompra}
         accessibilityLabel="Lançar compra no crédito"
       >
         <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />

@@ -97,6 +97,7 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
         style={({ hovered }) => [styles.arrowBtn, hovered && styles.btnHover]}
         onPress={handlePrev}
         hitSlop={12}
+        tatil="acao"
         accessibilityLabel={anteriorLabel}
         disabled={anteriorDesabilitado}
       >
@@ -132,6 +133,7 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
         style={({ hovered }) => [styles.arrowBtn, hovered && styles.btnHover]}
         onPress={handleNext}
         hitSlop={12}
+        tatil="acao"
         accessibilityLabel={proximoLabel}
         disabled={proximoDesabilitado}
       >

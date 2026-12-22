@@ -22,6 +22,17 @@ export function hapticSuccess(): void {
   safe(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success), true);
 }
 
+const INTERVALO_SELECAO_MS = 50;
+let ultimaSelecao = 0;
+
+/** Seleção: o tique mais curto do sistema, ao tocar botão fixo, aba, chip ou seta. */
+export function hapticSelection(): void {
+  const agora = Date.now();
+  if (agora - ultimaSelecao < INTERVALO_SELECAO_MS) return;
+  ultimaSelecao = agora;
+  safe(() => Haptics.selectionAsync());
+}
+
 /** Toque leve para ações reversíveis de baixo impacto (ex.: reabrir conta paga). */
 export function hapticTap(): void {
   safe(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));

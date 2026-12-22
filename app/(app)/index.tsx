@@ -2012,7 +2012,6 @@ export default function InicioScreen() {
     fotoNotaDisponivel ? (
       <SuperficieVidro semPadding variante="cartao" key="foto-nota" style={styles.smartActionCell}>
         <AppPressable
-          scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
           onPress={() => setFotoNotaOpen(true)}
           accessibilityRole="button"
@@ -2026,7 +2025,6 @@ export default function InicioScreen() {
     ligado('colar_comprovante') ? (
       <SuperficieVidro semPadding variante="cartao" key="colar-comprovante" style={styles.smartActionCell}>
         <AppPressable
-          scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
           onPress={() => setPasteModalOpen(true)}
           accessibilityRole="button"
@@ -2040,7 +2038,6 @@ export default function InicioScreen() {
     ligado('importar_extrato') ? (
       <SuperficieVidro semPadding variante="cartao" key="importar-extrato" style={styles.smartActionCell}>
         <AppPressable
-          scaleOnPress={false}
           style={({ hovered }) => [styles.smartActionBtn, atalhosCompactos && styles.smartActionBtnCompacto, hovered && styles.smartActionBtnHover]}
           onPress={() => setCsvModalOpen(true)}
           accessibilityRole="button"
