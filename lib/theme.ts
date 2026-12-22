@@ -226,9 +226,10 @@ export const sombras = {
   flutuante: '0 6px 12px rgba(0,0,0,0.3)',
   toast: '0 4px 10px rgba(0,0,0,0.25)',
   barraAbas: '0 10px 30px -8px rgba(0,0,0,0.55)',
-  /* A aba central (Granabô) é a única superfície do app com glow de marca:
-     ela não é uma aba a mais, é o botão do assistente morando na barra. */
-  abaCentral: '0 6px 18px -4px rgba(174,255,227,0.40), 0 3px 10px rgba(0,0,0,0.45)',
+  /* A aba central (Granabô) só tem sombra escura de apoio. O brilho menta em
+     volta saiu a pedido do Gabriel (21/12/2026); o brilho que resta é o da
+     própria casca, no render 3D. */
+  abaCentral: '0 3px 10px rgba(0,0,0,0.45)',
   conquista: '0 10px 28px -12px rgba(0,0,0,0.55)',
   /* Painel grande que entra por cima de tudo: o Granabô em tela, e o painel
      do menu flutuante da landing. Eram dois valores a 4px e 0.05 de alfa de

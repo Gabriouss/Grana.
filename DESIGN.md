@@ -233,7 +233,7 @@ uma é para; o valor está no código, que é onde ele passou a ser verificável
 - `sombras.flutuante`: o botão de ação flutuante em si (Android elevation 6). Valor: `0 6px 12px rgba(0,0,0,0.30)`.
 - `sombras.toast`: notificação toast (Android elevation 6). Valor: `0 4px 10px rgba(0,0,0,0.25)`.
 - `sombras.barraAbas`: a barra flutuante de navegação (`app/(app)/_layout.tsx`). Mais forte que a do FAB porque atravessa a largura toda e passa por cima de conteúdo de contraste variável. Valor: `0 10px 30px -8px rgba(0,0,0,0.55)` (`lib/theme.ts`, a tela no ar).
-- `sombras.abaCentral`: a aba do Granabô. Única superfície do app com glow de marca, porque ela não é mais uma aba: é o assistente morando na barra.
+- `sombras.abaCentral`: a aba do Granabô. Só sombra escura de apoio, sem brilho em volta (pedido do Gabriel, 21/12/2026); o brilho verde fica na casca, no render 3D.
 - `sombras.conquista`: o cartão de conquista desbloqueada, que entra por cima de tudo. Valor: `0 10px 28px -12px rgba(0,0,0,0.55)`.
 - `sombras.painelFlutuante`: painel grande sobre tudo: o Granabô em tela e o painel do menu da landing.
 - `sombras.vidroCartao`, `sombras.vidroHeroi`, `sombras.vidroFlutuante` e `sombras.fioEspecular`: receitas do Vidro B aprovado na versão 2.2.1 para cartões, destaque herói e camadas flutuantes em `SuperficieVidro`.
