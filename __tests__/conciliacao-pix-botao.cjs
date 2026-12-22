@@ -35,7 +35,8 @@ function telaPerfil(flags,os='android'){const slots=[];let cursor=0;
     '@/lib/demo-context':{useDemo:()=>({isDemoMode:false,toggleDemoMode(){}})},'@/lib/app-lock-context':{useAppLock:()=>({ativo:false,disponivel:false,alternar(){}})},
     '@/lib/screen-capture-context':{useScreenCapture:()=>({bloqueado:false,disponivel:false,alternar(){}})},'@/lib/tab-bar':{useTabBarInset:()=>({paddingConteudo:0})},
     '@/lib/motion':{useReducedMotion:()=>false},'@/components/Sheet':{useKeyboardHeight:()=>0},'@/lib/modal-accessibility':{useModalAccessibility(){}},
-    '@/lib/conciliacao-pix-disponibilidade':trava};
+    '@/lib/conciliacao-pix-disponibilidade':trava,
+    '@/components/EstadoIsolado':{__esModule:true,default:'EstadoIsolado',useToastIsolado:()=>({toast:{},triggerToast(){},esconderToast(){}})}};
   const requerer=id=>id in stubs?stubs[id]:id.startsWith('@/components/')?{__esModule:true,default:id}:modulo();
   const api={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/(app)/perfil.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,
     {exports:api,require:requerer,console:{warn(){},log(){},error(){}},Date,Map,Set,Promise,setTimeout,clearTimeout,Intl,Math,JSON,Number,String,Object,Array,RegExp,Error});

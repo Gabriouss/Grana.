@@ -75,7 +75,7 @@ function ambiente(opts = {}) {
       const marca = '  function confirmReopenInvoice() {';
       assert.ok(source.includes(marca), 'porta de teste localizada no TSX real');
       // Só expõe closures/setters reais; não substitui o handler ou loadData.
-      source = source.replace(marca, '  exports.__reciboCredito = { pagar: handlePayInvoice, loadData, setCards, setTransactions, setInvoicePayments, setSelectedCardId, setPayAmount, setPayWalletId, setPayInvoiceOpen, setLoading, paySaving, payInvoiceOpen, toastMsg, toastVisible, invoicePayments, cards, erroCarga, totalInvoice, pagandoRestante };\n' + marca);
+      source = source.replace(marca, '  exports.__reciboCredito = { pagar: handlePayInvoice, loadData, setCards, setTransactions, setInvoicePayments, setSelectedCardId, setPayAmount, setPayWalletId, setPayInvoiceOpen, setLoading, paySaving, payInvoiceOpen, toastMsg: toast.ler().message, toastVisible: toast.ler().visible, invoicePayments, cards, erroCarga, totalInvoice, pagandoRestante };\n' + marca);
     }
     vm.runInNewContext(ts.transpileModule(source, { fileName: rel, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText,
       { exports, Date: Relogio, atob, setTimeout, clearTimeout, console: { warn: (...v) => logs.push(v), error: (...v) => logs.push(v) }, require(id) {

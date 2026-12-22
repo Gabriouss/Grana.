@@ -37,7 +37,7 @@ import HeaderAction from '@/components/HeaderAction';
 import WalletPill from '@/components/WalletPill';
 import ItemActionSheet from '@/components/ItemActionSheet';
 import BotaoOpcoesItem from '@/components/BotaoOpcoesItem';
-import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
+import EstadoIsolado, { useEstadoIsolado, useToastIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import Toast from '@/components/Toast';
 import PrivacyValue from '@/components/PrivacyValue';
@@ -161,13 +161,7 @@ export default function ContasScreen() {
   const [deleteTarget, setDeleteTarget] = useState<Bill | null>(null);
 
   // Toast
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
-
-  function triggerToast(msg: string) {
-    setToastMsg(msg);
-    setToastVisible(true);
-  }
+  const { toast, triggerToast, esconderToast } = useToastIsolado();
 
   const cargaAtualBoletos = useRef(0);
   /* Pagar/reabrir em fila por conta: o segundo toque espera a resposta do
@@ -766,7 +760,7 @@ export default function ContasScreen() {
       />
 
       {/* Toast */}
-      <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
+      <EstadoIsolado de={toast}>{(t) => <Toast {...t} onHide={esconderToast} />}</EstadoIsolado>
 
     </SafeAreaView>
   );

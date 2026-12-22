@@ -43,7 +43,7 @@ import ItemActionSheet from '@/components/ItemActionSheet';
 import Toast from '@/components/Toast';
 import PrivacyValue from '@/components/PrivacyValue';
 import Sheet from '@/components/Sheet';
-import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
+import EstadoIsolado, { useEstadoIsolado, useToastIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import SegmentedTabs from '@/components/SegmentedTabs';
 import MenuNovoLancamento from '@/components/MenuNovoLancamento';
@@ -263,13 +263,7 @@ export default function LancamentosScreen() {
   const abrirAcoes = useRef<((tx: Transaction) => void) | null>(null);
 
   // Toast
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
-
-  function triggerToast(msg: string) {
-    setToastMsg(msg);
-    setToastVisible(true);
-  }
+  const { toast, triggerToast, esconderToast } = useToastIsolado();
 
   /* Limites do mês visível, no formato de data do banco. `0` no dia do mês
      seguinte devolve o último dia deste — inclusive em fevereiro bissexto. */
@@ -996,7 +990,7 @@ export default function LancamentosScreen() {
       <AcoesDaLinha abrir={abrirAcoes} editar={openEditModal} excluir={handleDeleteSelectedTx} />
 
       {/* Toast */}
-      <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
+      <EstadoIsolado de={toast}>{(t) => <Toast {...t} onHide={esconderToast} />}</EstadoIsolado>
 
     </SafeAreaView>
   );

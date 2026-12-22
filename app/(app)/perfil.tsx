@@ -78,6 +78,7 @@ import OnboardingModal from '@/components/OnboardingModal';
 import CategoryPickerModal from '@/components/CategoryPickerModal';
 import FeedbackModal from '@/components/FeedbackModal';
 import AvisosBancoSecao from '@/components/AvisosBancoSecao';
+import EstadoIsolado, { useToastIsolado } from '@/components/EstadoIsolado';
 import Toast from '@/components/Toast';
 import { sincronizarPushHabito } from '@/lib/push-notifications';
 
@@ -170,8 +171,7 @@ export default function PerfilScreen() {
   const [nomeOpen, setNomeOpen] = useState(false);
   const [nomeRascunho, setNomeRascunho] = useState('');
   const [salvandoNome, setSalvandoNome] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
+  const { toast, triggerToast, esconderToast } = useToastIsolado();
 
   /* Quantas cópias do widget de voz estão na tela inicial. Relido a cada foco
      porque a pessoa pode ter adicionado (ou removido) fora do app. */
@@ -191,11 +191,6 @@ export default function PerfilScreen() {
   const alturaTecladoModais = useKeyboardHeight();
   useModalAccessibility(nomeModalRef, nomeOpen, () => setNomeOpen(false));
 
-
-  function triggerToast(msg: string) {
-    setToastMsg(msg);
-    setToastVisible(true);
-  }
 
   async function handlePerformSignOut() {
     if (saindo) return;
@@ -903,7 +898,7 @@ export default function PerfilScreen() {
 
       <ExcluirContaSheet visible={excluirAberto} onClose={() => setExcluirAberto(false)} />
 
-      <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
+      <EstadoIsolado de={toast}>{(t) => <Toast {...t} onHide={esconderToast} />}</EstadoIsolado>
     </SafeAreaView>
   );
 }
