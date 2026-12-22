@@ -30,6 +30,7 @@ const fab = fs.readFileSync(path.join(root, 'components/FabButton.tsx'), 'utf8')
 assert.ok(/const alturaTeclado = useKeyboardHeight\(\);/.test(fab), 'o "+" precisa ler o teclado');
 assert.ok(/const tecladoAberto = Platform\.OS !== 'web' && alturaTeclado > 0;/.test(fab));
 assert.ok(/\) : tecladoAberto \? null : \(\s*<View style=\{posicaoStyle\}>/.test(fab), 'o "+" fechado some com o teclado');
+assert.ok(/\{\(mounted \|\| !tecladoAberto\) && <View key="mais" style=\{posicaoStyle\}>/.test(fab), 'na tela, o "+" fechado tambem some com o teclado');
 passou('o "+" some com o teclado aberto, fora da web');
 
 /* O hook nao pode ser chamado dentro de uma condicao (regra dos hooks): foi o

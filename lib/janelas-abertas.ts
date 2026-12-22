@@ -32,6 +32,12 @@ export function quantasJanelasAbertas(): number {
   return abertas;
 }
 
+/** Avisa a cada janela que abre ou fecha, sem redesenhar quem ouve. Devolve o cancelamento. */
+export function aoMudarJanelas(ouvinte: () => void): () => void {
+  ouvintes.add(ouvinte);
+  return () => { ouvintes.delete(ouvinte); };
+}
+
 /** Re-renderiza quando alguma janela abre ou fecha. */
 export function useHaJanelaAberta(): boolean {
   const [ha, setHa] = useState(abertas > 0);
