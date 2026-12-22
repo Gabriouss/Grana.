@@ -51,22 +51,23 @@ const tema = carregar('lib/theme.ts', { 'react-native': rnMock });
 const tipos = carregar('lib/types.ts', {});
 const cor = carregar('lib/cartaoCor.ts', { './theme': tema, './types': tipos });
 
-/* 1. Espaçamento entre letras: os cinco níveis aprovados */
-igual({ ...tema.tracking }, { destaque: 0.2, titulo: 0.3, corpo: 0.5, rotulo: 0.7, pequeno: 0.6 }, 'tracking tem os 5 níveis aprovados');
+/* 1. Espaçamento entre letras: os cinco níveis aprovados e a exceção `nenhum` (zero) */
+igual({ ...tema.tracking }, { nenhum: 0, destaque: 0.2, titulo: 0.3, corpo: 0.5, rotulo: 0.7, pequeno: 0.6 }, 'tracking tem os 5 níveis aprovados e o zero');
 for (const [px, esperado] of [[32, 0.2], [24, 0.2], [22, 0.3], [20, 0.3], [18, 0.5], [16, 0.5], [15, 0.7], [14, 0.7], [13, 0.6], [12, 0.6], [11, 0.6]]) {
   ok(tema.trackingPara(px) === esperado, `trackingPara(${px}) = ${esperado}`);
 }
-ok(Object.values(tema.tracking).every((v) => v > 0), 'nenhum nível negativo (só aumentar)');
+ok(Object.entries(tema.tracking).every(([nome, v]) => nome === 'nenhum' ? v === 0 : v > 0), 'só `nenhum` é zero; nenhum nível negativo (só aumentar)');
 ok(tema.textStyles.body.letterSpacing === 0.5 && tema.textStyles.title.letterSpacing === 0.3 && tema.textStyles.headline.letterSpacing === tema.trackingPara(tema.textStyles.headline.fontSize) && tema.textStyles.label.letterSpacing === 0.7, 'textStyles usam o nível do papel');
 
 /* Os tokens espelhados em design-system e DESIGN.md */
 const tokensJson = JSON.parse(fs.readFileSync(path.join(raiz, 'design-system/tokens/tokens.json'), 'utf8'));
 const ent = tokensJson.tipografia.entreletras;
-ok(ent.destaque.valor === 0.2 && ent.titulo.valor === 0.3 && ent.corpo.valor === 0.5 && ent.rotulo.valor === 0.7 && ent.pequeno.valor === 0.6, 'tokens.json espelha os 5 níveis');
+ok(ent.destaque.valor === 0.2 && ent.titulo.valor === 0.3 && ent.corpo.valor === 0.5 && ent.rotulo.valor === 0.7 && ent.pequeno.valor === 0.6 && ent.nenhum.valor === 0, 'tokens.json espelha os 5 níveis e o zero');
 const tokensCss = fs.readFileSync(path.join(raiz, 'design-system/tokens/tokens.css'), 'utf8');
-ok(['destaque: 0.2px', 'titulo: 0.3px', 'corpo: 0.5px', 'rotulo: 0.7px', 'pequeno: 0.6px'].every((t) => tokensCss.includes(`--grana-tracking-${t}`)), 'tokens.css espelha os 5 níveis');
+ok(['destaque: 0.2px', 'titulo: 0.3px', 'corpo: 0.5px', 'rotulo: 0.7px', 'pequeno: 0.6px', 'nenhum: 0px'].every((t) => tokensCss.includes(`--grana-tracking-${t}`)), 'tokens.css espelha os 5 níveis e o zero');
 const design = fs.readFileSync(path.join(raiz, 'DESIGN.md'), 'utf8');
 ok(/label:[\s\S]*?letterSpacing: "0\.7px"/.test(design) && /body:[\s\S]*?letterSpacing: "0\.5px"/.test(design), 'DESIGN.md com os níveis novos');
+ok(/`nenhum` \(0\)[^\n]*`smartActionTextCompacto`/.test(design), 'DESIGN.md registra o zero como exceção dos atalhos compactos');
 
 /* Nenhum letterSpacing solto (número) nas telas do app; landing fora */
 const FORA = new Set(['app/index.tsx', 'app/admin.tsx', 'app/privacidade.tsx', 'app/termos.tsx', 'app/exclusao-de-dados.tsx', 'app/baixar.tsx', 'components/TrustMarquee.tsx', 'components/BentoFerramentas.tsx', 'components/NoSeuBolso.tsx', 'components/ConversaGranachat.tsx']);
@@ -80,11 +81,15 @@ function listar(dir) {
   return out;
 }
 const soltos = [];
+const usosDoZero = [];
 for (const rel of [...listar('app'), ...listar('components')]) {
   const src = fs.readFileSync(path.join(raiz, rel), 'utf8');
   for (const m of src.matchAll(/letterSpacing:\s*(-?[\d.]+)/g)) soltos.push(`${rel}: ${m[0]}`);
+  for (const linha of src.split(/\r?\n/)) if (/\btracking\s*(\.\s*nenhum\b|\[)/.test(linha)) usosDoZero.push(`${rel}: ${linha.trim().split(':')[0]}`);
 }
 igual(soltos, [], 'nenhum letterSpacing numérico solto em app/ e components/ (fora a landing)');
+/* O zero não pode virar atalho para fugir da regra: um único estilo o usa. */
+igual(usosDoZero, ['app/(app)/index.tsx: smartActionTextCompacto'], 'tracking.nenhum só no rótulo dos atalhos compactos da Início');
 
 /* 2. Paleta do cartão: 8 tons sóbrios, cada um com o par escuro no tema */
 const paleta = tema.paletaCartao;

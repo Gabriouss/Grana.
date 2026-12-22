@@ -382,6 +382,8 @@ Aprovação oficial em 14/12/2026 sobre três eixos complementares que preservam
 
 2. **Fonte A (100% Neue Machina):**
    - Mantém exclusivamente `NeueMachina-Light` (300) e `NeueMachina-Regular` (400) em toda a interface, rótulos, tabelas e valores tabulares, sem `fontWeight` sintético e sem fonte de sistema.
+   - **Espaçamento entre letras (`tracking` em `lib/theme.ts`):** cinco níveis por papel do texto: `destaque` 0,2, `titulo` 0,3, `corpo` 0,5, `rotulo` 0,7 e `pequeno` 0,6. Número solto em `letterSpacing` é drift.
+   - **Exceção única, `nenhum` (0):** só o rótulo dos atalhos compactos da Início (`smartActionTextCompacto`), para "Colar comprovante" não perder espaço com fonte ampliada. Não é nível de leitura e não vale para outro texto.
 
 3. **Fundo B (`#052229` atual):**
    - Mantém o fundo petróleo oficial `theme.paper` (`#052229`), a barra lateral com fio ativo deslizante e a barra inferior de seis destinos com o Granabô 3D central intacto (`components/Granabo3D.tsx`).

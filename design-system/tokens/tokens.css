@@ -67,6 +67,7 @@
   --grana-tracking-corpo: 0.5px;    /* 16 px */
   --grana-tracking-rotulo: 0.7px;   /* 14 px */
   --grana-tracking-pequeno: 0.6px;  /* 12 px */
+  --grana-tracking-nenhum: 0px;     /* exceção: só o rótulo dos atalhos compactos da Início */
 
   /* Escala única de 5 tamanhos (aprovada em 15/12/2026; lib/theme.ts type). */
   --grana-size-legenda: 12px;

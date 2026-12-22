@@ -312,8 +312,12 @@ export const fonts = {
      corpo                 -> corpo    (16 px)
      titulo, destaque      -> titulo   (20 px)
      cabecalho, marca, valor -> destaque (24 px ou mais)
-   Nunca reduzir para caber: se o texto não couber, ajusta-se o layout. */
+   Nunca reduzir para caber: se o texto não couber, ajusta-se o layout.
+   `nenhum` (zero) é exceção, não nível de leitura: só o rótulo dos atalhos
+   compactos da Início, cuja geometria foi fixada em 21/12/2026.
+   `trackingPara` nunca o devolve. */
 export const tracking = {
+  nenhum: 0,
   destaque: 0.2,
   titulo: 0.3,
   corpo: 0.5,
