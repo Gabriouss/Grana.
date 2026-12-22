@@ -35,13 +35,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import EntradaUI from '@/components/EntradaUI';
 import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
+import BotaoPrivacidade from '@/components/BotaoPrivacidade';
 import HeaderAction from '@/components/HeaderAction';
 import ExportPdfButton from '@/components/ExportPdfButton';
 import WalletPill from '@/components/WalletPill';
 import ItemActionSheet from '@/components/ItemActionSheet';
 import Toast from '@/components/Toast';
 import PrivacyValue from '@/components/PrivacyValue';
-import { usePrivacy } from '@/lib/privacy-context';
 import Sheet from '@/components/Sheet';
 import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
@@ -189,7 +189,6 @@ export default function LancamentosScreen() {
   const { session } = useSession();
   const userId = session?.user.id;
   const carteiraPrincipalId = useMemo(() => carteiraPrincipalDaSobra(wallets, userId), [wallets, userId]);
-  const { hidden, toggle: togglePrivacy } = usePrivacy();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -797,14 +796,7 @@ export default function LancamentosScreen() {
         title="Lançamentos"
         right={
           <>
-            <HeaderAction
-              icon={hidden ? 'eye-off-outline' : 'eye-outline'}
-              onPress={() => {
-                togglePrivacy();
-                triggerToast(hidden ? 'Valores visíveis' : 'Valores ocultos');
-              }}
-              accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-            />
+            <BotaoPrivacidade onAviso={triggerToast} />
             <WalletPill />
             {Platform.OS === 'web' && (
               <MenuNovoLancamento compacto={!webLarga} itens={[

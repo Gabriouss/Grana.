@@ -96,7 +96,6 @@ import { scheduleCardInvoiceReminders, cancelCardInvoiceReminders, cancelarLembr
 import { fonts, radius, spacing, theme, screenRhythm, card as cardTokens, type, lh, touchTarget, hitSlopPara, tracking } from '@/lib/theme';
 import { linhaLista } from '@/lib/linhaLista';
 import { BANKS, CATEGORIES, type BankInfo, type CreditCard, type CreditCardInvoicePayment, type Transaction } from '@/lib/types';
-import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
 import { useSession } from '@/lib/auth-context';
 import { identidadeDaSessao } from '@/lib/sessao-offline';
@@ -108,6 +107,7 @@ import { LIMITS } from '@/lib/limits';
 import EntradaUI from '@/components/EntradaUI';
 import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
+import BotaoPrivacidade from '@/components/BotaoPrivacidade';
 import HeaderAction from '@/components/HeaderAction';
 import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
@@ -159,7 +159,6 @@ export default function CreditoScreen() {
   const { novaCompra, texto, falaGuardada, referencia, aproximada, editarCompra, compraData, modo, categoria, inicio, fim } = useLocalSearchParams<{ novaCompra?: string; texto?: string; falaGuardada?: string; referencia?: string; aproximada?: string; editarCompra?: string; compraData?: string; modo?: string; categoria?: string; inicio?: string; fim?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
   const falaGuardadaDaRevisao = useRef<string | undefined>(undefined);
-  const { hidden, toggle: togglePrivacy } = usePrivacy();
   const { isDemoMode } = useDemo();
   const { session } = useSession();
   const { activeWalletId, activeWallet, wallets } = useWallet();
@@ -1471,14 +1470,7 @@ export default function CreditoScreen() {
               accessibilityLabel="Cadastrar cartão"
               onPress={abrirNovoCartao}
             />
-            <HeaderAction
-              icon={hidden ? 'eye-off-outline' : 'eye-outline'}
-              onPress={() => {
-                togglePrivacy();
-                triggerToast(hidden ? 'Valores visíveis' : 'Valores ocultos');
-              }}
-              accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-            />
+            <BotaoPrivacidade onAviso={triggerToast} />
             <WalletPill />
             {Platform.OS === 'web' && (
               <HeaderAction destaque icon="add" label={webLarga ? "Compra" : undefined} accessibilityLabel="Lançar compra no crédito" onPress={abrirNovaCompra} />

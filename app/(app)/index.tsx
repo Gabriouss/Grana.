@@ -71,7 +71,6 @@ import { theme, radius, spacing, screenRhythm, card as cardTokens, fonts, type, 
 import { linhaLista } from '@/lib/linhaLista';
 import { percentualDaFatia, percentuaisDaLegenda, prepararFatias, TODAS_AS_FATIAS } from '@/lib/chart-colors';
 import { CATEGORIES } from '@/lib/types';
-import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
 import { useSession } from '@/lib/auth-context';
 import { useWallet } from '@/lib/wallet-context';
@@ -85,7 +84,9 @@ import CategoryChips from '@/components/CategoryChips';
 import ChipCategoria from '@/components/ChipCategoria';
 import AppPressable from '@/components/AppPressable';
 import ScreenHeader from '@/components/ScreenHeader';
-import HeaderAction, { ALTURA_CABECALHO } from '@/components/HeaderAction';
+import BotaoPrivacidade from '@/components/BotaoPrivacidade';
+import { PrivacidadeDoBloco } from '@/lib/privacy-context';
+import { ALTURA_CABECALHO } from '@/components/HeaderAction';
 import WalletPill from '@/components/WalletPill';
 import WidgetGrid from '@/components/WidgetGrid';
 import { useFlags } from '@/lib/feature-flags';
@@ -204,7 +205,6 @@ export default function InicioScreen() {
   const { paddingConteudoComFab, medirFab } = useTabBarInset();
   const fabRolagem = useFabRolagem();
   const router = useRouter();
-  const { hidden, toggle } = usePrivacy();
   const { isDemoMode } = useDemo();
   const { session, sessaoNaoConfirmada } = useSession();
   const { activeWalletId, activeWallet, activeWalletName, activeWalletColor, wallets, updateSaldosComTransacoes, refreshSaldos, updateEntradasComTransacoes, refreshEntradas } = useWallet();
@@ -2119,14 +2119,7 @@ export default function InicioScreen() {
         }
         right={
           <>
-            <HeaderAction
-              icon={hidden ? 'eye-off-outline' : 'eye-outline'}
-              onPress={() => {
-                toggle();
-                triggerToast(hidden ? 'Valores visíveis' : 'Valores ocultos');
-              }}
-              accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-            />
+            <BotaoPrivacidade onAviso={triggerToast} />
             <AtalhoDeAvisos />
             <WalletPill />
             {entradasNoCabecalho && (
@@ -2213,7 +2206,7 @@ export default function InicioScreen() {
                     animar={!entradaInicialPronta.current}
                     style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}
                   >
-                    {HOME_BLOCOS[b.key]()}
+                    <PrivacidadeDoBloco>{HOME_BLOCOS[b.key]()}</PrivacidadeDoBloco>
                   </FadeIn>
                 ),
               }))}

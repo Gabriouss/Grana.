@@ -27,7 +27,8 @@ function ambiente({ hidden = false } = {}) {
     useMemo(fn, deps) { const c = atual, i = c.i++; if (mudaram(c.slots[i]?.deps, deps)) c.slots[i] = { valor: fn(), deps }; return c.slots[i].valor; },
     memo: f => f,
   };
-  const jsx = (tipo, props, key) => ({ tipo, props: props ?? {}, key });
+  /* `ComPrivacidade` só entrega o estado do olho a quem está dentro: aqui abre na hora. */
+  const jsx = (tipo, props, key) => tipo === 'ComPrivacidade' ? { tipo, props: { children: props.children(hidden) }, key } : ({ tipo, props: props ?? {}, key });
   const svg = ['Circle', 'Defs', 'G', 'Line', 'LinearGradient', 'Path', 'Stop'];
   const mods = {
     react: { __esModule: true, default: react, ...react }, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
@@ -41,7 +42,7 @@ function ambiente({ hidden = false } = {}) {
     '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },
     '@/lib/format': { formatMoney: n => Number(n).toFixed(2).replace('.', ','), todayISO: () => '2026-11-11' },
     '@/lib/chart-labels': { visibleChartLabels: n => Array.from({ length: n }, (_, i) => i) },
-    './AppPressable': 'AppPressable', './PrivacyValue': 'PrivacyValue', './StackedBarChart': {},
+    './AppPressable': 'AppPressable', './PrivacyValue': 'PrivacyValue', './ComPrivacidade': { __esModule: true, default: 'ComPrivacidade' }, './StackedBarChart': {},
   };
   function carregar(rel) {
     if (cache.has(rel)) return cache.get(rel);

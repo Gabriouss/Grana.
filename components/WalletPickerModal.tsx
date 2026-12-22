@@ -10,7 +10,6 @@ import AppModal from './AppModal';
 import { Alert } from '@/lib/alerta';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useWallet } from '@/lib/wallet-context';
-import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
 import { createWallet, updateWallet, deleteWallet } from '@/lib/wallets';
 import { formatBRL } from '@/lib/format';
@@ -18,7 +17,7 @@ import { theme, radius, spacing, type, lh, fonts, touchTarget, hitSlopPara, trac
 import PrivacyValue from './PrivacyValue';
 import { LIMITS } from '@/lib/limits';
 import AppPressable from './AppPressable';
-import ToggleSwitch from './ToggleSwitch';
+import { ChavePrivacidade } from './BotaoPrivacidade';
 import Sheet from './Sheet';
 
 const WALLET_COLORS = ['#1fa98d', '#c66f8e', '#6b9dc2', '#d3b869', '#93739e', '#bb6b60'];
@@ -31,7 +30,6 @@ export default function WalletPickerModal({
   onClose: () => void;
 }) {
   const { wallets, activeWalletId, setActiveWalletId, entradas, refreshWallets, refreshSaldos, refreshEntradas } = useWallet();
-  const { hidden, toggle: togglePrivacy } = usePrivacy();
   const { isDemoMode } = useDemo();
 
   const [selectedId, setSelectedId] = useState(activeWalletId);
@@ -173,7 +171,7 @@ export default function WalletPickerModal({
         {/* Toggle de Ocultar Saldo (Conforme print de referência do usuário) */}
         <View style={styles.privacyRow}>
           <Text style={styles.privacyLabel}>Ocultar valores no Início do app</Text>
-          <ToggleSwitch value={hidden} onToggle={togglePrivacy} label="Ocultar valores no Início do app" />
+          <ChavePrivacidade label="Ocultar valores no Início do app" />
         </View>
 
         {/* Lista SEM rolagem própria. Até 19/09/2026 esta era uma segunda

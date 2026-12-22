@@ -128,8 +128,6 @@ export default function FlowChart({
     ),
   }), [transactions, buckets]);
 
-  const { hidden } = usePrivacy();
-
   useEffect(() => {
     setSelecionado(indiceInicial());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,8 +139,8 @@ export default function FlowChart({
     onSelecionar: setSelecionado,
     rotuloInicio: buckets[0]?.labelStart || '',
     rotuloFim: buckets[buckets.length - 1]?.labelEnd || '',
-    rotuloToque: (i) =>
-      hidden
+    rotuloToque: (i, oculto) =>
+      oculto
         ? `${buckets[i]?.label ?? ''}: valores ocultos`
         : `${buckets[i]?.label ?? ''}: entradas R$${formatMoney(inTotals[i] ?? 0)}, saídas R$${formatMoney(outTotals[i] ?? 0)}`,
     assinatura: JSON.stringify([inTotals, outTotals, period, currentYear, currentMonth]),

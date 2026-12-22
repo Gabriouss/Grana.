@@ -4,7 +4,6 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import { formatMoney } from '@/lib/format';
 import PrivacyValue from './PrivacyValue';
-import { usePrivacy } from '@/lib/privacy-context';
 import type { BarColumn } from './StackedBarChart';
 import { serieEntradas, serieSaidas, useLinhaFluxo, type SerieLinha } from './LinhaFluxo';
 
@@ -44,7 +43,6 @@ function LineAreaChart({
       por falta de lançamento, e o texto precisa dizer qual dos dois é. */
   erro?: string | null;
 }) {
-  const { hidden } = usePrivacy();
   const [selecionado, setSelecionado] = useState<number>(columns.length > 0 ? columns.length - 1 : 0);
 
   const entradas = columns.map((c) => (modo === 'ambos' ? c.entradas ?? 0 : c.total));
@@ -65,9 +63,9 @@ function LineAreaChart({
     onSelecionar: setSelecionado,
     rotuloInicio: columns[0]?.label ?? '',
     rotuloFim: columns[columns.length - 1]?.label ?? '',
-    rotuloToque: (i) => {
+    rotuloToque: (i, oculto) => {
       const c = columns[i];
-      if (hidden) return `${c?.label ?? ''}: ${modo === 'ambos' ? 'valores ocultos' : 'valor oculto'}`;
+      if (oculto) return `${c?.label ?? ''}: ${modo === 'ambos' ? 'valores ocultos' : 'valor oculto'}`;
       return modo === 'ambos'
         ? `${c?.label ?? ''}: entradas R$${formatMoney(c?.entradas ?? 0)}, saídas R$${formatMoney(c?.saidas ?? 0)}`
         : `${c?.label ?? ''}: R$${formatMoney(c?.total ?? 0)}`;

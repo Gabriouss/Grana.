@@ -47,10 +47,9 @@ import SegmentedTabs from '@/components/SegmentedTabs';
 import AppPressable from '@/components/AppPressable';
 import ConquistaDesbloqueada from '@/components/ConquistaDesbloqueada';
 import ScreenHeader from '@/components/ScreenHeader';
-import HeaderAction from '@/components/HeaderAction';
+import BotaoPrivacidade from '@/components/BotaoPrivacidade';
 import PrivacyValue from '@/components/PrivacyValue';
 import { useFlags } from '@/lib/feature-flags';
-import { usePrivacy } from '@/lib/privacy-context';
 import type { Bill, Transaction, Goal, CreditCard } from '@/lib/types';
 
 type FilterType = 'all' | 'unlocked' | 'locked';
@@ -83,7 +82,6 @@ export default function DesafiosScreen() {
     }));
   }, [alturaDaBarra]);
   const { isDemoMode } = useDemo();
-  const { hidden, toggle: togglePrivacy } = usePrivacy();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [state, setState] = useState<GamificationState | null>(null);
@@ -241,11 +239,7 @@ export default function DesafiosScreen() {
           title="Desafios"
           right={
             <>
-              <HeaderAction
-                icon={hidden ? 'eye-off-outline' : 'eye-outline'}
-                onPress={togglePrivacy}
-                accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-              />
+              <BotaoPrivacidade />
 
             </>
           }
@@ -296,11 +290,7 @@ export default function DesafiosScreen() {
         title="Desafios"
         right={
           <>
-            <HeaderAction
-              icon={hidden ? 'eye-off-outline' : 'eye-outline'}
-              onPress={togglePrivacy}
-              accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-            />
+            <BotaoPrivacidade />
 
           </>
         }
