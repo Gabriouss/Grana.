@@ -1,4 +1,4 @@
-import { bancoDaCarteira, memoriaDaCarteira, resolverEscopo, type EscopoCarteira } from './carteira.ts';
+import { bancoDaCarteira, incluiSobra, memoriaDaCarteira, resolverEscopo, type EscopoCarteira } from './carteira.ts';
 import { ehLancamentoDeSobra } from '../_shared/sobra-lancamento.ts';
 import { lerCorpoLimitado } from '../_shared/request-body.ts';
 // Grana. — Granabô, assistente financeiro com IA
@@ -1766,7 +1766,11 @@ async function executarFerramenta(
         .lte('occurred_on', fim);
       if (error) throw error;
       type LinhaResumo = { type: string; amount: number; payment_method: string | null; card_id: string | null };
-      const todas = ((data ?? []) as (LinhaResumo & { category?: string })[]).filter((t) => !ehLancamentoDeSobra(t));
+      /* Sobra como na Início (lib/sobra-do-mes.ts): a convertida já é um
+         lançamento de entrada da carteira em que está, e conta como tal (igual
+         à v62); só a linha LEGADA não convertida entra por fora, uma vez, no
+         mês vigente e só no Total/Principal (sobraParaOLivre). Nunca as duas. */
+      const todas = (data ?? []) as (LinhaResumo & { category?: string })[];
       /* Receitas, gastos e saldo são de caixa, como Início e Gráficos. */
       const linhas = todas.filter((t) => !ehCompraNoCredito(t));
       const receitas = linhas
@@ -1778,15 +1782,22 @@ async function executarFerramenta(
       const comprasNoCredito = todas
         .filter((t) => t.type === 'out' && ehCompraNoCredito(t))
         .reduce((s, t) => s + Number(t.amount), 0);
-      const sobra = await supabase.from('sobra_do_mes').select('valor').eq('user_id', userId).eq('mes', inicio.slice(0, 7)).maybeSingle();
-      if (sobra.error && !['42P01', 'PGRST205'].includes(sobra.error.code)) throw sobra.error;
-      const sobraConfirmada = Number(sobra.data?.valor ?? 0);
-      const saldo = sobraConfirmada + receitas - gastos;
+      const sobraLancada = linhas.filter((t) => ehLancamentoDeSobra(t)).reduce((s, t) => s + Number(t.amount), 0);
+      const mesVigente = hojeEmSaoPaulo().slice(0, 7);
+      let sobraLegada = 0;
+      if ((!escopo || incluiSobra(escopo)) && inicio.slice(0, 7) === mesVigente && fim.slice(0, 7) === mesVigente) {
+        const sobra = await supabase.from('sobra_do_mes').select('valor, convertida').eq('user_id', userId).eq('mes', mesVigente).maybeSingle();
+        if (sobra.error && !['42P01', 'PGRST205'].includes(sobra.error.code)) throw sobra.error;
+        const valor = Number(sobra.data?.valor ?? 0);
+        if (sobra.data && sobra.data.convertida !== true && Number.isFinite(valor) && valor > 0) sobraLegada = valor;
+      }
+      const saldo = sobraLegada + receitas - gastos;
+      const sobraNoPeriodo = sobraLancada + sobraLegada;
       return (
         `Resumo do período consultado (${rotulo}), que deve ser citado na resposta:\n` +
-        `- Receitas: R$ ${formatarBRL(receitas)}\n` +
+        `- Receitas: R$ ${formatarBRL(receitas + sobraLegada)}` +
+        (sobraNoPeriodo > 0 ? ` (inclui sobra do mês passado confirmada: R$ ${formatarBRL(sobraNoPeriodo)})` : '') + '\n' +
         `- Gastos: R$ ${formatarBRL(gastos)}\n` +
-        `- Sobra confirmada: R$ ${formatarBRL(sobraConfirmada)}\n` +
         `- Saldo: R$ ${formatarBRL(saldo)} (${saldo >= 0 ? 'positivo' : 'negativo'})` +
         (comprasNoCredito > 0
           ? `\n- Compras no crédito no período, fora dos gastos acima: R$ ${formatarBRL(comprasNoCredito)}.${AVISO_REGRA_CREDITO}`
@@ -2249,6 +2260,26 @@ async function gravarMemoria(supabase: SupabaseClient, userId: string, tipo: str
   if (error) console.warn('[assistente-financeiro] memória não persistida', error.code);
 }
 
+/* O app mostra e reenvia a resposta já passada por `textoDoAssistente`
+   (lib/assistente.ts): sem markdown, lista com "•" e R$ colado no número. A
+   prova de origem continua sendo o estado gravado pelo servidor; aqui só se
+   aplica a MESMA transformação dos dois lados, mais espaços/NBSP, antes de
+   comparar (F2 do Auditor, 22/12/2026). Mudou o cliente, mude aqui. */
+function formaDoChat(texto: string): string {
+  return texto
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(?<![\w*])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?!\w)/g, '$1')
+    .replace(/^\s*[*\-—–]\s+/gm, '• ')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/`+/g, '')
+    .replace(/R\$[ \u00a0]+(?=\d)/g, 'R$$')
+    .replace(/[\s\u00a0]+/g, ' ')
+    .trim();
+}
+function mesmoTextoDoChat(recebido: unknown, gravado: unknown): boolean {
+  return typeof recebido === 'string' && typeof gravado === 'string' && formaDoChat(recebido) === formaDoChat(gravado);
+}
+
 async function contextoAprendido(supabase: SupabaseClient, userId: string, mensagem: string,
   historico: Array<{ papel: string; texto: string }>): Promise<string> {
   const { data, error } = await supabase.from('assistant_memory').select('valor')
@@ -2260,7 +2291,7 @@ async function contextoAprendido(supabase: SupabaseClient, userId: string, mensa
       Date.now() - estado.atualizado > 30 * 60_000) return '';
     // Vínculo com o histórico recebido impede misturar duas conversas/dispositivos.
     const ultimaResposta = historico.filter((m) => m.papel === 'assistente').at(-1);
-    if (ultimaResposta?.texto !== estado.resposta) return '';
+    if (!mesmoTextoDoChat(ultimaResposta?.texto, estado.resposta)) return '';
     const feedback = feedbackExplicito(mensagem);
     if (feedback === 'negativo') {
       const { error: erroExcluir } = await supabase.from('assistant_memory').delete()
@@ -2533,8 +2564,8 @@ Deno.serve(async (req) => {
         const estado = JSON.parse(estadoRes.data.valor);
         const par = body.historico.slice(-2);
         if (estado.versao === 2 && Date.now() - estado.atualizado < 30 * 60_000 &&
-            par[0]?.papel === 'usuario' && par[0]?.texto === estado.pergunta &&
-            par[1]?.papel === 'assistente' && par[1]?.texto === estado.resposta) {
+            par[0]?.papel === 'usuario' && mesmoTextoDoChat(par[0]?.texto, estado.pergunta) &&
+            par[1]?.papel === 'assistente' && mesmoTextoDoChat(par[1]?.texto, estado.resposta)) {
           historicoSeguro = Array.isArray(estado.historico) ? estado.historico.slice(-20) : par;
           break;
         }
