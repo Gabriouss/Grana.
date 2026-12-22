@@ -213,7 +213,7 @@ caso('AppModal usa presença, não fade genérico, e oculta direto no bloqueio',
   assert.match(f, /usePresenca\(visivel, TEMPO\.painel, imediato\)/);
   assert.match(f, /const imediato = !pronto \|\| bloqueado/);
   assert.match(f, /visible=\{presente\}/);
-  assert.match(f, /<SafeAreaProvider>/);
+  assert.match(f, /<SafeAreaProvider initialMetrics=\{initialWindowMetrics\}>/);
 });
 for (const [arquivo, rotuloFoco] of [['components/MenuNovoLancamento.tsx', 'fechar'], ['components/SeletorMesCompacto.tsx', 'fechar']]) {
   caso(`${path.basename(arquivo)}: ancorado ao gatilho, 85/68ms, chevron gira, Esc e foco`, () => {
