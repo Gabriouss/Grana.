@@ -16,6 +16,7 @@ let sessaoDoServidor = null;
 let logs = [];
 let resolverSessao;
 let salvos = [];
+let gravados = [];
 
 const supabaseDublê = {
   supabase: {
@@ -27,7 +28,7 @@ const supabaseDublê = {
         if (comportamento === 'controlada') return new Promise((resolve) => { resolverSessao = resolve; });
         return Promise.resolve({ data: { session: sessaoDoServidor }, error: null });
       },
-      updateUser: async (input) => { salvos.push(input.data.home_layout); return {}; },
+      updateUser: async (input) => { gravados.push(input.data); salvos.push(input.data.home_layout); return {}; },
     },
   },
   CHAVE_SESSAO: 'sessao',
@@ -63,6 +64,7 @@ const sessao = carregar('lib/sessao-offline.ts');
 const usuario = (home_layout) => ({ id: 'u', user_metadata: home_layout === undefined ? {} : { home_layout } });
 const sessaoCom = (home_layout) => ({ access_token: 'a', refresh_token: 'r', user: usuario(home_layout) });
 const personalizado = [{ key: 'fluxo', visible: true }, { key: 'saldo', visible: false }];
+const PERSONALIZADO_COMPLETO = 'fluxo,saldo!,cofrinhos,atalhos,categoria,orcamento,credito,boletos,timeline,lancamentos';
 const chaves = (l) => l.map((b) => b.key + (b.visible ? '' : '!')).join(',');
 
 async function etapas() {
@@ -82,8 +84,7 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   assert.equal(aplicados.length, 2, 'as duas etapas aplicam');
   for (const l of aplicados) {
     assert.ok(l.length >= 10, 'nunca lista vazia');
-    assert.equal(layout.modeloDoLayout(l), 'completo');
-    assert.ok(l.some(b => b.key === 'fluxo' && b.visible));
+    assert.equal(chaves(l), PERSONALIZADO_COMPLETO, 'ordem e visibilidade do celular intactas');
   }
   assert.equal(chamadasGetSession, 1, 'uma consulta ao servidor, sem laço');
   ok('getSession pendurado: blocos já na primeira etapa, layout salvo preservado, 1 consulta');
@@ -102,7 +103,7 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   aplicados = [];
   await layout2.carregarLayoutHomeEmEtapas((l) => aplicados.push(l));
   assert.equal(aplicados.length, 2);
-  assert.equal(chaves(aplicados.at(-1)), chaves(layout2.layoutDoPreset('completo')));
+  assert.equal(chaves(aplicados.at(-1)), PERSONALIZADO_COMPLETO);
   assert.equal(chamadasGetSession, 1);
   ok('getSession rejeita: blocos ficam, vêm do aparelho, sem exceção');
 
@@ -115,7 +116,7 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   aplicados = [];
   await layout3.carregarLayoutHomeEmEtapas((l) => aplicados.push(l));
   assert.equal(aplicados[0].length, 10, 'primeira etapa: padrão do aparelho');
-  assert.equal(chaves(aplicados[1]), chaves(layout3.layoutDoPreset('essencial')), 'modelo compatível com a conta');
+  assert.equal(chaves(aplicados[1]), 'lancamentos,saldo,cofrinhos,atalhos,fluxo,categoria,orcamento,credito,boletos,timeline', 'ordem da conta');
   assert.equal(aplicados[1].length, 10, 'blocos novos entram no fim');
   assert.equal(chamadasGetSession, 1);
   ok('sessão ok: troca pelo layout do servidor e reconcilia blocos novos');
@@ -129,14 +130,31 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   assert.equal(layout3.layoutDoUsuario(null).length, 10);
   ok('layout salvo vazio, inválido ou ausente cai no padrão');
 
-  for (const [salvo, esperado] of [
-    [[null, false, { key: 'saldo', visible: false }], 'completo'],
-    [[{ key: 'categoria', visible: true }, { key: 'atalhos', visible: true }, { key: 'lancamentos', visible: true }], 'essencial'],
-    [[{ key: 'cofrinhos', visible: true }, { key: 'saldo', visible: true }], 'metas'],
-    [layout3.layoutPadrao().filter(b => b.key !== 'atalhos'), 'completo'],
+  for (const [salvo, modelo, ordem] of [
+    [[null, false, { key: 'saldo', visible: false }], 'completo', 'saldo!,cofrinhos,atalhos,fluxo,categoria,orcamento,credito,boletos,timeline,lancamentos'],
+    [[{ key: 'categoria', visible: true }, { key: 'atalhos', visible: true }, { key: 'lancamentos', visible: true }], 'essencial', 'categoria,atalhos,lancamentos,saldo,cofrinhos,fluxo,orcamento,credito,boletos,timeline'],
+    [[{ key: 'cofrinhos', visible: true }, { key: 'saldo', visible: true }, { key: 'cofrinhos', visible: false }], 'metas', 'cofrinhos,saldo,atalhos,fluxo,categoria,orcamento,credito,boletos,timeline,lancamentos'],
+    [layout3.layoutPadrao().filter(b => b.key !== 'atalhos'), 'completo', 'saldo,cofrinhos,fluxo,categoria,orcamento,credito,boletos,timeline,lancamentos,atalhos'],
   ]) {
-    assert.equal(chaves(layout3.layoutDoUsuario(usuario(salvo))), chaves(layout3.layoutDoPreset(esperado)));
+    assert.equal(chaves(layout3.layoutDoUsuario(usuario(salvo))), ordem);
+    assert.equal(layout3.modeloWebDoUsuario(usuario(salvo)), modelo, 'computador sem escolha própria usa o modelo mais próximo');
   }
+
+  // Celular e computador são escolhas separadas (22/12/2026).
+  const conta = { user_metadata: { home_layout: personalizado, home_layout_web: 'essencial' } };
+  assert.equal(chaves(layout3.layoutDoUsuario(conta)), PERSONALIZADO_COMPLETO, 'o modelo do computador não mexe no celular');
+  assert.equal(layout3.modeloWebDoUsuario(conta), 'essencial', 'a ordem do celular não mexe no computador');
+  assert.equal(layout3.modeloWebDoUsuario({ user_metadata: { home_layout_web: 'inexistente' } }), 'completo');
+  assert.equal(chaves(layout3.layoutDoUsuario({ user_metadata: { home_layout_web: 'metas' } })), chaves(layout3.layoutDoPreset('metas')),
+    'quem só escolheu no computador começa por esse modelo no celular');
+  gravados = [];
+  await layout3.salvarModeloWeb('metas');
+  await layout3.salvarLayoutHome(personalizado);
+  assert.deepEqual(gravados.map((d) => Object.keys(d).join()), ['home_layout_web', 'home_layout'], 'cada gravação leva só a própria chave');
+  assert.equal(gravados[0].home_layout_web, 'metas');
+  assert.ok(Array.isArray(gravados[1].home_layout), 'o APK anterior continua lendo uma lista');
+  salvos = [];
+  ok('celular e computador guardam escolhas separadas');
   assert.equal(salvos.length, 0, 'abrir nunca grava a conversão');
 
   // 6) Sem sessão em lugar nenhum: padrão, nunca vazio.
@@ -158,9 +176,10 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   cache.clear();
   const layoutD01 = carregar('lib/home-layout.ts');
   const ast = ts.createSourceFile('index.tsx', tela, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  let handler, carga, ref, pontoCarga, trocaDono;
+  let handler, handlerWeb, carga, ref, pontoCarga, trocaDono;
   function visitar(node) {
     if (ts.isFunctionDeclaration(node) && node.name?.text === 'handleLayoutChange') handler = node;
+    if (ts.isFunctionDeclaration(node) && node.name?.text === 'handleModeloWebChange') handlerWeb = node;
     if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'cargaLayoutRef') ref = node;
     if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'carregarHomeLayout') carga = node;
     if (ts.isIfStatement(node) && node.expression.getText(ast).includes('cargaLayoutRef.current.dono')) trocaDono = node;
@@ -170,10 +189,12 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   visitar(ast);
   assert.ok(handler && pontoCarga, 'handler e carga reais presentes');
   let naTela = layoutD01.layoutPadrao();
+  let webNaTela = 'completo';
   const contexto = {
     isDemoMode: false, session: { user: usuario(undefined) },
     useRef: (current) => ({ current }), useCallback: (fn) => fn,
-    setHomeLayout: (novo) => { naTela = novo; },
+    setHomeLayout: (novo) => { naTela = novo; }, setModeloWeb: (novo) => { webNaTela = novo; }, manterSeIgual: (novo) => novo,
+    salvarModeloWeb: layoutD01.salvarModeloWeb,
     carregarLayoutHomeEmEtapas: layoutD01.carregarLayoutHomeEmEtapas,
     salvarLayoutHome: layoutD01.salvarLayoutHome,
   };
@@ -181,9 +202,10 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
     ref ? `const ${ref.getText(ast)};` : '',
     carga ? `const ${carga.getText(ast)};` : '',
     handler.getText(ast),
+    handlerWeb.getText(ast),
     trocaDono ? `globalThis.atualizarDono = () => { ${trocaDono.getText(ast)} };` : '',
     `globalThis.iniciar = ${carga ? 'carregarHomeLayout' : `() => ${pontoCarga.getText(ast)}`};`,
-    'globalThis.editar = handleLayoutChange;',
+    'globalThis.editar = handleLayoutChange; globalThis.editarWeb = handleModeloWebChange;',
   ].join('\n');
   vm.runInNewContext(ts.transpileModule(codigo, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, contexto);
   comportamento = 'controlada'; chamadasGetSession = 0; salvos = []; resolverSessao = undefined;
@@ -205,6 +227,16 @@ const ok = (t) => console.log(`ok ${++n}: ${t}`);
   assert.equal(chaves(naTela), chaves(escolhido), 'erro de gravação mantém o modelo aplicado');
   assert.equal(chamadasGetSession, 1, 'uma consulta ao servidor');
   ok('D01: edição entre etapas permanece na tela e é enviada uma vez para salvar');
+
+  await assert.rejects(contexto.editarWeb('metas'), /falha/);
+  assert.equal(webNaTela, 'completo', 'erro ao gravar mantém o modelo do computador');
+  supabaseDublê.supabase.auth.updateUser = async (input) => { gravados.push(input.data); return {}; };
+  gravados = [];
+  await contexto.editarWeb('metas');
+  assert.equal(webNaTela, 'metas');
+  assert.equal(chaves(naTela), chaves(escolhido), 'modelo do computador não mexe na Início do celular');
+  assert.equal(JSON.stringify(gravados), JSON.stringify([{ home_layout_web: 'metas' }]));
+  ok('modelo do computador é gravado à parte e o erro não passa calado');
 
   assert.ok(trocaDono, 'troca de dono é guardada no código real');
   resolverSessao = undefined;
