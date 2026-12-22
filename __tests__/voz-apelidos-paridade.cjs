@@ -36,6 +36,9 @@ let completions = [];
 const gravados = [];
 class Query {
   constructor(table) { this.table = table; }
+  range(de, ate) { this.intervalo = [de, ate]; return this; }
+  like(k, v) { return this; }
+  or() { return this; }
   select() { return this; } order() { return this; } limit() { return this; } eq() { return this; }
   neq() { return this; } gte() { return this; } lte() { return this; } in() { return this; } delete() { return this; }
   maybeSingle() { this.single = true; return this; }
@@ -44,8 +47,9 @@ class Query {
     if (this.table === 'assistant_memory' && apelidosFalham) {
       return Promise.resolve({ data: null, error: { message: 'falha simulada' } }).then(resolve, reject);
     }
-    const rows = this.table === 'credit_cards' ? CARTOES : this.table === 'wallets' ? CARTEIRAS
+    let rows = this.table === 'credit_cards' ? CARTOES : this.table === 'wallets' ? CARTEIRAS
       : this.table === 'assistant_memory' ? APELIDOS : [];
+    if (this.intervalo) rows = rows.slice(this.intervalo[0], this.intervalo[1] + 1);
     return Promise.resolve({ data: this.single ? rows[0] ?? null : rows, error: null }).then(resolve, reject);
   }
 }

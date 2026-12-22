@@ -1,3 +1,4 @@
+import { bancoDaCarteira, memoriaDaCarteira, resolverEscopo, type EscopoCarteira } from './carteira.ts';
 import { ehLancamentoDeSobra } from '../_shared/sobra-lancamento.ts';
 import { lerCorpoLimitado } from '../_shared/request-body.ts';
 // Grana. — Granabô, assistente financeiro com IA
@@ -855,6 +856,14 @@ type SupabaseClient = any;
    evita uma segunda ida à Auth API só pra ler algo que já está em mãos. */
 type UsuarioAutenticado = { id: string; user_metadata?: Record<string, unknown> | null };
 
+for (const ferramenta of TOOLS) {
+  if (!['naoConsegui', 'desfazerUltimoLancamento'].includes(ferramenta.function.name)) {
+    Object.assign(ferramenta.function.parameters.properties, {
+      carteira: { type: 'string', description: 'Nome da carteira somente quando o usuário a citou explicitamente. O servidor valida a posse.' },
+    });
+  }
+}
+
 async function executarResumoCredito(
   args: ArgsPeriodo,
   supabase: SupabaseClient,
@@ -1005,7 +1014,8 @@ async function executarCriarLancamento(
   texto: string,
   supabase: SupabaseClient,
   userId: string,
-  fontesNome: string[] = []
+  fontesNome: string[] = [],
+  escopo?: EscopoCarteira
 ): Promise<string> {
   const frase = texto.trim();
   if (!frase) return 'Faltou a frase do lançamento. Peça ao usuário o que ele quer registrar e quanto foi.';
@@ -1031,6 +1041,7 @@ async function executarCriarLancamento(
   /* Carteira citada na frase manda; senão, a padrão. Citar uma que não existe
      é erro de quem falou, não motivo para jogar o dinheiro na padrão. */
   const carteiraCitada = matchWalletByText(frase, carteiras);
+  if (carteiraCitada && carteiras.filter((c) => normalizar(c.name) === normalizar(carteiraCitada.name)).length !== 1) return 'Não consegui identificar uma única carteira com esse nome. Esclareça a carteira. NÃO registrei nada.';
   /* "Conta de luz" é conta a pagar, não carteira (achado B2, 26/09/2026):
      mesma função da voz no app e no widget. */
   const mencionouCarteira = citaCarteira(frase);
@@ -1038,7 +1049,8 @@ async function executarCriarLancamento(
     return 'Não existe carteira com esse nome. As carteiras do usuário são: ' +
       carteiras.map((c) => c.name).join(', ') + '. Pergunte qual é a certa. NÃO registrei nada.';
   }
-  let carteira = carteiraCitada ?? carteiras.find((c) => c.is_default) ?? carteiras[0];
+  const carteira = carteiraCitada ?? carteiras.find((c) => c.id === escopo?.id) ?? carteiras.find((c) => c.is_default);
+  if (!carteira) return 'Não consegui encontrar a carteira Principal. Escolha uma carteira antes de registrar.';
   const financeiro = carteiraCitada ? limparReferenciaCarteira(frase, carteira.name) : frase;
 
   const valor = guessAmountFromText(financeiro);
@@ -1051,6 +1063,9 @@ async function executarCriarLancamento(
      vez da fatura (achado de 23/09/2026 junto da guarda de estorno). A voz
      lê o tipo do mesmo jeito (`textoDaCategoria` em `lib/widget-voz-task.ts`). */
   const cartaoNaFrase = ehIntencaoCredito(financeiro) ? matchCardByText(financeiro, cartoes) : null;
+  if (cartaoNaFrase && (cartaoNaFrase.wallet_id ?? carteiras.find((c) => c.is_default)?.id) !== carteira.id) {
+    return 'Esse cartão pertence a outra carteira. Esclareça a carteira ou o cartão antes de registrar. NÃO registrei nada.';
+  }
   const tipo = guessTypeFromText(cartaoNaFrase ? limparReferenciaCartao(financeiro, cartaoNaFrase) : financeiro);
   /* O nome sai da frase que PEDIU o lançamento, e não da junção dela com a
      resposta a uma pergunta minha — ver `fontesDoNomeDoLancamento`. A resposta
@@ -1128,7 +1143,8 @@ async function executarCriarLancamento(
   /* Boleto vem antes de crédito: "boleto no cartão" continua sendo conta a
      pagar. Só saída vai para fatura: "recebi um crédito de 500" é entrada. */
   if (!ehBoleto && tipo === 'out' && ehIntencaoCredito(financeiro)) {
-    const doUsuario = cartoes.filter((c) => !c.wallet_id || c.wallet_id === carteira.id);
+    const principalId = carteiras.find((c) => c.is_default)?.id;
+    const doUsuario = cartoes.filter((c) => (c.wallet_id ?? principalId) === carteira.id);
     const citado = matchCardByText(financeiro, doUsuario);
     const cartaoExplicito = /\b(?:cr[eé]dito|cart[aã]o)\s+(?!(?:em|no|na|de|todo|recorrente)\b)[\p{L}\d]/iu.test(financeiro);
     const achado = citado ?? (!cartaoExplicito && doUsuario.length === 1 ? doUsuario[0] : null);
@@ -1240,14 +1256,15 @@ async function executarFerramenta(
   nome: string,
   args: Record<string, unknown>,
   supabase: SupabaseClient,
-  usuario: UsuarioAutenticado
+  usuario: UsuarioAutenticado,
+  escopo?: EscopoCarteira
 ): Promise<string> {
   const userId = usuario.id;
   /* Antes de `resolverPeriodo`: escrita não tem período a resolver, e passar
      por ele só criaria um caminho de erro que não faz sentido aqui. */
   if (nome === 'criarLancamento') {
     const fontesNome = Array.isArray(args.fontes_nome) ? args.fontes_nome.map(String) : [];
-    return await executarCriarLancamento(String(args.texto ?? ''), supabase, userId, fontesNome);
+    return await executarCriarLancamento(String(args.texto ?? ''), supabase, userId, fontesNome, escopo);
   }
   if (nome === 'desfazerUltimoLancamento') {
     return await executarDesfazerLancamento(supabase);
@@ -1335,20 +1352,6 @@ async function executarFerramenta(
         }
         q = q.eq('card_id', lista.find((c) => c.name === casado)?.id);
         aplicados.push(`cartão: ${casado}`);
-      }
-
-      if (args.carteira !== undefined && String(args.carteira).trim()) {
-        const { data: ws, error: e } = await supabase.from('wallets').select('id, name').eq('user_id', userId);
-        if (e) throw e;
-        const lista = (ws ?? []) as Array<{ id: string; name: string }>;
-        const casada = await casarNomeComMemoria(supabase, userId, 'carteira', lista.map((w) => w.name), String(args.carteira));
-        if (!casada) {
-          return lista.length
-            ? `Não existe carteira chamada "${args.carteira}". As carteiras do usuário são: ${lista.map((w) => w.name).join(', ')}.`
-            : 'O usuário não tem nenhuma carteira cadastrada.';
-        }
-        q = q.eq('wallet_id', lista.find((w) => w.name === casada)?.id);
-        aplicados.push(`carteira: ${casada}`);
       }
 
       if (args.descricao_contem !== undefined && String(args.descricao_contem).trim()) {
@@ -1757,13 +1760,13 @@ async function executarFerramenta(
     case 'resumoMes': {
       const { data, error } = await supabase
         .from('transactions')
-        .select('type, amount, payment_method, card_id')
+        .select('type, amount, payment_method, card_id, category')
         .eq('user_id', userId)
         .gte('occurred_on', inicio)
         .lte('occurred_on', fim);
       if (error) throw error;
       type LinhaResumo = { type: string; amount: number; payment_method: string | null; card_id: string | null };
-      const todas = (data ?? []) as LinhaResumo[];
+      const todas = ((data ?? []) as (LinhaResumo & { category?: string })[]).filter((t) => !ehLancamentoDeSobra(t));
       /* Receitas, gastos e saldo são de caixa, como Início e Gráficos. */
       const linhas = todas.filter((t) => !ehCompraNoCredito(t));
       const receitas = linhas
@@ -1775,11 +1778,15 @@ async function executarFerramenta(
       const comprasNoCredito = todas
         .filter((t) => t.type === 'out' && ehCompraNoCredito(t))
         .reduce((s, t) => s + Number(t.amount), 0);
-      const saldo = receitas - gastos;
+      const sobra = await supabase.from('sobra_do_mes').select('valor').eq('user_id', userId).eq('mes', inicio.slice(0, 7)).maybeSingle();
+      if (sobra.error && !['42P01', 'PGRST205'].includes(sobra.error.code)) throw sobra.error;
+      const sobraConfirmada = Number(sobra.data?.valor ?? 0);
+      const saldo = sobraConfirmada + receitas - gastos;
       return (
         `Resumo do período consultado (${rotulo}), que deve ser citado na resposta:\n` +
         `- Receitas: R$ ${formatarBRL(receitas)}\n` +
         `- Gastos: R$ ${formatarBRL(gastos)}\n` +
+        `- Sobra confirmada: R$ ${formatarBRL(sobraConfirmada)}\n` +
         `- Saldo: R$ ${formatarBRL(saldo)} (${saldo >= 0 ? 'positivo' : 'negativo'})` +
         (comprasNoCredito > 0
           ? `\n- Compras no crédito no período, fora dos gastos acima: R$ ${formatarBRL(comprasNoCredito)}.${AVISO_REGRA_CREDITO}`
@@ -1875,7 +1882,12 @@ async function executarFerramenta(
       if (cardsResult.error) throw cardsResult.error;
       if (txResult.error) throw txResult.error;
 
-      const cards = (cardsResult.data ?? []) as Array<{ id: string; name: string; limit_amount: number }>;
+      let cards = (cardsResult.data ?? []) as Array<{ id: string; name: string; limit_amount: number }>;
+      if (typeof args.cartao === 'string' && args.cartao.trim()) {
+        const nome = casarNome(cards.map((c) => c.name), args.cartao);
+        if (!nome) return 'Não consegui identificar esse cartão na carteira consultada. Esclareça o cartão e a carteira.';
+        cards = cards.filter((c) => c.name === nome);
+      }
       if (cards.length === 0) return 'O usuário não tem nenhum cartão de crédito cadastrado.';
       const txs = (txResult.data ?? []) as Array<{ amount: number; card_id: string | null; type: string }>;
 
@@ -1908,7 +1920,9 @@ async function executarFerramenta(
         return 'O usuário ainda não fez o diagnóstico financeiro no app. Sugira que ele faça, na tela de Perfil. Não invente um arquétipo.';
       }
       const nome = NOMES_ARQUETIPO[diagnostico.arquetipoId] ?? diagnostico.arquetipoId;
-      return `O perfil financeiro do usuário é "${nome}" (diagnóstico feito em ${diagnostico.atualizadoEm ?? 'data não registrada'}).`;
+      const retrato = escopo && escopo.id !== 'total'
+        ? '\n' + await executarFerramenta('resumoMes', {}, supabase, usuario, escopo) : '';
+      return `O diagnóstico global do usuário é "${nome}" (feito em ${diagnostico.atualizadoEm ?? 'data não registrada'}). Esse diagnóstico não representa uma carteira específica.` + retrato;
     }
 
     /* Porta a MESMA fórmula de lib/monthly-wrapped.ts:gerarMonthlyWrapped —
@@ -2019,7 +2033,7 @@ async function executarFerramenta(
       const score = Math.min(1000, Math.max(0, consistencyPts + constanciaPts + retratoPts + contasPts));
 
       return (
-        `Score Grana do usuário: ${score} de 1000. ` +
+        `Indicador recalculado do recorte consultado: ${score} de 1000 (não é o score global persistido). ` +
         `Sequência de registros (Ritmo): ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}.\n` +
         `Detalhamento dos fatores: sequência de registros ${consistencyPts}/300, constância no mês ${constanciaPts}/300, ` +
         `retrato completo ${retratoPts}/200, contas acompanhadas ${contasPts}/200.`
@@ -2294,7 +2308,7 @@ async function carregarMemoria(supabase: SupabaseClient, userId: string, mensage
     const fatos = (fatosResult.data ?? []) as MemoriaAssistente['fatos'];
     return {
       vocabulario: (vocabResult.data ?? []) as MemoriaAssistente['vocabulario'],
-      fatos: fatos.filter((fato) => !fato.chave.startsWith('preferencia:')),
+      fatos: fatos.filter((fato) => !fato.chave.startsWith('preferencia:') && !fato.chave.startsWith('__')),
       preferencias: fatos
         .filter((fato) => fato.chave.startsWith('preferencia:'))
         .slice(0, 10),
@@ -2482,7 +2496,7 @@ Deno.serve(async (req) => {
     // Comporta mensagem + 20 entradas de 12000 caracteres, inclusive escapes JSON.
     const lido = await lerCorpoLimitado(req, 1536 * 1024);
     if (!lido.ok) return erro('corpo_invalido', lido.status);
-    let body: { mensagem: string; historico?: { papel: string; texto: string }[] };
+    let body: { mensagem: string; carteira_id?: unknown; historico?: { papel: string; texto: string }[] };
     try {
       body = JSON.parse(new TextDecoder().decode(lido.bytes));
     } catch {
@@ -2495,6 +2509,38 @@ Deno.serve(async (req) => {
     if (!mensagem) return erro('mensagem_vazia', 400);
 
 
+
+    let escopo: EscopoCarteira;
+    try {
+      escopo = await resolverEscopo(supabase, userId, body.carteira_id);
+    } catch {
+      return erro('corpo_invalido', 400, 'Não consegui validar a carteira. Selecione uma carteira válida e tente novamente.');
+    }
+    const carteiraNaPergunta = matchWalletByText(mensagem, escopo.carteiras);
+    if (citaCarteira(mensagem) && !carteiraNaPergunta) {
+      return erro('corpo_invalido', 400, 'Não consegui identificar uma única carteira com esse nome. Esclareça a carteira antes de consultar ou registrar.');
+    }
+    if (carteiraNaPergunta) escopo = { ...escopo, id: carteiraNaPergunta.id };
+    const bancoMemoria = memoriaDaCarteira(supabase, escopo);
+    // assistant_messages não registra escopo. Só o par comprovado pelo estado
+    // versionado do servidor pode continuar uma conversa, inclusive em Total.
+    let historicoSeguro: typeof body.historico = [];
+    for (const chaveEstado of ['__historico', '__conversa']) {
+      const estadoRes = await bancoMemoria.from('assistant_memory').select('valor')
+        .eq('user_id', userId).eq('tipo', 'fato').eq('chave', chaveEstado).maybeSingle();
+      if (estadoRes.error || !estadoRes.data) continue;
+      try {
+        const estado = JSON.parse(estadoRes.data.valor);
+        const par = body.historico.slice(-2);
+        if (estado.versao === 2 && Date.now() - estado.atualizado < 30 * 60_000 &&
+            par[0]?.papel === 'usuario' && par[0]?.texto === estado.pergunta &&
+            par[1]?.papel === 'assistente' && par[1]?.texto === estado.resposta) {
+          historicoSeguro = Array.isArray(estado.historico) ? estado.historico.slice(-20) : par;
+          break;
+        }
+      } catch { /* Invalid state cannot prove scope. */ }
+    }
+    body.historico = historicoSeguro;
 
     if (!GEMINI_API_KEY) {
       console.error('[assistente-financeiro] GEMINI_API_KEY não configurada');
@@ -2518,11 +2564,11 @@ Deno.serve(async (req) => {
 
     /* ── Montar mensagens para o LLM ─────────────────────────────────── */
     const deadline = Date.now() + 27_000;
-    const contexto = await contextoAprendido(supabase, userId, mensagem, body.historico);
-    const memoria = await carregarMemoria(supabase, userId, mensagem);
+    const contexto = await contextoAprendido(bancoMemoria, userId, mensagem, body.historico);
+    const memoria = await carregarMemoria(bancoMemoria, userId, mensagem);
     const messages: { role: string; content: string }[] = [{
       role: 'system',
-      content: montarSystemPrompt(memoria) + '\n\n' + contexto,
+      content: montarSystemPrompt(memoria) + '\n\n' + contexto + '\nEscopo atual: ' + (escopo.id === 'total' ? 'Total' : escopo.carteiras.find((c) => c.id === escopo.id)?.name) + '. Nunca use histórico financeiro sem escopo comprovado. Informe a carteira usada nas respostas específicas.',
     }];
 
     // Incluir histórico recente se fornecido (últimas mensagens para contexto)
@@ -2537,6 +2583,7 @@ Deno.serve(async (req) => {
 
     messages.push({ role: 'user', content: mensagem });
 
+    const escoposUsados = new Set<string>();
     const conversa = await conduzirConversa({
       messages,
       tools: TOOLS,
@@ -2558,19 +2605,35 @@ Deno.serve(async (req) => {
           args.fontes_nome = fontesDoNomeDoLancamento(mensagem, body.historico);
         }
       },
-      executar: (nome, args) => {
+      executar: async (nome, args) => {
         const deslocamento = deslocamentoPedido(mensagem);
         if (deslocamento !== undefined && ['resumoCredito', 'gastoPorCategoria', 'consultarLancamentos'].includes(nome)) {
           args.deslocamento_fatura = deslocamento;
           if (nome !== 'resumoCredito') args.fatura = true;
           for (const key of ['mes', 'ano', 'desde', 'ate', 'ultimos_dias', 'ano_inteiro']) delete args[key];
         }
-        return executarFerramenta(nome, args, supabase, {
+        let efetivo = escopo;
+        if (typeof args.carteira === 'string' && args.carteira.trim()) {
+          const nomes = escopo.carteiras.filter((c) => normalizar(c.name) === normalizar(String(args.carteira)));
+          if (nomes.length !== 1) return 'Não consegui identificar uma única carteira com esse nome. Esclareça a carteira; não executei a operação.';
+          efetivo = { ...escopo, id: nomes[0].id };
+        }
+        escoposUsados.add(efetivo.id);
+        const memoriaEfetiva = memoriaDaCarteira(supabase, efetivo);
+        // Escrita precisa ver os cartões do usuário para validar uma escolha
+        // explícita incompatível; as ferramentas de consulta recebem só o recorte.
+        const banco = nome === 'criarLancamento' ? memoriaEfetiva : bancoDaCarteira(memoriaEfetiva, userId, efetivo);
+        const resultado = await executarFerramenta(nome, args, banco, {
           id: userId, user_metadata: userData?.user?.user_metadata ?? null,
-        });
+        }, efetivo);
+        return efetivo.id === 'total' ? resultado : 'Carteira: ' + efetivo.carteiras.find((c) => c.id === efetivo.id)?.name + '. ' + resultado;
+
       },
     });
-    const respostaFinal = respostaFinalSegura(conversa.resposta, conversa.registros);
+    const respostaBase = respostaFinalSegura(conversa.resposta, conversa.registros);
+    if (!escoposUsados.size) escoposUsados.add(escopo.id);
+    const nomesEscopo = [...escoposUsados].filter((id) => id !== 'total').map((id) => escopo.carteiras.find((c) => c.id === id)?.name).filter(Boolean);
+    const respostaFinal = nomesEscopo.length ? 'Carteira: ' + nomesEscopo.join(', ') + '. ' + respostaBase : respostaBase;
     /* Lançamento que esperava resposta e saiu de cena ganha recibo na tela e no
        histórico. Fica fora de `respostaFinal`, que alimenta o aprendizado:
        o recibo cita um valor que nenhuma consulta deste turno produziu. */
@@ -2581,7 +2644,8 @@ Deno.serve(async (req) => {
 
     // Exemplos automáticos são evidência de execução, não confirmação de intenção.
     // Nunca aprendemos números, resultados antigos ou consultas incompletas.
-    const elegivel = exemploElegivel(respostaFinal, conversa.registros) && !conversa.recuperado;
+    const escopoUniforme = [...escoposUsados].every((id) => id === escopo.id);
+    const elegivel = escopoUniforme && exemploElegivel(respostaFinal, conversa.registros) && !conversa.recuperado;
     const plano = consultas.map(({ nome, args }) => ({ nome, args }));
     // Perguntas curtas não podem virar exemplos soltos com filtros de outra conversa.
     const chaveExemplo = contexto ? JSON.stringify({
@@ -2589,14 +2653,15 @@ Deno.serve(async (req) => {
       pergunta: mensagem,
     }) : mensagem;
     if (elegivel) {
-      await gravarMemoria(supabase, userId, 'exemplo', chaveExemplo, JSON.stringify({
+      await gravarMemoria(bancoMemoria, userId, 'exemplo', chaveExemplo, JSON.stringify({
         versao: 2, validacao: 'execucao_verificada', plano,
       }));
     }
     if (consultas.length && elegivel) {
-      await gravarMemoria(supabase, userId, 'fato', '__conversa', JSON.stringify({
-        versao: 2, pergunta: mensagem, chaveExemplo, resposta: respostaFinal, plano,
+      await gravarMemoria(bancoMemoria, userId, 'fato', '__conversa', JSON.stringify({
+        versao: 2, pergunta: mensagem, chaveExemplo, resposta: respostaVisivel, plano,
         atualizado: Date.now(),
+        historico: [...body.historico, { papel: 'usuario', texto: mensagem }, { papel: 'assistente', texto: respostaVisivel }].slice(-20),
       }));
     }
 
@@ -2607,6 +2672,11 @@ Deno.serve(async (req) => {
        resposta acima da pergunta, e par cortado pela metade na fronteira do
        `limit` (ver comentário em lib/assistente.ts). O milissegundo de
        diferença é o que torna a ordem um fato gravado, não um desempate. */
+    await gravarMemoria(bancoMemoria, userId, 'fato', '__historico', JSON.stringify({
+      versao: 2, pergunta: mensagem, resposta: respostaVisivel, atualizado: escopoUniforme ? Date.now() : 0,
+      historico: [...body.historico, { papel: 'usuario', texto: mensagem }, { papel: 'assistente', texto: respostaVisivel }].slice(-20),
+    }));
+
     const instante = Date.now();
     const inserts = [
       { user_id: userId, papel: 'usuario', texto: mensagem, criado_em: new Date(instante).toISOString() },

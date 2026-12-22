@@ -13,6 +13,9 @@ const transacaoNaFaturaAtual = [agora.getFullYear(), agora.getMonth() + 1, agora
   .join('-');
 class Query {
   constructor(table) { this.table = table; this.filters = []; this.remover = false; }
+  range(de, ate) { this.intervalo = [de, ate]; return this; }
+  like(k, v) { return this; }
+  or() { return this; }
   select() { return this; } order() { return this; } limit() { return this; }
   eq(k, v) { this.filters.push((r) => r[k] === v); return this; }
   neq(k, v) { this.filters.push((r) => r[k] !== v); return this; }
@@ -26,6 +29,7 @@ class Query {
       : this.table === 'categories' ? [{ user_id: userId, name: 'Alimentação' }]
       : this.table === 'transactions' ? [{ user_id: userId, amount: 130, category: 'Alimentação', card_id: 'c6', occurred_on: transacaoNaFaturaAtual, type: 'out', payment_method: 'credit' }] : [];
     rows = rows.filter((r) => this.filters.every((f) => f(r)));
+    if (this.intervalo) rows = rows.slice(this.intervalo[0], this.intervalo[1] + 1);
     if (this.remover) rows.forEach((r) => memories.splice(memories.indexOf(r), 1));
     return Promise.resolve({ data: this.single ? rows[0] ?? null : rows, error: null }).then(resolve, reject);
   }
@@ -76,18 +80,18 @@ async function ask(mensagem, historico = []) {
   completions = [tool('resumoCredito', { cartao: 'C6', categoria: 'Alimentação' }), { content: 'Você gastou R$ 130,00 em Alimentação no cartão C6.' }];
   const resposta = await ask(pergunta);
   const exemplo = () => memories.find((m) => m.user_id === userId && m.tipo === 'exemplo');
-  assert.equal(JSON.parse(exemplo().valor).validacao, 'execucao_verificada');
+  assert.equal(JSON.parse(JSON.parse(exemplo().valor).conteudo).validacao, 'execucao_verificada');
   const h = [{ papel: 'usuario', texto: pergunta }, { papel: 'assistente', texto: resposta }];
   completions = [{ content: 'Entendido!' }]; await ask('Agora sim!', h);
-  assert.equal(JSON.parse(exemplo().valor).validacao, 'confirmado_usuario');
+  assert.equal(JSON.parse(JSON.parse(exemplo().valor).conteudo).validacao, 'confirmado_usuario');
   assert.ok(prompts.at(-1).messages[0].content.includes('"cartao":"C6"'));
   completions = [{ content: 'Vou considerar sua correção.' }]; await ask('Não foi isso que eu pedi', h);
   assert.equal(exemplo(), undefined);
   assert.ok(prompts.at(-1).messages[0].content.includes('Plano rejeitado'));
   completions = [{ content: 'Pode indicar o cartão?' }]; await ask('E agora?', [{ papel: 'assistente', texto: 'Outra conversa' }]);
   assert.equal(prompts.at(-1).messages[0].content.includes('Última consulta executada'), false);
-  const estado = memories.find((m) => m.chave === '__conversa');
-  estado.valor = JSON.stringify({ ...JSON.parse(estado.valor), atualizado: Date.now() - 31 * 60_000 });
+  const estado = memories.find((m) => m.chave === 'v3:total:__conversa');
+  estado.valor = JSON.stringify({ ...JSON.parse(estado.valor), conteudo: JSON.stringify({ ...JSON.parse(JSON.parse(estado.valor).conteudo), atualizado: Date.now() - 31 * 60_000 }) });
   completions = [{ content: 'Pode indicar o período?' }]; await ask('E agora?', h);
   assert.equal(prompts.at(-1).messages[0].content.includes('Última consulta executada'), false);
   userId = 'usuario-b'; completions = [{ content: 'Olá!' }]; await ask('Oi');
@@ -97,13 +101,13 @@ async function ask(mensagem, historico = []) {
   await ask('Prefiro respostas curtas');
   const result = prompts.at(-1).messages.find((m) => m.role === 'tool');
   assert.match(result.content, /Não consegui guardar/);
-  assert.equal(memories.some((m) => m.user_id === 'usuario-b'), false);
+  assert.equal(memories.some((m) => m.user_id === 'usuario-b' && m.chave !== 'v3:total:__historico'), false);
   rpcFails = false;
   for (const preferencia of ['Respostas curtas', 'Respostas detalhadas']) {
     completions = [tool('lembrarPreferencia', { chave: 'formato', preferencia }), { content: 'Preferência guardada.' }];
     await ask('Prefiro ' + preferencia);
   }
-  const preferencias = memories.filter((m) => m.user_id === 'usuario-b' && m.chave === 'preferencia:formato');
-  assert.equal(preferencias.length, 1); assert.equal(preferencias[0].valor, 'Respostas detalhadas');
+  const preferencias = memories.filter((m) => m.user_id === 'usuario-b' && m.chave === 'v3:total:preferencia:formato');
+  assert.equal(preferencias.length, 1); assert.equal(JSON.parse(preferencias[0].valor).conteudo, 'Respostas detalhadas');
   console.log('OK integração: consulta → memória → confirmação → rejeição; isolamento por usuário; erro de persistência.');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
