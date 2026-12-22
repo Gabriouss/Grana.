@@ -96,7 +96,7 @@ function ambiente(op = {}) {
       fetch: async (url, options) => { c.posts.push({ url, options }); return c.fetch ? c.fetch(url, options) : {
         ok: true, status: 200, json: () => c.body ? c.body() : Promise.resolve({ resposta: '**resposta sintética**', ferramenta: 'fixture' }),
       }; },
-      require(id) { if (id === '@/lib/assistente') return load('lib/assistente.ts'); if (id in mocks) return mocks[id]; throw Error('Import não simulado: ' + id); },
+      require(id) { if (id === '@/lib/assistente') return load('lib/assistente.ts'); if (id === '@/lib/depois-do-quadro') return load('lib/depois-do-quadro.ts'); if (id in mocks) return mocks[id]; throw Error('Import não simulado: ' + id); },
     }, { filename: rel });
     return api;
   }

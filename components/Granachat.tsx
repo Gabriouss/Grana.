@@ -34,6 +34,7 @@ import { mensagemErro as traduzirErro } from '@/lib/erros';
 import { geometriaDaConversa, type RetanguloNaJanela } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import { registrarJanelaAberta } from '@/lib/janelas-abertas';
+import { depoisDoQuadro } from '@/lib/depois-do-quadro';
 import { theme, spacing, radius, fonts, type, lh, touchTarget, screenRhythm, sombras, menta, tracking, vidro } from '@/lib/theme';
 import {
   fetchMensagens,
@@ -174,6 +175,10 @@ export default function Granachat({
      em vez de arrastado. Curva UI_OUT nas duas pontas — `ease-in` atrasaria
      justamente o instante que a pessoa está olhando. */
   const [montado, setMontado] = useState(visivel);
+  /* A lista (até 50 falas, ou o palco 3D) entra um quadro depois da janela:
+     montada junto, ela segurava o primeiro quadro da abertura. */
+  const [corpoPronto, setCorpoPronto] = useState(false);
+  useEffect(() => (visivel ? depoisDoQuadro(() => setCorpoPronto(true)) : undefined), [visivel]);
   // A conversa ocupa a janela até a animação de saída terminar.
   useEffect(() => (montado ? registrarJanelaAberta() : undefined), [montado]);
   const progresso = useRef(new Animated.Value(visivel ? 1 : 0)).current;
@@ -201,7 +206,10 @@ export default function Granachat({
       /* `finished` importa: se o usuário reabriu no meio da saída, esta
          animação foi interrompida e desmontar aqui apagaria a janela que
          acabou de ser pedida de novo. */
-      if (finished) setMontado(false);
+      if (finished) {
+        setMontado(false);
+        setCorpoPronto(false);
+      }
     });
   }, [visivel, progresso, reduzirMovimento]);
 
@@ -377,7 +385,8 @@ export default function Granachat({
       escopoRef.current.geracao === geracaoDaCarga;
     const enviosNoInicio = enviosRef.current;
     setCarregando(true);
-    (async () => {
+    /* A janela aparece primeiro; a leitura começa um quadro depois. */
+    const cancelarEspera = depoisDoQuadro(async () => {
       try {
         const dados = await fetchMensagens(50);
         if (!cargaVigente()) return;
@@ -410,8 +419,8 @@ export default function Granachat({
       } finally {
         if (cargaVigente()) setCarregando(false);
       }
-    })();
-    return () => { cancelado = true; };
+    });
+    return () => { cancelado = true; cancelarEspera(); };
     // `enviando` fica de fora de propósito: o fim de um envio não deve recarregar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visivel, dono]);
@@ -814,7 +823,7 @@ export default function Granachat({
         <DenunciarRespostaModal mensagem={denunciando} onClose={() => setDenunciando(null)} />
 
         <View style={styles.corpo}>
-        <FlatList
+        {!corpoPronto ? <View style={styles.lista} /> : <FlatList
           ref={flatListRef}
           style={styles.lista}
           data={mensagensDoDono}
@@ -835,7 +844,7 @@ export default function Granachat({
           onScroll={registrarPosicaoScroll}
           scrollEventThrottle={16}
           onContentSizeChange={scrollParaFim}
-        />
+        />}
 
         {/* Campo de entrada.
 
