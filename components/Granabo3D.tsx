@@ -64,6 +64,9 @@ export interface Granabo3DProps {
   style?: StyleProp<ViewStyle>;
 }
 
+// Uma vez por sessão basta: refazer a cada montagem pesava na abertura da conversa.
+let posesPreparadas = false;
+
 /**
  * Mascote Granabô 3D oficial (modelo Blender W3 + boca L3 em Cycles).
  *
@@ -297,6 +300,8 @@ export default function Granabo3D({
   /* Poses decodificadas antes de precisarem: a primeira piscada ou troca nao
      pisca de verdade. Falha de prefetch nao muda nada, a pose carrega na hora. */
   useEffect(() => {
+    if (posesPreparadas) return;
+    posesPreparadas = true;
     (Object.keys(ATIVOS_3D) as PoseGranabo[]).forEach((chave) => {
       try {
         Asset.fromModule(ATIVOS_3D[chave] as number).downloadAsync().catch(() => {});
