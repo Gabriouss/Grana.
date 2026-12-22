@@ -16,6 +16,7 @@ import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { useReguas } from '@/lib/breakpoints';
 import { useRouter } from 'expo-router';
+import { ChavePrivacidade } from '@/components/BotaoPrivacidade';
 import HeaderAction from '@/components/HeaderAction';
 import AppModal from '@/components/AppModal';
 import Sheet from '@/components/Sheet';
@@ -29,7 +30,6 @@ import {
   type TipoWidget,
 } from '@/modules/grana-voice-widget';
 import { useSession } from '@/lib/auth-context';
-import { usePrivacy } from '@/lib/privacy-context';
 import { useWidgetPrivacy } from '@/lib/widget-privacy-context';
 import { useDemo } from '@/lib/demo-context';
 import { useAppLock } from '@/lib/app-lock-context';
@@ -143,7 +143,6 @@ export default function PerfilScreen() {
      ~1100 px um do outro). */
   const reguas = useReguas();
   const { session, signOut } = useSession();
-  const { hidden, toggle: togglePrivacy } = usePrivacy();
   const { valoresVisiveis: widgetValoresVisiveis, toggle: toggleWidgetValores } = useWidgetPrivacy();
   const { isDemoMode, toggleDemoMode } = useDemo();
   const { ativo: lockAtivo, disponivel: lockDisponivel, alternar: alternarLock } = useAppLock();
@@ -721,14 +720,7 @@ export default function PerfilScreen() {
         <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
           <View style={styles.row}>
             <Text style={styles.rowKey}>Ocultar valores</Text>
-            <ToggleSwitch
-              value={hidden}
-              onToggle={() => {
-                togglePrivacy();
-                triggerToast(hidden ? 'Valores visíveis' : 'Valores ocultos');
-              }}
-              label="Ocultar valores"
-            />
+            <ChavePrivacidade label="Ocultar valores" onAviso={triggerToast} />
           </View>
 
           {/* Só aparece em aparelho com biometria cadastrada: oferecer a trava

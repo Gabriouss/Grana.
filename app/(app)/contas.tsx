@@ -32,9 +32,9 @@ import EntradaUI from '@/components/EntradaUI';
 import AppPressable from '@/components/AppPressable';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import ScreenHeader from '@/components/ScreenHeader';
+import BotaoPrivacidade from '@/components/BotaoPrivacidade';
 import HeaderAction from '@/components/HeaderAction';
 import WalletPill from '@/components/WalletPill';
-import { usePrivacy } from '@/lib/privacy-context';
 import ItemActionSheet from '@/components/ItemActionSheet';
 import BotaoOpcoesItem from '@/components/BotaoOpcoesItem';
 import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
@@ -159,7 +159,6 @@ export default function ContasScreen() {
   const setActionSheetOpen = acoes.campo('aberta');
   const setSelectedBill = acoes.campo('conta');
   const [deleteTarget, setDeleteTarget] = useState<Bill | null>(null);
-  const { hidden, toggle: togglePrivacy } = usePrivacy();
 
   // Toast
   const [toastMsg, setToastMsg] = useState('');
@@ -571,14 +570,7 @@ export default function ContasScreen() {
         title="Contas a pagar"
         right={
           <>
-            <HeaderAction
-              icon={hidden ? 'eye-off-outline' : 'eye-outline'}
-              onPress={() => {
-                togglePrivacy();
-                triggerToast(hidden ? 'Valores visíveis' : 'Valores ocultos');
-              }}
-              accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-            />
+            <BotaoPrivacidade onAviso={triggerToast} />
             <WalletPill />
             {Platform.OS === 'web' && (
               <HeaderAction destaque icon="add" label={webLarga ? "Boleto" : undefined} accessibilityLabel="Nova conta a pagar" onPress={openNewModal} />

@@ -3,8 +3,8 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { theme, radius, spacing, fonts, type, lh, tracking } from '@/lib/theme';
 import { formatBRL, formatMoney } from '@/lib/format';
 import type { MesProjetado } from '@/lib/projections';
-import { usePrivacy } from '@/lib/privacy-context';
 import PrivacyValue from './PrivacyValue';
+import ComPrivacidade from './ComPrivacidade';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
 
 const CURVA_ENTRADA = Easing.bezier(...UI_OUT);
@@ -26,7 +26,6 @@ const valorDoMes = (total: number) => (total > 0 ? formatBRL(total) : 'R$0');
  * Mesmos dados e mesma soma de antes (`total` de cada `MesProjetado`).
  */
 function FutureTimelineChart({ meses, compacto = false }: { meses: MesProjetado[]; compacto?: boolean }) {
-  const { hidden } = usePrivacy();
   const maxVal = Math.max(...meses.map((m) => m.total), 1);
   const temParcelas = meses.some((m) => m.parcelasFuturas > 0);
   const temRecorrentes = meses.some((m) => m.total - m.parcelasFuturas > 0);
@@ -56,6 +55,19 @@ function FutureTimelineChart({ meses, compacto = false }: { meses: MesProjetado[
     );
   }
 
+  const total = (
+    <>
+      <Text style={[styles.totalRotulo, compacto && styles.totalRotuloCompacto]} numberOfLines={1} aria-hidden>
+        {`${meses.length} meses`}
+      </Text>
+      <PrivacyValue>
+        <Text style={[styles.totalValor, compacto && styles.totalValorCompacto]} numberOfLines={1} aria-hidden>
+          {formatBRL(totalGeral)}
+        </Text>
+      </PrivacyValue>
+    </>
+  );
+
   return (
     <Animated.View style={{ gap: compacto ? spacing.sm : spacing.md, opacity: progress }}>
       <View style={[styles.lista, compacto && styles.listaCompacta]}>
@@ -64,19 +76,8 @@ function FutureTimelineChart({ meses, compacto = false }: { meses: MesProjetado[
           const larguraBarra = m.total > 0 ? Math.max(2, (m.total / maxVal) * 100) : 0;
           const atual = i === 0;
           const nome = MESES_EXTENSO[m.mes] ?? m.label;
-          return (
-            <View
-              key={`${m.ano}-${m.mes}`}
-              style={[styles.linha, compacto && styles.linhaCompacta]}
-              accessibilityRole="text"
-              accessibilityLabel={
-                hidden
-                  ? `${nome}: valor oculto.`
-                  : m.total > 0
-                    ? `${nome}, ${formatMoney(m.total)} reais, ${formatMoney(recorrentes)} em contas recorrentes e ${formatMoney(m.parcelasFuturas)} em parcelas futuras.`
-                    : `${nome}, nada comprometido.`
-              }
-            >
+          const linha = (
+            <>
               <Text
                 style={[styles.mes, compacto && styles.mesCompacto, atual && styles.mesAtual]}
                 numberOfLines={1}
@@ -101,7 +102,20 @@ function FutureTimelineChart({ meses, compacto = false }: { meses: MesProjetado[
                   {valorDoMes(m.total)}
                 </Text>
               </PrivacyValue>
-            </View>
+            </>
+          );
+          return (
+            <ComPrivacidade key={`${m.ano}-${m.mes}`}>{(oculto) => <View
+              style={[styles.linha, compacto && styles.linhaCompacta]}
+              accessibilityRole="text"
+              accessibilityLabel={
+                oculto
+                  ? `${nome}: valor oculto.`
+                  : m.total > 0
+                    ? `${nome}, ${formatMoney(m.total)} reais, ${formatMoney(recorrentes)} em contas recorrentes e ${formatMoney(m.parcelasFuturas)} em parcelas futuras.`
+                    : `${nome}, nada comprometido.`
+              }
+            >{linha}</View>}</ComPrivacidade>
           );
         })}
       </View>
@@ -121,16 +135,7 @@ function FutureTimelineChart({ meses, compacto = false }: { meses: MesProjetado[
             </View>
           )}
         </View>
-        <View style={styles.total} accessibilityRole="text" accessibilityLabel={hidden ? `Total dos ${meses.length} meses: valor oculto.` : `Total dos ${meses.length} meses: ${formatMoney(totalGeral)} reais.`}>
-          <Text style={[styles.totalRotulo, compacto && styles.totalRotuloCompacto]} numberOfLines={1} aria-hidden>
-            {`${meses.length} meses`}
-          </Text>
-          <PrivacyValue>
-            <Text style={[styles.totalValor, compacto && styles.totalValorCompacto]} numberOfLines={1} aria-hidden>
-              {formatBRL(totalGeral)}
-            </Text>
-          </PrivacyValue>
-        </View>
+        <ComPrivacidade>{(oculto) => <View style={styles.total} accessibilityRole="text" accessibilityLabel={oculto ? `Total dos ${meses.length} meses: valor oculto.` : `Total dos ${meses.length} meses: ${formatMoney(totalGeral)} reais.`}>{total}</View>}</ComPrivacidade>
       </View>
     </Animated.View>
   );

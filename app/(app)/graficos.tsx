@@ -19,7 +19,7 @@ import { controleCompacto, useBreakpoint, useReguas, LARGURA_MAXIMA_CONTEUDO, RE
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ScreenHeader from '@/components/ScreenHeader';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
-import HeaderAction from '@/components/HeaderAction';
+import BotaoPrivacidade from '@/components/BotaoPrivacidade';
 import AppPressable from '@/components/AppPressable';
 import LineAreaChart, { type LinhaColumn } from '@/components/LineAreaChart';
 import PieChart, { type PieSlice } from '@/components/PieChart';
@@ -29,7 +29,6 @@ import PrivacyValue from '@/components/PrivacyValue';
 import ExportPdfButton from '@/components/ExportPdfButton';
 import WalletPill from '@/components/WalletPill';
 import { useWallet } from '@/lib/wallet-context';
-import { usePrivacy } from '@/lib/privacy-context';
 import { useDemo } from '@/lib/demo-context';
 import { DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import { lancamentosDeExemplo } from '@/lib/lancamentos-teste';
@@ -94,7 +93,6 @@ export default function GraficosScreen() {
   const reguas = useReguas();
   const larguraConteudo = Math.min(largura - sidebarLargura, reguas.ativa ? REGUA_WEB : LARGURA_MAXIMA_CONTEUDO);
   const larguraGrafico = larguraConteudo - screenRhythm.padding * 2 - spacing.lg * 2;
-  const { hidden, toggle: togglePrivacy } = usePrivacy();
   const { isDemoMode } = useDemo();
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -308,11 +306,7 @@ export default function GraficosScreen() {
         title="Gráficos"
         right={
           <>
-            <HeaderAction
-              icon={hidden ? 'eye-off-outline' : 'eye-outline'}
-              onPress={togglePrivacy}
-              accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-            />
+            <BotaoPrivacidade />
 
             {/* Seletor de Carteiras — sempre o último item da linha */}
             <WalletPill />

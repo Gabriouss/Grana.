@@ -18,7 +18,8 @@ const formatMoney = n => Number(n).toLocaleString('pt-BR', { minimumFractionDigi
 
 function montar(props, { hidden = false } = {}) {
   const ELEM = Symbol('elem');
-  const jsx = (tipo, p, key) => ({ [ELEM]: true, tipo, props: p ?? {}, key });
+  /* `ComPrivacidade` só entrega o estado do olho a quem está dentro: aqui abre na hora. */
+  const jsx = (tipo, p, key) => tipo === 'ComPrivacidade' ? { [ELEM]: true, tipo: 'Fragment', props: { children: p.children(hidden) }, key } : ({ [ELEM]: true, tipo, props: p ?? {}, key });
   let atual;
   const react = {
     useRef(v) { const c = atual, i = c.i++; return c.slots[i] ??= { current: v }; },
@@ -32,6 +33,7 @@ function montar(props, { hidden = false } = {}) {
     '@/lib/theme': { tracking: {}, theme: COR, radius: { sm: 6 }, spacing: { xs: 4, sm: 8, md: 12 }, type: { micro: 11, legenda: 12, apoio: 15 }, fonts: { light: 'L', regular: 'R' }, lh: (t) => t + 4 },
     '@/lib/format': { formatMoney, formatBRL: n => `R$${NBSP}${formatMoney(n)}` },
     '@/lib/privacy-context': { usePrivacy: () => ({ hidden }) },
+    './ComPrivacidade': { __esModule: true, default: 'ComPrivacidade' },
     '@/lib/motion': { UI_OUT: [0, 0, 1, 1], useReducedMotion: () => true },
     './PrivacyValue': { __esModule: true, default: ({ children }) => (hidden ? { ...children, props: { ...children.props, children: 'R$0.000,00' } } : children) },
   };

@@ -5,6 +5,7 @@ import { useIsFocused } from 'expo-router';
 import { TEMPO, UI_OUT, useReducedMotion } from '@/lib/motion';
 import { theme } from '@/lib/theme';
 import { useBreakpoint } from '@/lib/breakpoints';
+import { PrivacidadeDaCena } from '@/lib/privacy-context';
 
 /**
  * Entrada direcional curta da cena ao trocar de aba.
@@ -115,7 +116,9 @@ export default function CenaAnimada({ indice, children }: PropsWithChildren<{ in
           { opacity: progresso, transform: [{ translateX: deslocamento }] },
         ]}
       >
-        <FundoDosBlocos ativa={focada}>{children}</FundoDosBlocos>
+        <PrivacidadeDaCena ativa={focada} indice={indice}>
+          <FundoDosBlocos ativa={focada}>{children}</FundoDosBlocos>
+        </PrivacidadeDaCena>
       </Animated.View>
     </View>
   );

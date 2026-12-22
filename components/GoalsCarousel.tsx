@@ -17,7 +17,7 @@ import ColorGridPicker from './ColorGridPicker';
 import DatePickerModal from './DatePickerModal';
 import ItemActionSheet from './ItemActionSheet';
 import PrivacyValue from './PrivacyValue';
-import { usePrivacy } from '@/lib/privacy-context';
+import ComPrivacidade from './ComPrivacidade';
 import Sheet from './Sheet';
 import { useFlags } from '@/lib/feature-flags';
 import { corVisivel } from '@/lib/cor-visivel';
@@ -60,7 +60,6 @@ export default function GoalsCarousel({
   emCard?: boolean;
 }) {
   const { ligado } = useFlags();
-  const { hidden } = usePrivacy();
   const concluidas = goals.filter(g => Number(g.current_amount) >= Number(g.target_amount)).length;
 
   const scrollRef = useRef<ScrollView>(null);
@@ -243,7 +242,7 @@ export default function GoalsCarousel({
                     </PrivacyValue>
                   </View>
                   <View style={[styles.track, styles.trackEmCard, styles.trackCompacta]}>
-                    {!hidden && <ProgressoAnimado fracao={pct / 100} cor={corVisivel(g.color)} />}
+                    <ComPrivacidade>{(oculto) => !oculto && <ProgressoAnimado fracao={pct / 100} cor={corVisivel(g.color)} />}</ComPrivacidade>
                   </View>
                   <View style={styles.cardBottomRow}>
                     <PrivacyValue style={styles.cardPctBox}><Text style={[styles.cardPct, styles.textoMicro]} numberOfLines={1}>{pct}%</Text></PrivacyValue>
@@ -291,7 +290,7 @@ export default function GoalsCarousel({
                 <View style={[styles.track, emCard && styles.trackEmCard]}>
                   {/* Oculto, o comprimento do preenchimento entregaria o percentual que o
                       texto acima mascara (V7): a trilha fica vazia. */}
-                  {!hidden && <ProgressoAnimado fracao={pct / 100} cor={corVisivel(g.color)} />}
+                  <ComPrivacidade>{(oculto) => !oculto && <ProgressoAnimado fracao={pct / 100} cor={corVisivel(g.color)} />}</ComPrivacidade>
                 </View>
                 <View style={styles.cardBottomRow}>
                   <PrivacyValue style={styles.cardPctBox}><Text style={styles.cardPct} numberOfLines={1}>{pct}%</Text></PrivacyValue>

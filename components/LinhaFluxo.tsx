@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import { theme, type, fonts, graficoLinha, tracking } from '@/lib/theme';
-import { usePrivacy } from '@/lib/privacy-context';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { UI_OUT, useReducedMotion } from '@/lib/motion';
 import AppPressable from './AppPressable';
+import ComPrivacidade from './ComPrivacidade';
 
 /* Desenho do gráfico de linha da Início, compartilhado com a tela Gráficos
    (item 53, pedido do autor de 20/11/2026: "Eu quero o estilo da linha do
@@ -101,8 +101,8 @@ export function useLinhaFluxo({
   onSelecionar: (i: number) => void;
   rotuloInicio: string;
   rotuloFim: string;
-  /** Rótulo de acessibilidade de cada faixa de toque (já respeitando o modo privacidade). */
-  rotuloToque: (i: number) => string;
+  /** Rótulo de acessibilidade de cada faixa de toque. Com valores ocultos, sem número nenhum. */
+  rotuloToque: (i: number, oculto: boolean) => string;
   /** Muda quando o desenho muda: dispara a entrada por opacidade. */
   assinatura: string;
   /** Prefixo do id do degradê. Na web os ids do Svg são globais ao documento,
@@ -152,7 +152,6 @@ export function useLinhaFluxo({
 
   const progress = useRef(new Animated.Value(0)).current;
   const reduzirMovimento = useReducedMotion();
-  const { hidden } = usePrivacy();
   const realce = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (reduzirMovimento) { realce.setValue(1); return; }
@@ -243,11 +242,11 @@ export function useLinhaFluxo({
           do eixo tem AXIS_LEFT - 8 = 70 dp; medido com a Neue Machina Light,
           "R$ 11,9 mil" pede 89 dp em fonte do sistema 1,3 e "R$ 999,9 mil"
           107 dp (razão 0,66). */}
-      {gridLines.map(({ y, valor }, i) => (
+      <ComPrivacidade>{(oculto) => gridLines.map(({ y, valor }, i) => (
         <Text key={`ylabel-${i}`} style={[styles.axisLabel, eixoWeb && styles.axisLabelWeb, { top: y - 8, width: eixo - 8 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
-          {hidden || semMovimentacao ? '' : eixoWeb ? formatEixoCurto(valor) : formatEixo(valor)}
+          {oculto || semMovimentacao ? '' : eixoWeb ? formatEixoCurto(valor) : formatEixo(valor)}
         </Text>
-      ))}
+      ))}</ComPrivacidade>
       {/* Alinhados com AXIS_LEFT/PAD_RIGHT, onde a linha começa e termina de
           fato, não na borda do card. */}
       <Text style={[styles.dateLabel, { left: eixo }]}>{rotuloInicio}</Text>
@@ -259,7 +258,7 @@ export function useLinhaFluxo({
           vizinhos, e não numa divisão igual da largura, porque AXIS_LEFT
           desloca os pontos. O rótulo carrega o mesmo dado do cabeçalho. */}
       <View style={StyleSheet.absoluteFill}>
-        {chartX.map((x, i) => {
+        <ComPrivacidade>{(oculto) => chartX.map((x, i) => {
           const anterior = chartX[i - 1];
           const proximo = chartX[i + 1];
           const inicio = anterior !== undefined ? (anterior + x) / 2 : 0;
@@ -271,10 +270,10 @@ export function useLinhaFluxo({
               onPress={() => onSelecionar(i)}
               accessibilityRole="button"
               accessibilityState={{ selected: selecionado === i }}
-              accessibilityLabel={rotuloToque(i)}
+              accessibilityLabel={rotuloToque(i, oculto)}
             />
           );
-        })}
+        })}</ComPrivacidade>
       </View>
     </Animated.View>
   );
