@@ -114,6 +114,7 @@ import WalletPill from '@/components/WalletPill';
 import PrivacyValue from '@/components/PrivacyValue';
 import MonthSelector from '@/components/MonthSelector';
 import DatePickerModal from '@/components/DatePickerModal';
+import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import ItemActionSheet from '@/components/ItemActionSheet';
 import BotaoOpcoesItem from '@/components/BotaoOpcoesItem';
@@ -162,7 +163,8 @@ export default function CreditoScreen() {
   const { isDemoMode } = useDemo();
   const { session } = useSession();
   const { activeWalletId, activeWallet, wallets } = useWallet();
-  const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const carteiras = useEstadoIsolado(() => ({ aberta: false }));
+  const setWalletModalOpen = carteiras.campo('aberta');
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -232,25 +234,43 @@ export default function CreditoScreen() {
   // Menu de ação do cartão (Editar/Excluir) — mesmo componente e gesto dos
   // lançamentos: toque no botão de opções ou toque longo no card abrem o
   // mesmo menu.
-  const [cardActionSheetOpen, setCardActionSheetOpen] = useState(false);
-  const [selectedCardForAction, setSelectedCardForAction] = useState<CreditCard | null>(null);
+  const acoesDoCartao = useEstadoIsolado(() => ({ aberta: false, cartao: null as CreditCard | null }));
+  const setCardActionSheetOpen = acoesDoCartao.campo('aberta');
+  const setSelectedCardForAction = acoesDoCartao.campo('cartao');
 
   // Modais de Lançamento no Crédito
-  const [newTxOpen, setNewTxOpen] = useState(false);
-  /* Mesmo sheet serve pra criar e pra editar — quando isto tem id, o salvar
-     atualiza aquele lançamento em vez de criar um novo. */
-  const [editingTxId, setEditingTxId] = useState<string | null>(null);
-  const [txDesc, setTxDesc] = useState('');
-  const [falaOuvida, setFalaOuvida] = useState<string | undefined>();
-  const [dicaDaDataVoz, setDicaDaDataVoz] = useState<string | null>(null);
-  const [txAmount, setTxAmount] = useState('');
-  const [txCardId, setTxCardId] = useState<string>('');
-  const [txWalletId, setTxWalletId] = useState<string>('');
-  const [txCategory, setTxCategory] = useState(CATEGORIES[0].name);
-  const [txCatColor, setTxCatColor] = useState(CATEGORIES[0].color);
-  const [txDate, setTxDate] = useState(todayISO());
-  const [txInstallments, setTxInstallments] = useState('1');
-  const [txRecurring, setTxRecurring] = useState(false);
+  const compra = useEstadoIsolado(() => ({
+    aberta: false,
+    /* Mesmo sheet serve pra criar e pra editar — quando isto tem id, o salvar
+       atualiza aquele lançamento em vez de criar um novo. */
+    editandoId: null as string | null,
+    salvando: false,
+    desc: '',
+    falaOuvida: undefined as string | undefined,
+    dicaDaData: null as string | null,
+    amount: '',
+    cardId: '',
+    walletId: '',
+    category: '',
+    catColor: '',
+    date: todayISO(),
+    installments: '1',
+    recurring: false,
+  }));
+  const setNewTxOpen = compra.campo('aberta');
+  const setEditingTxId = compra.campo('editandoId');
+  const setTxSaving = compra.campo('salvando');
+  const setTxDesc = compra.campo('desc');
+  const setFalaOuvida = compra.campo('falaOuvida');
+  const setDicaDaDataVoz = compra.campo('dicaDaData');
+  const setTxAmount = compra.campo('amount');
+  const setTxCardId = compra.campo('cardId');
+  const setTxWalletId = compra.campo('walletId');
+  const setTxCategory = compra.campo('category');
+  const setTxCatColor = compra.campo('catColor');
+  const setTxDate = compra.campo('date');
+  const setTxInstallments = compra.campo('installments');
+  const setTxRecurring = compra.campo('recurring');
   /* Categorias criadas pela pessoa. Só servem ao caminho de VOZ desta tela —
      sem elas, "ração 80 no crédito, categoria Pet" caía em "Outros", enquanto
      a mesma frase pelo WhatsApp acertava. O seletor da tela já enxerga as
@@ -277,8 +297,9 @@ export default function CreditoScreen() {
   /* Menu de ação da linha — mesmo componente e mesmo gesto das outras telas:
      tocar edita, segurar abre "Editar / Excluir". Antes daqui, segurar
      excluía direto, sem passar por menu nenhum. */
-  const [actionSheetOpen, setActionSheetOpen] = useState(false);
-  const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const acoesDaCompra = useEstadoIsolado(() => ({ aberta: false, compra: null as Transaction | null }));
+  const setActionSheetOpen = acoesDaCompra.campo('aberta');
+  const setSelectedTx = acoesDaCompra.campo('compra');
   const [buscaCompra, setBuscaCompra] = useState('');
   const [categoriaCompra, setCategoriaCompra] = useState<string | null>(null);
   const [intervaloCategoria, setIntervaloCategoria] = useState<{ inicio: string; fim: string } | null>(null);
@@ -294,13 +315,12 @@ export default function CreditoScreen() {
   });
   const abrirAcoesCompra = useCallback((tx: Transaction) => {
     setSelectedTx(tx); setActionSheetOpen(true);
-  }, []);
+  }, [setSelectedTx, setActionSheetOpen]);
   const renderCompra = useCallback(({ item, index }: { item: Transaction; index: number }) => (
     <EntradaUI tipo="compra" indice={index}>
       <CreditTransactionRow tx={item} onAbrirAcoes={abrirAcoesCompra} />
     </EntradaUI>
   ), [abrirAcoesCompra]);
-  const [txSaving, setTxSaving] = useState(false);
 
 
   // Pagamento de fatura
@@ -1186,7 +1206,7 @@ export default function CreditoScreen() {
   }
 
   // Salvar compra no cartão (criação ou edição — o sheet devolve os valores)
-  async function handleSaveCreditTx(valores: ValoresLancamento) {
+  async function handleSaveCreditTx(valores: ValoresLancamento, editingTxId: string | null = null) {
     if (!valores.description.trim()) {
       Alert.alert('Descrição obrigatória', 'Informe onde o gasto foi feito.');
       return;
@@ -1853,6 +1873,7 @@ export default function CreditoScreen() {
         onLayout={medirFab}
         style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
         tatil="toque"
+        acaoNoToque
         onPress={abrirNovaCompra}
         accessibilityLabel="Lançar compra no crédito"
       >
@@ -2003,8 +2024,9 @@ export default function CreditoScreen() {
         </Sheet>
       </AppModal>}
 
+      <EstadoIsolado de={acoesDaCompra}>{({ aberta, compra: selectedTx }) => (
       <ItemActionSheet
-        visible={actionSheetOpen}
+        visible={aberta}
         title={selectedTx ? `${selectedTx.description} · ${formatBRL(Number(selectedTx.amount))}` : 'Compra'}
         onClose={() => setActionSheetOpen(false)}
         onEdit={() => {
@@ -2016,9 +2038,11 @@ export default function CreditoScreen() {
           if (selectedTx) confirmDeleteTx(selectedTx);
         }}
       />
+      )}</EstadoIsolado>
 
+      <EstadoIsolado de={acoesDoCartao}>{({ aberta, cartao: selectedCardForAction }) => (
       <ItemActionSheet
-        visible={cardActionSheetOpen}
+        visible={aberta}
         title={selectedCardForAction ? selectedCardForAction.name : 'Cartão'}
         onClose={() => setCardActionSheetOpen(false)}
         onEdit={() => {
@@ -2028,35 +2052,38 @@ export default function CreditoScreen() {
           if (selectedCardForAction) confirmDeleteCard(selectedCardForAction);
         }}
       />
+      )}</EstadoIsolado>
 
       {/* Sheet de lançamento — mesmo componente da tela de Lançamentos. */}
+      <EstadoIsolado de={compra}>{(c) => (
       <TransactionSheet
-        visible={newTxOpen}
+        visible={c.aberta}
         onClose={() => setNewTxOpen(false)}
         modo="credito"
-        editando={!!editingTxId}
+        editando={!!c.editandoId}
         cartoes={cards}
         carteiras={wallets}
-        salvando={txSaving}
+        salvando={c.salvando}
         inicial={{
           type: 'out',
-          description: txDesc,
-          amount: txAmount,
-          category: txCategory,
-          color: txCatColor,
-          occurred_on: txDate,
-          recurring: txRecurring,
-          installments: Math.max(1, parseInt(txInstallments, 10) || 1),
-          card_id: txCardId || cartaoPadraoDoFormulario() || null,
-          wallet_id: txWalletId || cards.find((c) => c.id === txCardId)?.wallet_id || activeWallet?.id || wallets.find((w) => w.is_default)?.id || wallets[0]?.id || '',
+          description: c.desc,
+          amount: c.amount,
+          category: c.category,
+          color: c.catColor,
+          occurred_on: c.date,
+          recurring: c.recurring,
+          installments: Math.max(1, parseInt(c.installments, 10) || 1),
+          card_id: c.cardId || cartaoPadraoDoFormulario() || null,
+          wallet_id: c.walletId || cards.find((cartao) => cartao.id === c.cardId)?.wallet_id || activeWallet?.id || wallets.find((w) => w.is_default)?.id || wallets[0]?.id || '',
         }}
-        onSalvar={handleSaveCreditTx}
+        onSalvar={(v) => handleSaveCreditTx(v, c.editandoId)}
         semDataFutura={!!operacaoVoz.current}
-        falaOuvida={falaOuvida}
-        dicaDaData={dicaDaDataVoz}
-        focoNoValor={!!falaOuvida}
-        acaoSecundaria={falaOuvida ? { rotulo: 'Gravar de novo', onPress: () => setNewTxOpen(false) } : undefined}
+        falaOuvida={c.falaOuvida}
+        dicaDaData={c.dicaDaData}
+        focoNoValor={!!c.falaOuvida}
+        acaoSecundaria={c.falaOuvida ? { rotulo: 'Gravar de novo', onPress: () => setNewTxOpen(false) } : undefined}
       />
+      )}</EstadoIsolado>
 
       {/* Modal: Pagar Fatura */}
       {jaAbriuFatura.current && <AppModal visible={payInvoiceOpen} transparent onRequestClose={() => setPayInvoiceOpen(false)}>
@@ -2164,7 +2191,9 @@ export default function CreditoScreen() {
 
       <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
 
-      <WalletPickerModal visible={walletModalOpen} onClose={() => setWalletModalOpen(false)} />
+      <EstadoIsolado de={carteiras}>{({ aberta }) => (
+        <WalletPickerModal visible={aberta} onClose={() => setWalletModalOpen(false)} />
+      )}</EstadoIsolado>
     </SafeAreaView>
   );
 }

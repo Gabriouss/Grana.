@@ -59,6 +59,7 @@ function tela(arquivo, params = {}, simulacao = {}) {
       const real = carregar(id.replace('@/', '') + '.ts');
       return id === '@/lib/creditoFaturas' && simulacao.parcelaIncerta ? { ...real, faturaTemParcelaIncerta: () => true } : real;
     }
+    if (id === '@/components/EstadoIsolado') return carregar('components/EstadoIsolado.tsx', { react });
     if (id.startsWith('@/components/')) return { __esModule: true, default: id };
     return inerte;
   };

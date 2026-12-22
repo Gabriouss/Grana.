@@ -37,6 +37,7 @@ import WalletPill from '@/components/WalletPill';
 import { usePrivacy } from '@/lib/privacy-context';
 import ItemActionSheet from '@/components/ItemActionSheet';
 import BotaoOpcoesItem from '@/components/BotaoOpcoesItem';
+import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import Toast from '@/components/Toast';
 import PrivacyValue from '@/components/PrivacyValue';
@@ -124,25 +125,39 @@ export default function ContasScreen() {
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth());
 
   // Bill Sheet State
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingBillId, setEditingBillId] = useState<string | null>(null);
-  const [desc, setDesc] = useState('');
-  const [falaOuvida, setFalaOuvida] = useState<string | undefined>();
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[CATEGORIES.length - 1].name);
-  const [catColor, setCatColor] = useState(CATEGORIES[CATEGORIES.length - 1].color);
-  const [dueDate, setDueDate] = useState(todayISO());
-  const [recurring, setRecurring] = useState(false);
-  const [vozWalletId, setVozWalletId] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const formulario = useEstadoIsolado(() => ({
+    aberto: false,
+    editandoId: null as string | null,
+    salvando: false,
+    desc: '',
+    falaOuvida: undefined as string | undefined,
+    amount: '',
+    category: '',
+    catColor: '',
+    dueDate: todayISO(),
+    recurring: false,
+    vozWalletId: null as string | null,
+  }));
+  const setModalOpen = formulario.campo('aberto');
+  const setEditingBillId = formulario.campo('editandoId');
+  const setSaving = formulario.campo('salvando');
+  const setDesc = formulario.campo('desc');
+  const setFalaOuvida = formulario.campo('falaOuvida');
+  const setAmount = formulario.campo('amount');
+  const setCategory = formulario.campo('category');
+  const setCatColor = formulario.campo('catColor');
+  const setDueDate = formulario.campo('dueDate');
+  const setRecurring = formulario.campo('recurring');
+  const setVozWalletId = formulario.campo('vozWalletId');
   /* Categorias criadas pela pessoa. Só servem ao caminho de VOZ desta tela —
      sem elas, "boleto do pet shop 80, categoria Pet" caía em "Outros",
      enquanto a mesma frase pelo WhatsApp acertava. */
   const [categoriasExtras, setCategoriasExtras] = useState<{ name: string; color: string }[]>([]);
 
   // Aux Pickers & Sheets
-  const [actionSheetOpen, setActionSheetOpen] = useState(false);
-  const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
+  const acoes = useEstadoIsolado(() => ({ aberta: false, conta: null as Bill | null }));
+  const setActionSheetOpen = acoes.campo('aberta');
+  const setSelectedBill = acoes.campo('conta');
   const [deleteTarget, setDeleteTarget] = useState<Bill | null>(null);
   const { hidden, toggle: togglePrivacy } = usePrivacy();
 
@@ -300,7 +315,7 @@ export default function ContasScreen() {
     return addMonthsToISO(iso, 1);
   }
 
-  async function handleSave(v: ValoresLancamento) {
+  async function handleSave(v: ValoresLancamento, editingBillId: string | null) {
     const value = parseAmount(v.amount);
     if (!value || value <= 0) {
       Alert.alert('Informe um valor válido');
@@ -483,9 +498,9 @@ export default function ContasScreen() {
   }
 
   /* O nome e a confirmação deixam claro que a ação exclui este boleto. */
-  function handleDeleteSelectedBill() {
-    if (!selectedBill) return;
-    setDeleteTarget(selectedBill);
+  function handleDeleteSelectedBill(conta: Bill | null) {
+    if (!conta) return;
+    setDeleteTarget(conta);
   }
 
   async function excluirConta(selectedBill: Bill) {
@@ -584,6 +599,7 @@ export default function ContasScreen() {
         </View>
 
         <MonthSelector
+          fixo
           year={selectedYear}
           month={selectedMonth}
           onChange={(y, m) => {
@@ -697,6 +713,8 @@ export default function ContasScreen() {
             onLayout={medirFab}
             style={({ hovered }) => [styles.fab, { bottom: tabBarTotal + spacing.md }, hovered && styles.fabHover]}
             onPress={openNewModal}
+            tatil="toque"
+            acaoNoToque
             accessibilityLabel="Nova conta a pagar"
           >
             <IconeGrana nome="novo" tamanho={24} cor={theme.paper} />
@@ -705,41 +723,45 @@ export default function ContasScreen() {
       )}
 
       {/* Sheet da conta a pagar — mesmo componente das outras telas. */}
+      <EstadoIsolado de={formulario}>{(f) => (
       <TransactionSheet
-        visible={modalOpen}
+        visible={f.aberto}
         onClose={() => setModalOpen(false)}
         modo="boleto"
-        falaOuvida={falaOuvida}
-        focoNoValor={!!falaOuvida}
-        acaoSecundaria={falaOuvida ? { rotulo: 'Gravar de novo', onPress: () => setModalOpen(false) } : undefined}
-        editando={!!editingBillId}
-        salvando={saving}
+        falaOuvida={f.falaOuvida}
+        focoNoValor={!!f.falaOuvida}
+        acaoSecundaria={f.falaOuvida ? { rotulo: 'Gravar de novo', onPress: () => setModalOpen(false) } : undefined}
+        editando={!!f.editandoId}
+        salvando={f.salvando}
         carteiras={wallets}
         inicial={{
           type: 'out',
-          description: desc,
-          amount,
-          category,
-          color: catColor,
-          occurred_on: dueDate,
-          recurring,
+          description: f.desc,
+          amount: f.amount,
+          category: f.category,
+          color: f.catColor,
+          occurred_on: f.dueDate,
+          recurring: f.recurring,
           installments: 1,
           card_id: null,
-          wallet_id: vozWalletId ?? selectedBill?.wallet_id ?? activeWallet?.id ?? wallets.find((w) => w.is_default)?.id ?? wallets[0]?.id ?? '',
+          wallet_id: f.vozWalletId ?? bills.find((b) => b.id === f.editandoId)?.wallet_id ?? activeWallet?.id ?? wallets.find((w) => w.is_default)?.id ?? wallets[0]?.id ?? '',
         }}
-        onSalvar={handleSave}
+        onSalvar={(v) => handleSave(v, f.editandoId)}
       />
+      )}</EstadoIsolado>
 
       {/* Item Action Sheet (Editar / Excluir) */}
+      <EstadoIsolado de={acoes}>{({ aberta, conta }) => (
       <ItemActionSheet
-        visible={actionSheetOpen}
-        title={selectedBill ? `${selectedBill.description} · ${formatBRL(Number(selectedBill.amount))}` : 'Conta a pagar'}
+        visible={aberta}
+        title={conta ? `${conta.description} · ${formatBRL(Number(conta.amount))}` : 'Conta a pagar'}
         onClose={() => setActionSheetOpen(false)}
         onEdit={() => {
-          if (selectedBill) openEditModal(selectedBill);
+          if (conta) openEditModal(conta);
         }}
-        onDelete={handleDeleteSelectedBill}
+        onDelete={() => handleDeleteSelectedBill(conta)}
       />
+      )}</EstadoIsolado>
 
       <AppDialog
         visible={!!deleteTarget}
