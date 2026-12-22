@@ -114,7 +114,7 @@ import { HOME_TOUR_STEPS, homeTourJaVisto, marcarHomeTourVisto, type HomeTourSte
 import DatePickerModal from '@/components/DatePickerModal';
 import CategoryPickerModal from '@/components/CategoryPickerModal';
 import ItemActionSheet from '@/components/ItemActionSheet';
-import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
+import EstadoIsolado, { useEstadoIsolado, useToastIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import Toast from '@/components/Toast';
 import FabButton from '@/components/FabButton';
@@ -354,13 +354,7 @@ export default function InicioScreen() {
   const setSelectedTx = acoes.campo('tx');
 
   // Toast
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
-
-  function triggerToast(msg: string) {
-    setToastMsg(msg);
-    setToastVisible(true);
-  }
+  const { toast, triggerToast, esconderToast } = useToastIsolado();
 
   // Diagnóstico inicial (onboarding) abre sozinho no primeiro login de cada
   // conta — a flag fica em user_metadata do Supabase Auth (não AsyncStorage
@@ -2550,7 +2544,7 @@ export default function InicioScreen() {
       )}</EstadoIsolado>
 
       {/* Floating Animated Toast */}
-      <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
+      <EstadoIsolado de={toast}>{(t) => <Toast {...t} onHide={esconderToast} />}</EstadoIsolado>
     </SafeAreaView>
   );
 }

@@ -114,7 +114,7 @@ import WalletPill from '@/components/WalletPill';
 import PrivacyValue from '@/components/PrivacyValue';
 import MonthSelector from '@/components/MonthSelector';
 import DatePickerModal from '@/components/DatePickerModal';
-import EstadoIsolado, { useEstadoIsolado } from '@/components/EstadoIsolado';
+import EstadoIsolado, { useEstadoIsolado, useToastIsolado } from '@/components/EstadoIsolado';
 import TransactionSheet, { type ValoresLancamento } from '@/components/TransactionSheet';
 import ItemActionSheet from '@/components/ItemActionSheet';
 import BotaoOpcoesItem from '@/components/BotaoOpcoesItem';
@@ -203,13 +203,7 @@ export default function CreditoScreen() {
   const viewMonth = selectedCardId === 'all' ? selectedMonth : faturaCardMonth ?? selectedMonth;
 
   // Toast
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
-  function triggerToast(msg: string) {
-    setToastMsg(msg);
-    setToastVisible(true);
-  }
-
+  const { toast, triggerToast, esconderToast } = useToastIsolado();
   // Modais de Cadastro de Cartão
   const [newCardOpen, setNewCardOpen] = useState(false);
   const jaAbriuCartao = useRef(false);
@@ -355,7 +349,7 @@ export default function CreditoScreen() {
         cargaAtualCredito.current++;
         setPaySaving(false);
         setPayInvoiceOpen(false);
-        setToastVisible(false);
+        esconderToast();
       }
       contextoCredito.current.auth = novaIdentidade;
     });
@@ -369,7 +363,7 @@ export default function CreditoScreen() {
   useEffect(() => {
     setPaySaving(false);
     setPayInvoiceOpen(false);
-    setToastVisible(false);
+    esconderToast();
   }, [identidade, isDemoMode]);
 
   const loadData = useCallback(async () => {
@@ -2181,7 +2175,7 @@ export default function CreditoScreen() {
         onConfirm={() => { if (desfazerAlvo) void desfazerPagamento(desfazerAlvo.pagamento, desfazerAlvo.saidas); }}
       />
 
-      <Toast message={toastMsg} visible={toastVisible} onHide={() => setToastVisible(false)} />
+      <EstadoIsolado de={toast}>{(t) => <Toast {...t} onHide={esconderToast} />}</EstadoIsolado>
 
       <EstadoIsolado de={carteiras}>{({ aberta }) => (
         <WalletPickerModal visible={aberta} onClose={() => setWalletModalOpen(false)} />

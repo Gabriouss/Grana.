@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore, type ReactElement } from 'react';
+import { useCallback, useRef, useSyncExternalStore, type ReactElement } from 'react';
 
 type Ajuste<V> = V | ((antes: V) => V);
 
@@ -47,6 +47,20 @@ export function useEstadoIsolado<T extends object>(inicial: () => T): Estado<T> 
   const estado = useRef<Estado<T> | null>(null);
   estado.current ??= criarEstado(inicial());
   return estado.current;
+}
+
+/**
+ * Aviso rápido (`Toast`) da tela: mostrar e sumir não redesenham a tela.
+ * Pinte com `<EstadoIsolado de={toast}>{(t) => <Toast {...t} onHide={esconderToast} />}</EstadoIsolado>`.
+ */
+export function useToastIsolado() {
+  const toast = useEstadoIsolado(() => ({ message: '', visible: false }));
+  const triggerToast = useCallback((mensagem: string) => {
+    toast.campo('message')(mensagem);
+    toast.campo('visible')(true);
+  }, [toast]);
+  const esconderToast = useCallback(() => toast.campo('visible')(false), [toast]);
+  return { toast, triggerToast, esconderToast };
 }
 
 export default function EstadoIsolado<T extends object>({ de, children }: {
