@@ -1,16 +1,30 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, BackHandler, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, sombras, touchTarget, tracking, vidro } from '@/lib/theme';
 import { FAB_TAMANHO, useTabBarInset } from '@/lib/tab-bar';
 import AppPressable from './AppPressable';
-import { UI_OUT, usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
+import { SOLTAR, TEMPO, UI_OUT, saida, usePrefersReducedTransparency, useReducedMotion } from '@/lib/motion';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import AppModal from './AppModal';
-
+import { aoMudarJanelas, quantasJanelasAbertas, registrarJanelaAberta } from '@/lib/janelas-abertas';
 import CamadaVidro from './CamadaVidro';
+
+/* Com leitor de tela, o menu precisa prender a leitura, e só uma janela nativa
+   faz isso no Android. */
+function useLeitorDeTela() {
+  const [ligado, setLigado] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    let vivo = true;
+    AccessibilityInfo.isScreenReaderEnabled?.().then((v) => { if (vivo) setLigado(v); }).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener?.('screenReaderChanged', setLigado);
+    return () => { vivo = false; sub?.remove?.(); };
+  }, []);
+  return ligado;
+}
 
 export default function FabButton({
   medirFab,
@@ -41,7 +55,31 @@ export default function FabButton({
      buscar (achado W3, 18/09/2026). Na web não há teclado de tela. */
   const alturaTeclado = useKeyboardHeight();
   const tecladoAberto = Platform.OS !== 'web' && alturaTeclado > 0;
-  useModalAccessibility(painelRef, mounted, () => setOpen(false));
+  const leitorDeTela = useLeitorDeTela();
+  /* No aparelho o menu abre na própria tela. Criar uma janela nativa a cada
+     toque era a parte mais cara de abrir, e ainda trocava o "+" de lugar na
+     árvore no meio do toque. */
+  const naTela = Platform.OS !== 'web' && !leitorDeTela;
+  useModalAccessibility(painelRef, mounted && !naTela, () => setOpen(false));
+
+  // O que a janela nativa fazia sozinha: voltar do Android fecha.
+  useEffect(() => {
+    if (!naTela || !open) return;
+    const voltar = BackHandler.addEventListener('hardwareBackPress', () => {
+      setOpen(false);
+      return true;
+    });
+    return () => voltar.remove();
+  }, [naTela, open]);
+
+  /* Conta como janela aberta, para os avisos esperarem, e dá lugar a qualquer
+     outra que abra (a barra de abas continua viva atrás do menu). */
+  useEffect(() => {
+    if (!naTela || !mounted) return;
+    const liberar = registrarJanelaAberta();
+    const parar = aoMudarJanelas(() => { if (quantasJanelasAbertas() > 1) setOpen(false); });
+    return () => { parar(); liberar(); };
+  }, [naTela, mounted]);
 
   useEffect(() => {
     if (open) {
@@ -49,14 +87,14 @@ export default function FabButton({
         progress.setValue(1);
         return;
       }
-      Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 34, bounciness: 2 }).start();
+      Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: SOLTAR.speed, bounciness: SOLTAR.bounciness }).start();
     } else if (mounted) {
       if (reduzirMovimento) {
         progress.setValue(0);
         setMounted(false);
         return;
       }
-      Animated.timing(progress, { toValue: 0, duration: 95, easing: Easing.bezier(...UI_OUT), useNativeDriver: true }).start(({ finished }) => { if (finished) setMounted(false); });
+      Animated.timing(progress, { toValue: 0, duration: saida(TEMPO.menu), easing: Easing.bezier(...UI_OUT), useNativeDriver: true }).start(({ finished }) => { if (finished) setMounted(false); });
     }
   }, [mounted, open, progress, reduzirMovimento]);
 
@@ -69,8 +107,8 @@ export default function FabButton({
    * não roda de forma confiável quando a tela sai de foco no meio da
    * animação — `mounted` fica preso em `true`.
    *
-   * O estrago disso é grande porque, com `mounted` verdadeiro, este
-   * componente devolve um <Modal> de tela cheia, e no React Native um Modal
+   * O estrago disso é grande porque, com `mounted` verdadeiro e leitor de
+   * tela ligado, este componente devolve um <Modal> de tela cheia, e no React Native um Modal
    * aparece por cima de TUDO, inclusive de outra tela da pilha. O
    * `Pressable` com `StyleSheet.absoluteFill` lá dentro passa a interceptar
    * cada toque da tela seguinte: a pessoa chega em Cartões e nenhum botão
@@ -94,13 +132,16 @@ export default function FabButton({
     <>
       {mounted && (
         <Animated.View
+          pointerEvents={open ? 'auto' : 'none'}
           style={[
             styles.menu, !solido && styles.menuVidro, Platform.OS !== 'web' && !solido && sombras?.flutuanteNativo ? { boxShadow: sombras.flutuanteNativo } : null,
             {
-              opacity: Platform.OS === 'web' ? undefined : progress,
+              // Já nasce visível: o menu responde no primeiro quadro e só assenta.
+              opacity: Platform.OS === 'web' ? undefined : progress.interpolate({ inputRange: [0, 1], outputRange: [open ? 0.6 : 0, 1], extrapolate: 'clamp' }),
+              transformOrigin: 'right bottom',
               transform: [
-                { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) },
-                { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
+                { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) },
+                { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) },
               ],
             },
           ]}
@@ -190,8 +231,23 @@ export default function FabButton({
 
   const posicaoStyle = [styles.fabContainer, { bottom: tabBarTotal + spacing.md }];
 
-  /* Fechado: o botão vive direto na tela, como um View comum — é só o "+"
-     flutuante de sempre. Aberto: o mesmo bloco migra pra dentro de um
+  const corDoVeu = solido ? (theme.scrimSolido ?? 'rgba(5,34,41,0.92)') : (theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)');
+
+  /* No aparelho: véu e área de fechar existem só com o menu aberto, então
+     fechado nada intercepta o toque da tela. O bloco do "+" fica sempre na
+     mesma posição da árvore e não perde o toque que abriu o menu. */
+  if (naTela) {
+    return (
+      <>
+        {mounted && <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: corDoVeu, opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }]} />}
+        {mounted && <Pressable style={StyleSheet.absoluteFill} onPressIn={() => setOpen(false)} accessible={false} />}
+        {(mounted || !tecladoAberto) && <View key="mais" style={posicaoStyle}>{conteudo}</View>}
+      </>
+    );
+  }
+
+  /* Web e leitor de tela. Fechado: o botão vive direto na tela, como um View
+     comum — é só o "+" flutuante de sempre. Aberto: o mesmo bloco migra pra dentro de um
      <Modal>, sobre um fundo transparente que cobre a tela inteira e fecha ao
      toque nela.
 
@@ -206,7 +262,7 @@ export default function FabButton({
      (`Pressable` com `onPress` vazio) quando está dentro do Modal. */
   return open || mounted ? (
     <AppModal visible transparent animationType="none" onRequestClose={() => setOpen(false)}>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: solido ? (theme.scrimSolido ?? 'rgba(5,34,41,0.92)') : (theme.scrimFlutuante ?? 'rgba(2,18,23,0.56)'), opacity: progress }]} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: corDoVeu, opacity: progress }]} />
       <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessible={false}>
         <Pressable ref={painelRef} style={posicaoStyle} onPress={() => {}} accessibilityViewIsModal accessibilityLabel="Opções de novo lançamento" role="dialog" focusable>
           {conteudo}
