@@ -2670,7 +2670,8 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     flexShrink: 1,
   },
-  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: 0, lineHeight: lh(type.micro, 'apoio'), textAlign: 'center' },
+  /* `destaque` (0,2) e não `pequeno` (0,6): com 0,6, "Colar comprovante" corta a 360 com fonte em 130%. */
+  smartActionTextCompacto: { fontFamily: fonts.regular, fontSize: type.micro, letterSpacing: tracking.destaque, lineHeight: lh(type.micro, 'apoio'), textAlign: 'center' },
   card: { backgroundColor: theme.paperRaised, borderRadius: cardTokens.radius, borderWidth: cardTokens.borderWidth, borderColor: theme.rule, padding: cardTokens.padding, gap: spacing.md },
   /* `flexWrap` + `rowGap`: nos cards de fluxo e de categoria o valor à
      direita (PrivacyValue/flowValue) é dinheiro real, sem limite de tamanho
