@@ -64,6 +64,7 @@ function carregarModulos(erro) {
   const comum = {
     './supabase': { supabase },
     './cache-de-tela': { comCacheOffline: (_n, buscar) => buscar, invalidarRespostasAtrasadas() { contagem.n++; } },
+    './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
     './format': formatReal,
     './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => 'u-1' },
     './widgets-home-events': { notificarDadosDosWidgetsAlterados() {} },

@@ -77,6 +77,7 @@ function carregarData(supabase) {
   return carregar('lib/data.ts', {
     './supabase': { supabase },
     './cache-de-tela': { comCacheOffline: (_n, buscar) => buscar, invalidarRespostasAtrasadas() {} },
+    './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
     './format': formatReal,
     './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => 'u-1' },
     './widgets-home-events': { notificarDadosDosWidgetsAlterados() {} },

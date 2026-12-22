@@ -58,6 +58,7 @@ function carregarData(supabase, userId, eventos) {
   const deps = {
     './supabase': { supabase },
     './cache-de-tela': { comCacheOffline: (_n, buscar) => buscar, invalidarRespostasAtrasadas() { ordem.push('invalida'); } },
+    './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
     './format': formatReal,
     './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => userId },
     './widgets-home-events': { notificarDadosDosWidgetsAlterados() { eventos.push('widgets'); } },

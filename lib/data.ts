@@ -13,6 +13,7 @@ import { idDoUsuarioLocal } from './sessao-offline';
 import { buscarTodasAsPaginas } from './paginacao';
 import { deslocarMes, diasComRegistro, isoLocal, limitesDoMes } from './format';
 import { CATEGORIES } from './types';
+import { guardarIconeCategoria, sincronizarIconesCategoria } from './categorias-icones';
 import { checarLimiteCartao } from './creditLimitAlert';
 import { MENSAGEM_CREDITO_SEM_CARTAO, edicaoTiraCartaoDoCredito, exigirCartaoNoCredito, recusarEntradaNoCartao } from './transaction-rules';
 import { notificarDadosDosWidgetsAlterados, observarDadosDosWidgets } from './widgets-home-events';
@@ -1057,16 +1058,27 @@ export async function seedDefaultCategories(): Promise<void> {
   if (error) throw error;
 }
 
-export async function addCategory(input: { name: string; color: string; type?: CategoryType }): Promise<Category> {
+/* O ícone da categoria chegou ao app antes de chegar ao banco (21/12/2026).
+   Só estes quatro códigos dizem "coluna ou assinatura ainda não existe":
+   PGRST204 e 42703 na tabela, PGRST202 e 42883 na função. Neles a gravação se
+   repete sem o ícone, que fica no aparelho. Qualquer outro erro continua
+   subindo, e nenhum dos quatro chega a gravar nada na primeira tentativa. */
+const BANCO_SEM_ICONE = new Set(['PGRST204', '42703', 'PGRST202', '42883']);
+
+export async function addCategory(input: { name: string; color: string; icon?: string | null; type?: CategoryType }): Promise<Category> {
   const user_id = await currentUserId();
-  const { data, error } = await supabase
+  const gravar = (extra: { icon?: string }) => supabase
     .from('categories')
-    .insert({ name: input.name, color: input.color, type: input.type ?? 'both', user_id })
+    .insert({ name: input.name, color: input.color, type: input.type ?? 'both', user_id, ...extra })
     .select()
     .single();
+  let { data, error } = await gravar(input.icon ? { icon: input.icon } : {});
+  if (error && input.icon && BANCO_SEM_ICONE.has(error.code)) ({ data, error } = await gravar({}));
   if (error) throw error;
-  await atualizarTelaGuardada<Category[]>('categorias', (lista) => [...lista.filter((c) => c.id !== data.id), data]);
-  return data;
+  const criada: Category = input.icon ? { ...data, icon: input.icon } : data;
+  await atualizarTelaGuardada<Category[]>('categorias', (lista) => [...lista.filter((c) => c.id !== criada.id), criada]);
+  await guardarIconeCategoria(user_id, criada.id, criada.name, input.icon);
+  return criada;
 }
 
 /**
@@ -1078,18 +1090,23 @@ export async function addCategory(input: { name: string; color: string; type?: C
 export async function updateCategory(
   id: string,
   oldName: string,
-  changes: { name: string; color: string }
+  changes: { name: string; color: string; icon?: string | null }
 ): Promise<void> {
-  const { error } = await supabase.rpc('atualizar_categoria', {
+  const user_id = await currentUserId();
+  const gravar = (extra: { p_icon?: string }) => supabase.rpc('atualizar_categoria', {
     p_category_id: id,
     p_old_name: oldName,
     p_new_name: changes.name,
     p_color: changes.color,
+    ...extra,
   });
+  let { error } = await gravar(changes.icon ? { p_icon: changes.icon } : {});
+  if (error && changes.icon && BANCO_SEM_ICONE.has(error.code)) ({ error } = await gravar({}));
   if (error) throw error;
   await atualizarTelaGuardada<Category[]>('categorias', (lista) =>
-    lista.map((c) => (c.id === id ? { ...c, name: changes.name, color: changes.color } : c))
+    lista.map((c) => (c.id === id ? { ...c, name: changes.name, color: changes.color, ...(changes.icon ? { icon: changes.icon } : {}) } : c))
   );
+  await guardarIconeCategoria(user_id, id, changes.name, changes.icon, oldName);
 }
 
 /**
@@ -1415,7 +1432,13 @@ export async function fetchCreditTransactionsForMonth(year: number, month: numbe
   return juntarPendentes(base, inicio, fim, (input) => input.payment_method === 'credit' || !!input.card_id, buscarSeriesPelaChave);
 }
 export const fetchBudgets = comCacheOffline('orcamentos', buscar_fetchBudgets);
-export const fetchCategories = comCacheOffline('categorias', buscar_fetchCategories);
+const lerCategorias = comCacheOffline('categorias', buscar_fetchCategories);
+/** Toda leitura da lista, da rede ou do aparelho, também atualiza os ícones. */
+export async function fetchCategories(): Promise<Category[]> {
+  const lista = await lerCategorias();
+  await sincronizarIconesCategoria(lista);
+  return lista;
+}
 
 /* Apelidos de categoria ensinados no Granabô ("comida" = Alimentação), para a
    voz decidir igual ao chat (`categoriaPorApelido`, autor, 15/10/2026). A
