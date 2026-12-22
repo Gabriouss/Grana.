@@ -55,6 +55,9 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync(process.env.ARQUIVO || 'co
   '@/lib/motion': { useReducedMotion: () => false },
   '@/lib/limits': { LIMITS: { category: 30 } },
   './AppPressable': { default: 'AppPressable' }, './AccessibleModalPanel': { default: 'AccessibleModalPanel' },
+  './IconeCategoria': { default: 'IconeCategoria', resolverIconeCategoria: () => 'outros' },
+  './SeletorIconeCategoria': { default: 'SeletorIconeCategoria' },
+  '@/lib/ordem-categorias': require('./_carregar-ts.cjs').carregar('lib/ordem-categorias.ts'),
   './ColorGridPicker': { default: 'ColorGridPicker' }, './Sheet': { useKeyboardHeight: () => 0 },
 })[name] ?? assert.fail(`import inesperado: ${name}`) });
 const Modal = modulo.default;
