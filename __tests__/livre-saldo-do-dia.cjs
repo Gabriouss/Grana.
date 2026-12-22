@@ -135,8 +135,12 @@ const saldo = (r) => centavos(r.saldoHoje);
   igual(centavos(r.reservadoEmMetas), 3000, '7: a chave do dia não soma duas vezes no guardado do mês');
   igual(centavos(r.livreTotal), 49200, '7: livre no total sem o guardado');
   const resgate = conta(BASE, meta(20, -10));
-  igual(cota(resgate), 2050, '7: resgate de hoje não muda a cota (antes dele o guardado era 30)');
-  igual(saldo(resgate), 2050 + 1000, '7: resgate líquido de hoje devolve ao saldo de hoje');
+  /* 22/12/2026 (Parte B com trava): chave negativa de cliente antigo vale zero.
+     O resgate volta pela base: (522 − 20) ÷ 24, e não como receita de hoje. */
+  igual(cota(resgate), Math.round(50200 / 24), '7: resgate de reserva antiga volta pela base');
+  igual(saldo(resgate), cota(resgate), '7: e não vira receita de hoje');
+  const misto = conta(BASE, [...meta(20, -10), ...meta(30, 30)]);
+  igual(centavos(misto.saidasHoje), 3000, '7: chave negativa de uma meta não abate o aporte de outra');
   const semChave = conta(BASE, meta(30));
   igual(cota(semChave), 2050, '7: sem a chave do dia, o aporte fica na base (492 ÷ 24)');
   igual(saldo(semChave), 2050, '7: sem a chave do dia, nada vira saída de hoje');
