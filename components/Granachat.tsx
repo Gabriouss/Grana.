@@ -169,7 +169,7 @@ export default function Granachat({
      TERMINA. `progresso` vai de 0 a 1 e volta, e é dele que saem opacidade,
      deslocamento e escala — um valor só, então as três nunca dessincronizam.
 
-     A entrada é 150ms e a saída 120ms pelo mesmo caminho invertido: sair um
+     A entrada é 105ms e a saída 84ms pelo mesmo caminho invertido: sair um
      pouco mais rápido que entrar é o que faz o fechamento parecer obediente
      em vez de arrastado. Curva UI_OUT nas duas pontas — `ease-in` atrasaria
      justamente o instante que a pessoa está olhando. */

@@ -48,7 +48,7 @@ export type SeletorMesCompactoProps = {
  * setas; o clique abre, colada ao botão, a grade dos 12 meses com troca de
  * ano e "Ir para o mês atual". Teclado: setas andam na grade (e atravessam o
  * ano), Enter escolhe, Escape fecha e o foco volta ao botão. Celular segue com
- * o `MonthSelector` de setas. Abre ancorado ao botão gatilho (150ms entrada / 120ms saída com
+ * o `MonthSelector` de setas. Abre ancorado ao botão gatilho (85ms entrada / 68ms saída com
  * `UI_OUT`), rotaciona o chevron suavemente e preserva navegação na grade por
  * setas, Enter, Escape e devolução de foco ao gatilho.
  */
