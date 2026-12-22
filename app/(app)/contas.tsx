@@ -790,7 +790,8 @@ const styles = StyleSheet.create({
      o próximo em relação à distância do primeiro card até o filtro acima. */
   card: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1, borderColor: theme.rule, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs },
   /* `minWidth: 0` deixa o texto ceder ao botão de opções, que mora na mesma fileira. */
-  cardCorpo: { flex: 1, minWidth: 0, gap: spacing.sm, borderRadius: radius.sm },
+  /* A margem negativa devolve o texto ao lugar: a onda do toque ganha 8 de folga. */
+  cardCorpo: { flex: 1, minWidth: 0, gap: spacing.sm, padding: spacing.sm, margin: -spacing.sm, borderRadius: radius.md },
   /* A moldura inteira acende (CardConta); o corpo fica transparente. */
   cardHover: { backgroundColor: theme.paperRaised, borderColor: theme.ruleStrong },
   cardTransicao: {

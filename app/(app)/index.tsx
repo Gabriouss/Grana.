@@ -2683,13 +2683,15 @@ const styles = StyleSheet.create({
   filtrosLadoALado: { flexDirection: 'row', gap: spacing.sm },
   pieLadoALado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   legendaVertical: { flex: 1, minWidth: 0, gap: 4 },
-  legendaVerticalLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 2, paddingHorizontal: 4, borderRadius: radius.sm },
+  legendaVerticalLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 2, paddingHorizontal: spacing.sm, marginHorizontal: -spacing.xs, borderRadius: radius.sm },
   legendaVerticalNome: { flexDirection: 'row', alignItems: 'center', gap: spacing.icone, flexShrink: 1, minWidth: 0 },
   legendaVerticalTexto: { color: theme.ink, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.regular, flexShrink: 1 },
   legendaVerticalPct: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.light },
-  budgetLista: { gap: spacing.md },
+  /* O vão menor e a margem devolvem o que o respiro de `budgetRow` somou: as
+     linhas ficam na mesma posição e só o brilho cresce. */
+  budgetLista: { gap: spacing.xs, marginVertical: -spacing.xs },
   budgetListaCompacta: { gap: 4 },
-  budgetRowCompacta: { paddingVertical: 4, gap: 4 },
+  budgetRowCompacta: { paddingVertical: 4, gap: 4, paddingHorizontal: spacing.sm, marginHorizontal: -spacing.sm },
   proximosRotulo: { marginTop: spacing.xs },
   /* Escondida até a grade da web larga ver que cabe (WidgetGrid). */
   opcionalGrade: { display: 'none', flexDirection: 'column' },
@@ -2736,9 +2738,10 @@ const styles = StyleSheet.create({
      padding horizontal abre o respiro e a margem negativa devolve o texto
      ao alinhamento do título (item 18). Sem isso o fundo começava colado
      no ponto da categoria e parecia uma caixa torta só naquela linha. Vale
-     para toda a web (há hover em qualquer largura); o celular não tem hover
-     e o texto fica no mesmo lugar. */
-  budgetRow: { gap: spacing.icone, paddingVertical: spacing.sm, borderRadius: radius.sm, ...(Platform.OS === 'web' ? { paddingHorizontal: spacing.sm, marginHorizontal: -spacing.sm } : null) },
+     em toda parte: no celular a onda do toque usa a mesma caixa (pedido do
+     Gabriel, 22/12/2026). Sobram 4 até a borda do cartão, e o raio 12
+     acompanha o 16 dele. */
+  budgetRow: { gap: spacing.icone, paddingVertical: spacing.md, paddingHorizontal: spacing.md, marginHorizontal: -spacing.md, borderRadius: radius.md },
   budgetRowHover: { backgroundColor: theme.hover },
   /* Categoria (nome escolhido pelo usuário) de um lado e "gasto de limite"
      do outro — os dois crescem com o dado real (categoria longa, valores
