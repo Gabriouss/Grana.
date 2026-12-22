@@ -112,6 +112,7 @@ import HeaderAction from '@/components/HeaderAction';
 import WalletPickerModal from '@/components/WalletPickerModal';
 import WalletPill from '@/components/WalletPill';
 import PrivacyValue from '@/components/PrivacyValue';
+import ComPrivacidade from '@/components/ComPrivacidade';
 import MonthSelector from '@/components/MonthSelector';
 import DatePickerModal from '@/components/DatePickerModal';
 import EstadoIsolado, { useEstadoIsolado, useToastIsolado } from '@/components/EstadoIsolado';
@@ -1584,8 +1585,8 @@ export default function CreditoScreen() {
           <View style={styles.invoicesDueBanner} accessibilityRole="alert">
             <Text style={styles.invoicesDueTitle}>Faturas fechadas aguardando pagamento</Text>
             {faturasFechadasPendentes.map(({ card, year, month, restante }) => (
+              <ComPrivacidade key={`${card.id}-${year}-${month}`}>{(oculto) => (
               <AppPressable
-                key={`${card.id}-${year}-${month}`}
                 style={styles.invoiceDueRow}
                 onPress={() => {
                   hapticTap();
@@ -1594,15 +1595,16 @@ export default function CreditoScreen() {
                   setFaturaCardMonth(month);
                   setSelectedCardId(card.id);
                 }}
-                accessibilityLabel={`Abrir fatura de ${card.name}, falta ${formatBRL(restante)}`}
+                accessibilityLabel={oculto ? `Abrir fatura de ${card.name}, valor oculto` : `Abrir fatura de ${card.name}, falta ${formatBRL(restante)}`}
               >
                 <RotuloQueEmpilha rotulo={card.name} rotuloStyle={styles.invoiceDueCardName} style={styles.invoiceDueLinha}>
                   <View style={styles.invoiceDueValor}>
-                    <Text numberOfLines={1} style={styles.invoiceDueAmount}>{`Falta\u00A0${formatBRL(restante)}`}</Text>
+                    <PrivacyValue><Text numberOfLines={1} style={styles.invoiceDueAmount}>{`Falta\u00A0${formatBRL(restante)}`}</Text></PrivacyValue>
                     <IconeGrana nome="avancar" tamanho={16} cor={theme.accent2} />
                   </View>
                 </RotuloQueEmpilha>
               </AppPressable>
+              )}</ComPrivacidade>
             ))}
           </View>
         )}
@@ -1796,9 +1798,12 @@ export default function CreditoScreen() {
                       ).padStart(2, '0')}`
                     )}`}</Text>
                     <View style={[styles.invoiceStatusBadge, { borderColor: INVOICE_STATUS_LABEL[invoiceStatus].cor }]}>
+                      {/* O selo "Falta R$…" é o único com valor: com o olho fechado diz só "Paga em parte". */}
+                      <ComPrivacidade>{(oculto) => (
                       <Text style={[styles.invoiceStatusText, { color: INVOICE_STATUS_LABEL[invoiceStatus].cor }]}>
-                        {INVOICE_STATUS_LABEL[invoiceStatus].texto}
+                        {oculto && invoiceStatus === 'parcial' ? 'Paga em parte' : INVOICE_STATUS_LABEL[invoiceStatus].texto}
                       </Text>
+                      )}</ComPrivacidade>
                     </View>
                   </View>
                 </>
@@ -2013,7 +2018,8 @@ export default function CreditoScreen() {
       <EstadoIsolado de={acoesDaCompra}>{({ aberta, compra: selectedTx }) => (
       <ItemActionSheet
         visible={aberta}
-        title={selectedTx ? `${selectedTx.description} · ${formatBRL(Number(selectedTx.amount))}` : 'Compra'}
+        title={selectedTx?.description ?? 'Compra'}
+        valor={selectedTx ? formatBRL(Number(selectedTx.amount)) : undefined}
         onClose={() => setActionSheetOpen(false)}
         onEdit={() => {
           if (selectedTx) abrirEdicaoCompra(selectedTx);

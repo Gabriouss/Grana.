@@ -740,7 +740,8 @@ export default function ContasScreen() {
       <EstadoIsolado de={acoes}>{({ aberta, conta }) => (
       <ItemActionSheet
         visible={aberta}
-        title={conta ? `${conta.description} · ${formatBRL(Number(conta.amount))}` : 'Conta a pagar'}
+        title={conta?.description ?? 'Conta a pagar'}
+        valor={conta ? formatBRL(Number(conta.amount)) : undefined}
         onClose={() => setActionSheetOpen(false)}
         onEdit={() => {
           if (conta) openEditModal(conta);
