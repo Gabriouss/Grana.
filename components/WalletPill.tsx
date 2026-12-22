@@ -35,6 +35,7 @@ export default function WalletPill() {
       onPress={() => setAberta(true)}
       hitSlop={8}
       tatil="toque"
+      acaoNoToque
       style={styles.pill}
       accessibilityLabel={`Carteira ${activeWalletName}. Trocar de carteira`}
     >

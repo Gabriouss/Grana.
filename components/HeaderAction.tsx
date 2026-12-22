@@ -20,6 +20,7 @@ export default function HeaderAction({
   onPress,
   accessibilityLabel,
   destaque = false,
+  naRolagem = false,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   /** Sem rótulo, o botão vira só o ícone num alvo quadrado — mesma altura. */
@@ -28,12 +29,15 @@ export default function HeaderAction({
   accessibilityLabel?: string;
   /** Chama a atenção em menta (fundo e borda `accent2`, ícone e número em `paper`), como o botão principal das janelas. */
   destaque?: boolean;
+  /** Dentro de uma lista que rola: age ao soltar, para rolar não disparar o botão. */
+  naRolagem?: boolean;
 }) {
   return (
     <AppPressable
       onPress={onPress}
       hitSlop={8}
-      tatil="toque"
+      tatil={naRolagem ? 'acao' : 'toque'}
+      acaoNoToque={!naRolagem}
       android_ripple={{ color: theme.hover, borderless: false, foreground: true }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}

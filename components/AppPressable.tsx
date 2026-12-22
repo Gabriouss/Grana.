@@ -15,6 +15,10 @@ type Props = Omit<PressableProps, 'style'> & {
       (botão fixo na tela); `acao`, só quando o toque se confirma (item dentro
       de rolagem, para arrastar a lista não vibrar). */
   tatil?: 'toque' | 'acao';
+  /** Só nativo: dispara o `onPress` quando o dedo encosta, sem esperar a
+      soltura. Só para botão fixo na tela; NUNCA dentro de lista que rola, onde
+      o começo da rolagem viraria ação. */
+  acaoNoToque?: boolean;
   /** Só web: repassado até o `View` por baixo do Pressable, que o
       react-native-web reconhece e usa pra renderizar o nó como uma tag `<a
       href>` de verdade (mantendo todo o resto do componente — estilo função,
@@ -113,7 +117,7 @@ function bordasDoHitSlop(hitSlop: PressableProps['hitSlop']) {
   };
 }
 
-export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, onPressOut, scaleOnPress = true, tatil, accessibilityRole, target, rel, ...rest }: Props) {
+export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, onPressOut, scaleOnPress = true, tatil, acaoNoToque = false, accessibilityRole, target, rel, ...rest }: Props) {
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const scale = useRef(new Animated.Value(1)).current;
@@ -177,7 +181,16 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     setHovered(false);
     onHoverOut?.(e);
   }
+  /* `acaoNoToque`: a ação já saiu no encostar, então o `onPress` do mesmo toque
+     não repete. A janela de 450 ms cobre a soltura atrasada do RN; o leitor de
+     tela e o teclado chamam `onPress` sem encostar e continuam valendo. */
+  const agiu = useRef(false);
+  const soltouEm = useRef(0);
   function handlePress(e: GestureResponderEvent) {
+    if (agiu.current) {
+      agiu.current = false;
+      if (!soltouEm.current || Date.now() - soltouEm.current < 450) return;
+    }
     if (tatil === 'acao') hapticSelection();
     rest.onPress?.(e);
   }
@@ -189,12 +202,18 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     }
     if (NATIVO && tatil === 'toque') hapticSelection();
     onPressIn?.(e);
+    if (NATIVO && acaoNoToque && rest.onPress) {
+      agiu.current = true;
+      soltouEm.current = 0;
+      rest.onPress(e);
+    }
   }
   function handlePressOut(e: GestureResponderEvent) {
     if (!NATIVO || usaPressed.current) setPressed(false);
     if (animarPressao && NATIVO) {
       Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: SOLTAR.speed, bounciness: SOLTAR.bounciness, isInteraction: false }).start();
     }
+    if (agiu.current) soltouEm.current = Date.now();
     onPressOut?.(e);
   }
 
@@ -278,7 +297,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     <AnimatedPressable
       {...rest}
       android_ripple={onda ? ONDA : rest.android_ripple}
-      onPress={tatil === 'acao' ? handlePress : rest.onPress}
+      onPress={tatil === 'acao' || acaoNoToque ? handlePress : rest.onPress}
       accessibilityRole={papel}
       onHoverIn={handleHoverIn}
       onHoverOut={handleHoverOut}

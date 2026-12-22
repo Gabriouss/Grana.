@@ -33,6 +33,8 @@ export default function ItemActionSheet({
           <AppPressable
             accessibilityRole="button"
             accessibilityLabel="Editar"
+            tatil="toque"
+            acaoNoToque
             style={({ hovered }) => [styles.actionBtn, hovered && styles.actionBtnHover]}
             onPress={() => {
               onClose();
@@ -46,6 +48,8 @@ export default function ItemActionSheet({
           <AppPressable
             accessibilityRole="button"
             accessibilityLabel="Excluir"
+            tatil="toque"
+            acaoNoToque
             style={({ hovered }) => [styles.actionBtn, hovered && styles.actionBtnHover]}
             onPress={() => {
               onClose();
