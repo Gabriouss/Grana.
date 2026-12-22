@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Animated, Modal, Platform, type ModalProps } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 import { TEMPO } from '@/lib/motion';
 import { ProgressoModal, usePresenca, useProgressoModal } from '@/lib/presenca';
 import { useSheetFlutuante } from '@/lib/breakpoints';
@@ -66,8 +66,12 @@ export default function AppModal({
           modal de tela cheia e tirava a barra de status de baixo do fundo
           escurecido das folhas (T19). Quem pinta a borda recua o próprio
           conteúdo: `Sheet` pelo `useSheetFlutuante`, e as telas cheias por
-          `InsetsDoModal`. */}
-      <SafeAreaProvider>
+          `InsetsDoModal`.
+
+          `initialMetrics`: sem ela o provider só desenha os filhos depois de
+          medir, e toda janela nascia vazia por um ou dois quadros. A medida da
+          própria janela continua valendo assim que chega. */}
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         {telaCheiaOuSlide || animationType === 'none' ? (
           children
         ) : (

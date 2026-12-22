@@ -87,6 +87,11 @@ const DegradeBloco = memo(function DegradeBloco({
   nativo?: 'solido' | 'tinta' | 'janela';
 }) {
   const [caixa, setCaixa] = useState<{ w: number; h: number } | null>(null);
+  /* A flutuante com o gradiente do Expo não desenha nada que dependa do
+     tamanho além do ângulo, que é quase vertical: a caixa quadrada basta. Sem
+     medir, janela e menu não redesenham o vidro logo depois de abrir. A barra
+     de abas (`tinta`) é larga e nunca remonta: segue medida, sem mudar nada. */
+  const semMedir = variante === 'flutuante' && nativo !== 'tinta' && !!GradienteExpo;
   const aoMedir = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     const w = Math.round(width);
@@ -96,7 +101,7 @@ const DegradeBloco = memo(function DegradeBloco({
   // A tinta e o gradiente Expo nascem juntos. Antes do layout, uma caixa
   // quadrada preserva o sentido do degradê sem dividir por zero.
   const medida = caixa && caixa.w > 0 && caixa.h > 0;
-  if (!medida && nativo !== 'janela') {
+  if (!medida && !semMedir && nativo !== 'janela') {
     return <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={aoMedir} />;
   }
   const { w, h } = medida ? caixa : { w: 1, h: 1 };
@@ -110,7 +115,7 @@ const DegradeBloco = memo(function DegradeBloco({
     ? (temBlur ? vidro.tintaFlutuante : vidro.baseFlutuanteNativo)
     : vidro.baseBlocoSaturado;
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={aoMedir}>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={semMedir ? undefined : aoMedir}>
       {nativo === 'janela' && BlurIos && (
         <BlurIos intensity={45} tint="systemChromeMaterialDark" style={StyleSheet.absoluteFill} />
       )}
