@@ -22,7 +22,7 @@ const jsx = { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({
 const rn = (os) => ({ Platform: { OS: os }, StyleSheet: { create: (x) => x, absoluteFill: {} }, Text: 'Text', View: 'View', Pressable: 'Pressable', useWindowDimensions: () => ({ width: 1440, height: 900 }) });
 const comuns = {
   'react/jsx-runtime': jsx,
-  react: { useState: (v) => [v, () => {}], useRef: () => ({ current: null }), useEffect: () => {} },
+  react: { useOptimistic: (v) => [v, () => {}], startTransition: (f) => f(), useState: (v) => [v, () => {}], useRef: () => ({ current: null }), useEffect: () => {} },
   '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: (x) => x, touchTarget: 44, sombras: {} },
   '@/lib/format': { formatMonthYear: (a, m) => `${['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][m]} ${a}` },
   '@/lib/modal-accessibility': { useModalAccessibility: () => {} },
