@@ -42,6 +42,7 @@ function carregar(erro) {
   const deps = {
     './supabase': { supabase: { from: () => q, rpc: () => Promise.resolve(resposta) } },
     './cache-de-tela': { comCacheOffline: (_n, f) => f, invalidarRespostasAtrasadas() {}, atualizarTelaGuardada: async () => {} },
+    './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
     './format': formatReal,
     './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => 'u-1' },
     './widgets-home-events': { notificarDadosDosWidgetsAlterados() {} },

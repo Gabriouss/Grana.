@@ -50,6 +50,7 @@ const inerte = new Proxy({}, { get: (_, k) => (k === '__esModule' ? false : () =
 const dublesDoData = {
   './supabase': { supabase: supabaseFalso() },
   './cache-de-tela': { comCacheOffline: (_n, f) => f, invalidarRespostasAtrasadas() {} },
+  './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
   './sessao-offline': { idDoUsuarioLocal: async () => 'u', sessaoEstaTravada: () => false },
   './fila-pendente': { juntarPendentes: async (lista) => [...pendentes, ...lista], entradasPendentesPorCarteira: async () => [] },
   './widgets-home-events': { notificarDadosDosWidgetsAlterados() {}, observarDadosDosWidgets: () => () => {} },

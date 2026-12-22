@@ -31,6 +31,7 @@ const mocks={
   './sessao-offline':{idDoUsuarioLocal:async()=>estado.usuario,
     lerSessaoDoDisco:async()=>estado.sessao?{user:{id:estado.sessao},access_token:'AUDIT_A'}:null},
   './cache-de-tela':{comCacheOffline:(_,fn)=>fn,invalidarRespostasAtrasadas(){},atualizarTelaGuardada:async()=>{}},
+  './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
   './widgets-home-events':{notificarDadosDosWidgetsAlterados(){}},
   './lancamentos-alterados':{marcarLancamentosAlterados(){}},
   './creditLimitAlert':{checarLimiteCartao:async()=>{}},

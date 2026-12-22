@@ -80,6 +80,7 @@ function carregar(caminho, deps, globais = {}) {
   const data = carregar('lib/data.ts', {
     './supabase': { supabase: supabaseDuble },
     './cache-de-tela': { comCacheOffline: (_n, buscar) => buscar, estaServindoDoCache: () => false },
+    './categorias-icones': { sincronizarIconesCategoria: async () => {}, guardarIconeCategoria: async () => {} },
     './sessao-offline': { sessaoEstaTravada: () => false, idDoUsuarioLocal: async () => idNoDisco },
     './widgets-home-events': { notificarDadosDosWidgetsAlterados() {} },
     './lancamentos-alterados': { marcarLancamentosAlterados() {} },

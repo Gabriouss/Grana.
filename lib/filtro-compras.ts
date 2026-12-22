@@ -1,3 +1,5 @@
+import { outrosPorUltimo } from './ordem-categorias';
+
 type CompraPesquisavel = { description?: string | null; category?: string | null; color?: string };
 
 /** Mesma busca de Lançamentos: descrição ou categoria, sem distinguir maiúsculas. */
@@ -6,12 +8,13 @@ export function casaComBusca(compra: CompraPesquisavel, consulta: string): boole
   return !termo || (compra.description ?? '').toLowerCase().includes(termo) || (compra.category ?? '').toLowerCase().includes(termo);
 }
 
+/** Chips de filtro de Débito e Pix e de Crédito: alfabeto, com "Outros" no fim. */
 export function opcoesDeCategoria(compras: ReadonlyArray<CompraPesquisavel>): [string, string][] {
   const opcoes = new Map<string, string>();
   for (const compra of compras) {
     if (compra.category && !opcoes.has(compra.category)) opcoes.set(compra.category, compra.color ?? '');
   }
-  return [...opcoes.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+  return outrosPorUltimo([...opcoes.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')), ([nome]) => nome);
 }
 
 /** Categoria ausente nesta fatura equivale a Todas; a seleção guardada não é apagada. */

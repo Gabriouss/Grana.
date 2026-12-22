@@ -153,6 +153,8 @@ export type Category = {
   name: string;
   color: string;
   type: CategoryType;
+  /** Chave de `ICONES_GRANA`. Ausente enquanto o banco não tem a coluna. */
+  icon?: string | null;
   is_default: boolean;
   created_at: string;
 };
