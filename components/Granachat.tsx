@@ -226,9 +226,12 @@ export default function Granachat({
   useEffect(() => {
     visibilidadeMedida.setValue(pronto ? 1 : 0);
   }, [pronto, visibilidadeMedida]);
-  /* Criado uma vez: recriar o nó a cada render reconecta o valor nativo e
-     pisca. */
-  const opacidadePainel = useRef(Animated.multiply(progresso, visibilidadeMedida)).current;
+  /* Criados uma vez: recriar o nó a cada render reconecta o valor nativo e
+     pisca. A entrada parte de 0.6, para a janela aparecer já no primeiro
+     quadro; a saída some até o fim. No repouso as duas valem 1. */
+  const opacidadeEntrada = useRef(Animated.multiply(progresso.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }), visibilidadeMedida)).current;
+  const opacidadeSaida = useRef(Animated.multiply(progresso, visibilidadeMedida)).current;
+  const opacidadePainel = visivel ? opacidadeEntrada : opacidadeSaida;
 
   /* Em modo reduzido sobra só o fade — nada de deslocamento ou escala. */
   const opacidade = Platform.OS === 'web' ? (pronto ? 1 : 0) : opacidadePainel;

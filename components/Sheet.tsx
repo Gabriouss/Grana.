@@ -51,9 +51,9 @@ function cantosDe(estilo: ViewStyle): ViewStyle {
  * ali. Aqui só sobra rolar o conteúdo quando ele não couber nesse teto.
  *
  * Véu e painel animam de forma independente: o véu apenas varia opacidade
- * (assentando ligeiramente antes na entrada, ~160ms, sem escalar nem mover),
- * enquanto o painel entra com escala sutil (0.96 -> 1) e opacidade nativa em 200ms
- * `UI_OUT` e sai em 160ms `UI_OUT` mantendo-se montado pela presença do
+ * (assentando ligeiramente antes na entrada, sem escalar nem mover), enquanto o
+ * painel já nasce visível (opacidade 0.6 -> 1, escala 0.97 -> 1) em 105ms
+ * `UI_OUT` e some por inteiro em 84ms `UI_OUT` mantendo-se montado pela presença do
  * `AppModal`.
  */
 export default function Sheet({
@@ -89,8 +89,12 @@ export default function Sheet({
     ? progresso.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0, 1, 1] })
     : 1;
   const escalaPainel = !modal?.reduzir && progresso?.interpolate
-    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] })
     : null;
+  // A entrada parte de 0.6: o painel aparece no primeiro quadro. A saída some até o fim.
+  const opacidadePainel = progresso?.interpolate
+    ? progresso.interpolate({ inputRange: [0, 1], outputRange: [ativo ? 0.6 : 0, 1] })
+    : progresso;
   const CaixaAnimada = Animated?.View ?? View;
   const painelRef = useRef<View>(null);
   useModalAccessibility(painelRef, ativo, onClose);
@@ -170,7 +174,7 @@ export default function Sheet({
             ? { boxShadow: sombras.flutuanteNativo }
             : null,
           { maxHeight: flutuanteStyle.maxHeight },
-          Platform.OS !== 'web' && progresso ? { opacity: progresso } : null,
+          Platform.OS !== 'web' && progresso ? { opacity: opacidadePainel } : null,
           escalaPainel ? { transform: [{ scale: escalaPainel }] } : null,
         ]}
         accessibilityViewIsModal
