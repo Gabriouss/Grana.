@@ -1,3 +1,4 @@
+import { startTransition, useOptimistic } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, lh, touchTarget, tracking } from '@/lib/theme';
@@ -39,16 +40,21 @@ type MonthSelectorProps = {
 
 export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas, embutido = false }: MonthSelectorProps) {
   const { ehAmplo } = useBreakpoint();
+  /* O rótulo do mês troca no quadro do toque; a tela recalcula lista e totais
+     numa transição logo depois, sem segurar o rótulo. Dois toques rápidos
+     andam dois meses, porque cada seta parte do mês já mostrado. */
+  const [[ano, mes], marcar] = useOptimistic<readonly [number, number]>([year, month]);
+  const trocar = (y: number, m: number) => startTransition(() => { marcar([y, m]); onChange(y, m); });
   const now = new Date();
   const anoAtual = currentYear ?? now.getFullYear();
   const mesAtual = currentMonth ?? now.getMonth();
-  const isCurrentMonth = year === anoAtual && month === mesAtual;
+  const isCurrentMonth = ano === anoAtual && mes === mesAtual;
   /* Na fatura a pílula mostra só mês e ano; "Fatura" vai num sobretítulo
      pequeno acima e no rótulo de acessibilidade (decisão do Gabriel,
      20/12/2026: "Fatura de Janeiro 2027" não cabia a 130%). Mesmo formato
      "Mês Ano" em todos os meses e em todos os seletores, inclusive na web
      larga, onde o botão já diz "Escolher fatura" à leitura de tela. */
-  const periodoLabel = formatMonthYear(year, month);
+  const periodoLabel = formatMonthYear(ano, mes);
   const rotuloCompleto = mode === 'invoice' ? `Fatura de ${periodoLabel}` : periodoLabel;
   const anteriorLabel = mode === 'invoice' ? 'Fatura anterior' : 'Mês anterior';
   const proximoLabel = mode === 'invoice' ? 'Próxima fatura' : 'Próximo mês';
@@ -59,30 +65,30 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
     return (
       <SeletorMesCompacto
         year={year} month={month} onChange={onChange} anoAtual={anoAtual} mesAtual={mesAtual}
-        rotulo={periodoLabel} mode={mode} anteriorDesabilitado={anteriorDesabilitado}
+        rotulo={formatMonthYear(year, month)} mode={mode} anteriorDesabilitado={anteriorDesabilitado}
         proximoDesabilitado={proximoDesabilitado} mesesComLancamento={mesesComLancamento} margemInferior={margemInferior}
       />
     );
   }
 
   function handlePrev() {
-    if (month === 0) {
-      onChange(year - 1, 11);
+    if (mes === 0) {
+      trocar(ano - 1, 11);
     } else {
-      onChange(year, month - 1);
+      trocar(ano, mes - 1);
     }
   }
 
   function handleNext() {
-    if (month === 11) {
-      onChange(year + 1, 0);
+    if (mes === 11) {
+      trocar(ano + 1, 0);
     } else {
-      onChange(year, month + 1);
+      trocar(ano, mes + 1);
     }
   }
 
   function handleResetCurrent() {
-    onChange(anoAtual, mesAtual);
+    trocar(anoAtual, mesAtual);
   }
 
   return (
@@ -106,7 +112,7 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
         {mode === 'invoice' && (
           <Text numberOfLines={1} style={styles.sobretitulo} importantForAccessibility="no" accessibilityElementsHidden>Fatura</Text>
         )}
-        <TransicaoMes ano={year} mes={month} style={styles.centerRow}>
+        <TransicaoMes ano={ano} mes={mes} style={styles.centerRow}>
           {/* Mês e ano sempre na mesma linha (pedido do Gabriel, 20/12/2026:
               "Dezembro / 2026" quebrava a 130%). Espaço não separável entre as
               palavras; se faltar largura, quem desce é o selo, nunca o ano. */}

@@ -22,7 +22,7 @@ const jsx = { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({
 const rn = (os) => ({ Platform: { OS: os }, StyleSheet: { create: (x) => x, absoluteFill: {} }, Text: 'Text', View: 'View', Pressable: 'Pressable', useWindowDimensions: () => ({ width: 1440, height: 900 }) });
 const comuns = {
   'react/jsx-runtime': jsx,
-  react: { useState: (v) => [v, () => {}], useRef: () => ({ current: null }), useEffect: () => {} },
+  react: { useOptimistic: (v) => [v, () => {}], startTransition: (f) => f(), useState: (v) => [v, () => {}], useRef: () => ({ current: null }), useEffect: () => {} },
   '@/lib/theme': { tracking: {}, theme: {}, radius: {}, spacing: {}, fonts: {}, type: {}, lh: (x) => x, touchTarget: 44, sombras: {} },
   '@/lib/format': { formatMonthYear: (a, m) => `${['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][m]} ${a}` },
   '@/lib/modal-accessibility': { useModalAccessibility: () => {} },
@@ -71,7 +71,8 @@ function seletorPara(os, ehAmplo) {
 }
 const largo = seletorPara('web', true);
 assert.equal(largo.type, 'SeletorMesCompacto', 'web larga usa o compacto');
-assert.equal(largo.props.rotulo, 'Fatura de Dezembro 2026', 'mantém o rótulo da tela');
+// Só mês e ano (decisão de 20/12/2026); "fatura" vai no rótulo de leitura de tela.
+assert.equal(largo.props.rotulo, 'Dezembro 2026', 'mantém o rótulo da tela');
 for (const [os, amplo] of [['web', false], ['android', true], ['ios', false]]) {
   const r = seletorPara(os, amplo);
   assert.notEqual(r.type, 'SeletorMesCompacto', `${os} ${amplo ? 'amplo' : 'estreito'} segue com setas`);
