@@ -38,7 +38,8 @@ import {
   type Respostas,
   type UsoCartao,
 } from '@/lib/diagnostico';
-import { layoutDoPreset, salvarLayoutHome, type HomePreset } from '@/lib/home-layout';
+import { useWebLarga } from '@/lib/breakpoints';
+import { layoutDoPreset, salvarLayoutHome, salvarModeloWeb, type HomePreset } from '@/lib/home-layout';
 import { ModelosInicio } from './HomeCustomizerModal';
 import { semViuva } from '@/lib/sem-viuva';
 import AppPressable from './AppPressable';
@@ -164,6 +165,7 @@ export default function OnboardingModal({
   const [renda, setRenda] = useState('');
   const [ambicao, setAmbicao] = useState<Ambicao | null>(null);
   const [salvandoModelo, setSalvandoModelo] = useState(false);
+  const webLarga = useWebLarga();
   const [presetHome, setPresetHome] = useState<HomePreset>('completo');
   /* A pessoa ENCOSTOU na pergunta do painel nesta passagem?
      Ao REFAZER o diagnóstico, a resposta manda: sem isso, percorrer o
@@ -297,7 +299,7 @@ export default function OnboardingModal({
       if (podeGravarLayout && !isDemoMode) {
         setSalvandoModelo(true);
         try {
-          await salvarLayoutHome(layoutDoPreset(presetHome));
+          await (webLarga ? salvarModeloWeb(presetHome) : salvarLayoutHome(layoutDoPreset(presetHome)));
         } catch {
           avisar(semViuva('Não foi possível salvar o modelo. Toque em Ver meu diagnóstico para tentar de novo.'));
           return;

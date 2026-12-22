@@ -55,7 +55,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { enfileirarPendente, isLikelyNetworkError, novoIdLocal, salvarOuGuardarNoAparelho } from '@/lib/offline-cache';
 import { addBill, deleteBudget, deleteInstallmentPurchase, deleteTransaction, encerrarSerieAPartirDe, fetchBills, fetchBudgets, fetchCardInvoicePayments, fetchCategories, fetchCreditCards, fetchTransactions, updateTransaction, upsertBudget } from '@/lib/data';
 import { confirmarExclusaoDeLancamento, conferirContaPaga } from '@/lib/excluir-lancamento';
-import { carregarLayoutHomeEmEtapas, modeloDoLayout, layoutPadrao, salvarLayoutHome, type HomeBlockConfig } from '@/lib/home-layout';
+import { carregarLayoutHomeEmEtapas, layoutDoPreset, layoutPadrao, modeloDoLayout, salvarLayoutHome, salvarModeloWeb, type HomeBlockConfig, type HomePreset } from '@/lib/home-layout';
 import { createGoal, deleteGoal, depositToGoal, fetchGamification, fetchGoals, updateGoal } from '@/lib/goals';
 import { calcularSafeToSpend, projetarComprometimentoFuturo, sugerirEvolucaoArquetipo } from '@/lib/projections';
 import { carteiraPrincipalDaSobra, carteiraRecebeSobra, sobraLancadaNoMes, sobraParaOLivre } from '@/lib/sobra-do-mes';
@@ -89,7 +89,7 @@ import HeaderAction, { ALTURA_CABECALHO } from '@/components/HeaderAction';
 import WalletPill from '@/components/WalletPill';
 import WidgetGrid from '@/components/WidgetGrid';
 import { useFlags } from '@/lib/feature-flags';
-import { useBreakpoint, useReguas } from '@/lib/breakpoints';
+import { useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
 import { destinoDaFala } from '@/lib/destino-da-fala';
 import PasteReceiptModal from '@/components/PasteReceiptModal';
 import { referenciaDosParametros, referenciaParaParametros, type ReferenciaDaFala } from '@/lib/data-da-fala';
@@ -237,6 +237,10 @@ export default function InicioScreen() {
   const [creditCards, setCreditCards] = useState<CreditCard[]>([]);
   /* Nunca vazio: lista vazia desenha uma Início sem nenhum bloco enquanto a sessão renova. */
   const [homeLayout, setHomeLayout] = useState<HomeBlockConfig[]>(layoutPadrao);
+  /* O computador tem escolha própria: um dos três modelos da grade. */
+  const [modeloWeb, setModeloWeb] = useState<HomePreset>('completo');
+  const webLarga = useWebLarga();
+  const layoutNaTela = webLarga ? layoutDoPreset(modeloWeb) : homeLayout;
   const cargaLayoutRef = useRef({ dono: session?.user.id, geracao: 0 });
   if (cargaLayoutRef.current.dono !== session?.user.id) {
     cargaLayoutRef.current = { dono: session?.user.id, geracao: 0 };
@@ -244,8 +248,10 @@ export default function InicioScreen() {
   const carregarHomeLayout = useCallback(() => {
     const carga = cargaLayoutRef.current;
     const geracao = ++carga.geracao;
-    return carregarLayoutHomeEmEtapas((novo) => {
-      if (cargaLayoutRef.current === carga && carga.geracao === geracao) setHomeLayout(manterSeIgual(novo));
+    return carregarLayoutHomeEmEtapas((novo, web) => {
+      if (cargaLayoutRef.current !== carga || carga.geracao !== geracao) return;
+      setHomeLayout(manterSeIgual(novo));
+      setModeloWeb(web);
     });
   }, []);
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -1421,6 +1427,15 @@ export default function InicioScreen() {
     setHomeLayout(novo);
   }
 
+  async function handleModeloWebChange(novo: HomePreset) {
+    const carga = cargaLayoutRef.current;
+    carga.geracao++;
+    if (!isDemoMode) await salvarModeloWeb(novo);
+    if (cargaLayoutRef.current !== carga) return;
+    carga.geracao++;
+    setModeloWeb(novo);
+  }
+
 
   async function handleDeleteGoal(goal: Goal) {
     if (isDemoMode) {
@@ -2170,8 +2185,8 @@ export default function InicioScreen() {
 
         <TransicaoMes ano={selectedYear} mes={selectedMonth}>
           <WidgetGrid
-            modelo={modeloDoLayout(homeLayout)}
-            widgets={homeLayout
+            modelo={modeloWeb}
+            widgets={layoutNaTela
               .filter((b) => b.visible && (b.key !== 'cofrinhos' || ligado('cofrinhos')))
               .map((b, idx) => ({
                 chave: b.key,
@@ -2510,8 +2525,8 @@ export default function InicioScreen() {
 
       <HomeCustomizerModal
         visible={customizerOpen}
-        config={homeLayout}
-        onChange={handleLayoutChange}
+        config={layoutNaTela}
+        onChange={webLarga ? (novo) => handleModeloWebChange(modeloDoLayout(novo)) : handleLayoutChange}
         onClose={() => setCustomizerOpen(false)}
       />
 
