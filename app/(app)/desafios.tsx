@@ -1,5 +1,5 @@
 import IconeGrana from '@/components/IconeGrana';
-import SuperficieVidro from '@/components/SuperficieVidro';
+import SuperficieVidro, { BlocoDaWeb } from '@/components/SuperficieVidro';
 import { apurarGastosCategoria } from '@/lib/gastos-categoria';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
@@ -247,7 +247,7 @@ export default function DesafiosScreen() {
         />
         <FaixaOffline estilo={[reguas.leitura, { marginTop: spacing.sm }]} />
         <View style={[styles.loadingCardWrap, reguas.leitura]}>
-          <View style={styles.loadingCard}>
+          <BlocoDaWeb style={styles.loadingCard}>
             {loading && <ActivityIndicator color={theme.ink} />}
             <Text style={styles.loadingTitle}>{loadError ?? 'Carregando seus desafios…'}</Text>
             <Text style={styles.loadingText}>
@@ -264,7 +264,7 @@ export default function DesafiosScreen() {
                 <Text style={styles.retryButtonText}>Tentar novamente</Text>
               </AppPressable>
             )}
-          </View>
+          </BlocoDaWeb>
         </View>
 
       </SafeAreaView>

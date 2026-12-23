@@ -1,5 +1,6 @@
 import { casaComBusca, opcoesDeCategoria } from '@/lib/filtro-compras';
 import EstadoLancamento from '@/components/EstadoLancamento';
+import { BlocoDaWeb } from '@/components/SuperficieVidro';
 import IconeCategoria from '@/components/IconeCategoria';
 import CampoBusca from '@/components/CampoBusca';
 import ChipsCategoria from '@/components/ChipsCategoria';
@@ -845,11 +846,11 @@ export default function LancamentosScreen() {
             saldo zero para quem tem R$ 1.322,79, com a faixa de "mostrando
             dados salvos no aparelho" acesa por cima. Número velho é útil;
             número INVENTADO não — enquanto não há dado, mostra-se travessão. */}
-        {modoCategoria ? <View style={[styles.monthSummaryCard, styles.categorySummaryCard]}>
+        {modoCategoria ? <BlocoDaWeb raio={radius.md} style={[styles.monthSummaryCard, styles.categorySummaryCard]}>
           <Text style={styles.monthSummaryLabel}>Gastos na categoria</Text>
           <PrivacyValue><Text style={[styles.monthSummaryVal, { color: theme.down }]}>{consultaCategoria.resultado ? formatBRL(monthOut) : 'Indisponível agora'}</Text></PrivacyValue>
-        </View> : <>
-        <View style={[styles.monthSummaryCard, styles.monthSummaryPilha]}>
+        </BlocoDaWeb> : <>
+        <BlocoDaWeb raio={radius.md} style={[styles.monthSummaryCard, styles.monthSummaryPilha]}>
         <View style={[styles.monthSummaryLinha, resumoVertical && styles.resumoVertical]}>
           <View style={resumoVertical ? styles.resumoPar : styles.monthSummaryCol}>
             <Text style={styles.monthSummaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Entradas</Text>
@@ -898,7 +899,7 @@ export default function LancamentosScreen() {
         {/* Sem a linha "Inclui sobra" (autor, 21/11/2026: "Horrível, tira isso
             daí"). A sobra vai virar lançamento de verdade na lista, em plano
             próprio; até lá o resumo mostra só as três colunas. */}
-        </View>
+        </BlocoDaWeb>
         </>}
 
         <SegmentedTabs

@@ -631,7 +631,7 @@ export default function OnboardingModal({
             <View style={styles.stepContent}>
               <Text style={styles.eyebrow}>Seu diagnóstico</Text>
 
-              <SuperficieVidro semPadding variante="cartao" style={styles.laudoCard}>
+              <SuperficieVidro interno semPadding variante="cartao" style={styles.laudoCard}>
                 <Text style={styles.laudoEmoji}>{arquetipo.emoji}</Text>
                 <Text style={styles.laudoNome}>{arquetipo.nome}</Text>
                 <Text style={styles.laudoRetrato}>{arquetipo.retrato}</Text>
@@ -654,7 +654,7 @@ export default function OnboardingModal({
 
               <Text style={styles.secaoTitulo}>Orçamento sugerido</Text>
               {respostas.rendaMensal > 0 ? (
-                <SuperficieVidro semPadding variante="cartao" style={styles.orcamentoBox}>
+                <SuperficieVidro interno semPadding variante="cartao" style={styles.orcamentoBox}>
                   <View style={styles.orcamentoRow}>
                     <View style={styles.orcamentoRotulo}>
                       <View style={[styles.dot, { backgroundColor: theme.accent2 }]} />

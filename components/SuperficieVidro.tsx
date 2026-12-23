@@ -1,4 +1,4 @@
-import { memo, type Ref, type ReactNode } from 'react';
+import { createContext, memo, useContext, type Ref, type ReactNode } from 'react';
 import {
   Platform,
   StyleSheet,
@@ -16,6 +16,15 @@ import type { TabBlurRef } from './TabBlurTarget';
 
 export type VarianteSuperficieVidro = 'cartao' | 'heroi' | 'flutuante';
 
+/**
+ * Regra única do acabamento dos blocos (Gabriel, 23/12/2026): nas telas depois
+ * do login, na web, todo bloco `cartao` veste o material `heroi`, o mesmo do
+ * Livre para gastar. Quem liga é o layout `(app)`; Entrar, criar conta,
+ * assinatura, painel admin e o app instalado seguem com o `cartao` de sempre.
+ * Só o material troca: raio e folga continuam os do cartão.
+ */
+export const BlocosEmDestaque = createContext(false);
+
 export interface SuperficieVidroProps extends ViewProps {
   ref?: Ref<View>;
   /** Nível da superfície: cartão rolável, destaque herói ou camada flutuante. */
@@ -24,6 +33,8 @@ export interface SuperficieVidroProps extends ViewProps {
   alvoBlurNativo?: TabBlurRef | null;
   /** Remove o preenchimento interno padrão de card (16 dp) quando o filho controla o próprio espaço. */
   semPadding?: boolean;
+  /** Peça dentro de um bloco ou de uma janela: fica no `cartao`, sem destaque dentro de destaque. */
+  interno?: boolean;
   /** Sobrescreve o raio padrão da variante (18 dp em cartão/flutuante, 22 dp em herói). */
   raio?: number;
   style?: StyleProp<ViewStyle>;
@@ -48,12 +59,14 @@ function SuperficieVidroBase({
   variante = 'cartao',
   alvoBlurNativo = null,
   semPadding = false,
+  interno = false,
   raio,
   style,
   children,
   ...resto
 }: SuperficieVidroProps) {
   const reduzirTransparencia = usePrefersReducedTransparency();
+  const emDestaque = useContext(BlocosEmDestaque);
   const raioFinal = raio ?? (variante === 'heroi' ? radius.xl : card.radius);
   return (
     <View
@@ -73,11 +86,17 @@ function SuperficieVidroBase({
       {variante === 'flutuante' ? (
         <VidroFlutuante raio={raioFinal} alvoBlurNativo={alvoBlurNativo} reduzirTransparencia={reduzirTransparencia} />
       ) : (
-        <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" variante={variante} nativo="solido" />
+        <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" variante={emDestaque && !interno ? 'heroi' : variante} nativo="solido" />
       )}
       {children}
     </View>
   );
+}
+
+/** Bloco que no app instalado é uma caixa lisa: na web veste o acabamento dos blocos, no nativo segue igual. */
+export function BlocoDaWeb({ raio, style, children }: Pick<SuperficieVidroProps, 'raio' | 'style' | 'children'>) {
+  if (Platform.OS !== 'web') return <View style={style}>{children}</View>;
+  return <SuperficieVidro semPadding variante="cartao" raio={raio} style={style}>{children}</SuperficieVidro>;
 }
 
 const styles = StyleSheet.create({

@@ -33,6 +33,7 @@ const estadoPlataforma = { OS: 'web' };
 let preferenciaReduzirTransparencia = false;
 
 const reactMock = {
+  createContext: (v) => ({ v }), useContext: (c) => c.v,
   memo: (fn) => fn,
   useState: (inicial) => [inicial, () => {}],
 };

@@ -270,7 +270,7 @@ export default function GoalsCarousel({
                 onLongPress={() => abrirAcoes(g)}
                 accessibilityHint="Abre o depósito neste cofrinho. Para excluir, use o botão de opções."
               >
-                {!emCard && <SuperficieVidro pointerEvents="none" semPadding raio={radius.lg} style={StyleSheet.absoluteFill} />}
+                {!emCard && <SuperficieVidro interno pointerEvents="none" semPadding raio={radius.lg} style={StyleSheet.absoluteFill} />}
                 <View style={styles.cardTop}>
                   <View style={[styles.iconCircle, { backgroundColor: g.color + '30' }]}>
                     <Ionicons name={g.icon as any} size={18} color={corVisivel(g.color)} />

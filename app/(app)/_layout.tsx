@@ -20,6 +20,7 @@ import Granabo3D from '@/components/Granabo3D';
 import GranaboFlutuante from '@/components/GranaboFlutuante';
 import SideNav, { type ItemNav } from '@/components/SideNav';
 import Granachat from '@/components/Granachat';
+import { BlocosEmDestaque } from '@/components/SuperficieVidro';
 import { ABA_ATIVA, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 
 /* expo-router não reexporta o tipo de `tabBar` publicamente (ele vive numa
@@ -586,6 +587,7 @@ function AbasEmJavaScript() {
   ), [screenLayout, tabBar, screenOptions]);
 
   return (
+    <BlocosEmDestaque.Provider value={Platform.OS === 'web'}>
     <PainelLateral.Provider value={painel}>
     <View style={{ flex: 1 }}>
         {abas}
@@ -607,6 +609,7 @@ function AbasEmJavaScript() {
         />
     </View>
     </PainelLateral.Provider>
+    </BlocosEmDestaque.Provider>
   );
 }
 
