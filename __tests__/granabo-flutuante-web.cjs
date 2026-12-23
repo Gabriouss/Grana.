@@ -98,6 +98,7 @@ vm.runInNewContext(ts.transpileModule(layout+'\nexport { AbasEmJavaScript };',{
  if(id==='@/lib/theme')return {theme:{},spacing:{},sombras:{},menta:()=>''};
  if(id==='@/lib/breakpoints')return {useBreakpoint:()=>({temBarraLateral:lateral})};
  if(id==='@/lib/painel-lateral')return {PainelLateral:{Provider:'PainelLateral'},larguraDoPainel:()=>0,ALTURA_FAIXA_TOPO:69,RESPIRO_MOLDURA:16};
+ if(id==='@/lib/topo-da-inicio')return {pedirTopoDaInicio:()=>{}};
  if(id==='@/lib/tab-bar')return {useTabBarInset:()=>({margem:0})};
  if(id==='@/lib/teclado')return {useKeyboardHeight:()=>0};
  if(id.startsWith('@/components/'))return {__esModule:true,default:id.split('/').at(-1)};

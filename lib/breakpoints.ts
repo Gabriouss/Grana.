@@ -4,7 +4,7 @@ import { useJanela } from './janela-hidratavel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { card, spacing, vidro } from './theme';
 import { useKeyboardHeight } from './teclado';
-import { RESPIRO_MOLDURA, usePainelLateral } from './painel-lateral';
+import { LARGURA_BARRA, RESPIRO_MOLDURA, usePainelLateral } from './painel-lateral';
 
 /**
  * Classes de largura da janela em web, iOS e Android. O tamanho da janela —
@@ -98,6 +98,16 @@ export function reguasPara(ativa: boolean, painel = 0): Reguas {
 export function useWebLarga(): boolean {
   const { ehAmplo } = useBreakpoint();
   return Platform.OS === 'web' && ehAmplo;
+}
+
+/**
+ * Largura da coluna da barra lateral na web, com o respiro de fora; 0 quando
+ * não há barra e sempre 0 no nativo, que segue com o trilho colado.
+ */
+export function useColunaLateral(): number {
+  const { temBarraLateral, ehAmplo } = useBreakpoint();
+  if (Platform.OS !== 'web' || !temBarraLateral) return 0;
+  return RESPIRO_MOLDURA + (ehAmplo ? LARGURA_BARRA.nomes : LARGURA_BARRA.icones);
 }
 
 export function useReguas(): Reguas {

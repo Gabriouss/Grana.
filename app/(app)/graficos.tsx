@@ -12,10 +12,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { depoisDoQuadro } from '@/lib/depois-do-quadro';
 import { manterSeIgual } from '@/lib/mesmo-valor';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { controleCompacto, useBreakpoint, useReguas, LARGURA_MAXIMA_CONTEUDO, REGUA_WEB } from '@/lib/breakpoints';
+import { controleCompacto, useBreakpoint, useColunaLateral, useReguas, LARGURA_MAXIMA_CONTEUDO, REGUA_WEB } from '@/lib/breakpoints';
 import { RESPIRO_MOLDURA, usePainelLateral } from '@/lib/painel-lateral';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ScreenHeader from '@/components/ScreenHeader';
@@ -88,7 +88,9 @@ export default function GraficosScreen() {
      acompanha o card verdadeiro, deixando o desenho colado à esquerda de um
      card muito mais largo. Mesmo padrão do `tamanhoDonut` acima: a tela já
      sabe a largura disponível, então calcula e passa pronta. */
-  const sidebarLargura = ehAmplo ? 232 : ehMedio ? 76 : 0;
+  const colunaLateral = useColunaLateral();
+  const sidebarLargura = Platform.OS === 'web' ? colunaLateral : ehAmplo ? 232 : ehMedio ? 76 : 0;
+
   /* Na web larga a caixa do corpo segue a régua de 1200 das outras abas
      (useReguas); fora dela, o teto de sempre (auditoria I1, 07/12/2026). */
   const reguas = useReguas();

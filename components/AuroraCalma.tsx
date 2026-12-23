@@ -13,9 +13,20 @@ const AURORA_WEB = {
 } as unknown as ViewStyle;
 
 /** Fundo web da cena, atrás do conteúdo e fora dos cartões. */
-function AuroraCalmaBase() {
+function AuroraCalmaBase({ daJanela }: {
+  /** Distância da borda esquerda da janela. Com ela o halo é medido pela janela
+      inteira, e a barra lateral e a tela desenham o mesmo fundo, sem emenda. */
+  daJanela?: number;
+}) {
   const reduzirTransparencia = usePrefersReducedTransparency();
   if (Platform.OS !== 'web' || reduzirTransparencia) return null;
+  if (daJanela !== undefined) {
+    return (
+      <View pointerEvents="none" aria-hidden testID="aurora-calma" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
+        <View style={[styles.janela, { left: -daJanela, opacity: vidro.auroraOpacidade }, AURORA_WEB]} />
+      </View>
+    );
+  }
   return (
     <View
       pointerEvents="none"
@@ -25,6 +36,10 @@ function AuroraCalmaBase() {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  janela: { position: 'absolute', top: 0, bottom: 0, width: '100vw' as unknown as number },
+});
 
 const AuroraCalma = memo(AuroraCalmaBase);
 export default AuroraCalma;

@@ -244,6 +244,12 @@ export function addMonthsToISO(iso: string, months: number): string {
  * (sem vírgula sobrando) quando não há nome para usar.
  */
 export function saudacaoDoDia(nome: string): string {
+  const { periodo, primeiro } = partesDaSaudacao(nome);
+  return primeiro ? `${periodo}, ${primeiro}` : periodo;
+}
+
+/** A mesma saudação em duas partes, para a barra da web escrever em duas linhas. */
+export function partesDaSaudacao(nome: string): { periodo: string; primeiro: string } {
   const hora = new Date().getHours();
   const periodo = hora >= 4 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite';
   /* Só o primeiro nome. Cumprimento usa primeiro nome em português, e o nome
@@ -254,8 +260,7 @@ export function saudacaoDoDia(nome: string): string {
 
      `nomeDeExibicao` continua devolvendo o nome inteiro: a tela de Perfil
      mostra a pessoa por extenso, e ali isso está certo. */
-  const primeiro = nome.trim().split(/\s+/)[0] ?? '';
-  return primeiro ? `${periodo}, ${primeiro}` : periodo;
+  return { periodo, primeiro: nome.trim().split(/\s+/)[0] ?? '' };
 }
 
 export function formatDateLabel(iso: string): string {

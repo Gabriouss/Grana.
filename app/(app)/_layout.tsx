@@ -13,6 +13,7 @@ import { ReservaDaBarra, useTabBarInset } from '@/lib/tab-bar';
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { ALTURA_FAIXA_TOPO, larguraDoPainel, PainelLateral, RESPIRO_MOLDURA } from '@/lib/painel-lateral';
+import { pedirTopoDaInicio } from '@/lib/topo-da-inicio';
 import { WalletProvider } from '@/lib/wallet-context';
 import AppPressable from '@/components/AppPressable';
 import Granabo3D from '@/components/Granabo3D';
@@ -531,6 +532,7 @@ function AbasEmJavaScript() {
         rodape={RODAPE_LATERAL}
         rotaAtiva={props.state.routes[props.state.index]?.name ?? 'index'}
         assistenteAtivo={assistenteNaLateral}
+        onMarca={() => (props.state.routes[props.state.index]?.name === 'index' ? pedirTopoDaInicio() : props.navigation.navigate('index' as never))}
         onNavegar={(rota) =>
           rota === 'assistente'
             ? alternarChat()

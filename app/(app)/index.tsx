@@ -74,6 +74,7 @@ import { percentualDaFatia, percentuaisDaLegenda, prepararFatias, TODAS_AS_FATIA
 import { CATEGORIES } from '@/lib/types';
 import { useDemo } from '@/lib/demo-context';
 import { useSession } from '@/lib/auth-context';
+import { aoPedirTopoDaInicio } from '@/lib/topo-da-inicio';
 import { useWallet } from '@/lib/wallet-context';
 import { DEMO_BILLS, DEMO_BUDGETS, DEMO_GOALS, DEMO_LIFETIME_XP, DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import { guardarLancamentosDeExemplo, lancamentosDeExemplo } from '@/lib/lancamentos-teste';
@@ -139,7 +140,7 @@ import { isSameMonth, isCreditTx } from '@/lib/format';
 import { LIMITS } from '@/lib/limits';
 import { DEMO_CREDIT_CARDS } from '@/lib/demo-data';
 import type { CreditCard, CreditCardInvoicePayment } from '@/lib/types';
-import { atrasoBloco } from '@/lib/motion';
+import { atrasoBloco, useReducedMotion } from '@/lib/motion';
 import { manterSeIgual } from '@/lib/mesmo-valor';
 import { depoisDoQuadro } from '@/lib/depois-do-quadro';
 import { outrosPorUltimo } from '@/lib/ordem-categorias';
@@ -806,6 +807,10 @@ export default function InicioScreen() {
 
 
   const quickChipsScrollRef = useRef<ScrollView>(null);
+  /* Clique na logo com a Início já aberta (só a barra da web pede). */
+  const rolagemRef = useRef<ScrollView>(null);
+  const reduzirMovimento = useReducedMotion();
+  useEffect(() => aoPedirTopoDaInicio(() => rolagemRef.current?.scrollTo({ y: 0, animated: !reduzirMovimento })), [reduzirMovimento]);
   const quickChipsScrollX = useRef(0);
   /* Faixa de Categorias rápidas na web larga: setas só com overflow real. */
   const [larguraFaixaChips, setLarguraFaixaChips] = useState(0);
@@ -2178,7 +2183,7 @@ export default function InicioScreen() {
       />
 
 
-      <ScrollView onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
+      <ScrollView ref={rolagemRef} onScroll={fabRolagem.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={!reguas.ativa}
         style={styles.container}
         contentContainerStyle={[styles.content, reguas.conteudo, blocosEmCard && styles.contentCompacto, { paddingBottom: entradasNoCabecalho ? spacing.sm : paddingConteudoComFab }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); recarregarSobra(); void categorias.carregar(); }} tintColor={theme.ink} />}

@@ -4,6 +4,7 @@ import { BlurTargetView } from 'expo-blur';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { usePrefersReducedTransparency } from '@/lib/motion';
 import { theme, vidro } from '@/lib/theme';
+import { useColunaLateral } from '@/lib/breakpoints';
 import AuroraCalma from './AuroraCalma';
 import type { TabBlurRef } from './TabBlurTarget';
 
@@ -50,7 +51,8 @@ function Halo() {
 
 export default function FundoDosBlocos({ ativa, children }: PropsWithChildren<{ ativa: boolean }>) {
   const reduzir = usePrefersReducedTransparency();
-  if (Platform.OS === 'web') return <><AuroraCalma />{children}</>;
+  const coluna = useColunaLateral();
+  if (Platform.OS === 'web') return <><AuroraCalma daJanela={coluna || undefined} />{children}</>;
   if (Platform.OS === 'android') return <FundoAndroid ativa={ativa} reduzir={reduzir}>{children}</FundoAndroid>;
   return (
     <>

@@ -228,12 +228,12 @@ for (const [arquivo, rotuloFoco] of [['components/MenuNovoLancamento.tsx', 'fech
 }
 
 /* ── 2.2 Onda 2: SideNav e haptics ──────────────────────────────────────── */
-caso('SideNav: um fio só, desliza por transform, interrompível e sem all', () => {
+caso('SideNav: uma pílula só, desliza por transform, interrompível e sem all', () => {
   const f = ler('components/SideNav.tsx');
-  assert.equal((f.match(/styles\.fioAtivo/g) || []).length, 1);
-  assert.match(f, /transitionProperty: 'transform'/);
-  assert.match(f, /transitionDuration: reduzir \? '0ms' : duracaoFio/);
-  assert.match(f, /backgroundColor: theme\.accent2/);
+  assert.equal((f.match(/styles\.pilulaAtiva/g) || []).length, 1);
+  assert.match(f, /transitionProperty: 'transform, opacity'/);
+  assert.match(f, /transitionDuration: reduzir \? '0ms' : /);
+  assert.match(f, /pilulaAtiva: \{[\s\S]*?\.\.\.theme\.seletorAtivo/);
 });
 caso('haptics: sucesso e exclusão protegidos contra disparo duplo, nada na web', () => {
   const f = ler('lib/haptics.ts');

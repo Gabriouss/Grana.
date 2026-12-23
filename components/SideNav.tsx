@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme, spacing, radius, type, fonts, vidro, tracking } from '@/lib/theme';
+import { theme, spacing, radius, type, fonts, tracking, card, lh } from '@/lib/theme';
 import { useBreakpoint } from '@/lib/breakpoints';
+import { ALTURA_FAIXA_TOPO, LARGURA_BARRA, RESPIRO_MOLDURA } from '@/lib/painel-lateral';
+import { useSession } from '@/lib/auth-context';
+import { partesDaSaudacao } from '@/lib/format';
+import SuperficieVidro from './SuperficieVidro';
+import AuroraCalma from './AuroraCalma';
 import BrandLogotype from './BrandLogotype';
 import AppPressable from './AppPressable';
 import Granabo3D from './Granabo3D';
 import IconeGrana, { type NomeIconeGrana } from './IconeGrana';
-import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion, usePrefersReducedTransparency } from '@/lib/motion';
+import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 
 export type ItemNav = {
   /** Nome da rota no expo-router (o mesmo usado em <Tabs.Screen name=...>). */
@@ -16,88 +21,47 @@ export type ItemNav = {
   icone: NomeIconeGrana;
 };
 
+type SideNavProps = {
+  itens: ItemNav[];
+  rotaAtiva: string;
+  onNavegar: (rota: string) => void;
+  /** Clique na logo (só web): abre a Início ou, se já for ela, volta ao topo. */
+  onMarca?: () => void;
+  /** Itens fixados na base (Perfil), separados do bloco principal. */
+  rodape?: ItemNav[];
+  assistenteAtivo?: boolean;
+};
+
 /**
- * Navegação lateral da versão web em janela média/ampla.
+ * Navegação lateral em janela média/ampla.
  *
- * Substitui a barra flutuante web quando a janela passa de 768px — não por
+ * Substitui a barra flutuante quando a janela passa de 768px — não por
  * preferência estética, mas porque as premissas mudam. Uma barra colada no
  * rodapé existe para ficar ao alcance do polegar; num monitor ela vira uma
  * faixa distante no canto inferior, longe de onde o olho e o cursor estão.
  * Na horizontal também acaba o aperto por espaço: cabem rótulos junto dos
  * ícones, e cabem mais de cinco destinos.
  *
- * No desktop, todos os destinos de uso diário cabem no trilho lateral, e
- * Perfil continua separado no rodapé por ser configuração. No nativo, o Expo
- * Router fornece tab bar/sidebar/Navigation Bar diretamente pelo sistema.
+ * Todos os destinos de uso diário cabem na barra, e Perfil continua separado
+ * no rodapé por ser configuração.
  *
- * Na web larga (`limpo`), um único `fioAtivo` de 2px em menta (`#aeffe3`)
- * desliza suavemente entre os itens usando `transform: translateY(...)` e
- * transição CSS interrompível (sem `transition: all` e instantânea com
- * `useReducedMotion`).
+ * Na web (23/12/2026) ela é um bloco como os outros da tela, com a logo fora
+ * dele, na faixa do topo. No tablet nativo segue o trilho colado de sempre.
  */
-export default function SideNav({
-  itens,
-  rotaAtiva,
-  onNavegar,
-  rodape,
-  assistenteAtivo = false,
-}: {
-  itens: ItemNav[];
-  rotaAtiva: string;
-  onNavegar: (rota: string) => void;
-  /** Itens fixados na base (Perfil), separados do bloco principal. */
-  rodape?: ItemNav[];
-  assistenteAtivo?: boolean;
-}) {
-  const { ehAmplo } = useBreakpoint();
-  const reduzir = useReducedMotion();
-  const [baseGrupo, setBaseGrupo] = useState<Record<string, number>>({});
-  const [posItem, setPosItem] = useState<Record<string, number>>({});
-  const rota = assistenteAtivo ? 'assistente' : rotaAtiva;
-  const principal = itens.findIndex((i) => i.rota === rota);
-  const grupo = principal >= 0 ? 'grupo' : 'rodape';
-  const indice = principal >= 0 ? principal : (rodape?.findIndex((i) => i.rota === rota) ?? -1);
+export default function SideNav(props: SideNavProps) {
+  return Platform.OS === 'web' ? <BarraWeb {...props} /> : <TrilhoNativo {...props} />;
+}
 
-  const medirGrupo = (nome: string, y: number) =>
-    setBaseGrupo((b) => (b[nome] === y ? b : { ...b, [nome]: y }));
-  const medirItem = (chave: string, y: number) =>
-    setPosItem((p) => (p[chave] === y ? p : { ...p, [chave]: y }));
-
-  const mostrarRotulos = ehAmplo;
-  /* Web larga (fase 3, 07/12/2026, Opção 1 aprovada pelo Gabriel): trilho no
-     fundo da página, sem caixa atrás do item ativo; só ícone e texto, ativo em
-     menta viva com um fio de 2 px. Tablet nativo e trilho de 76 px seguem
-     como estavam. */
-  const limpo = Platform.OS === 'web' && ehAmplo;
-  /* Vale em janela larga de qualquer plataforma — web e, desde a remoção das
-     Native Tabs, também tablet nativo (ver `temBarraLateral` em
-     lib/breakpoints.ts). Os insets importam nos dois casos: a web
-     instalada/PWA ocupa janela edge-to-edge, e no tablet o inset esquerdo
-     cobre o notch em paisagem. */
+function TrilhoNativo({ itens, rotaAtiva, onNavegar, rodape, assistenteAtivo = false }: SideNavProps) {
+  const { ehAmplo: mostrarRotulos } = useBreakpoint();
+  /* O inset esquerdo cobre o notch em paisagem. */
   const insets = useSafeAreaInsets();
-  const reduzirTransparencia = usePrefersReducedTransparency();
-  const duracaoFio = `${TEMPO?.entrada ?? 180}ms`;
-  const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
-
-  const yNoGrupo = posItem[rota] ?? (indice >= 0 ? indice * (ALTURA + INTERVALO) : 0);
-  const yFio = baseGrupo[grupo] != null ? baseGrupo[grupo] + yNoGrupo : null;
 
   return (
     <View
-      /* O Granabô flutuante (web) mede o trilho por este id para pousar no pé
-         dele, fora do conteúdo. */
       nativeID="barra-lateral"
       style={[
         styles.barra,
-        limpo && styles.barraLimpa,
-        /* Vidro B sutil no trilho (2.2.1): o fio da direita vira a borda clara
-           do vidro e um reflexo leve desce do topo. Sem `backdropFilter` aqui:
-           o trilho é ancestral do conteúdo da barra e não pode virar raiz de
-           recorte. Com transparência reduzida, fica o fio sólido de antes. */
-        limpo && !reduzirTransparencia && Platform.OS === 'web' && ({
-          borderRightColor: vidro.bordaSutil,
-          backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 38%)',
-        } as object),
         {
           width: (mostrarRotulos ? 232 : 76) + insets.left,
           paddingLeft: spacing.md + insets.left,
@@ -114,48 +78,28 @@ export default function SideNav({
         )}
       </View>
 
-      {limpo && indice >= 0 && yFio != null && (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.fioAtivo,
-            {
-              left: spacing.md + insets.left,
-              transform: [{ translateY: yFio }],
-              transitionProperty: 'transform',
-              transitionDuration: reduzir ? '0ms' : duracaoFio,
-              transitionTimingFunction: curvaCss,
-            } as object,
-          ]}
-        />
-      )}
-
-      <View style={styles.grupo} onLayout={(e) => medirGrupo('grupo', e.nativeEvent.layout.y)}>
+      <View style={styles.grupo}>
         {itens.map((item) => (
-          <View key={item.rota} onLayout={(e) => medirItem(item.rota, e.nativeEvent.layout.y)}>
-            <ItemBarra
-              item={item}
-              ativo={item.rota === 'assistente' ? assistenteAtivo : rotaAtiva === item.rota}
-              mostrarRotulo={mostrarRotulos}
-              limpo={limpo}
-              onPress={() => onNavegar(item.rota)}
-            />
-          </View>
+          <ItemBarra
+            key={item.rota}
+            item={item}
+            ativo={item.rota === 'assistente' ? assistenteAtivo : rotaAtiva === item.rota}
+            mostrarRotulo={mostrarRotulos}
+            onPress={() => onNavegar(item.rota)}
+          />
         ))}
       </View>
 
       {rodape && rodape.length > 0 && (
-        <View style={styles.rodape} onLayout={(e) => medirGrupo('rodape', e.nativeEvent.layout.y)}>
+        <View style={styles.rodape}>
           {rodape.map((item) => (
-            <View key={item.rota} onLayout={(e) => medirItem(item.rota, e.nativeEvent.layout.y)}>
-              <ItemBarra
-                item={item}
-                ativo={rotaAtiva === item.rota}
-                mostrarRotulo={mostrarRotulos}
-                limpo={limpo}
-                onPress={() => onNavegar(item.rota)}
-              />
-            </View>
+            <ItemBarra
+              key={item.rota}
+              item={item}
+              ativo={rotaAtiva === item.rota}
+              mostrarRotulo={mostrarRotulos}
+              onPress={() => onNavegar(item.rota)}
+            />
           ))}
         </View>
       )}
@@ -163,46 +107,140 @@ export default function SideNav({
   );
 }
 
+/**
+ * Barra da web: coluna com a logo na faixa do topo (a linha de baixo continua
+ * a do cabeçalho das telas) e, embaixo dela, um bloco com o mesmo acabamento e
+ * o mesmo topo e base dos outros. O respiro da direita é o recuo que as telas
+ * já têm. Uma pílula só desliza entre os destinos por `transform`, sem medir
+ * nada: todo item tem a mesma altura e o mesmo intervalo.
+ */
+function BarraWeb({ itens, rotaAtiva, onNavegar, onMarca, rodape }: SideNavProps) {
+  const { ehAmplo: mostrarRotulos } = useBreakpoint();
+  const reduzir = useReducedMotion();
+  const insets = useSafeAreaInsets();
+  const { session } = useSession();
+  const meta = session?.user.user_metadata;
+  const nome = (typeof meta?.nome === 'string' && meta.nome.trim()) || session?.user.email?.split('@')[0] || '';
+  const { periodo, primeiro } = partesDaSaudacao(nome);
+  const indice = itens.findIndex((i) => i.rota === rotaAtiva);
+  const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
+  const largura = mostrarRotulos ? LARGURA_BARRA.nomes : LARGURA_BARRA.icones;
+
+  return (
+    <View style={[styles.coluna, { width: RESPIRO_MOLDURA + largura + insets.left, paddingLeft: insets.left }]}>
+      <AuroraCalma daJanela={0} />
+      <View style={[styles.faixa, { height: ALTURA_FAIXA_TOPO + insets.top, paddingTop: insets.top }]}>
+        <AppPressable
+          href="/"
+          accessibilityRole="link"
+          accessibilityLabel="Grana, ir para a Início"
+          scaleOnPress={false}
+          onPress={aoClicarNoLink(() => onMarca?.())}
+          style={[styles.linkMarca, mostrarRotulos ? styles.linkMarcaLogo : { width: largura }]}
+        >
+          <View aria-hidden>
+            {mostrarRotulos ? <BrandLogotype width={104} /> : <View style={styles.pontoMarca} />}
+          </View>
+        </AppPressable>
+      </View>
+
+      {/* O Granabô flutuante mede a barra por este id para pousar num vão livre
+          dela, fora do conteúdo. */}
+      <SuperficieVidro nativeID="barra-lateral" variante="heroi" raio={card.radius} semPadding style={[styles.bloco, { marginBottom: RESPIRO_MOLDURA + insets.bottom }]}>
+        <ScrollView style={styles.lista} contentContainerStyle={styles.listaConteudo} showsVerticalScrollIndicator={false}>
+          <View
+            pointerEvents="none"
+            style={[
+              styles.pilulaAtiva,
+              {
+                opacity: indice >= 0 ? 1 : 0,
+                transform: [{ translateY: Math.max(indice, 0) * (ALTURA + INTERVALO_WEB) }],
+                transitionProperty: 'transform, opacity',
+                transitionDuration: reduzir ? '0ms' : `${TEMPO?.entrada ?? 180}ms`,
+                transitionTimingFunction: curvaCss,
+              } as object,
+            ]}
+          />
+          {itens.map((item) => (
+            <ItemBarra
+              key={item.rota}
+              item={item}
+              ativo={rotaAtiva === item.rota}
+              mostrarRotulo={mostrarRotulos}
+              naWeb
+              onPress={() => onNavegar(item.rota)}
+            />
+          ))}
+        </ScrollView>
+
+        {rodape && rodape.length > 0 && (
+          <View style={styles.rodapeWeb}>
+            {rodape.map((item) => (
+              <ItemBarra
+                key={item.rota}
+                item={item}
+                ativo={rotaAtiva === item.rota}
+                mostrarRotulo={mostrarRotulos}
+                naWeb
+                fundoProprio
+                saudacao={primeiro ? { periodo: `${periodo},`, nome: primeiro } : undefined}
+                onPress={() => onNavegar(item.rota)}
+              />
+            ))}
+          </View>
+        )}
+      </SuperficieVidro>
+    </View>
+  );
+}
+
+/**
+ * O href preserva abrir em nova aba/copiar link. No clique comum, somente o
+ * roteador deve navegar: a navegação padrão recarrega o documento e descarta os
+ * contextos, incluindo Dados de exemplo.
+ */
+function aoClicarNoLink(navegar: () => void) {
+  return (event: GestureResponderEvent) => {
+    const mouse = event as typeof event & { metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean; button?: number };
+    if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey || (mouse.button != null && mouse.button !== 0)) return;
+    event.preventDefault();
+    navegar();
+  };
+}
+
 function ItemBarra({
   item,
   ativo,
   mostrarRotulo,
-  limpo = false,
+  naWeb = false,
+  fundoProprio = false,
+  saudacao,
   onPress,
 }: {
   item: ItemNav;
   ativo: boolean;
   mostrarRotulo: boolean;
-  limpo?: boolean;
+  /** Barra da web: nome e ícone brancos em repouso, menta no ativo. */
+  naWeb?: boolean;
+  /** Item fora da lista: pinta o próprio destaque, porque a pílula não chega nele. */
+  fundoProprio?: boolean;
+  /** Troca o rótulo por saudação e nome; o nome acessível continua o do item. */
+  saudacao?: { periodo: string; nome: string };
   onPress: () => void;
 }) {
-  const cor = ativo ? theme.accent2 : theme.inkFaint;
+  const cor = ativo ? theme.accent2 : naWeb ? theme.ink : theme.inkFaint;
   const reduzirMovimento = useReducedMotion();
-  /* Só a cor do texto e do ícone muda no hover; com movimento reduzido, a
-     troca é imediata. */
-  const duracaoCor = `${TEMPO?.menu ?? 150}ms`;
-  const curvaCss = UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`;
-  const transicaoCor = limpo && !reduzirMovimento
+  const transicaoFundo = naWeb && !reduzirMovimento
     ? ({
-        transitionProperty: 'color',
-        transitionDuration: duracaoCor,
-        transitionTimingFunction: curvaCss,
+        transitionProperty: 'background-color',
+        transitionDuration: `${TEMPO?.menu ?? 150}ms`,
+        transitionTimingFunction: UI_OUT_CSS ?? `cubic-bezier(${UI_OUT.join(', ')})`,
       } as object)
     : null;
-  const [sobre, setSobre] = useState(false);
-  const corVisivel = limpo && sobre && !ativo ? theme.ink : cor;
 
   return (
     <AppPressable
-      onPress={(event) => {
-        // O href preserva abrir em nova aba/copiar link. No clique comum,
-        // somente o roteador deve navegar: a navegacao padrao recarrega o
-        // documento e descarta os contextos, incluindo Dados de exemplo.
-        const mouse = event as typeof event & { metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean; button?: number };
-        if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey || (mouse.button != null && mouse.button !== 0)) return;
-        event.preventDefault();
-        onPress();
-      }}
+      onPress={aoClicarNoLink(onPress)}
       /* `assistente` é AÇÃO, não destino: ele abre a conversa sobre a tela
          atual em vez de navegar, e por isso não recebe `href` na linha abaixo.
          Anunciar isso como `link` prometia ao leitor de tela uma navegação que
@@ -220,25 +258,31 @@ function ItemBarra({
       accessibilityLabel={item.rotulo}
       href={item.rota === 'assistente' ? undefined : item.rota === 'index' ? '/' : `/${item.rota}`}
       scaleOnPress={false}
-      onHoverIn={limpo ? () => setSobre(true) : undefined}
-      onHoverOut={limpo ? () => setSobre(false) : undefined}
       style={({ hovered }) => [
         styles.item,
         !mostrarRotulo && styles.itemCompacto,
-        !limpo && hovered && !ativo && styles.itemHover,
-        !limpo && ativo && styles.itemAtivo,
+        naWeb && styles.itemWeb,
+        hovered && !ativo && styles.itemHover,
+        ativo && !naWeb && styles.itemAtivo,
+        ativo && fundoProprio && theme.seletorAtivo,
+        transicaoFundo,
       ]}
     >
       {item.rota === 'assistente' ? (
         <Granabo3D tamanho={24} variante="nav" estado={ativo ? 'feliz' : 'repouso'} />
       ) : (
-        <IconeGrana nome={item.icone} tamanho={20} cor={corVisivel} preenchimento={ativo ? 'rgba(174,255,227,0.20)' : 'none'} />
+        <IconeGrana nome={item.icone} tamanho={20} cor={cor} preenchimento={ativo ? 'rgba(174,255,227,0.20)' : 'none'} />
       )}
-      {mostrarRotulo && (
-        <Text style={[styles.rotulo, { color: corVisivel }, ativo && styles.rotuloAtivo, transicaoCor]} numberOfLines={1}>
+      {mostrarRotulo && (saudacao ? (
+        <View style={styles.pessoa}>
+          <Text style={styles.saudacao} numberOfLines={1}>{saudacao.periodo}</Text>
+          <Text style={[styles.rotulo, styles.nome, { color: cor }]} numberOfLines={1}>{saudacao.nome}</Text>
+        </View>
+      ) : (
+        <Text style={[styles.rotulo, { color: cor }]} numberOfLines={1}>
           {item.rotulo}
         </Text>
-      )}
+      ))}
     </AppPressable>
   );
 }
@@ -248,6 +292,7 @@ function ItemBarra({
    num tablet com dedo — e reduzir aqui não compraria nada visualmente. */
 const ALTURA = 44;
 const INTERVALO = 2;
+const INTERVALO_WEB = spacing.md;
 const styles = StyleSheet.create({
   /* `paddingLeft`/`paddingTop`/`paddingBottom` e a largura vêm do componente,
      somados aos insets — ver o comentário lá. Aqui fica só o `paddingRight`,
@@ -277,19 +322,31 @@ const styles = StyleSheet.create({
   itemCompacto: { justifyContent: 'center', paddingHorizontal: 0 },
   itemHover: { backgroundColor: theme.hover },
   itemAtivo: { backgroundColor: 'rgba(174,255,227,0.16)' },
-  /* Web larga: o trilho fica no fundo da página, separado do conteúdo só pelo
-     fio da direita. */
-  barraLimpa: { backgroundColor: theme.paper },
-  /* Fio de 2 px do item ativo em menta viva (#aeffe3 = theme.accent2). */
-  fioAtivo: {
-    position: 'absolute',
-    left: 0,
-    top: 10,
-    height: ALTURA - 20,
-    width: 2,
-    borderRadius: 1,
-    backgroundColor: theme.accent2,
-  },
   rotulo: { fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular, flexShrink: 1 },
-  rotuloAtivo: {},
+
+  coluna: { height: '100%', backgroundColor: theme.paper },
+  /* Mesma linha do cabeçalho das telas: as duas se emendam na borda da coluna. */
+  faixa: { justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: theme.rule },
+  /* Alvo de 44 px com a logo parada em x=16: a folga do foco sai da margem. */
+  linkMarca: { height: ALTURA, marginLeft: RESPIRO_MOLDURA, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
+  linkMarcaLogo: { alignSelf: 'flex-start', marginLeft: RESPIRO_MOLDURA - spacing.sm, paddingHorizontal: spacing.sm },
+  bloco: { flex: 1, minHeight: 0, marginTop: RESPIRO_MOLDURA, marginLeft: RESPIRO_MOLDURA },
+  lista: { flex: 1 },
+  listaConteudo: { padding: spacing.md, gap: INTERVALO_WEB },
+  rodapeWeb: { padding: spacing.md, borderTopWidth: 1, borderTopColor: theme.rule },
+  /* Borda reservada em todos, para o destaque do Perfil não empurrar o texto. */
+  itemWeb: { borderWidth: 1, borderColor: 'transparent', paddingHorizontal: spacing.md - 1 },
+  pilulaAtiva: {
+    position: 'absolute',
+    top: spacing.md,
+    left: spacing.md,
+    right: spacing.md,
+    height: ALTURA,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    ...theme.seletorAtivo,
+  },
+  pessoa: { flexShrink: 1, minWidth: 0 },
+  saudacao: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  nome: { lineHeight: lh(type.corpo, 'apoio') },
 });

@@ -11,8 +11,8 @@ const code = ts.transpileModule(source, { compilerOptions: {
 const exportsUnderTest = {};
 vm.runInNewContext(code, { exports: exportsUnderTest, require(name) {
   if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
-  if (name === 'react-native') return { StyleSheet: { create: x => x } };
-  if (name === '@/lib/theme') return { tracking: {}, theme: {}, spacing: {}, radius: {}, type: {}, fonts: {} };
+  if (name === 'react-native') return { Platform: { OS: 'web' }, StyleSheet: { create: x => x } };
+  if (name === '@/lib/theme') return { tracking: {}, theme: {}, spacing: {}, radius: {}, type: {}, fonts: {}, card: {}, lh: () => 0 };
   if (name === 'react') return { useState: (inicial) => [inicial, () => {}] };
   if (name === '@/lib/motion') return { UI_OUT: [0, 0, 0, 0], useReducedMotion: () => false };
   return {};
