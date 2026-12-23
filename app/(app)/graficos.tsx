@@ -665,7 +665,13 @@ const styles = StyleSheet.create({
      as linhas desalinhadas entre si. */
   legendColCompacta: {
     alignSelf: 'stretch',
+    /* Na web, `flex: 0` sozinho vira base 0% e a lista fica sem altura: o fim
+       dela passava por baixo de "Exportar relatório". O `flex: 0` continua para
+       anular o `flex: 1` do `legendCol` no Android. */
     flex: 0,
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   legendRow: {
     flexDirection: 'row',
