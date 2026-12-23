@@ -3,6 +3,9 @@
 node __tests__/consentimento-marketing.cjs
 node __tests__/sem-viuva.cjs
 node __tests__/varrer-segredos.cjs
+node __tests__/app-geral.cjs
+node __tests__/app-geral-revisao.cjs
+node __tests__/app-geral-rodada3.cjs
 node __tests__/email-recebido.cjs
 node __tests__/transcricao-log-seguro.cjs
 node __tests__/request-body-limitado.cjs
@@ -89,7 +92,10 @@ node __tests__/regra-20-saldo-do-mes.cjs
 node __tests__/livre-regra-20-outubro.cjs
 node __tests__/livre-sem-promessa.cjs
 node __tests__/dias-restantes-singular.cjs
+node __tests__/livre-saldo-do-dia.cjs
+node __tests__/livre-saldo-do-dia-card.cjs
 node __tests__/lembrete-paridade-servidor.cjs
+node __tests__/lembrete-conta-paga.cjs
 node __tests__/offline-rapido.cjs
 node __tests__/fetch-com-prazo.cjs
 node __tests__/offline-pendente-na-lista.cjs
@@ -103,6 +109,8 @@ node __tests__/entradas-por-carteira.cjs
 node __tests__/seletor-carteira-entradas.cjs
 node __tests__/texto-pagamento-fatura.cjs
 node __tests__/inicio-lancamentos-alterados.cjs
+node __tests__/granabo-groq-transporte.cjs
+node __tests__/voz-so-groq.cjs
 node __tests__/voice-fallback.cjs
 node __tests__/voz-offline.cjs
 node __tests__/voz-transcricao-sem-relacao.cjs
@@ -172,6 +180,7 @@ node __tests__/eas-webhook-perfis.cjs
 node __tests__/cobranca-eventos-lgpd.cjs
 npx tsx __tests__/eas-download-estavel.ts
 node __tests__/ai-quota.cjs
+node __tests__/granabo-cota-mensal.cjs
 node __tests__/granabo-sem-recomendacao.cjs
 node __tests__/app-links-callback.cjs
 node __tests__/convite-app-android.cjs
@@ -198,6 +207,7 @@ npm run test:t5
 npm run test:parser
 node __tests__/modo-teste.cjs
 node __tests__/canal-play.cjs
+node scripts/rodar-test-ci.cjs
 node __tests__/sobra-do-mes.cjs
 node __tests__/pergunta-sobra-do-mes.cjs
 node __tests__/fase4-categorias.cjs
@@ -218,6 +228,7 @@ node __tests__/lancamentos-resumo-rotulo-uma-linha.cjs
 node __tests__/graficos-estilo-linha.cjs
 node __tests__/inicio-sem-selo-oculto.cjs
 node __tests__/desafios-mural-fonte-grande.cjs
+node __tests__/destino-com-sessao.cjs
 node __tests__/rodar-test-ci.cjs
 node __tests__/lembrete-habito-dias-invalidados.cjs
 node __tests__/religar-lembretes-contas.cjs
