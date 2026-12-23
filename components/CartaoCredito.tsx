@@ -31,6 +31,8 @@ import { formatMoney } from '@/lib/format';
 
 export const PROPORCAO_CARTAO = 1.586;
 export const RAIO_CARTAO = 14;
+/** Largura fixa na grade da web larga: o cartão não estica com a janela. */
+export const LARGURA_CARTAO_GRADE = 300;
 /** Largura do cartão no carrossel do app: cabe a hierarquia inteira na proporção real. */
 export const LARGURA_CARTAO_CARROSSEL = 264;
 const TAMANHO_OPCOES = 28;
@@ -132,6 +134,7 @@ export default function CartaoCredito(props: CartaoCreditoProps) {
   const casca = [
     styles.cartao,
     largura !== undefined && { width: largura },
+    typeof largura === 'number' && { minHeight: Math.round(largura / PROPORCAO_CARTAO) },
     { borderColor: cores.borda },
     selecionado && styles.selecionado,
     apagado && !selecionado && styles.apagado,

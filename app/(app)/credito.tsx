@@ -4,7 +4,7 @@ import IconeGrana from '@/components/IconeGrana';
 import SuperficieVidro from '@/components/SuperficieVidro';
 import { bancoDoCartao, corParaSalvar, escolhaDaCor, type EscolhaCorCartao } from '@/lib/cartaoCor';
 import { paletaCartao } from '@/lib/theme';
-import CartaoCredito, { LARGURA_CARTAO_CARROSSEL } from '@/components/CartaoCredito';
+import CartaoCredito, { LARGURA_CARTAO_CARROSSEL, LARGURA_CARTAO_GRADE } from '@/components/CartaoCredito';
 import CampoBusca from '@/components/CampoBusca';
 import RotuloQueEmpilha from '@/components/RotuloQueEmpilha';
 import ChipsCategoria from '@/components/ChipsCategoria';
@@ -155,8 +155,9 @@ export default function CreditoScreen() {
   const gradeCartoes = reguas.ativa;
   /* Mouse e teclado: a dica do leitor de tela diz "clique", não "toque" (auditoria M6a). */
   const webLarga = useWebLarga();
-  // A largura útil já desconta navegação, margens e barra de rolagem.
-  const larguraCartao = gradeCartoes ? (`calc((100% - ${2 * spacing.md}px) / 3)` as any) : LARGURA_CARTAO_CARROSSEL;
+  /* Largura fixa nos dois: o cartão mantém a proporção de um cartão de verdade
+     e, na grade, os que não cabem descem para a linha de baixo. */
+  const larguraCartao = gradeCartoes ? LARGURA_CARTAO_GRADE : LARGURA_CARTAO_CARROSSEL;
   const router = useRouter();
   const { novaCompra, texto, falaGuardada, referencia, aproximada, editarCompra, compraData, modo, categoria, inicio, fim } = useLocalSearchParams<{ novaCompra?: string; texto?: string; falaGuardada?: string; referencia?: string; aproximada?: string; editarCompra?: string; compraData?: string; modo?: string; categoria?: string; inicio?: string; fim?: string }>();
   /* Fala da fila de áudios em revisão: o salvamento a tira da fila. */
@@ -572,6 +573,7 @@ export default function CreditoScreen() {
     () => (activeWalletId === 'total' ? cards : cards.filter((c) => c.wallet_id === activeWalletId)),
     [activeWalletId, cards]
   );
+  const colunasCartoes = Math.max(2, walletCards.length);
   const carteiraSemCartao = activeWalletId !== 'total' && cards.length > 0 && walletCards.length === 0;
   /* Crédito segue a carteira do CARTÃO, não o wallet_id gravado no
      lançamento (P11; ver `lancamentosDaCarteira`). */
@@ -1620,10 +1622,12 @@ export default function CreditoScreen() {
         )}
 
         {walletCards.length > 0 ? (
+          /* Uma fileira só, que quebra onde a largura acaba. O FlatList pede 2 ou
+             mais colunas para aceitar o estilo da fileira. */
           <FlatList
-            key={gradeCartoes ? 'grade' : 'faixa'}
+            key={gradeCartoes ? `grade-${colunasCartoes}` : 'faixa'}
             horizontal={!gradeCartoes}
-            numColumns={gradeCartoes ? 3 : undefined}
+            numColumns={gradeCartoes ? colunasCartoes : undefined}
             columnWrapperStyle={gradeCartoes ? styles.cardsGradeLinha : undefined}
             data={walletCards}
             keyExtractor={(card) => card.id}
@@ -1680,7 +1684,7 @@ export default function CreditoScreen() {
                 // cartão). Vira irmão, posicionado por cima.
                 <View key={card.id} style={{ position: 'relative', width: larguraCartao }}>
                   <CartaoCredito
-                    largura="100%" reservarOpcoes nome={card.name} bankId={card.bank}
+                    largura={larguraCartao} reservarOpcoes nome={card.name} bankId={card.bank}
                     cor={card.color} ultimosDigitos={card.last_digits}
                     rotuloFatura={ehCicloAtual ? 'Fatura atual' : `Fatura de ${formatMonthYear(cicloDoCard.year, cicloDoCard.month)}`}
                     valorFatura={cardSpent} disponivel={Math.max(0, card.limit_amount - limiteUsado)}
@@ -2291,7 +2295,7 @@ const styles = StyleSheet.create({
   /* Carrossel do celular: 16 acima e abaixo, o mesmo ritmo dos outros blocos
      (eram 12, e o total ficava a 12 dos cartões no Android, 20/12/2026). */
   cardsFaixa: { paddingVertical: screenRhythm.gap },
-  cardsGradeLinha: { gap: spacing.md, marginBottom: spacing.md },
+  cardsGradeLinha: { flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.md },
   /* Em grade, o FlatList não é rolagem horizontal e a folga de baixo some
      entre a moldura do cartão e o total: devolve os 12 px. */
   cardsGrade: { paddingBottom: spacing.xl },
