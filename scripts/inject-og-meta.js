@@ -163,7 +163,12 @@ function gerarFallback(rota) {
   `;
 }
 
+// Prova de posse do site no Google Search Console: é uma linha de texto com nome
+// .html, não uma página. Precisa chegar ao ar byte a byte e ficar para sempre.
+const ARQUIVO_GOOGLE = 'googlef6201a538b13ab82.html';
+
 for (const caminho of listarHtml(path.join(__dirname, '..', 'dist'))) {
+  if (path.relative(path.join(__dirname, '..', 'dist'), caminho) === ARQUIVO_GOOGLE) continue;
   const rota = rotaDoArquivo(caminho);
   let html = fs.readFileSync(caminho, 'utf8');
   if (!html.includes('</head>') || !html.includes('</body>')) {
