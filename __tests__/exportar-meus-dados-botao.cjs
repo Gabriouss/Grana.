@@ -12,7 +12,7 @@ function criarBotao(opcoes = {}) {
     react: { useState(inicial) { const i = ctx.cursor++; if (!(i in ctx.slots)) ctx.slots[i] = inicial; return [ctx.slots[i], v => { ctx.slots[i] = v; }]; },
       useRef(init) { const i = ctx.cursor++; return ctx.slots[i] ?? (ctx.slots[i] = { current: init }); },
       useEffect() { ctx.cursor++; } },
-    'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
+    'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'Fragment' },
     'react-native': nativo,
     'expo-linking': { openURL: async u => { if (ctx.falhaLink) throw Error('PRIVADO'); ctx.abertos.push(u); } },
     '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
@@ -28,7 +28,12 @@ function criarBotao(opcoes = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   vm.runInNewContext(codigo, { module: m, exports: m.exports, AbortController, console: { warn: (...a) => ctx.logs.push(a) },
     require: n => { if (!(n in imports)) throw Error(`import não dublado: ${n}`); return imports[n]; } });
-  ctx.render = (props = {}) => { ctx.cursor = 0; return m.exports.default(props); };
+  ctx.arvore = (props = {}) => { ctx.cursor = 0; return m.exports.default(props); };
+  // O componente devolve o botão e, com acesso liberado, o texto de apoio ao lado: `render` entrega o botão.
+  ctx.render = (props = {}) => {
+    const botoes = [ctx.arvore(props).props.children].flat().filter(no => no && no.type === 'AppPressable');
+    assert.equal(botoes.length, 1, 'um único botão'); return botoes[0];
+  };
   return ctx;
 }
 
@@ -58,7 +63,8 @@ async function main() {
   }
   {
     const c = criarBotao(); const botao = c.render();
-    ok(botao.props.children[1].props.children.includes('cópia parcial'), 'limitação aparece no próprio botão antes do download');
+    const apoio = [c.arvore().props.children].flat().filter(no => no && no.type === 'Text');
+    ok(apoio.length === 1 && apoio[0].props.children.includes('cópia parcial'), 'limitação aparece junto do botão antes do download');
     ok(botao.props.accessibilityLabel.includes('feedbacks disponíveis pelo suporte'));
     await botao.props.onPress();
     eq(c.alertas.at(-1)[0], 'Cópia parcial gerada'); const mensagem = c.alertas.at(-1)[1];
