@@ -249,9 +249,20 @@ async function peloGranabo(frase) {
   assert.match(toque, /destinoDaFalaComReferencias\(texto\)/, 'RespostaVozWidget usa destinoDaFala, com as listas');
   assert.doesNotMatch(toque, /ehIntencaoCredito|ehIntencaoBoleto/, 'RespostaVozWidget sem regra própria');
 
-  /* Nenhuma guarda trata a palavra "estorno" (autor, 26/09/2026). */
+  /* Nenhuma guarda trata a palavra "estorno" (autor, 26/09/2026). A única
+     exceção é a direção NEGADA do Pix ("não estornei", P1 do Auditor de
+     06/12/2026), que só manda a fala para a revisão: sai da conferência essa
+     linha, uma vez, dentro de direcaoDeclaradaDoPix, e nada mais. */
   for (const arquivo of ['supabase/functions/assistente-financeiro/index.ts', 'lib/widget-voz-task.ts', 'lib/destino-da-fala.ts']) {
-    assert.doesNotMatch(fs.readFileSync(path.join(root, arquivo), 'utf8'), /estorn\\w/, arquivo);
+    let fonte = fs.readFileSync(path.join(root, arquivo), 'utf8');
+    if (arquivo === 'lib/widget-voz-task.ts') {
+      const funcao = fonte.match(/function direcaoDeclaradaDoPix\([\s\S]*?\n\}/)?.[0] ?? '';
+      const negadas = funcao.match(/^  const negada = \/\\bnao\\s\+.*estorn\\w\*.*$/gm) ?? [];
+      assert.equal(negadas.length, 1, 'a negação do Pix existe uma vez, em direcaoDeclaradaDoPix');
+      assert.match(funcao, /if \(negada \|\|[^\n]*return 'conferir';/, 'Pix negado só vai à revisão');
+      fonte = fonte.replace(negadas[0], '');
+    }
+    assert.doesNotMatch(fonte, /estorn\\w/, arquivo);
   }
   console.log(`OK paridade entrada com intenção de crédito: ${checagens} comparações (gravação no Granabô, app e widget; destino no app e no toque da notificação), com um e dois cartões.`);
 })().catch((e) => { console.error(e); process.exitCode = 1; });

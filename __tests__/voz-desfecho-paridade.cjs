@@ -255,9 +255,12 @@ async function gravar(tipo, source, resposta, opcoes = {}) {
     const fonte = ler('lib/widget-voz-task.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     assert.doesNotMatch(fonte, /\bresultado\s*\??\.\s*status\b/, 'a tarefa não lê resultado.status');
     assert.doesNotMatch(fonte, /\.\s*replayed\b/, 'a tarefa não lê .replayed');
-    assert.equal((fonte.match(/desfechoDaOperacaoVoz\(resultado\)/g) ?? []).length, 4, 'os quatro pontos chamam o núcleo');
+    /* Cinco desde o pagamento de fatura por voz. Todos entregam o desfecho ao mesmo recibo. */
+    assert.equal((fonte.match(/desfechoDaOperacaoVoz\(resultado\)/g) ?? []).length, 5, 'os cinco pontos chamam o núcleo');
+    assert.equal((fonte.match(/if \(await reciboSemLancamentoNovo\(voiceOperations\.desfechoDaOperacaoVoz\(resultado\), notificacoes\)\) return true;/g) ?? []).length, 5,
+      'os cinco pontos param no recibo quando o núcleo diz que não há lançamento novo');
   }
-  ok('fonte: a tarefa não lê resultado.status nem .replayed; os quatro pontos chamam desfechoDaOperacaoVoz');
+  ok('fonte: a tarefa não lê resultado.status nem .replayed; os cinco pontos chamam desfechoDaOperacaoVoz');
 
   /* ── 5. Todo dublê de ./voice-operations traz a função real ────────────── */
   {
