@@ -65,23 +65,32 @@ export const MODELOS: { key: HomePreset; label: string; desc: string }[] = [
   { key: 'completo', label: 'Completo', desc: 'Todos os blocos, incluindo fluxo, faturas e compromissos futuros.' },
 ];
 
-// A mesma geometria desenha as miniaturas e a grade. No celular vale a ordem de leitura.
+/* Geometria do computador: desenha a grade de 12 colunas e as miniaturas dos
+   modelos. A ordem do celular fica em ORDEM_CELULAR, logo abaixo: mudar uma
+   faixa aqui nunca muda o celular nem o que é gravado para o APK. */
 export const FAIXAS: Record<HomePreset, [HomeBlockKey, number][][]> = {
-  essencial: [[['saldo', 6], ['categoria', 6]], [['atalhos', 12]], [['lancamentos', 12]]],
+  essencial: [[['atalhos', 12]], [['saldo', 6], ['categoria', 6]], [['lancamentos', 12]]],
   metas: [
-    [['saldo', 4], ['cofrinhos', 8]],
+    [['saldo', 5], ['cofrinhos', 7]],
     [['orcamento', 4], ['categoria', 4], ['boletos', 4]],
   ],
   completo: [
-    [['saldo', 4], ['cofrinhos', 8]],
     [['atalhos', 12]],
-    [['fluxo', 8], ['categoria', 4]],
+    [['saldo', 5], ['cofrinhos', 7]],
+    [['fluxo', 7], ['categoria', 5]],
     [['orcamento', 4], ['credito', 4], ['boletos', 4]],
     [['timeline', 4], ['lancamentos', 8]],
   ],
 };
 
-const chaves = (modelo: HomePreset) => FAIXAS[modelo].flat().map(([key]) => key);
+/** Ordem de leitura de cada modelo no celular, e a que é gravada em `home_layout`. */
+const ORDEM_CELULAR: Record<HomePreset, HomeBlockKey[]> = {
+  essencial: ['saldo', 'categoria', 'atalhos', 'lancamentos'],
+  metas: ['saldo', 'cofrinhos', 'orcamento', 'categoria', 'boletos'],
+  completo: ['saldo', 'cofrinhos', 'atalhos', 'fluxo', 'categoria', 'orcamento', 'credito', 'boletos', 'timeline', 'lancamentos'],
+};
+
+const chaves = (modelo: HomePreset) => ORDEM_CELULAR[modelo];
 const todas = chaves('completo');
 
 export function layoutDoPreset(modelo: HomePreset): HomeBlockConfig[] {

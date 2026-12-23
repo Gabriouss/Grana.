@@ -114,11 +114,22 @@ const grade = carregar('components/WidgetGrid.tsx', {
   '@/lib/breakpoints': { useBreakpoint: () => ({ colunas }) },
 });
 const modelos = {
-  essencial: [['saldo', 'categoria', 'atalhos', 'lancamentos'], [[6,6],[12],[12]]],
-  metas: [['saldo', 'cofrinhos', 'orcamento', 'categoria', 'boletos'], [[4,8],[4,4,4]]],
-  completo: [['saldo', 'cofrinhos', 'atalhos', 'fluxo', 'categoria', 'orcamento', 'credito', 'boletos', 'timeline', 'lancamentos'], [[4,8],[12],[8,4],[4,4,4],[4,8]]],
+  essencial: [['saldo', 'categoria', 'atalhos', 'lancamentos'], [[12],[6,6],[12]], ['atalhos', 'saldo', 'categoria', 'lancamentos']],
+  metas: [['saldo', 'cofrinhos', 'orcamento', 'categoria', 'boletos'], [[5,7],[4,4,4]]],
+  completo: [['saldo', 'cofrinhos', 'atalhos', 'fluxo', 'categoria', 'orcamento', 'credito', 'boletos', 'timeline', 'lancamentos'], [[12],[5,7],[7,5],[4,4,4],[4,8]], ['atalhos', 'saldo', 'cofrinhos', 'fluxo', 'categoria', 'orcamento', 'credito', 'boletos', 'timeline', 'lancamentos']],
 };
-for (const [modelo, [ordem, linhas]] of Object.entries(modelos)) {
+// O celular tem a sua própria ordem: a geometria da grade não a muda, nem para
+// quem nunca personalizou, nem no que é gravado para o APK anterior.
+const ORDEM_DO_COMPLETO = modelos.completo[0];
+assert.deepEqual(copia(layout.layoutDoUsuario(null)), ORDEM_DO_COMPLETO.map(key => ({ key, visible: true })), 'conta nova no celular');
+assert.deepEqual(copia(layout.layoutPadrao()), ORDEM_DO_COMPLETO.map(key => ({ key, visible: true })));
+for (const [modelo, [ordem]] of Object.entries(modelos)) {
+  const esperado = [...ordem.map(key => ({ key, visible: true })),
+    ...ORDEM_DO_COMPLETO.filter(key => !ordem.includes(key)).map(key => ({ key, visible: false }))];
+  assert.deepEqual(copia(layout.layoutDoPreset(modelo)), esperado, `gravado para o APK em ${modelo}`);
+  assert.deepEqual(copia(layout.layoutDoUsuario({ user_metadata: { home_layout_web: modelo } })), esperado);
+}
+for (const [modelo, [ordem, linhas, naGrade = ordem]] of Object.entries(modelos)) {
   const config = layout.layoutDoPreset(modelo);
   assert.equal(layout.modeloDoLayout(config), modelo);
   assert.equal(new Set(config.map(b => b.key)).size, 10);
@@ -133,7 +144,7 @@ for (const [modelo, [ordem, linhas]] of Object.entries(modelos)) {
   assert.equal(estilo.alignItems, 'stretch');
   assert.equal(estilo.rowGap, 16);
   assert.equal(estilo.columnGap, 16);
-  assert.deepEqual(copia(arvore.props.children.map(c => c.key)), ordem);
+  assert.deepEqual(copia(arvore.props.children.map(c => c.key)), naGrade);
   const celulas = arvore.props.children.map(c => Object.assign({}, ...c.props.style));
   assert.deepEqual(copia(celulas.map(c => [c.gridRowStart, c.gridColumn])),
     linhas.flatMap((linha, i) => linha.map(n => [i+1, 'span ' + n])));

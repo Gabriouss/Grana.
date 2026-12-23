@@ -66,6 +66,7 @@ export default function GoalsCarousel({
   const scrollX = useRef(0);
   const [larguraTrilho, setLarguraTrilho] = useState(0);
   const [larguraConteudo, setLarguraConteudo] = useState(0);
+  const dividem = !!emCard && goals.length <= 2;
   const temOverflow = !emCard || (larguraTrilho > 0 && larguraConteudo > larguraTrilho + 2);
   function scrollByCards(dir: 1 | -1) {
     const larguraCard = emCard ? CARD_WIDTH_COMPACTO : CARD_WIDTH;
@@ -208,7 +209,7 @@ export default function GoalsCarousel({
         scrollEventThrottle={16}
         onLayout={emCard ? (e) => setLarguraTrilho(e.nativeEvent.layout.width) : undefined}
         onContentSizeChange={emCard ? (w) => setLarguraConteudo(w) : undefined}
-        contentContainerStyle={[styles.row, emCard && styles.rowCompacta]}
+        contentContainerStyle={[styles.row, emCard && styles.rowCompacta, dividem && { flexShrink: 1, minWidth: goals.length * (META_MINIMA + spacing.sm) + NOVA_META_MINIMA }]}
       >
         {goals.map((g) => {
           const atual = Number(g.current_amount);
@@ -219,7 +220,7 @@ export default function GoalsCarousel({
             /* Web larga: card paisagem. Ícone e título na mesma linha, valor e
                alvo lado a lado, para o bloco ficar da altura do Livre para gastar. */
             return (
-              <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH_COMPACTO }}>
+              <View key={g.id} style={[styles.metaCompacta, dividem && styles.metaDividida]}>
                 <AppPressable
                   style={({ hovered }) => [styles.card, styles.cardCompacto, styles.cardEmCard, styles.cardEsticado, hovered && styles.cardHover]}
                   onPress={() => onAbrirDeposito(g)}
@@ -306,7 +307,7 @@ export default function GoalsCarousel({
         })}
 
         <AppPressable
-          style={({ hovered }) => [styles.card, styles.addCard, emCard && styles.cardEmCard, emCard && styles.addCardCompacto, hovered && styles.cardHover]}
+          style={({ hovered }) => [styles.card, styles.addCard, emCard && styles.cardEmCard, emCard && styles.addCardCompacto, emCard && !goals.length && styles.addCardSozinho, hovered && styles.cardHover]}
           onPress={() => setCreateOpen(true)}
         >
           <IconeGrana nome="novo" tamanho={emCard ? 20 : 24} cor={theme.inkSoft} />
@@ -426,6 +427,11 @@ export default function GoalsCarousel({
 
 const CARD_WIDTH = 152;
 const CARD_WIDTH_COMPACTO = 256;
+/* Até duas metas dividem a largura do bloco com o "Nova meta", sem cortar
+   nenhum. A partir da terceira, largura cheia, setas e rolagem. */
+const META_IDEAL = 208;
+const META_MINIMA = 200;
+const NOVA_META_MINIMA = 120;
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
@@ -454,7 +460,10 @@ const styles = StyleSheet.create({
   },
   carouselArrowCompacta: { width: 28, height: 28 },
   carouselArrowHover: { backgroundColor: theme.hover },
-  cardCompacto: { width: CARD_WIDTH_COMPACTO, padding: 10, gap: 4 },
+  /* Os cofrinhos repartem a sobra do bloco e ficam todos da mesma largura. */
+  metaCompacta: { position: 'relative', flexGrow: 1, flexShrink: 0, flexBasis: CARD_WIDTH_COMPACTO },
+  metaDividida: { flexShrink: 1, flexBasis: META_IDEAL, minWidth: META_MINIMA },
+  cardCompacto: { minWidth: 0, padding: 10, gap: 4 },
   /* O cofrinho acompanha a altura do bloco e distribui ícone, valor e barra. */
   cresce: { flexGrow: 1 },
   cardEsticado: { flexGrow: 1, justifyContent: 'space-between' },
@@ -467,9 +476,11 @@ const styles = StyleSheet.create({
   trackCompacta: { height: 4, marginTop: 0 },
   textoMicro: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   botaoOpcoesCompacto: { top: 10, right: 10 },
-  addCardCompacto: { width: 120, padding: 10, gap: 4 },
+  /* Cede a própria largura antes de apertar os cofrinhos. */
+  addCardCompacto: { flexGrow: 0, flexShrink: 20, flexBasis: CARD_WIDTH, minWidth: NOVA_META_MINIMA, padding: 10, gap: 4 },
+  addCardSozinho: { flexGrow: 1 },
   /* Sem o recuo à direita: dois cofrinhos e o "Nova meta" cabem inteiros a 1280. */
-  rowCompacta: { paddingRight: 0 },
+  rowCompacta: { flexGrow: 1, paddingRight: 0 },
   addCardTextCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   row: { gap: spacing.sm, paddingVertical: 4, paddingRight: spacing.sm },
   /* Largura mínima, não fixa: com valor de 6 dígitos a 130%, "de R$100.000,00"
