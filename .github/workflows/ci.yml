@@ -48,7 +48,41 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
 
+      # As suítes nativas (__tests__/*-nativo.cjs e afins) compilam Kotlin com os
+      # jars que a build Android deixa no cache do Gradle, que o runner não tem.
+      # Aqui entram só esses 9, do Maven Central, com versão e SHA-256 fixos, numa
+      # pasta própria e na mesma estrutura do cache. São as versões mais novas do
+      # cache da máquina do autor, que é o que as suítes escolhem.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Bibliotecas do Kotlin das suítes nativas
+        env:
+          GRADLE_USER_HOME: ${{ runner.temp }}/jars-kotlin
+        run: |
+          while read -r sha grupo artefato versao; do
+            pasta="$GRADLE_USER_HOME/caches/modules-2/files-2.1/$grupo/$artefato/$versao"
+            jar="$artefato-$versao.jar"
+            mkdir -p "$pasta"
+            curl -fsSL --retry 3 -o "$pasta/$jar" "https://repo1.maven.org/maven2/${grupo//.//}/$artefato/$versao/$jar"
+            echo "$sha  $pasta/$jar" | sha256sum -c -
+          done <<'JARS'
+          c54a00718c8c0e3ee858bf42771c7f401c5e3c1738861e18e9536371042fa1b3 org.jetbrains.kotlin kotlin-compiler-embeddable 2.1.20
+          d9e83df1d847a201ba3c016a786ced091be9503997d09f6a9cf1796ee489f374 org.jetbrains.kotlin kotlin-daemon-embeddable 2.1.20
+          419778f2b7a826bad6ee2ca1e4bdebe639ab306d2904fa3ef2a308ecfaab3811 org.jetbrains.kotlin kotlin-reflect 2.1.20
+          ae4397fbb3aa2a1ada09290e753bba99a4114548977c3115526b9958f4cb1a04 org.jetbrains.kotlin kotlin-script-runtime 2.1.20
+          6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd org.jetbrains.kotlin kotlin-stdlib 2.2.21
+          5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd org.jetbrains.kotlinx kotlinx-coroutines-core-jvm 1.10.2
+          c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d org.jetbrains.intellij.deps trove4j 1.0.20200330
+          7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05 org.jetbrains annotations 23.0.0
+          518080049ba83181914419d11a25d9bc9833a2d729b6a6e7469fa52851356da8 org.json json 20180813
+          JARS
+
       - name: Suítes determinísticas do app, voz, widget, assistente e schema
+        env:
+          GRADLE_USER_HOME: ${{ runner.temp }}/jars-kotlin
         run: npm run test:ci
 
       - uses: denoland/setup-deno@v2
