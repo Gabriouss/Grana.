@@ -780,7 +780,8 @@ export default function PerfilScreen() {
             assinatura, para quem perdeu o acesso. */}
         <View style={{ gap: 10, marginTop: spacing.md }}>
           <ExportarLancamentosBotao />
-          {CONCILIACAO_PIX_LIBERADA && ligado('importar_extrato') ? <ConciliarPixBotao /> : null}
+          {/* Só no aplicativo: na web o botão fica escondido mesmo com o flag ligado (Gerência, 23/12/2026). */}
+          {Platform.OS !== 'web' && CONCILIACAO_PIX_LIBERADA && ligado('importar_extrato') ? <ConciliarPixBotao /> : null}
           <BaixarMeusDadosBotao />
           <AppPressable
             style={({ hovered }) => [styles.signOutBtn, hovered && styles.signOutBtnHover]}

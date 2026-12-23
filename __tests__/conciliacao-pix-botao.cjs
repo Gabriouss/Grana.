@@ -21,13 +21,13 @@ function criar(){const c={user:'a',demo:false,slots:[],i:0,effects:[],calls:[],a
 function nodes(t){if(!t)return [];if(Array.isArray(t))return t.flatMap(nodes);return typeof t==='object'?[t,...nodes(t.props?.children)]:[];}
 /* Perfil real, transpilado e renderizado sem rede, com o flag remoto importar_extrato ligado ou desligado.
    A trava da E7 vem do módulo real; hooks e módulos de fora do caminho viram dublês inertes. */
-function telaPerfil(flags){const slots=[];let cursor=0;
+function telaPerfil(flags,os='android'){const slots=[];let cursor=0;
   const inerte=()=>new Proxy(function(){},{get:(_,k)=>k==='__esModule'?false:k===Symbol.toPrimitive?()=>'':k==='then'?undefined:k===Symbol.iterator?function*(){}:inerte(),apply:()=>inerte(),construct:()=>inerte()});
   const modulo=()=>new Proxy({},{get:(_,k)=>k==='__esModule'?false:inerte()});
   const trava={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/conciliacao-pix-disponibilidade.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:trava});
   const stubs={react:{useState(v){const i=cursor++;if(!(i in slots))slots[i]=typeof v==='function'?v():v;return [slots[i],()=>{}];},useEffect(){},useRef(v){const i=cursor++;return slots[i]??(slots[i]={current:v});},useCallback:f=>f,useMemo:f=>f()},
     'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props}),Fragment:'Fragment'},
-    'react-native':new Proxy({Platform:{OS:'android',select:o=>o.android??o.default},StyleSheet:{create:v=>v,hairlineWidth:1},AppState:{addEventListener:()=>({remove(){}})}},{get:(o,k)=>o[k]??k}),
+    'react-native':new Proxy({Platform:{OS:os,select:o=>o[os]??o.default},StyleSheet:{create:v=>v,hairlineWidth:1},AppState:{addEventListener:()=>({remove(){}})}},{get:(o,k)=>o[k]??k}),
     'expo-router':{useRouter:()=>({push(){},replace(){},back(){}})},
     '@/lib/feature-flags':{useFlags:()=>({ligado:k=>flags[k]===true,flag:k=>flags[k]})},
     '@/lib/auth-context':{useSession:()=>({session:{user:{id:'usuario-ficticio',email:'pessoa@exemplo.invalid',user_metadata:{}}},signOut(){}})},
@@ -63,5 +63,9 @@ const flush=()=>new Promise(r=>setImmediate(r));
   for(const tela of [perfilLigado,perfilDesligado])assert.ok(tela.some(n=>n.type==='@/components/ExportarLancamentosBotao'),'o render chegou aos botões de dados do Perfil');
   assert.ok(perfilLigado.some(n=>n.type==='@/components/ConciliarPixBotao'),'Perfil esconde a Conciliação Pix com importar_extrato ligado');
   assert.ok(!perfilDesligado.some(n=>n.type==='@/components/ConciliarPixBotao'),'Perfil mostra a Conciliação Pix com importar_extrato desligado');
+  /* Na web o botão não aparece nem com o flag ligado (Gerência, 23/12/2026); o Android segue a regra acima. */
+  for(const ligada of [true,false]){const web=telaPerfil({importar_extrato:ligada},'web');
+    assert.ok(web.some(n=>n.type==='@/components/ExportarLancamentosBotao'),'o render web chegou aos botões de dados do Perfil');
+    assert.ok(!web.some(n=>n.type==='@/components/ConciliarPixBotao'),'Perfil da web mostra a Conciliação Pix');}
   console.log('Pix botão real: preview sem gravar, revisão fora do lote, ignorado desmarca, confirmação explícita/cancelamento, toque duplo, recibo parcial e Perfil com a conferência só com importar_extrato ligado OK');
 })().then(()=>clearTimeout(watchdog),e=>{clearTimeout(watchdog);console.error(e);process.exitCode=1;});
