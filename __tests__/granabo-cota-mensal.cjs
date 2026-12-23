@@ -24,9 +24,9 @@ const compile = file => ts.transpileModule(fs.readFileSync(file, 'utf8'), {
       assert.match(body.mensagem, /limite mensal/);
       assert.match(body.mensagem, /\d{2}\/\d{2}\/\d{4}/);
       const api = {};
-      vm.runInNewContext(compile('lib/assistente.ts'), { exports: api, process, console,
+      vm.runInNewContext(compile('lib/assistente.ts'), { exports: api, process, console, AbortController, setTimeout, clearTimeout,
         require: nome => nome === './modo-teste' ? { MODO_TESTE: false } : nome === './supabase'
-          ? { supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'fixture' } } }) } } } : {},
+          ? { supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'fixture' } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } } } : {},
         fetch: async () => new Response(JSON.stringify(body), { status: 429 }) });
       await assert.rejects(api.enviarPergunta('fixture'), e => e.message === body.mensagem,
         'cliente antigo preserva exatamente o texto do servidor');
