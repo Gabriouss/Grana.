@@ -321,7 +321,11 @@ largura de ~70dp por pílula não sobra espaço pros dois lado a lado.
 ### Seletor segmentado
 - **Regra:** todo seletor segmentado do app usa o mesmo componente (`SegmentedTabs`; as categorias usam `CategoriasContexto`) e as mesmas medidas. Vale em Início, Débito e Pix, Gráficos, Desafios, Perfil e Exportação. Decisão do Gabriel, 20/12/2026.
 - **Largura:** as abas dividem a largura em partes iguais, e seletores empilhados ficam alinhados em colunas. A largura pelo rótulo, com rolagem, só entra quando o maior rótulo não cabe.
-- **Medidas:** altura da aba 44 px na web e 48 px no Android; faixa 54 px na web e 58 px no Android; vão de 4 px; raio externo 8 px e interno 6 px; texto Light 12.
+- **Desenho:** sem trilho e sem moldura externa. A opção escolhida tem só o fundo de `theme.seletorAtivo` (menta a 13%), sem fio e sem brilho no topo, com texto em `theme.ink`; as demais ficam em `theme.inkFaint`. Hover em `theme.hover`; foco por teclado com o anel do app. Com transparência reduzida, o fundo é o de `theme.seletorSolido`, sem borda. Decisão do Gabriel, 23/12/2026.
+- **Medidas na web com barra lateral:** a opção tem 30 px de altura e ocupa 30 px; o alvo de clique segue em 44 px, com 7 px invisíveis acima e abaixo. Deixe pelo menos 8 px até o controle vizinho, ou 16 px entre dois seletores empilhados.
+- **Medidas no celular:** altura da aba 44 px na web e 48 px no Android; espaço ocupado de 54 px na web e 58 px no Android, com 5 px de recuo em volta das opções.
+- **Comuns:** vão de 4 px entre as opções, raio de 6 px, texto Light 12.
+- **Dois seletores lado a lado:** separe com um fio vertical de 1 px em `theme.ruleStrong`, 16 px de altura e 16 px de cada lado. Sem ele parecem um seletor só com duas opções marcadas.
 - **Origem das medidas:** relatório do Front-end de 20/12/2026 (`evidencias\ajustes-20-12\relatorio-frontend-ajustes.md`). O commit 619c2620 foi relatado, mas não existe no repositório `E:\Grana\codigo` nesta data; não verificado aqui.
 
 ### Navigation
@@ -399,4 +403,4 @@ Aprovação oficial em 14/12/2026 sobre três eixos complementares que preservam
 
 ### Seletores de opção única
 
-Trilho em `vidro.bgBot` com `vidro.bordaSutil`. A opção ativa usa `theme.seletorAtivo` (menta a 13%, fio de 1 px a 35% e topo em `vidro.especular`), sem halo. Com transparência reduzida, use `theme.seletorSolido`. Texto em `theme.ink` na seleção e `theme.seletorInativo` nas demais opções. O contador de Tudo aparece só acima de zero.
+O `SegmentedTabs` segue a seção "Seletor segmentado": sem trilho, sem moldura e sem fio na escolhida. Os chips de escolha única usam `theme.seletorAtivo` na opção ativa (menta a 13%, fio de 1 px a 35% e topo em `vidro.especular`), sem halo, e `theme.seletorSolido` com transparência reduzida. Nos dois, texto em `theme.ink` na seleção e `theme.inkFaint` nas demais opções. O cinza `theme.seletorInativo` não entra em seletor novo. O contador de Tudo aparece só acima de zero.

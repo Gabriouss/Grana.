@@ -737,7 +737,7 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
   },
   dateQuickChipActive: { ...theme.seletorAtivo, borderTopColor: vidro.especular },
-  dateQuickText: { color: theme.seletorInativo, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  dateQuickText: { color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   dateQuickTextActive: { color: theme.ink },
   installmentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },

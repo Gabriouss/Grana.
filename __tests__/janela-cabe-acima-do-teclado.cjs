@@ -28,6 +28,7 @@ vm.runInNewContext(
       if (nome === './theme') return { radius: { xl: 20 }, spacing: { md: 12 } };
       if (nome === 'react') return { useCallback: (fn) => fn, useState: (v) => [v, () => {}] };
       if (nome === 'react-native') return { Platform: { OS: 'android' }, useWindowDimensions: () => ({}) };
+      if (nome === './painel-lateral') return { RESPIRO_MOLDURA: 16, LARGURA_BARRA: { nomes: 232, icones: 76 }, usePainelLateral: () => 0 };
       if (nome === './teclado') return { useKeyboardHeight: () => 0 };
       if (nome === './janela-hidratavel') return { useJanela: () => ({}) };
       if (nome === 'react-native-safe-area-context') return { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) };

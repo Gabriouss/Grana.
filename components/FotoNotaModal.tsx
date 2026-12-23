@@ -455,6 +455,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { minHeight: touchTarget, justifyContent: 'center', borderWidth: 1, borderColor: theme.rule, borderRadius: radius.pill, paddingHorizontal: spacing.md },
   chipAtivo: { ...theme.seletorAtivo, borderTopColor: vidro.especular },
-  chipTexto: { color: theme.seletorInativo, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  chipTexto: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   chipTextoAtivo: { color: theme.ink },
 });

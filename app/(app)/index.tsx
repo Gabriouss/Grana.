@@ -1625,7 +1625,7 @@ export default function InicioScreen() {
           </PrivacyValue>
         </View>
 
-        <View style={blocosEmCard ? styles.filtrosLadoALado : { gap: spacing.sm }}>
+        <View style={blocosEmCard ? styles.filtrosLadoALado : { gap: cabecalhoLateral ? spacing.lg : spacing.sm }}>
           <SegmentedTabs
             style={blocosEmCard ? { flex: 1 } : undefined}
             options={[
@@ -1637,6 +1637,7 @@ export default function InicioScreen() {
             onChange={(p) => setChartPeriod(p as ChartPeriod)}
           />
 
+          {blocosEmCard && <View style={styles.fioEntreFiltros} />}
           <SegmentedTabs
             style={blocosEmCard ? { flex: 1 } : undefined}
             options={[
@@ -2736,7 +2737,9 @@ const styles = StyleSheet.create({
   faixaChipsLinha: { gap: spacing.icone, alignItems: 'center' },
   dotFaixa: { width: 6, height: 6, borderRadius: 3 },
   carouselArrowFaixa: { width: 28, height: 28 },
-  filtrosLadoALado: { flexDirection: 'row', gap: spacing.sm },
+  filtrosLadoALado: { flexDirection: 'row', alignItems: 'center' },
+  /* Sem trilho nos seletores, o fio é o que separa um grupo do outro. */
+  fioEntreFiltros: { width: 1, height: 16, marginHorizontal: spacing.lg, backgroundColor: theme.ruleStrong },
   pieLadoALado: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   legendaVertical: { flex: 1, minWidth: 0, gap: 4 },
   legendaVerticalLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: 2, paddingHorizontal: spacing.sm, marginHorizontal: -spacing.xs, borderRadius: radius.sm },

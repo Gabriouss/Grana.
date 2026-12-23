@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   quickDateChipActive: { ...theme.seletorAtivo, borderTopColor: vidro.especular },
-  quickDateText: { color: theme.seletorInativo, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light, textAlign: 'center' },
+  quickDateText: { color: theme.inkFaint, fontSize: type.nota, letterSpacing: tracking.rotulo, fontFamily: fonts.light, textAlign: 'center' },
   quickDateTextActive: { color: theme.ink },
   calHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 4 },
   calNav: {
