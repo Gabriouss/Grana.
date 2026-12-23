@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, spacing, radius, fonts as uiFonts, type, lh, sombraCard, sombras, brand } from '@/lib/theme-landing';
 import { CORTES, colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
-import AppPressable from '@/components/AppPressable';
+import AppPressable, { RespostaDaLandingContexto } from '@/components/AppPressable';
 import BrandLogotype from '@/components/BrandLogotype';
 import NotebookAnimado from '@/components/NotebookAnimado';
 import MolduraCelular from '@/components/MolduraCelular';
@@ -1113,6 +1113,7 @@ function ConteudoWeb() {
   ];
 
   return (
+    <RespostaDaLandingContexto.Provider value={true}>
     <AlturaCabecalhoContexto.Provider value={alturaCabecalho}>
     <IrParaSecaoContexto.Provider value={navegarParaSecao}>
     <ScrollView
@@ -1824,6 +1825,7 @@ function ConteudoWeb() {
     <GranaboNarrador />
     </IrParaSecaoContexto.Provider>
     </AlturaCabecalhoContexto.Provider>
+    </RespostaDaLandingContexto.Provider>
   );
 }
 

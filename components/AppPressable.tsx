@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, use, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { SOLTAR, TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
 import { useWebLarga } from '@/lib/breakpoints';
@@ -34,6 +34,11 @@ type Props = Omit<PressableProps, 'style'> & {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const NATIVO = Platform.OS !== 'web';
+
+/** Ligado só na raiz da landing (app/index.tsx). O Gabriel decidiu em
+    23/12/2026 manter lá a resposta de sempre: só a escala transita, em 150 ms
+    ease-out, e fundo, borda e opacidade trocam de uma vez. */
+export const RespostaDaLandingContexto = createContext(false);
 /* O encolher do toque é uma curva curta com fim certo, e não mola: a mola
    ainda andava quando o dedo já tinha saído. */
 const AFUNDAR_MS = 55;
@@ -144,6 +149,7 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
   const reduzirMovimento = useReducedMotion();
   const animarPressao = scaleOnPress && !reduzirMovimento;
   const webLarga = useWebLarga();
+  const naLanding = use(RespostaDaLandingContexto);
   const papel = accessibilityRole ?? (rest.href ? 'link' : rest.onPress ? 'button' : undefined);
 
   useEffect(() => {
@@ -255,6 +261,15 @@ export default function AppPressable({ style, onHoverIn, onHoverOut, onPressIn, 
     const curvaEscala = pressed ? curvaCss : SOLTAR?.curva ?? curvaCss;
     const webTransition: any = reduzirMovimento
       ? null
+      : naLanding
+        ? animarPressao
+          ? {
+              transform: [{ scale: pressed ? 0.96 : 1 }],
+              transitionProperty: 'transform',
+              transitionDuration: '150ms',
+              transitionTimingFunction: 'ease-out',
+            }
+          : null
       : webLarga
         ? {
             ...(animarPressao ? { transform: [{ scale: pressed ? 0.96 : 1 }] } : null),
