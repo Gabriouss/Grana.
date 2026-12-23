@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     padding: cardTokens.padding,
     gap: spacing.sm,
   },
-  cardCompacto: { borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
+  cardCompacto: { flexGrow: 1, borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
   label: { ...textStyles.tituloBloco },
   labelCompacto: { ...textStyles.tituloBloco },
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },

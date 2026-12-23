@@ -1843,6 +1843,7 @@ export default function InicioScreen() {
         ref={(n) => {
           tourRefs.current.credito = n;
         }}
+        style={blocosEmCard && styles.cresceNaGrade}
         collapsable={false}
       >
         <CreditSummaryCard
@@ -2230,7 +2231,7 @@ export default function InicioScreen() {
                   <FadeIn
                     delay={atrasoBloco(idx + (entradasNoCabecalho ? 1 : 2))}
                     animar={!entradaInicialPronta.current && !(b.key === 'saldo' && livreNaAbertura.current)}
-                    style={b.key === 'atalhos' && !blocosEmCard ? styles.quickChipsSection : undefined}
+                    style={blocosEmCard ? styles.cresceNaGrade : b.key === 'atalhos' ? styles.quickChipsSection : undefined}
                   >
                     <PrivacidadeDoBloco>{HOME_BLOCOS[b.key]()}</PrivacidadeDoBloco>
                   </FadeIn>
@@ -2692,7 +2693,9 @@ const styles = StyleSheet.create({
   /* Densidade compacta da web larga (07/12/2026). Só entra com blocosEmCard;
      celular, tablet e janela média seguem com os estilos de cima. */
   contentCompacto: { paddingTop: spacing.lg, gap: screenRhythm.gap },
-  cardCompacto: { padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
+  /* Cada nível entre a célula da grade e a moldura cresce até a base da faixa. */
+  cresceNaGrade: { flexGrow: 1 },
+  cardCompacto: { flexGrow: 1, padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   cardLabelCompacto: { ...textStyles.tituloBloco },
   flowValueCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   textoMicro: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },

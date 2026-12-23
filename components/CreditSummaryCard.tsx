@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     padding: cardTokens.padding,
     gap: spacing.sm,
   },
-  cardCompacto: { padding: spacing.md, gap: spacing.icone },
+  cardCompacto: { flexGrow: 1, padding: spacing.md, gap: spacing.icone },
   cardHover: { borderColor: theme.ruleStrong },
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { ...textStyles.tituloBloco },
