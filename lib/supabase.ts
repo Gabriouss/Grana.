@@ -233,6 +233,15 @@ export const armazenamentoSessao = clienteLocal.controle.leituraAtual;
 export const controleSessaoLocal = clienteLocal.controle;
 export const iniciarSaidaLocal = clienteLocal.iniciarSaidaLocal;
 
+/* Só web: `storage` dispara nas OUTRAS abas do mesmo endereço quando uma delas
+   grava a marca de saída. Sem isto, quem saía numa aba deixava os dados na tela
+   da outra até recarregar (23/12/2026). No nativo não há outra aba. */
+if (Platform.OS === 'web' && localStorageDisponivel && typeof globalThis.addEventListener === 'function') {
+  globalThis.addEventListener('storage', (evento: StorageEvent) => {
+    clienteLocal.saidaEmOutraAba(evento.key, evento.newValue);
+  });
+}
+
 /* Supabase só deve tentar renovar o token enquanto o app está em primeiro
    plano — evita chamadas de rede desnecessárias com o app em segundo plano. */
 AppState.addEventListener('change', (state) => {

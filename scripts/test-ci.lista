@@ -225,6 +225,7 @@ node __tests__/lembretes-contas-desligar.cjs
 node __tests__/importacao-lote-parcial.cjs
 node __tests__/saldo-do-mes-sobra.cjs
 node __tests__/sessao-gaveta-lenta.cjs
+node __tests__/sessao-duas-abas.cjs
 node __tests__/categorias-seletor-cedo.cjs
 node __tests__/widgets-home-sync-coalescencia.cjs
 node __tests__/privacy-value-sem-texto-solto.cjs

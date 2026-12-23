@@ -94,6 +94,14 @@ export function criarClienteSessaoLocal<ClienteDaFabrica extends Cliente>(
       },
     };
   }
+  /** Saída feita em outra aba do navegador: mesmo caminho do SIGNED_OUT, sem
+      servidor e sem regravar nada. A chave do SDK é exclusiva por instância,
+      então o canal dele não leva mais esse aviso de uma aba à outra. */
+  function saidaEmOutraAba(chaveMudada: string | null, valor: string | null) {
+    if (!controle.acatarSaidaExterna(chaveMudada, valor)) return;
+    Promise.resolve(vigente.sdk.auth.stopAutoRefresh()).catch(() => log('não foi possível parar a renovação da saída'));
+    emitir('SIGNED_OUT', null);
+  }
   async function confirmarAuto(instancia: Instancia, s: Session) {
     if (!instancia.publicacaoAuto) {
       instancia.publicacaoAuto = instancia.origem.then(g => controle.publicar(g, s, instancia.numero)).then(() => {
@@ -194,7 +202,7 @@ export function criarClienteSessaoLocal<ClienteDaFabrica extends Cliente>(
   } catch { log('não foi possível classificar retorno de autenticação'); }
   vigente = construir(auto ? Promise.resolve(controle.nova()) : controle.inicial, auto, auto ? controle.iniciarEntrada() : 0);
   return {
-    get cliente() { return vigente.sdk; }, controle, iniciarSaidaLocal,
+    get cliente() { return vigente.sdk; }, controle, iniciarSaidaLocal, saidaEmOutraAba,
     aoTrocar(ouvir: (cliente: ClienteDaFabrica) => void) { avisarTroca = ouvir; },
   };
 }

@@ -97,6 +97,15 @@ export function criarControleSessaoLocal(gaveta: GavetaSessao, chave: string) {
     const resultado = ateSessao(persistencia, fimLocal()).then(() => true, () => false);
     return { origem, numero, resultado, atual: () => numero === intencao };
   };
+  /** Outra aba gravou a marca de saída desta geração. Aqui só bloqueia: a marca
+      já está na gaveta, e a intenção não avança para não cancelar uma entrada
+      em curso nesta aba. Marca de qualquer outra geração é ignorada. */
+  const acatarSaidaExterna = (chaveMudada: string | null, valor: string | null): boolean => {
+    if (!ativa || valor !== '1' || chaveMudada !== marca(ativa) || revogadas.has(ativa.id)) return false;
+    revogadas.add(ativa.id);
+    bloqueada = true;
+    return true;
+  };
 
   async function publicar(g: GeracaoSessao, s: Session, numero: number): Promise<void> {
     const anterior = publicacao;
@@ -214,7 +223,7 @@ export function criarControleSessaoLocal(gaveta: GavetaSessao, chave: string) {
     },
   };
   return {
-    inicial, corrente, nova, adapter, admite, publicar, iniciarSaida, lerCredencial, leituraAtual,
+    inicial, corrente, nova, adapter, admite, publicar, iniciarSaida, acatarSaidaExterna, lerCredencial, leituraAtual,
     correnteNoProcesso: () => ativa,
     iniciarEntrada: () => ++intencao,
     intencaoAtual: (numero: number) => numero === intencao,
