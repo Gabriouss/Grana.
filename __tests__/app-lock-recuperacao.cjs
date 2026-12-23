@@ -243,11 +243,13 @@ async function caso(nome,fn){try{await fn();total++;console.log('OK '+nome);}cat
     const nova=a.valor().desbloquear();await flush();a.concluir({success:true});assert.equal(await nova,true);
   });
   if (testarInterface) await caso('modais nativos só aparecem/registram depois do desbloqueio',async()=>{
+    // Trancado, o modal ou não monta (null, sem presença) ou vem com visible=false: nada aparece.
+    const fechado=arvore=>arvore===null||arvore.props.visible===false;
     const a=ambiente();const m=a.montar(a.modal.default,{visible:true,children:'janela pendente'});
-    assert.equal(m.render().props.visible,false);assert.equal(a.registro.quantasJanelasAbertas(),0);
-    await a.pronto();assert.equal(m.render().props.visible,false);const p=a.valor().desbloquear();await flush();a.concluir({success:true});await p;
+    assert.ok(fechado(m.render()));assert.equal(a.registro.quantasJanelasAbertas(),0);
+    await a.pronto();assert.ok(fechado(m.render()));const p=a.valor().desbloquear();await flush();a.concluir({success:true});await p;
     assert.equal(m.render().props.visible,true);assert.equal(a.registro.quantasJanelasAbertas(),1);
-    await a.estado('background');await a.relogio.avancar(31001);await a.estado('active');assert.equal(m.render().props.visible,false);assert.equal(a.registro.quantasJanelasAbertas(),0);
+    await a.estado('background');await a.relogio.avancar(31001);await a.estado('active');assert.ok(fechado(m.render()));assert.equal(a.registro.quantasJanelasAbertas(),0);
     m.desmontar();
   });
   if (testarInterface) await caso('AlertaHost compartilha provider da trava na árvore real',async()=>{

@@ -169,8 +169,10 @@ checar(
   const tela = readFileSync(join(__dirname, '..', 'app', '(app)', 'lancamentos.tsx'), 'utf8');
   const load = tela.slice(tela.indexOf('const load = useCallback'), tela.indexOf('useFocusEffect(useCallback(() => { load(); }'));
   checar('achou o load de Lançamentos', load.length > 500, true);
+  /* A lista pode entrar direto ou por `manterSeIgual` (não redesenha o que não mudou). */
+  const listaNaTela = load.search(/setTransactions\((?:manterSeIgual\()?tx\)/);
   checar('a lista aparece antes do acerto de recorrências',
-    load.indexOf('setTransactions(tx)') > 0 && load.indexOf('setTransactions(tx)') < load.indexOf('fetchRecurrenceContext()'), true);
+    listaNaTela > 0 && listaNaTela < load.indexOf('fetchRecurrenceContext()'), true);
   checar('o carregamento termina antes do acerto de recorrências',
     load.indexOf('setLoading(false)', load.indexOf('fetchTransactionsDoPeriodo')) < load.indexOf('fetchRecurrenceContext()'), true);
   checar('o acerto de recorrências tem o próprio try',
