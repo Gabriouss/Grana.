@@ -41,32 +41,6 @@ const LIMITE_CARGA_SAUDACAO_MS = 1500;
 
 /** Duracao do fundido entre expressoes. Piscada fica de fora: ela e um corte de ~150ms por natureza. */
 const FUNDIDO_POSE_MS = 120;
-/** Uma volta da dança: quatro passos, 100 batidas por minuto. */
-const DANCA_MS = 2400;
-const passo = (x: number, y: number, giro: number, sx = 1, sy = 1) => ({ transform: `translate(${x}%, ${y}%) rotate(${giro}deg) scale(${sx}, ${sy})` });
-/** Balança para um lado e para o outro, com um pulo maior no terceiro passo. */
-const PASSOS_CORPO = {
-  '0%': passo(-9, 0, -11, 1.05, 0.94),
-  '12.5%': passo(0, -8, 0, 0.98, 1.03),
-  '25%': passo(9, 0, 11, 1.05, 0.94),
-  '37.5%': passo(0, -8, 0, 0.98, 1.03),
-  '50%': passo(-9, 0, -11, 1.05, 0.94),
-  '62.5%': passo(0, -17, 0, 0.96, 1.05),
-  '75%': passo(9, 0, 11, 1.07, 0.92),
-  '87.5%': passo(0, -8, 0, 0.98, 1.03),
-  '100%': passo(-9, 0, -11, 1.05, 0.94),
-};
-/** A sombra acompanha os pés e encolhe quando ele sai do chão. */
-const PASSOS_SOMBRA = {
-  '0%': passo(-14, 0, 0), '12.5%': passo(0, 0, 0, 0.84), '25%': passo(14, 0, 0), '37.5%': passo(0, 0, 0, 0.84),
-  '50%': passo(-14, 0, 0), '62.5%': passo(0, 0, 0, 0.68), '75%': passo(14, 0, 0), '87.5%': passo(0, 0, 0, 0.84),
-  '100%': passo(-14, 0, 0),
-};
-const danca = (passos: object) => ({
-  animationKeyframes: passos, animationDuration: `${DANCA_MS}ms`, animationIterationCount: 'infinite',
-  animationTimingFunction: 'ease-in-out', transformOrigin: '50% 100%',
-}) as unknown as ViewStyle;
-
 /** Quanto a pose "feliz" fica no ar depois de um toque no mascote. */
 const FELIZ_APOS_TOQUE_MS = 900;
 
@@ -87,12 +61,9 @@ export interface Granabo3DProps {
   estado?: EstadoGranabo3D;
   /** Contador incremental para disparar um pulinho de reação (ex.: toque no mascote). */
   pulsoInteracao?: number;
-  /** Parado em repouso: sem piscada nem flutuação, só reage a `estado` e a
-      `pulsoInteracao`. Para onde o mascote fica sempre na tela. */
+  /** Parado em repouso, de frente: só pisca. Não flutua nem inclina a cabeça;
+      reage a `estado` e a `pulsoInteracao`. Para onde o mascote fica sempre na tela. */
   quieto?: boolean;
-  /** Dança em laço, no palco do chat fixo da web. Sem efeito no app instalado
-      e com movimento reduzido; para sozinha com a aba fora de vista. */
-  dancando?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -113,7 +84,6 @@ export default function Granabo3D({
   estado = 'repouso',
   pulsoInteracao = 0,
   quieto = false,
-  dancando = false,
   style,
 }: Granabo3DProps) {
   const reduzirMovimento = useReducedMotion();
@@ -152,17 +122,6 @@ export default function Granabo3D({
     return () => sub?.remove?.();
   }, []);
 
-  /* ── Dança: começa quando o giro de entrada termina. O corpo é CSS (não gasta
-     quadro de JS); a cara alterna entre feliz e de frente a cada volta ───── */
-  const emDanca = Platform.OS === 'web' && dancando && appAtivo && !reduzirMovimento && !saudacaoEmCurso && estado !== 'pensando';
-  const [caraFeliz, setCaraFeliz] = useState(true);
-  useEffect(() => {
-    if (!emDanca) return;
-    setCaraFeliz(true);
-    const t = setInterval(() => setCaraFeliz((v) => !v), DANCA_MS);
-    return () => clearInterval(t);
-  }, [emDanca]);
-
   /* ── Piscadas naturais e leve inclinação simpática em repouso ─────────── */
   useEffect(() => {
     if (!appAtivo || reduzirMovimento || saudacaoEmCurso || (estado !== 'repouso' && estado !== 'saudacao')) {
@@ -172,7 +131,7 @@ export default function Granabo3D({
     }
     // Piscada curta, em intervalo irregular, no destaque (hero). Na barra ela
     // já vem no filme em laço.
-    if (variante !== 'hero' || quieto) return;
+    if (variante !== 'hero') return;
 
     let cancelado = false;
     const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -202,7 +161,7 @@ export default function Granabo3D({
       agenda(() => {
         passo += 1;
         piscar(Math.random() < 0.18);
-        if (passo % 2 === 1) {
+        if (!quieto && passo % 2 === 1) {
           agenda(() => {
             setInclinadoRepouso(true);
             agenda(() => setInclinadoRepouso(false), 1200);
@@ -303,7 +262,6 @@ export default function Granabo3D({
   const pose: Quadro = (() => {
     if (saudacaoEmCurso) return giroTerminou ? 'frente' : 'filmeSaudacao';
     if (estado === 'pensando') return 'pensando';
-    if (emDanca && !felizPorToque) return caraFeliz ? 'feliz' : 'frente';
     if (estado === 'feliz' || felizPorToque) return 'feliz';
     if (estado === 'inclinado') return 'inclinado';
     if (piscando) return 'piscando';
@@ -405,7 +363,6 @@ export default function Granabo3D({
       pointerEvents="none"
     >
       {/* Esfera 3D com núcleo escuro e iluminação Cycles */}
-      <View style={emDanca && styles.dancaCorpo}>
       <Animated.View
         style={[
           styles.esferaWrap,
@@ -469,11 +426,8 @@ export default function Granabo3D({
         </View>
       </Animated.View>
 
-      </View>
-
       {/* Sombra projetada no chão para o palco 3D do modo hero */}
       {variante === 'hero' && (
-        <View style={emDanca && styles.dancaSombra}>
         <Animated.View
           style={[
             styles.sombraChao,
@@ -486,7 +440,6 @@ export default function Granabo3D({
             },
           ]}
         />
-        </View>
       )}
     </View>
   );
@@ -497,8 +450,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dancaCorpo: danca(PASSOS_CORPO),
-  dancaSombra: danca(PASSOS_SOMBRA),
   esferaWrap: {
     alignItems: 'center',
     justifyContent: 'center',

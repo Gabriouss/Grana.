@@ -824,10 +824,9 @@ export default function Granachat({
             <Granabo3D
               tamanho={palcoVazio === 'cheio' ? 88 : 64}
               variante="hero"
-              estado={pulsoMascote > 0 ? 'feliz' : 'saudacao'}
+              estado={ehFixo ? 'repouso' : pulsoMascote > 0 ? 'feliz' : 'saudacao'}
               pulsoInteracao={pulsoMascote}
               quieto={ehFixo}
-              dancando={ehFixo}
             />
           </AppPressable>
           )}
