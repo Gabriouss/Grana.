@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, fonts as uiFonts, lh, radius, sombraCard, spacing, theme, type } from '@/lib/theme';
+import { brand, fonts as uiFonts, lh, radius, sombraCard, spacing, theme, type } from '@/lib/theme-landing';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { EXEMPLO_LIVRE, emReais } from '@/lib/exemplo-landing';
 import RevealOnScroll from '@/components/RevealOnScroll';

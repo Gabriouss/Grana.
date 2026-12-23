@@ -2,7 +2,7 @@ import { createElement, useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useJanela } from '@/lib/janela-hidratavel';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { fonts, radius, spacing, theme, type } from '@/lib/theme';
+import { fonts, radius, spacing, theme, type } from '@/lib/theme-landing';
 import AppPressable from '@/components/AppPressable';
 import { ROTA_TESTE } from '@/lib/modo-teste';
 

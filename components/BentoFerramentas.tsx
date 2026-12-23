@@ -1,7 +1,7 @@
 import { createElement, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { fonts as uiFonts, lh, radius, sombraCard, spacing, theme, type } from '@/lib/theme';
+import { fonts as uiFonts, lh, radius, sombraCard, spacing, theme, type } from '@/lib/theme-landing';
 import { corDaCategoria } from '@/lib/chart-colors';
 import { EXEMPLO_CONVERSA, EXEMPLO_LIVRE, emReais } from '@/lib/exemplo-landing';
 import RevealOnScroll from '@/components/RevealOnScroll';

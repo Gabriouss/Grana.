@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useJanela } from '@/lib/janela-hidratavel';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, radius, spacing, fonts, type, lh, sombras } from '@/lib/theme';
+import { theme, radius, spacing, fonts, type, lh, sombras } from '@/lib/theme-landing';
 import { CORTES } from '@/lib/breakpoints';
 import { useReducedMotion } from '@/lib/motion';
 import AppPressable from './AppPressable';

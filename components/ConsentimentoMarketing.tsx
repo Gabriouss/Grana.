@@ -1,5 +1,5 @@
 import { createElement as h, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { fonts, theme, type } from '@/lib/theme';
+import { fonts, theme } from '@/lib/theme';
 import { ABRIR_PREFERENCIAS_MARKETING, VALIDADE_CONSENTIMENTO_MS, consentimentoMarketingAtual, escolherMarketing, lerConsentimento, ouvirConsentimento } from '@/lib/consentimento-marketing';
 import { CLARITY_PROJECT_ID_PADRAO, criarClarity, limparCookiesClarity, transporteClarityWeb } from '@/lib/clarity';
 import { criarPixel, limparIdsMeta, paginaPublicaLimpa, transportePixelWeb, type PlanoPixel } from '@/lib/meta-pixel';
@@ -90,9 +90,9 @@ export default function ConsentimentoMarketing() {
     document.getElementById('preferencias-privacidade')?.focus({ preventScroll: true });
   }
   if (!aberto) return null;
-  return h('section', { role: 'region', 'aria-label': 'Preferências de privacidade', style: { position: 'fixed', bottom: 16, left: 16, right: 16, marginLeft: 'auto', marginRight: 'auto', zIndex: 10000, maxWidth: configurar ? 640 : 480, maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box', background: theme.paper, color: theme.ink, border: `1px solid ${theme.inkFaint}`, borderRadius: 10, padding: '12px 14px', fontFamily: `${fonts.brandLight}, sans-serif`, fontSize: type.apoio, lineHeight: 1.45 } as CSSProperties },
+  return h('section', { role: 'region', 'aria-label': 'Preferências de privacidade', style: { position: 'fixed', bottom: 16, left: 16, right: 16, marginLeft: 'auto', marginRight: 'auto', zIndex: 10000, maxWidth: configurar ? 640 : 480, maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box', background: theme.paper, color: theme.ink, border: `1px solid ${theme.inkFaint}`, borderRadius: 10, padding: '12px 14px', fontFamily: `${fonts.brandLight}, sans-serif`, fontSize: 13, lineHeight: 1.45 } as CSSProperties },
     h('style', null, '.grana-consentimento-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}'),
-    h('h2', { ref: titulo, tabIndex: -1, style: { margin: '0 0 4px', fontSize: type.apoio, fontFamily: fonts.brandRegular } }, configurar ? 'Preferências de privacidade' : 'Você decide sobre a medição da Meta'),
+    h('h2', { ref: titulo, tabIndex: -1, style: { margin: '0 0 4px', fontSize: 15, fontFamily: fonts.brandRegular } }, configurar ? 'Preferências de privacidade' : 'Você decide sobre a medição da Meta'),
     h('p', { style: { margin: 0 } }, RESUMO, ' ', h('span', { style: { color: theme.inkSoft } }, 'Mude depois em Preferências de privacidade, no rodapé. ', h('a', { href: '/privacidade', style: { color: theme.ink, textDecoration: 'underline' } }, 'Política de Privacidade.'))),
     configurar && h('p', { style: { color: theme.inkSoft } }, 'Role as opções abaixo para ler os detalhes.'),
     h('div', { style: configurar ? { maxHeight: '38vh', overflowY: 'auto', paddingBottom: 8 } : undefined },

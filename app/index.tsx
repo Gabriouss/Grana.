@@ -5,7 +5,7 @@ import { Redirect } from 'expo-router';
 import Head from 'expo-router/head';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, spacing, radius, fonts as uiFonts, type, lh, sombraCard, sombras, brand } from '@/lib/theme';
+import { theme, spacing, radius, fonts as uiFonts, type, lh, sombraCard, sombras, brand } from '@/lib/theme-landing';
 import { CORTES, colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
 import AppPressable from '@/components/AppPressable';
 import BrandLogotype from '@/components/BrandLogotype';

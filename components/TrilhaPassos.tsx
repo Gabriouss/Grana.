@@ -1,7 +1,7 @@
 import { createElement, useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { fonts as uiFonts, radius, spacing, theme, type } from '@/lib/theme';
+import { fonts as uiFonts, radius, spacing, theme, type } from '@/lib/theme-landing';
 import { corDaCategoria } from '@/lib/chart-colors';
 import { UI_OUT, useEntradaNaTela } from '@/lib/motion';
 

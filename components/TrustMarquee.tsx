@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { useJanela, useMidia } from '@/lib/janela-hidratavel';
-import { theme, spacing, fonts, type } from '@/lib/theme';
+import { theme, spacing, fonts, type } from '@/lib/theme-landing';
 import { CORTES, LARGURA_MAXIMA_CONTEUDO } from '@/lib/breakpoints';
 
 type Props = { itens: string[] };

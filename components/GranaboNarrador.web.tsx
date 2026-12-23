@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { fonts, radius, sombras, spacing, theme, type } from '@/lib/theme';
+import { fonts, radius, sombras, spacing, theme, type } from '@/lib/theme-landing';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { useReducedMotion } from '@/lib/motion';
 import AppPressable from '@/components/AppPressable';

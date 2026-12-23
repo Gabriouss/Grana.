@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { theme, spacing, fonts, type, lh } from '@/lib/theme';
+import { theme, spacing, fonts, type, lh } from '@/lib/theme-landing';
 import AppPressable from '@/components/AppPressable';
 import { EASE_REVEAL, useReducedMotion } from '@/lib/motion';
 import { semViuva } from '@/lib/sem-viuva';
