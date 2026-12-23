@@ -12,6 +12,7 @@ import { theme, spacing, sombras } from '@/lib/theme';
 import { ReservaDaBarra, useTabBarInset } from '@/lib/tab-bar';
 import { useKeyboardHeight } from '@/lib/teclado';
 import { useBreakpoint } from '@/lib/breakpoints';
+import { ALTURA_FAIXA_TOPO, larguraDoPainel, PainelLateral, RESPIRO_MOLDURA } from '@/lib/painel-lateral';
 import { WalletProvider } from '@/lib/wallet-context';
 import AppPressable from '@/components/AppPressable';
 import Granabo3D from '@/components/Granabo3D';
@@ -484,8 +485,25 @@ function AbasEmJavaScript() {
       return next;
     });
   }, []);
-  const { temBarraLateral } = useBreakpoint();
+  const { temBarraLateral, largura } = useBreakpoint();
   const [chatAberto, setChatAberto] = useState(false);
+  /* Granachat parado à direita quando a janela tem largura de sobra. Ele cobre
+     a área das abas (não entra na linha delas) para a faixa do topo atravessar
+     a janela inteira; quem abre o espaço são as réguas das telas, que leem a
+     mesma largura pelo `PainelLateral`. */
+  const painel = Platform.OS === 'web' && temBarraLateral ? larguraDoPainel(largura) : 0;
+  const lugarFixo = useMemo(
+    () => (painel > 0 ? { largura: painel, topo: ALTURA_FAIXA_TOPO + RESPIRO_MOLDURA, margem: RESPIRO_MOLDURA } : null),
+    [painel]
+  );
+  /* Ao cruzar a largura limite a conversa é a mesma. A janela só fica aberta
+     se houver resposta em andamento, para não derrubar o pedido no meio. */
+  const respostaEmAndamento = useRef(false);
+  const [eraFixo, setEraFixo] = useState(painel > 0);
+  if (eraFixo !== painel > 0) {
+    setEraFixo(painel > 0);
+    setChatAberto(painel === 0 && respostaEmAndamento.current);
+  }
   const alternarChat = useCallback(() => setChatAberto((v) => !v), []);
   const sinalDoChat = useRef<{ aberto: boolean; avisar?: (aberto: boolean) => void }>({ aberto: false });
   useEffect(() => {
@@ -566,6 +584,7 @@ function AbasEmJavaScript() {
   ), [screenLayout, tabBar, screenOptions]);
 
   return (
+    <PainelLateral.Provider value={painel}>
     <View style={{ flex: 1 }}>
         {abas}
 
@@ -573,7 +592,7 @@ function AbasEmJavaScript() {
         {/* Irmão das abas, não filho de nenhuma tela: assim o Granachat
             sobrevive à troca de aba por baixo dele e some junto com o layout
             no logout, sem cada tela precisar saber que ele existe. */}
-        {Platform.OS === 'web' && temBarraLateral && (
+        {Platform.OS === 'web' && temBarraLateral && !lugarFixo && (
           <GranaboFlutuante ativo={chatAberto} onPress={() => setChatAberto(v => !v)} />
         )}
         <Granachat
@@ -581,8 +600,11 @@ function AbasEmJavaScript() {
           onFechar={() => setChatAberto(false)}
           /* Na navegação lateral não há barra no rodapé para desviar. */
           reservaDaBarra={temBarraLateral ? 0 : reservaDaBarra}
+          fixo={lugarFixo}
+          ocupadoRef={respostaEmAndamento}
         />
     </View>
+    </PainelLateral.Provider>
   );
 }
 

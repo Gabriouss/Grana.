@@ -897,7 +897,7 @@ export default function Granachat({
       >
       {/* O bloco fixo usa a superfície de todos os cartões da tela; a janela
           segue com o vidro dela. */}
-      {ehFixo && <SuperficieVidro variante="cartao" semPadding style={StyleSheet.absoluteFill} />}
+      {ehFixo && <SuperficieVidro variante="heroi" raio={card.radius} semPadding style={StyleSheet.absoluteFill} />}
       <View
         ref={painelRef}
         style={[styles.painel, ehFixo && styles.painelFixo]}

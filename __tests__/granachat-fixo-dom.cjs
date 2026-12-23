@@ -97,7 +97,7 @@ const HISTORICO = [
           direita: innerWidth - c.right, base: innerHeight - c.bottom, topo: c.top, largura: c.width, janelas: window.janelas ?? 0, perguntas: window.perguntas.length, leituras: window.leituras,
           superficie: document.querySelector('[data-superficie]')?.dataset.superficie, quieto: [...document.querySelectorAll('[data-mascote="hero"]')].every(m => m.dataset.quieto === 'true') };
       });
-      assert.deepEqual(r, { dialogos: 0, nome: 'Granachat, conversa com o Granabô', titulo: 'Granachat', direita: 16, base: 16, topo: 80, largura: 400, janelas: 0, perguntas: 0, leituras: 1, superficie: 'cartao', quieto: true });
+      assert.deepEqual(r, { dialogos: 0, nome: 'Granachat, conversa com o Granabô', titulo: 'Granachat', direita: 16, base: 16, topo: 80, largura: 400, janelas: 0, perguntas: 0, leituras: 1, superficie: 'heroi', quieto: true });
       assert.deepEqual(p.redes, [], 'painel aberto não fala com a rede');
       return p;
     },

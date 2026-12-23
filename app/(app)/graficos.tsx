@@ -16,6 +16,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { controleCompacto, useBreakpoint, useReguas, LARGURA_MAXIMA_CONTEUDO, REGUA_WEB } from '@/lib/breakpoints';
+import { RESPIRO_MOLDURA, usePainelLateral } from '@/lib/painel-lateral';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ScreenHeader from '@/components/ScreenHeader';
 import FaixaOffline, { useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
@@ -91,7 +92,10 @@ export default function GraficosScreen() {
   /* Na web larga a caixa do corpo segue a régua de 1200 das outras abas
      (useReguas); fora dela, o teto de sempre (auditoria I1, 07/12/2026). */
   const reguas = useReguas();
-  const larguraConteudo = Math.min(largura - sidebarLargura, reguas.ativa ? REGUA_WEB : LARGURA_MAXIMA_CONTEUDO);
+  const painel = usePainelLateral();
+  const larguraConteudo = painel > 0
+    ? largura - sidebarLargura - painel - RESPIRO_MOLDURA
+    : Math.min(largura - sidebarLargura, reguas.ativa ? REGUA_WEB : LARGURA_MAXIMA_CONTEUDO);
   const larguraGrafico = larguraConteudo - screenRhythm.padding * 2 - spacing.lg * 2;
   const { isDemoMode } = useDemo();
 

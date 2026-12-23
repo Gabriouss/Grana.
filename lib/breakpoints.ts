@@ -4,6 +4,7 @@ import { useJanela } from './janela-hidratavel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { card, spacing, vidro } from './theme';
 import { useKeyboardHeight } from './teclado';
+import { RESPIRO_MOLDURA, usePainelLateral } from './painel-lateral';
 
 /**
  * Classes de largura da janela em web, iOS e Android. O tamanho da janela —
@@ -67,10 +68,19 @@ export type Reguas = {
 
 /**
  * Corpo com recuo interno e cabeçalho com o mesmo recuo externo.
+ *
+ * Com o Granachat fixo à direita (`painel` > 0, 23/12/2026) o teto de 1200
+ * sai: os blocos ocupam tudo o que há entre a barra e o painel, e o cabeçalho
+ * atravessa a janela, com os botões na mesma borda direita do painel.
  */
-export function reguasPara(ativa: boolean): Reguas {
+export function reguasPara(ativa: boolean, painel = 0): Reguas {
   if (!ativa) {
     return { ativa: false, cabecalho: colunaConteudo, cabecalhoLista: colunaLista, conteudo: colunaConteudo, lista: colunaLista, leitura: colunaConteudo };
+  }
+  if (painel > 0) {
+    const inteira = { width: '100%' } as const;
+    const aoLado = { alignSelf: 'stretch', marginRight: painel + RESPIRO_MOLDURA } as const;
+    return { ativa: true, cabecalho: inteira, cabecalhoLista: inteira, conteudo: aoLado, lista: aoLado, leitura: aoLado };
   }
   const recuo = spacing.lg;
   const centrada = (maximo: number) => ({ width: '100%', maxWidth: maximo, alignSelf: 'center' }) as const;
@@ -92,7 +102,8 @@ export function useWebLarga(): boolean {
 
 export function useReguas(): Reguas {
   const { ehAmplo } = useBreakpoint();
-  return reguasPara(Platform.OS === 'web' && ehAmplo);
+  const painel = usePainelLateral();
+  return reguasPara(Platform.OS === 'web' && ehAmplo, painel);
 }
 
 /**

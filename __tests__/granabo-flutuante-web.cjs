@@ -81,7 +81,7 @@ dialogos=[];
 barraLateral=null;
 const layout=fs.readFileSync('app/(app)/_layout.tsx','utf8');
 assert.match(layout,/posicao === 3 \? \(\s*<BotaoGranabo/,'barra inferior mantém botão central no Android e na web compacta');
-assert.match(layout,/Platform.OS === 'web' && temBarraLateral && \(\s*<GranaboFlutuante/,'flutuante só na web com barra lateral');
+assert.match(layout,/Platform.OS === 'web' && temBarraLateral && !lugarFixo && \(\s*<GranaboFlutuante/,'flutuante só na web com barra lateral e sem a conversa fixa');
 assert.match(layout,/temBarraLateral \? \(\s*<SideNav[\s\S]*?\) : \(\s*<FloatingTabBar/,'barra inferior e lateral usam o mesmo breakpoint');
 assert.match(layout,/Platform.OS === 'web' \? ITENS_LATERAIS.filter/,'Android preserva lateral');
 // Executa as duas ramificações do layout real ao cruzar o breakpoint, sem
@@ -97,6 +97,7 @@ vm.runInNewContext(ts.transpileModule(layout+'\nexport { AbasEmJavaScript };',{
  if(id==='expo-router')return {Tabs:'Tabs'};
  if(id==='@/lib/theme')return {theme:{},spacing:{},sombras:{},menta:()=>''};
  if(id==='@/lib/breakpoints')return {useBreakpoint:()=>({temBarraLateral:lateral})};
+ if(id==='@/lib/painel-lateral')return {PainelLateral:{Provider:'PainelLateral'},larguraDoPainel:()=>0,ALTURA_FAIXA_TOPO:69,RESPIRO_MOLDURA:16};
  if(id==='@/lib/tab-bar')return {useTabBarInset:()=>({margem:0})};
  if(id==='@/lib/teclado')return {useKeyboardHeight:()=>0};
  if(id.startsWith('@/components/'))return {__esModule:true,default:id.split('/').at(-1)};

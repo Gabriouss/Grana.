@@ -21,10 +21,12 @@ function carregar(arquivo, mocks) {
 const copia = (x) => JSON.parse(JSON.stringify(x));
 
 const RECUO = 16;
+const lateral = carregar('lib/painel-lateral.ts', { react: { createContext: () => ({}), useContext: () => 0 } });
 const bp = carregar('lib/breakpoints.ts', {
   './theme': { radius: { xl: 20 }, spacing: { md: 12, lg: RECUO } },
   react: { useCallback: (fn) => fn, useState: (v) => [v, () => {}] },
   'react-native': { Platform: { OS: 'web' }, useWindowDimensions: () => ({}) },
+  './painel-lateral': lateral,
   './teclado': { useKeyboardHeight: () => 0 },
   './janela-hidratavel': { useJanela: () => ({}) },
   'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
@@ -64,6 +66,26 @@ for (const janela of [1280, 1440, 1920]) {
     assert.equal(RECUO + h.esquerda, c.esquerda + RECUO, `título e corpo de ${corpo} na mesma borda a ${janela}`);
   }
 }
+
+// Granachat fixo ao lado: aparece só quando os blocos mantêm 1168 px úteis, e
+// aí a régua de 1200 sai. Barra, blocos, painel e respiros somam a janela.
+assert.equal(lateral.larguraDoPainel(1823), 0);
+for (const janela of [1280, 1440, 1800]) assert.equal(lateral.larguraDoPainel(janela), 0, `sem painel a ${janela}`);
+assert.equal(lateral.larguraDoPainel(1824), 360);
+assert.equal(lateral.larguraDoPainel(2080), 458);
+assert.equal(lateral.larguraDoPainel(2560), 560, 'teto do painel');
+for (let janela = 1824; janela <= 3840; janela += 8) {
+  const painel = lateral.larguraDoPainel(janela);
+  assert.ok(painel >= 360 && painel <= 560, `painel a ${janela}`);
+  assert.ok(janela - 16 * 4 - 232 - painel >= 1168, `blocos espremidos a ${janela}`);
+}
+const comPainel = copia(bp.reguasPara(true, 458));
+for (const nome of ['conteudo', 'lista', 'leitura']) {
+  assert.equal(comPainel[nome].maxWidth, undefined, `${nome} sem teto ao lado do painel`);
+  assert.equal(comPainel[nome].marginRight, 458 + 16);
+}
+assert.equal(comPainel.cabecalho.maxWidth, undefined);
+assert.equal(comPainel.cabecalho.marginRight, undefined, 'o cabeçalho atravessa por cima do painel');
 
 // Fora da web larga, as colunas de sempre.
 const inativa = copia(bp.reguasPara(false));
