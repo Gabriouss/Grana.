@@ -72,7 +72,8 @@ function ambiente(op = {}) {
     '@/lib/erros': { mensagemErro: (_, fallback) => fallback }, '@/lib/modal-accessibility': { useModalAccessibility() {} },
     '@/lib/janelas-abertas': { registrarJanelaAberta: () => () => {} },
     '@/lib/breakpoints': { geometriaDaConversa: () => ({ altura: 600, largura: 360, top: 0, left: 0 }) },
-    '@/lib/theme': { tracking: tokens, theme: tokens, spacing: tokens, radius: tokens, fonts: tokens, type: tokens, lh: () => 20, touchTarget: 48, screenRhythm: tokens, sombras: {}, menta: () => '#fff' },
+    '@/lib/theme': { tracking: tokens, theme: tokens, spacing: tokens, radius: tokens, fonts: tokens, type: tokens, lh: () => 20, touchTarget: 48, screenRhythm: tokens, sombras: {}, textStyles: {}, card: tokens, menta: () => '#fff' },
+    '@/lib/privacy-context': { usePrivacy: () => ({ hidden: false }) }, '@/lib/outra-janela-aberta': { outraJanelaAberta: () => false },
     'react-native-safe-area-context': { initialWindowMetrics: { insets: { top: 0, bottom: 0 } } },
     'expo-blur': { BlurView: 'BlurView' }, '@expo/vector-icons/Ionicons': visual,
     '@/components/CamadaVidro': visual,
@@ -97,7 +98,7 @@ function ambiente(op = {}) {
       fetch: async (url, options) => { c.posts.push({ url, options }); return c.fetch ? c.fetch(url, options) : {
         ok: true, status: 200, json: () => c.body ? c.body() : Promise.resolve({ resposta: '**resposta sintética**', ferramenta: 'fixture' }),
       }; },
-      require(id) { if (id === '@/lib/assistente') return load('lib/assistente.ts'); if (id === '@/lib/depois-do-quadro') return load('lib/depois-do-quadro.ts'); if (id in mocks) return mocks[id]; throw Error('Import não simulado: ' + id); },
+      require(id) { if (id === '@/lib/assistente') return load('lib/assistente.ts'); if (id === '@/lib/mascarar-valores') return load('lib/mascarar-valores.ts'); if (id === '@/lib/depois-do-quadro') return load('lib/depois-do-quadro.ts'); if (id in mocks) return mocks[id]; throw Error('Import não simulado: ' + id); },
     }, { filename: rel });
     return api;
   }

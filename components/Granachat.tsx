@@ -35,8 +35,11 @@ import { mensagemErro as traduzirErro } from '@/lib/erros';
 import { geometriaDaConversa, type RetanguloNaJanela } from '@/lib/breakpoints';
 import { useModalAccessibility } from '@/lib/modal-accessibility';
 import { registrarJanelaAberta } from '@/lib/janelas-abertas';
+import { outraJanelaAberta } from '@/lib/outra-janela-aberta';
+import { usePrivacy } from '@/lib/privacy-context';
+import { mascararValores } from '@/lib/mascarar-valores';
 import { depoisDoQuadro } from '@/lib/depois-do-quadro';
-import { theme, spacing, radius, fonts, type, lh, touchTarget, screenRhythm, sombras, menta, tracking, vidro } from '@/lib/theme';
+import { theme, spacing, radius, fonts, type, lh, touchTarget, screenRhythm, sombras, textStyles, card, menta, tracking, vidro } from '@/lib/theme';
 import {
   fetchMensagens,
   enviarPergunta,
@@ -69,20 +72,44 @@ const TAMANHO_TEXTO_CAMPO = Platform.OS === 'web' ? type.apoio : type.corpo;
  * vira armadilha: o X do cabeçalho, o toque no fundo escurecido, e o próprio
  * botão do Granabô na barra (que alterna).
  *
+ * ── Coluna fixa (web larga, 23/12/2026) ──
+ * Quando a janela tem largura de sobra, o layout das abas passa `fixo` e a
+ * MESMA conversa vira um bloco parado à direita. Aí ela não é janela: não
+ * prende o foco, não escurece a tela, não fecha e não rouba o cursor ao
+ * carregar. Conversa, rascunho e resposta em andamento são os mesmos dos dois
+ * lados, porque o componente não desmonta ao cruzar a largura.
+ *
  * A conversa passa pela Edge Function `assistente-financeiro`, que usa tool
  * calling via Groq pra consultar dados financeiros reais antes de responder.
  */
+/** Onde o bloco fixo fica, em px da área das abas. */
+export type LugarFixo = { largura: number; topo: number; margem: number };
+
+/** De quanto em quanto tempo a conversa fixa confere o prazo de 12 h. */
+const CONFERIR_PRAZO_MS = 10 * 60 * 1000;
+
 export default function Granachat({
-  visivel,
+  visivel: janelaPedida,
   onFechar,
   reservaDaBarra = 0,
+  fixo = null,
+  ocupadoRef,
 }: {
   visivel: boolean;
   onFechar: () => void;
   /** Distância do ponto mais alto da barra de abas até a base da tela, medida
       na própria barra. Zero quando não há barra no rodapé. */
   reservaDaBarra?: number;
+  /** Bloco sempre visível ao lado da tela. Só a web larga passa. */
+  fixo?: LugarFixo | null;
+  /** `true` enquanto há resposta em andamento, para o layout não a derrubar
+      quando a janela estreita e o bloco fixo deixa de caber. */
+  ocupadoRef?: { current: boolean };
 }) {
+  const ehFixo = fixo !== null;
+  /* Fixo é visível sempre: a conversa não "abre" nem "fecha". */
+  const visivel = ehFixo || janelaPedida;
+  const { hidden: ocultarValores } = usePrivacy();
   const { session } = useSession();
   const dono = session?.user.id ?? null;
   const { activeWalletId } = useWallet();
@@ -184,10 +211,16 @@ export default function Granachat({
   const [corpoPronto, setCorpoPronto] = useState(false);
   useEffect(() => (visivel ? depoisDoQuadro(() => setCorpoPronto(true)) : undefined), [visivel]);
   // A conversa ocupa a janela até a animação de saída terminar.
-  useEffect(() => (montado ? registrarJanelaAberta() : undefined), [montado]);
+  useEffect(() => (montado && !ehFixo ? registrarJanelaAberta() : undefined), [montado, ehFixo]);
   const progresso = useRef(new Animated.Value(visivel ? 1 : 0)).current;
 
   useEffect(() => {
+    if (ehFixo) {
+      setMontado(true);
+      progresso.stopAnimation();
+      progresso.setValue(1);
+      return;
+    }
     if (visivel) {
       setMontado(true);
       /* Sem `setValue(0)`: se a saída estava em curso, a entrada retoma do
@@ -215,7 +248,7 @@ export default function Granachat({
         setCorpoPronto(false);
       }
     });
-  }, [visivel, progresso, reduzirMovimento]);
+  }, [visivel, ehFixo, progresso, reduzirMovimento]);
 
   /* Na web ou com teclado, esperamos a medição do fundo: antes dela a
      posição é uma estimativa, e a janela nasceria num lugar para saltar para
@@ -224,13 +257,13 @@ export default function Granachat({
      janela invisível seria a falha silenciosa que este app não aceita. */
   const [esperaEsgotada, setEsperaEsgotada] = useState(false);
   useEffect(() => {
-    if (!montado || fundo) return;
+    if (!montado || fundo || ehFixo) return;
     const espera = setTimeout(() => {
       console.warn('[Granachat] measureInWindow não respondeu; a janela usa a estimativa pela tela.');
       setEsperaEsgotada(true);
     }, 500);
     return () => clearTimeout(espera);
-  }, [montado, fundo]);
+  }, [montado, fundo, ehFixo]);
 
   const pronto = fundo !== null || esperaEsgotada ||
     (Platform.OS !== 'web' && alturaTeclado === 0 && larguraJanela > 0 && alturaJanela > 0);
@@ -260,10 +293,13 @@ export default function Granachat({
   const [mensagens, setMensagens] = useState<MensagemLocal[]>([]);
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [recarga, setRecarga] = useState(0);
   const [carregando, setCarregando] = useState(true);
   const [denunciando, setDenunciando] = useState<{ id: string; texto: string } | null>(null);
   const painelRef = useRef<View | null>(null);
   const flatListRef = useRef<FlatList>(null);
+  const ehFixoRef = useRef(ehFixo);
+  ehFixoRef.current = ehFixo;
   const manterScrollNoFimRef = useRef(true);
   const inputRef = useRef<TextInput>(null);
   const requisicaoRef = useRef<AbortController | null>(null);
@@ -290,6 +326,7 @@ export default function Granachat({
     escopoRef.current.geracao += 1;
     requisicaoRef.current = null;
     respostaEmCursoRef.current = null;
+    if (ocupadoRef) ocupadoRef.current = false;
     pedido.abort();
     if (recibo && escopoRef.current.montado) {
       setEnviando(false);
@@ -298,7 +335,7 @@ export default function Granachat({
         texto: AVISO_RESPOSTA_INCERTA, erro: AVISO_RESPOSTA_INCERTA,
       } : m));
     }
-  }, []);
+  }, [ocupadoRef]);
   useEffect(() => {
     fechamentoSolicitadoRef.current = !visivel;
   }, [visivel]);
@@ -349,7 +386,19 @@ export default function Granachat({
   /* O chat é uma janela fora do <Modal> nativo, então precisa entrar no mesmo
      contrato de foco das folhas: foco inicial, contenção de Tab, Escape apenas
      no topo e restauração do controle que abriu a conversa. */
-  useModalAccessibility(painelRef, visivel && montado, fechar);
+  useModalAccessibility(painelRef, visivel && montado && !ehFixo, fechar);
+
+  /* Fixo: `Ctrl K` leva ao campo (na janela, quem ouve é o botão flutuante). */
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ehFixo) return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key?.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.defaultPrevented) return;
+      e.preventDefault();
+      if (!outraJanelaAberta()) inputRef.current?.focus();
+    };
+    document.addEventListener('keydown', aoTeclar, true);
+    return () => document.removeEventListener('keydown', aoTeclar, true);
+  }, [ehFixo]);
 
   /* Clique fora da caixa fecha, na WEB. Relatado pelo autor em 13/09/2026:
      "na web o granachat não fecha ao clicar fora da caixa de texto".
@@ -369,7 +418,7 @@ export default function Granachat({
      isso o chat continua sem fechar ao clicar dentro dele. O `Pressable` fica
      para o toque no Android e no iOS, onde a checagem de toque é outra. */
   useEffect(() => {
-    if (Platform.OS !== 'web' || !montado || !visivel) return;
+    if (Platform.OS !== 'web' || !montado || !visivel || ehFixo) return;
     const no = fundoRef.current as unknown as HTMLElement | null;
     if (!no?.addEventListener) return;
     const aoClicar = (evento: MouseEvent) => {
@@ -377,7 +426,24 @@ export default function Granachat({
     };
     no.addEventListener('click', aoClicar);
     return () => no.removeEventListener('click', aoClicar);
-  }, [montado, visivel, fechar]);
+  }, [montado, visivel, ehFixo, fechar]);
+
+  /* A coluna fixa não reabre, então o prazo de 12 h é conferido ao voltar para
+     a aba do navegador e de tempos em tempos. Só tira da tela o que venceu:
+     não relê o banco, e a pergunta em andamento fica. */
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !ehFixo) return;
+    const conferir = () => {
+      if (document.visibilityState === 'hidden') return;
+      setMensagens((atual) => {
+        const validas = atual.filter((m) => m.carregando || dentroDoPrazo(m.criado_em));
+        return validas.length === atual.length ? atual : validas;
+      });
+    };
+    const relogio = setInterval(conferir, CONFERIR_PRAZO_MS);
+    document.addEventListener('visibilitychange', conferir);
+    return () => { clearInterval(relogio); document.removeEventListener('visibilitychange', conferir); };
+  }, [ehFixo]);
 
   /* ── Carregar histórico ao abrir ────────────────────────────────────
      Carrega na montagem e DE NOVO a cada abertura. O recarregamento é o que
@@ -440,7 +506,7 @@ export default function Granachat({
     return () => { cancelado = true; cancelarEspera(); };
     // `enviando` fica de fora de propósito: o fim de um envio não deve recarregar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visivel, dono]);
+  }, [visivel, dono, recarga]);
 
   /* ── Teclado sobe junto com a janela ──────────────────────────────
      Não há o que fazer aqui além de escrever (ou tocar numa sugestão), então
@@ -453,9 +519,11 @@ export default function Granachat({
       Keyboard.dismiss();
       return;
     }
+    /* Coluna fixa: carregar a página não pode levar o cursor para a conversa. */
+    if (ehFixo) return;
     const t = setTimeout(() => inputRef.current?.focus(), 150);
     return () => clearTimeout(t);
-  }, [visivel]);
+  }, [visivel, ehFixo]);
 
   /* ── Scroll pro fim quando chega mensagem nova ────────────────────── */
   const scrollParaFim = useCallback(() => {
@@ -515,6 +583,7 @@ export default function Granachat({
     const controller = new AbortController();
     requisicaoRef.current = controller;
     respostaEmCursoRef.current = idResposta;
+    if (ocupadoRef) ocupadoRef.current = true;
     const escopoCarteira = escopoCarteiraRef.current;
     carteiraDoPedidoRef.current = escopoCarteira;
     const geracao = escopoRef.current.geracao;
@@ -580,13 +649,18 @@ export default function Granachat({
       if (!vigente()) return;
       requisicaoRef.current = null;
       respostaEmCursoRef.current = null;
+      if (ocupadoRef) ocupadoRef.current = false;
       setEnviando(false);
       /* Tocar no botão de enviar desfoca o campo no Android (é um Pressable
          fora dele), e sem devolver o foco a pessoa precisa tocar de novo pra
          fazer a próxima pergunta. Conversa mantém o teclado de pé. */
-      if (!controller.signal.aborted) inputRef.current?.focus();
+      /* Na coluna fixa a pessoa pode ter voltado para a tela enquanto a resposta
+         vinha: o foco só volta ao campo se ainda estiver na conversa. */
+      const painelWeb = painelRef.current as unknown as HTMLElement | null;
+      const saiuDaConversa = ehFixoRef.current && !painelWeb?.contains?.(document.activeElement);
+      if (!controller.signal.aborted && !saiuDaConversa) inputRef.current?.focus();
     }
-  }, [texto, enviando, mensagens, visivel, dono]);
+  }, [texto, enviando, mensagens, visivel, dono, ocupadoRef]);
 
   const cancelarEnvio = useCallback(() => {
     interromperEnvio(true);
@@ -641,9 +715,11 @@ export default function Granachat({
     if (item.carregando) {
       return (
         <View style={[styles.bolhaWrap, styles.bolhaWrapAssistente]}>
-          <View style={styles.avatarBot}>
-            <Granabo3D tamanho={30} variante="avatar" estado="pensando" />
-          </View>
+          {!ehFixo && (
+            <View style={styles.avatarBot}>
+              <Granabo3D tamanho={30} variante="avatar" estado="pensando" />
+            </View>
+          )}
           <View style={[styles.bolha, styles.bolhaAssistente]}>
             <View style={styles.pensando}>
               <ActivityIndicator size="small" color={theme.accent2} />
@@ -656,6 +732,8 @@ export default function Granachat({
       );
     }
 
+    /* Na coluna fixa não há "abrir de novo": o recibo traz o próprio botão. */
+    const falhaNoFixo = ehFixo && item.id === 'falha-historico';
     const estadoBolha: EstadoGranabo3D =
       celebrandoResposta && item.id === idUltimaAssistente ? 'feliz' : 'repouso';
 
@@ -665,7 +743,7 @@ export default function Granachat({
         animar={item.id === ultimaMensagem && !item.erro}
       >
         <View style={[styles.bolhaWrap, isUser ? styles.bolhaWrapUsuario : styles.bolhaWrapAssistente]}>
-          {!isUser && (
+          {!isUser && !ehFixo && (
             <View style={styles.avatarBot}>
               <Granabo3D tamanho={30} variante="avatar" estado={estadoBolha} />
             </View>
@@ -685,8 +763,18 @@ export default function Granachat({
                 item.erro ? styles.bolhaTextoErro : null,
               ]}
             >
-              {item.texto}
+              {falhaNoFixo ? 'Não consegui carregar o histórico agora. Confira a conexão.' : ehFixo && ocultarValores ? mascararValores(item.texto) : item.texto}
             </Text>
+            {falhaNoFixo && (
+              <AppPressable
+                onPress={() => setRecarga((n) => n + 1)}
+                disabled={enviando}
+                style={styles.tentarDeNovo}
+                accessibilityRole="button"
+              >
+                <Text style={styles.tentarDeNovoTexto}>Tentar de novo</Text>
+              </AppPressable>
+            )}
           </View>
           {!isUser && !item.erro && (
             <AppPressable
@@ -701,7 +789,7 @@ export default function Granachat({
         </View>
       </EntradaUI>
     );
-  }, [celebrandoResposta, idUltimaAssistente, ultimaMensagem]);
+  }, [celebrandoResposta, ehFixo, enviando, idUltimaAssistente, ocultarValores, ultimaMensagem]);
 
   /* ── Tela vazia (sem histórico): palco 3D de saudação ────────────── */
   const saudacaoTitulo = obterTituloSaudacao(pulsoMascote);
@@ -729,6 +817,7 @@ export default function Granachat({
               variante="hero"
               estado={pulsoMascote > 0 ? 'feliz' : 'saudacao'}
               pulsoInteracao={pulsoMascote}
+              quieto={ehFixo}
             />
           </AppPressable>
           )}
@@ -759,7 +848,7 @@ export default function Granachat({
           </View>
         </View>
       ),
-    [carregando, palcoVazio, pulsoMascote, saudacaoFalaCurta, saudacaoTitulo]
+    [carregando, ehFixo, palcoVazio, pulsoMascote, saudacaoFalaCurta, saudacaoTitulo]
   );
 
   if (!visivel && !montado) return null;
@@ -771,12 +860,12 @@ export default function Granachat({
        contêiner, pelo `fundoRef` (ver o efeito que o registra, acima). Tocar
        DENTRO do painel não fecha em nenhuma das duas: o painel é irmão do
        fundo, não filho, e na web o alvo do clique é um filho do painel. */
-    <View ref={fundoRef} onLayout={medirFundo} style={styles.fundo}>
-      <Pressable
+    <View ref={fundoRef} onLayout={medirFundo} style={styles.fundo} pointerEvents={ehFixo ? 'box-none' : 'auto'}>
+      {!ehFixo && <Pressable
         style={StyleSheet.absoluteFill}
         onPress={fechar}
         accessible={false}
-      />
+      />}
       {/* Desfoque do que está atrás. Na web é `backdrop-filter`, que é barato
           e sem risco. No nativo é o BlurView do expo-blur.
 
@@ -790,62 +879,69 @@ export default function Granachat({
           Ainda assim, o desfoque é ENFEITE: quem resolve a hierarquia é o véu
           escuro por cima. Se o blur não funcionar num aparelho, nada quebra e
           nada fica ilegível. */}
-      <Animated.View style={[styles.veuBlur, { opacity: progresso }]} pointerEvents="none">
+      {!ehFixo && <Animated.View style={[styles.veuBlur, { opacity: progresso }]} pointerEvents="none">
         <View style={styles.veu} />
-      </Animated.View>
+      </Animated.View>}
       {/* Durante a saída o conteúdo deixa de aceitar toque: sem isto dá pra
           acertar um botão de uma janela que já está indo embora. O fundo
           continua consumindo o toque, então nada vaza pra tela de baixo. */}
       <Animated.View
         style={[
           styles.janela,
-          { top: geometria.top, left: geometria.left, width: geometria.largura, height: geometria.altura },
-          estiloPainel,
+          fixo
+            ? { top: fixo.topo, right: fixo.margem, bottom: fixo.margem, width: fixo.largura }
+            : { top: geometria.top, left: geometria.left, width: geometria.largura, height: geometria.altura },
+          !ehFixo && estiloPainel,
         ]}
         pointerEvents={visivel ? 'auto' : 'none'}
       >
+      {/* O bloco fixo usa a superfície de todos os cartões da tela; a janela
+          segue com o vidro dela. */}
+      {ehFixo && <SuperficieVidro variante="cartao" semPadding style={StyleSheet.absoluteFill} />}
       <View
         ref={painelRef}
-        style={styles.painel}
-        accessibilityViewIsModal
-        accessibilityLabel="Granabô, assistente de finanças"
-        role="dialog"
-        focusable
+        style={[styles.painel, ehFixo && styles.painelFixo]}
+        accessibilityViewIsModal={!ehFixo}
+        accessibilityLabel={ehFixo ? 'Granachat, conversa com o Granabô' : 'Granabô, assistente de finanças'}
+        role={ehFixo ? 'complementary' : 'dialog'}
+        focusable={!ehFixo}
       >
-        <CamadaVidro
+        {!ehFixo && <CamadaVidro
           raio={vidro?.raioFlutuante ?? 18}
           nativo="janela"
           borda={vidro?.bordaSutil}
-        />
-        <View style={styles.cabecalho}>
+        />}
+        <View style={[styles.cabecalho, ehFixo && styles.cabecalhoFixo]}>
           <View style={styles.cabecalhoIdentidade}>
             <Granabo3D tamanho={36} variante="avatar" estado={estadoMascoteCabecalho} />
             <View style={styles.cabecalhoTextos}>
-              <Text style={styles.cabecalhoEyebrow}>
+              {!ehFixo && <Text style={styles.cabecalhoEyebrow}>
                 {enviando
                   ? 'Consultando seus dados…'
                   : celebrandoResposta
                     ? 'Números conferidos'
                     : 'Assistente'}
-              </Text>
-              <Text style={styles.cabecalhoTitulo} numberOfLines={1}>Granabô</Text>
+              </Text>}
+              {ehFixo
+                ? <Text style={styles.cabecalhoTituloFixo} numberOfLines={1} accessibilityRole="header">Granachat</Text>
+                : <Text style={styles.cabecalhoTitulo} numberOfLines={1}>Granabô</Text>}
             </View>
           </View>
-          <AppPressable
+          {!ehFixo && <AppPressable
             onPress={fechar}
             style={styles.botaoFechar}
             accessibilityLabel="Fechar conversa"
             hitSlop={10}
           >
             <IconeGrana nome="fechar" tamanho={20} cor={theme.inkSoft} />
-          </AppPressable>
+          </AppPressable>}
         </View>
         <DenunciarRespostaModal mensagem={denunciando} onClose={() => setDenunciando(null)} />
 
         <View style={styles.corpo}>
         {!corpoPronto ? <View style={styles.lista} /> : <FlatList
           ref={flatListRef}
-          style={styles.lista}
+          style={[styles.lista, ehFixo && styles.listaFixa]}
           data={mensagensDoDono}
           renderItem={renderMensagem}
           keyExtractor={(item) => item.id}
@@ -874,7 +970,7 @@ export default function Granachat({
             cena e quem ocupa é o teclado. Somar os dois deixa um vão morto do
             tamanho da barra — foi o "tá estranho" desta tela, e é o mesmo
             defeito que `components/Sheet.tsx` já documenta. */}
-        <View style={styles.inputWrap}>
+        <View style={[styles.inputWrap, ehFixo && styles.inputWrapFixo]}>
           <View style={styles.inputRow}>
             <TextInput
               accessibilityLabel="Mensagem para o Granabô"
@@ -882,7 +978,7 @@ export default function Granachat({
               style={[styles.input, { minHeight: alturaMinimaCampo, maxHeight: alturaMaximaCampo }]}
               value={donoDasMensagensRef.current === dono ? texto : ''}
               onChangeText={setTexto}
-              placeholder="Pergunte ao Granabô…"
+              placeholder={ehFixo ? 'Escreva para o Granabô' : 'Pergunte ao Granabô…'}
               placeholderTextColor={theme.inkFaint}
               multiline
               numberOfLines={1}
@@ -976,6 +1072,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     zIndex: 60,
   },
+  painelFixo: { ...({ boxShadow: 'none' } as any) },
+  /* Mesmo recuo e mesmo papel de texto dos títulos dos cartões; o fio para no
+     recuo, como nos divisores de dentro deles. */
+  cabecalhoFixo: { paddingHorizontal: 0, marginHorizontal: card.padding },
+  cabecalhoTituloFixo: { ...textStyles.tituloBloco, color: theme.ink },
+  /* Chegar ao fim da conversa não rola a tela ao lado. */
+  listaFixa: { ...({ overscrollBehavior: 'contain' } as any) },
+  inputWrapFixo: { borderTopWidth: 0, paddingTop: spacing.sm, paddingBottom: card.padding },
+  tentarDeNovo: { alignSelf: 'flex-start', minHeight: touchTarget, justifyContent: 'center' },
+  tentarDeNovoTexto: { fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, color: theme.accent2 },
   /* Posição e tamanho vêm de `geometriaDaConversa`, em coordenadas do fundo. */
   janela: {
     position: 'absolute',

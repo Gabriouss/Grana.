@@ -17,7 +17,8 @@ vm.runInNewContext(js, {exports:exportsMock,window:windowMock,document:documentM
  if(id==='react/jsx-runtime')return {jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
  if(id==='./Granabo3D')return {default:'Granabo3D'};
  if(id==='@/lib/theme')return {theme:{accent2:'mint'}};
- if(id==='@/lib/modal-accessibility')return {haJanelaModalAberta:()=>janelaRegistrada};
+ // A regra "outra janela aberta" saiu para lib/ (o Granabô fixo usa a mesma): roda a de verdade.
+ if(id==='@/lib/outra-janela-aberta'){const m={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/outra-janela-aberta.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:m,document:documentMock,require:()=>({haJanelaModalAberta:()=>janelaRegistrada})});return m;}
  throw Error(id);
 }});
 function render(){cursor=0;effects=[];return exportsMock.default({ativo:false,onPress:()=>opens++}).props;}

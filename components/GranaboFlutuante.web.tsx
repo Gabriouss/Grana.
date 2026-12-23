@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Granabo3D from './Granabo3D';
 import { theme } from '@/lib/theme';
-import { haJanelaModalAberta } from '@/lib/modal-accessibility';
+import { outraJanelaAberta } from '@/lib/outra-janela-aberta';
 
 type Ponto = { x: number; y: number };
 type Retangulo = { left: number; top: number; right: number; bottom: number };
@@ -56,14 +56,6 @@ function obstaculosDaWebLarga(): Retangulo[] {
     .map(el => el.getBoundingClientRect())
     .filter(r => r.width > 0 && r.height > 0);
   return [{ left, top: 0, right: left + coluna, bottom: window.innerHeight }, ...itens];
-}
-
-/** Outra janela aberta (folha, seletor de mês, confirmação): o registro do
- *  hook de acessibilidade ou qualquer `role="dialog"` visível no documento. */
-function outraJanelaAberta(): boolean {
-  if (haJanelaModalAberta()) return true;
-  return Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"]'))
-    .some(el => el.getClientRects().length > 0);
 }
 
 export default function GranaboFlutuante({ ativo, onPress }: { ativo: boolean; onPress: () => void }) {

@@ -61,6 +61,9 @@ export interface Granabo3DProps {
   estado?: EstadoGranabo3D;
   /** Contador incremental para disparar um pulinho de reação (ex.: toque no mascote). */
   pulsoInteracao?: number;
+  /** Parado em repouso: sem piscada nem flutuação, só reage a `estado` e a
+      `pulsoInteracao`. Para onde o mascote fica sempre na tela. */
+  quieto?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -80,6 +83,7 @@ export default function Granabo3D({
   variante = 'avatar',
   estado = 'repouso',
   pulsoInteracao = 0,
+  quieto = false,
   style,
 }: Granabo3DProps) {
   const reduzirMovimento = useReducedMotion();
@@ -127,7 +131,7 @@ export default function Granabo3D({
     }
     // Piscada curta, em intervalo irregular, no destaque (hero). Na barra ela
     // já vem no filme em laço.
-    if (variante !== 'hero') return;
+    if (variante !== 'hero' || quieto) return;
 
     let cancelado = false;
     const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -173,7 +177,7 @@ export default function Granabo3D({
       timers.forEach(clearTimeout);
       timers.clear();
     };
-  }, [appAtivo, estado, reduzirMovimento, saudacaoEmCurso, variante]);
+  }, [appAtivo, estado, quieto, reduzirMovimento, saudacaoEmCurso, variante]);
 
   /* ── Flutuação 3D contínua (hero) e pulso de consulta. Na barra ela já vem
      no filme em laço; somar as duas dobraria o balanço ─────────────────── */
@@ -184,7 +188,7 @@ export default function Granabo3D({
       return;
     }
 
-    const deveFlutuar = variante === 'hero' || estado === 'pensando';
+    const deveFlutuar = (variante === 'hero' && !quieto) || estado === 'pensando';
     if (!deveFlutuar) {
       flutuacao.setValue(0);
       return;
@@ -210,7 +214,7 @@ export default function Granabo3D({
     loopFlutuacao.start();
 
     return () => loopFlutuacao.stop();
-  }, [appAtivo, estado, flutuacao, haloPulso, reduzirMovimento, variante]);
+  }, [appAtivo, estado, flutuacao, haloPulso, quieto, reduzirMovimento, variante]);
 
   /* ── Pulinho quando fica feliz ou recebe toque interativo ───────────────
      Nao pula na montagem: item de navegacao que ja nasce ativo (estado feliz)
