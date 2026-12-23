@@ -63,6 +63,7 @@ function textoDoCard(diasRestantes) {
     '@/lib/theme': { tracking: {}, theme: qualquer, radius: qualquer, spacing: qualquer, card: qualquer, fonts: qualquer, type: qualquer, textStyles: qualquer, lh: () => 0 },
     '@/lib/format': { formatBRL: String, formatBRLSaldo: String, formatBRLSubtraido: String, formatMoney: String },
     '@/lib/safe-to-spend': app,
+    './SuperficieVidro': { __esModule: true, default: 'View' },
     './PrivacyValue': { __esModule: true, default: 'PrivacyValue' },
     './NumeroAnimado': { __esModule: true, default: ({ texto }) => texto },
     // Parte 2A de motion: o esqueleto de recarga só aparece com carregando; aqui vira marcador.

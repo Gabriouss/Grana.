@@ -158,6 +158,7 @@ const { EXEMPLO_LIVRE, EXEMPLO_CONVERSA, emReais } = exemplo;
     },
     '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
     '@/lib/theme': { theme: tokens, radius: tokens, spacing: tokens, fonts: tokens, type: tokens, lh: () => 0, sombras: tokens },
+    '@/lib/theme-landing': { theme: tokens, radius: tokens, spacing: tokens, fonts: tokens, type: tokens, lh: () => 0, sombras: tokens },
     '@/components/AppPressable': { __esModule: true, default: 'AppPressable' },
     '@/lib/exemplo-landing': exemplo,
   });

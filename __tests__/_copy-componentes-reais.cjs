@@ -7,13 +7,14 @@ const { carregar } = require('./_carregar-ts.cjs');
 function componente(arquivo, complemento = '') {
   const api = {};
   const jsx = (type, props) => ({ type, props });
-  const inertes = new Set(['react', '@expo/vector-icons/Ionicons', '@/lib/haptics',
-    './PrivacyValue', './AppPressable', './AppModal', '@/lib/modal-accessibility',
-    './ExportPdfButton', './SegmentedTabs', '@/lib/breakpoints']);
+  const inertes = new Set(['@expo/vector-icons/Ionicons', '@/lib/haptics',
+    './PrivacyValue', './AppPressable', './ChipCategoria', './AppModal', '@/lib/modal-accessibility',
+    './ExportPdfButton', './SegmentedTabs', '@/lib/breakpoints', '@/components/CamadaVidro', './SuperficieVidro']);
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText + complemento, { exports: api, console, Date, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
+    if (id === 'react') return { useOptimistic: (v) => [v, () => {}], startTransition: (f) => f() };
     if (id === 'react-native') return { Text: 'Text', View: 'View', StyleSheet: { create: s => s } };
     if (id === '@/lib/motion') return { usePrefersReducedTransparency: () => false, useReducedMotion: () => true };
     if (id === '@/lib/theme') return { vidro: {}, tracking: {}, theme: {}, radius: {}, spacing: {}, type: {}, fonts: {}, card: {}, lh: () => 1 };

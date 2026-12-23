@@ -71,7 +71,8 @@ function seletorPara(os, ehAmplo) {
 }
 const largo = seletorPara('web', true);
 assert.equal(largo.type, 'SeletorMesCompacto', 'web larga usa o compacto');
-assert.equal(largo.props.rotulo, 'Fatura de Dezembro 2026', 'mantém o rótulo da tela');
+// Só mês e ano (decisão de 20/12/2026); "fatura" vai no rótulo de leitura de tela.
+assert.equal(largo.props.rotulo, 'Dezembro 2026', 'mantém o rótulo da tela');
 for (const [os, amplo] of [['web', false], ['android', true], ['ios', false]]) {
   const r = seletorPara(os, amplo);
   assert.notEqual(r.type, 'SeletorMesCompacto', `${os} ${amplo ? 'amplo' : 'estreito'} segue com setas`);
