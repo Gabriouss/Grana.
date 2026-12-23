@@ -948,6 +948,7 @@ export default function Granachat({
           keyExtractor={(item) => item.id}
           contentContainerStyle={[
             styles.listaConteudo,
+            ehFixo && styles.listaConteudoFixa,
             mensagens.length === 0 && styles.listaVazia,
           ]}
           ListEmptyComponent={renderVazio}
@@ -1076,11 +1077,12 @@ const styles = StyleSheet.create({
   painelFixo: { ...({ boxShadow: 'none' } as any) },
   /* Mesmo recuo e mesmo papel de texto dos títulos dos cartões; o fio para no
      recuo, como nos divisores de dentro deles. */
-  cabecalhoFixo: { paddingHorizontal: 0, marginHorizontal: card.padding },
+  cabecalhoFixo: { paddingHorizontal: 0, marginHorizontal: spacing.xl },
   cabecalhoTituloFixo: { ...textStyles.tituloBloco, color: theme.ink },
   /* Chegar ao fim da conversa não rola a tela ao lado. */
   listaFixa: { ...({ overscrollBehavior: 'contain' } as any) },
-  inputWrapFixo: { borderTopWidth: 0, paddingTop: spacing.sm, paddingBottom: card.padding },
+  listaConteudoFixa: { paddingHorizontal: spacing.xl },
+  inputWrapFixo: { borderTopWidth: 0, paddingTop: spacing.sm, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
   tentarDeNovo: { alignSelf: 'flex-start', minHeight: touchTarget, justifyContent: 'center' },
   tentarDeNovoTexto: { fontFamily: fonts.regular, fontSize: type.apoio, letterSpacing: tracking.rotulo, color: theme.accent2 },
   /* Posição e tamanho vêm de `geometriaDaConversa`, em coordenadas do fundo. */

@@ -2716,7 +2716,7 @@ const styles = StyleSheet.create({
   distribuiNaGrade: { flexGrow: 1, justifyContent: 'space-between' },
   /* Aviso de bloco vazio: no meio do cartão esticado, não preso no topo. */
   vazioNaGrade: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
-  cardCompacto: { flexGrow: 1, padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
+  cardCompacto: { flexGrow: 1, padding: spacing.xl, gap: spacing.sm },
   cardLabelCompacto: { ...textStyles.tituloBloco },
   flowValueCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   textoMicro: { fontSize: type.micro, letterSpacing: tracking.pequeno, lineHeight: lh(type.micro, 'apoio'), fontFamily: fonts.light },

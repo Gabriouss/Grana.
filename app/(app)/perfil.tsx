@@ -144,6 +144,8 @@ export default function PerfilScreen() {
   /* Web larga: coluna de leitura na régua única (rótulo e valor ficavam a
      ~1100 px um do outro). */
   const reguas = useReguas();
+  // Na web larga a primeira e a última linha também se afastam da borda do bloco.
+  const cartaoSecao = [styles.sectionCard, reguas.ativa && styles.sectionCardLargo];
   const { session, signOut } = useSession();
   const { valoresVisiveis: widgetValoresVisiveis, toggle: toggleWidgetValores } = useWidgetPrivacy();
   const { isDemoMode, toggleDemoMode } = useDemo();
@@ -556,7 +558,7 @@ export default function PerfilScreen() {
 
         {/* Seção Conta */}
         <Text style={styles.sectionLabel}>Conta</Text>
-        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={cartaoSecao}>
           <AppPressable
             style={styles.tappableRow}
             onPress={() => setCategoriasOpen(true)}
@@ -617,7 +619,7 @@ export default function PerfilScreen() {
             }}>
               <Text style={styles.rowKey}>Preparar português para voz offline</Text>
             </AppPressable>
-            <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
+            <SuperficieVidro semPadding variante="cartao" style={cartaoSecao}>
               {WIDGETS_HOME.map((widget, index) => {
                 const vozDesativada = widget.tipo === 'voz' && !ligado('lancamento_voz');
                 const instalado = widgetsInstalados[widget.tipo] > 0;
@@ -647,7 +649,7 @@ export default function PerfilScreen() {
                 desbloqueio — exposição diferente da que o modo privacidade
                 do app cobre, por isso nasce OCULTO por padrão (ver
                 lib/widget-privacy-context.tsx) até a pessoa ligar aqui. */}
-            <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
+            <SuperficieVidro semPadding variante="cartao" style={cartaoSecao}>
               <View style={styles.row}>
                 <Text style={styles.rowKey}>Mostrar valores nos widgets</Text>
                 <ToggleSwitch
@@ -662,7 +664,7 @@ export default function PerfilScreen() {
 
         {/* Seção Preferências */}
         <Text style={styles.sectionLabel}>Preferências</Text>
-        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={cartaoSecao}>
           <View style={styles.row}>
             <Text style={styles.rowKey}>Moeda</Text>
             <Text style={styles.rowValue}>Real (R$)</Text>
@@ -671,7 +673,7 @@ export default function PerfilScreen() {
 
         {/* Seção Notificações */}
         <Text style={styles.sectionLabel}>Notificações</Text>
-        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={cartaoSecao}>
           <View style={notifPrefs?.lembreteDiarioAtivo ? styles.rowColuna : styles.row}>
             <View style={styles.rowInterna}>
               <Text style={styles.rowKey}>Lembrete diário de gastos</Text>
@@ -719,7 +721,7 @@ export default function PerfilScreen() {
 
         {/* Seção Personalização & Modos */}
         <Text style={styles.sectionLabel}>Personalização</Text>
-        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={cartaoSecao}>
           <View style={styles.row}>
             <Text style={styles.rowKey}>Ocultar valores</Text>
             <ChavePrivacidade label="Ocultar valores" onAviso={triggerToast} />
@@ -787,7 +789,7 @@ export default function PerfilScreen() {
 
         {/* Seção Legal */}
         <Text style={styles.sectionLabel}>Legal</Text>
-        <SuperficieVidro semPadding variante="cartao" style={styles.sectionCard}>
+        <SuperficieVidro semPadding variante="cartao" style={cartaoSecao}>
           <AppPressable style={styles.tappableRow} onPress={() => router.push('/termos')}>
             <Text style={styles.rowKey}>Termos de Uso</Text>
             <ValorComSeta />
@@ -968,6 +970,7 @@ const styles = StyleSheet.create({
   lineHeight: lh(type.nota, 'corpo'), marginTop: spacing.fio, fontFamily: fonts.light },
   sectionLabel: { color: theme.inkFaint, fontSize: type.legenda,
   lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, marginTop: spacing.sm, fontFamily: fonts.light },
+  sectionCardLargo: { paddingVertical: spacing.sm },
   sectionCard: { backgroundColor: theme.paperRaised, borderRadius: radius.lg, borderWidth: 1, borderColor: theme.rule, paddingHorizontal: spacing.md },
   /* Os `13` daqui NÃO são a escala de espaço esquecida — são ALTURA DE LINHA
      de um item tocável, e cada linha destas é um alvo de toque. Trocar por

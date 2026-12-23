@@ -98,7 +98,8 @@ export default function GraficosScreen() {
   const larguraConteudo = painel > 0
     ? largura - sidebarLargura - painel - RESPIRO_MOLDURA
     : Math.min(largura - sidebarLargura, reguas.ativa ? REGUA_WEB : LARGURA_MAXIMA_CONTEUDO);
-  const larguraGrafico = larguraConteudo - screenRhythm.padding * 2 - spacing.lg * 2;
+  // Desconta a folga do bloco do gráfico, que na web larga é maior (SuperficieVidro).
+  const larguraGrafico = larguraConteudo - screenRhythm.padding * 2 - (Platform.OS === 'web' && ehAmplo ? spacing.xl : spacing.lg) * 2;
   const { isDemoMode } = useDemo();
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -682,10 +683,10 @@ const styles = StyleSheet.create({
   },
   legendName: {
     flex: 1.1, minWidth: 0,
-    color: theme.ink,
     /* Na web o nome nunca fica mais estreito que a maior palavra dele: antes
        "Investimentos" partia no meio (Gabriel, 23/12/2026). */
     ...(Platform.OS === 'web' && { minWidth: 'min-content' as never }),
+    color: theme.ink,
     fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
   // O nome e o valor dividem a sobra. O centro não depende dos dígitos da quantia.

@@ -487,7 +487,7 @@ function AbasEmJavaScript() {
       return next;
     });
   }, []);
-  const { temBarraLateral, largura } = useBreakpoint();
+  const { temBarraLateral, ehAmplo, largura } = useBreakpoint();
   const [chatAberto, setChatAberto] = useState(false);
   /* Granachat parado à direita quando a janela tem largura de sobra. Ele cobre
      a área das abas (não entra na linha delas) para a faixa do topo atravessar
@@ -587,7 +587,7 @@ function AbasEmJavaScript() {
   ), [screenLayout, tabBar, screenOptions]);
 
   return (
-    <BlocosEmDestaque.Provider value={Platform.OS === 'web'}>
+    <BlocosEmDestaque.Provider value={Platform.OS === 'web' && (ehAmplo ? 'folgado' : true)}>
     <PainelLateral.Provider value={painel}>
     <View style={{ flex: 1 }}>
         {abas}

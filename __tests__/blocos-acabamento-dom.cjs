@@ -7,7 +7,7 @@ const { pacote, documento, RAIZ } = require('./helpers/pacote-dom.cjs');
 const ler = p => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 
 const layout = ler('app/(app)/_layout.tsx');
-assert.match(layout, /<BlocosEmDestaque\.Provider value=\{Platform\.OS === 'web'\}>/, 'o layout do app liga a regra, só na web');
+assert.match(layout, /<BlocosEmDestaque\.Provider value=\{Platform\.OS === 'web' && \(ehAmplo \? 'folgado' : true\)\}>/, 'o layout do app liga a regra, só na web, e a folga maior só na tela larga');
 for (const p of ['app/(auth)/sign-in.tsx', 'app/(auth)/sign-up.tsx', 'app/assinar.tsx', 'app/_layout.tsx']) {
   if (fs.existsSync(path.join(RAIZ, p))) assert.doesNotMatch(ler(p), /BlocosEmDestaque/, `${p} fica como estava`);
 }
@@ -25,6 +25,11 @@ createRoot(document.getElementById('raiz')).render(<View>
     <Peca id="cartao" variante="cartao" /><Peca id="padrao" /><Peca id="interno" interno />
     <Peca id="livre" variante="heroi" raio={18} /><Peca id="flutuante" variante="flutuante" />
     <View testID="resumo" style={{ width: 300 }}><BlocoDaWeb raio={18} style={{ padding: 16 }}><Text>resumo</Text></BlocoDaWeb></View>
+  </BlocosEmDestaque.Provider>
+  <BlocosEmDestaque.Provider value="folgado">
+    <Peca id="f-justo" variante="cartao" style={{ padding: 12 }} /><Peca id="f-largo" style={{ padding: 28 }} />
+    <Peca id="f-padrao" /><Peca id="f-sem" semPadding /><Peca id="f-interno" interno style={{ padding: 8 }} /><Peca id="f-flutuante" variante="flutuante" style={{ padding: 8 }} />
+    <Peca id="f-eixos" style={{ paddingHorizontal: 10, paddingVertical: 24 }} />
   </BlocosEmDestaque.Provider>
 </View>);`, {
   '@/components/TabBarBlur': 'exports.__esModule=true;exports.default=()=>null;',
@@ -53,6 +58,8 @@ createRoot(document.getElementById('raiz')).render(<View>
     assert.notEqual(v.fora.material, v.livre.material, 'fora do app nada muda');
     assert.notEqual(v.flutuante.material, v.livre.material, 'janela e menu seguem flutuantes');
     assert.equal(v.cartao.caixa, v.fora.caixa, 'raio, folga e altura não mudam');
+    const folga = await page.evaluate(() => Object.fromEntries(['justo', 'largo', 'padrao', 'sem', 'interno', 'flutuante', 'eixos'].map(id => [id, getComputedStyle(document.querySelector(`[data-testid="f-${id}"]`).firstElementChild).padding])));
+    assert.deepEqual(folga, { justo: '20px', largo: '28px', padrao: '20px', sem: '0px', interno: '8px', flutuante: '8px', eixos: '24px 20px' }, 'na tela larga nenhum bloco com folga própria fica a menos de 20 da borda');
     console.log('OK blocos com o acabamento do Livre para gastar');
   } finally { await navegador.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

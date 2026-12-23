@@ -10,7 +10,7 @@ import {
 import CamadaVidro from './CamadaVidro';
 import TabBarBlur from './TabBarBlur';
 import { useFundoDosBlocos } from './FundoDosBlocos';
-import { card, radius, sombras } from '@/lib/theme';
+import { card, radius, sombras, spacing } from '@/lib/theme';
 import { usePrefersReducedTransparency } from '@/lib/motion';
 import type { TabBlurRef } from './TabBlurTarget';
 
@@ -23,7 +23,22 @@ export type VarianteSuperficieVidro = 'cartao' | 'heroi' | 'flutuante';
  * assinatura, painel admin e o app instalado seguem com o `cartao` de sempre.
  * Só o material troca: raio e folga continuam os do cartão.
  */
-export const BlocosEmDestaque = createContext(false);
+export const BlocosEmDestaque = createContext<boolean | 'folgado'>(false);
+
+/**
+ * Folga entre o conteúdo e a borda do bloco na web larga (Gabriel, 23/12/2026:
+ * "está tudo muito colado na borda"). Um número só para todos os blocos: quem
+ * já reserva menos que isso sobe para cá; quem não reserva nada (a peça cuida
+ * do próprio espaço) segue como está.
+ */
+const FOLGA_WEB = spacing.xl;
+function folgaDaWeb(style: StyleProp<ViewStyle>, semPadding: boolean): ViewStyle | null {
+  const s = { ...(!semPadding && { padding: card.padding }), ...StyleSheet.flatten(style) };
+  const subir = (v: unknown) => (typeof v === 'number' ? Math.max(v, FOLGA_WEB) : undefined);
+  const paddingHorizontal = subir(s.paddingHorizontal ?? s.padding);
+  const paddingVertical = subir(s.paddingVertical ?? s.padding);
+  return { ...(paddingHorizontal !== undefined && { paddingHorizontal }), ...(paddingVertical !== undefined && { paddingVertical }) };
+}
 
 export interface SuperficieVidroProps extends ViewProps {
   ref?: Ref<View>;
@@ -79,6 +94,7 @@ function SuperficieVidroBase({
           boxShadow: variante === 'heroi' ? sombras.heroiNativo : sombras.cartaoNativo,
         },
         style,
+        emDestaque === 'folgado' && !interno && variante !== 'flutuante' && folgaDaWeb(style, semPadding),
         // Os cartões antigos já reservam a borda. Só a camada interna deve pintá-la.
         styles.integrado,
       ]}

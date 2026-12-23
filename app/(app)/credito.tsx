@@ -1594,7 +1594,7 @@ export default function CreditoScreen() {
 
         {/* Carrossel de Cartões */}
         {temFaturaFechada && (
-          <View style={styles.invoicesDueBanner} accessibilityRole="alert">
+          <View style={[styles.invoicesDueBanner, webLarga && styles.invoicesDueBannerLargo]} accessibilityRole="alert">
             <Text style={styles.invoicesDueTitle}>Faturas fechadas aguardando pagamento</Text>
             {faturasFechadasPendentes.map(({ card, year, month, restante }) => (
               <ComPrivacidade key={`${card.id}-${year}-${month}`}>{(oculto) => (
@@ -2384,6 +2384,7 @@ const styles = StyleSheet.create({
     borderColor: theme.accent2,
     backgroundColor: 'rgba(232, 180, 76, 0.08)',
   },
+  invoicesDueBannerLargo: { padding: spacing.xl },
   invoicesDueTitle: { color: theme.ink, fontSize: type.corpo, letterSpacing: tracking.corpo, fontFamily: fonts.regular },
   /* Nome do cartão inteiro numa linha; sem largura, o valor desce como bloco
      (20/12/2026: "Cartão / Principal" quebrava a 130% com espaço sobrando). */

@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     padding: cardTokens.padding,
     gap: spacing.sm,
   },
-  cardCompacto: { flexGrow: 1, borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
+  cardCompacto: { flexGrow: 1, borderColor: theme.ruleStrong, padding: spacing.xl, gap: spacing.icone },
   cresce: { flexGrow: 1 },
   /* Web larga: quando o cartão estica até a base da faixa, o número fica em
      cima e a conta se apoia embaixo. */
