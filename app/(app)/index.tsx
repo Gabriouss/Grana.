@@ -92,7 +92,7 @@ import { ALTURA_CABECALHO } from '@/components/HeaderAction';
 import WalletPill from '@/components/WalletPill';
 import WidgetGrid from '@/components/WidgetGrid';
 import { useFlags } from '@/lib/feature-flags';
-import { useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
+import { useBreakpoint, useColunaLateral, useReguas, useWebLarga } from '@/lib/breakpoints';
 import { destinoDaFala } from '@/lib/destino-da-fala';
 import PasteReceiptModal from '@/components/PasteReceiptModal';
 import { referenciaDosParametros, referenciaParaParametros, type ReferenciaDaFala } from '@/lib/data-da-fala';
@@ -204,6 +204,7 @@ export default function InicioScreen() {
   const estiloValorCab = blocosEmCard ? [styles.flowValue, styles.flowValueCompacto] : styles.flowValue;
   /* Corpo na régua de 1200 da web larga; fora dela, o teto de sempre (auditoria I1). */
   const reguas = useReguas();
+  const cabecalhoLateral = useColunaLateral() > 0;
   const { paddingConteudoComFab, medirFab } = useTabBarInset();
   const fabRolagem = useFabRolagem();
   const router = useRouter();
@@ -2125,6 +2126,21 @@ export default function InicioScreen() {
     ...entradasExtras,
   ];
 
+  /* Web com barra lateral: o mês mora na faixa do topo e a saudação, na barra. */
+  const seletorDeMes = (
+    <MonthSelector
+      noCabecalho={cabecalhoLateral}
+      year={selectedYear}
+      month={selectedMonth}
+      onChange={(y, m) => {
+        setSelectedYear(y);
+        setSelectedMonth(m);
+      }}
+      mesesComLancamento={mesesComLancamento}
+      margemInferior={0}
+    />
+  );
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
       {/* Fora do ScrollView de propósito: a marca fica fixa na tela em vez de
@@ -2134,9 +2150,10 @@ export default function InicioScreen() {
         /* Sem o selo "oculto" (autor, 21/11/2026, pediu a remoção): o olho
            cortado no cabeçalho já diz que os valores estão ocultos. */
         eyebrowBadges={isDemoMode && !MODO_TESTE ? <Text style={styles.demoFlag}>exemplo</Text> : undefined}
-        title={saudacaoDoDia(nomeExibicao)}
+        title={cabecalhoLateral ? 'Início' : saudacaoDoDia(nomeExibicao)}
         saudacaoCompacta
-        left={
+        mes={cabecalhoLateral ? seletorDeMes : undefined}
+        left={cabecalhoLateral ? undefined :
           <AppPressable onPress={() => router.push('/perfil')} hitSlop={10} style={styles.avatarBtn} android_ripple={{ color: theme.hover, borderless: false, foreground: true }} accessibilityLabel="Abrir perfil">
             {perfil?.fotoUrl ? (
               <Image
@@ -2191,18 +2208,9 @@ export default function InicioScreen() {
         <FaixaAssinatura />
 
         {/* Seletor Mês a Mês */}
-        <FadeIn delay={atrasoBloco(0)} animar={!entradaInicialPronta.current}>
-          <MonthSelector
-            year={selectedYear}
-            month={selectedMonth}
-            onChange={(y, m) => {
-              setSelectedYear(y);
-              setSelectedMonth(m);
-            }}
-            mesesComLancamento={mesesComLancamento}
-            margemInferior={0}
-          />
-        </FadeIn>
+        {!cabecalhoLateral && <FadeIn delay={atrasoBloco(0)} animar={!entradaInicialPronta.current}>
+          {seletorDeMes}
+        </FadeIn>}
 
         {error && <Text style={styles.errorText}>{error}</Text>}
 

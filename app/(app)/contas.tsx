@@ -26,7 +26,7 @@ import { useFabRolagem } from '@/lib/useFabRolagem';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaLista, useReguas, useWebLarga } from '@/lib/breakpoints';
+import { colunaLista, useColunaLateral, useReguas, useWebLarga } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import EntradaUI from '@/components/EntradaUI';
 import AppPressable from '@/components/AppPressable';
@@ -556,12 +556,39 @@ export default function ContasScreen() {
      a ação ali mesmo em vez de mandar procurar o "+" no canto. */
   const webLarga = useWebLarga();
 
+  /* Web com barra lateral: o mês vai para a faixa do topo, e o total em aberto
+     vai junto quando a janela é larga. */
+  const cabecalhoLateral = useColunaLateral() > 0;
+  const totalNoCabecalho = cabecalhoLateral && webLarga;
+  const totalEmAberto = (
+    <View style={styles.subtitleRow}>
+      <PrivacyValue>
+        <Text style={styles.subtitle}>{formatBRL(openTotal)}</Text>
+      </PrivacyValue>
+      <Text style={styles.subtitle}> em aberto neste mês</Text>
+    </View>
+  );
+  const seletorDeMes = (
+    <MonthSelector
+      fixo
+      noCabecalho={cabecalhoLateral}
+      year={selectedYear}
+      month={selectedMonth}
+      onChange={(y, m) => {
+        setSelectedYear(y);
+        setSelectedMonth(m);
+      }}
+    />
+  );
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScreenHeader
         coluna={colunaLista}
         eyebrow="Pagamentos"
         title="Contas a pagar"
+        mes={cabecalhoLateral ? seletorDeMes : undefined}
+        complemento={totalNoCabecalho ? totalEmAberto : undefined}
         right={
           <>
             <BotaoPrivacidade onAviso={triggerToast} />
@@ -576,24 +603,11 @@ export default function ContasScreen() {
 
       {/* Resumo e seletor de mês ficam ABAIXO da borda do cabeçalho, não
           dentro dele — mesmo arranjo de Crédito, que é o padrão das telas. */}
-      <View style={[styles.filtrosWrap, reguas.lista]}>
-        <View style={styles.subtitleRow}>
-          <PrivacyValue>
-            <Text style={styles.subtitle}>{formatBRL(openTotal)}</Text>
-          </PrivacyValue>
-          <Text style={styles.subtitle}> em aberto neste mês</Text>
-        </View>
+      {!totalNoCabecalho && <View style={[styles.filtrosWrap, reguas.lista]}>
+        {totalEmAberto}
 
-        <MonthSelector
-          fixo
-          year={selectedYear}
-          month={selectedMonth}
-          onChange={(y, m) => {
-            setSelectedYear(y);
-            setSelectedMonth(m);
-          }}
-        />
-      </View>
+        {!cabecalhoLateral && seletorDeMes}
+      </View>}
 
       <TransicaoMes ano={selectedYear} mes={selectedMonth} style={{ flex: 1 }}>
       {loading ? (

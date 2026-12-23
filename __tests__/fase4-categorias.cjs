@@ -50,7 +50,7 @@ function tela(arquivo, params = {}, simulacao = {}) {
     if (id === '@/lib/demo-context') return { useDemo: () => ({ isDemoMode: true }) };
     if (id === '@/lib/tab-bar') return { useTabBarInset: () => ({ paddingConteudoComFab: 100, total: 50 }) };
     if (id === '@/lib/useFabRolagem') return { useFabRolagem: () => ({ onScroll() {}, props: { style: {} } }) };
-    if (id === '@/lib/breakpoints') return { useBreakpoint: () => ({ ehCompacto: false }), useReguas: () => ({ ativa: false, cabecalho: {}, conteudo: {}, lista: {}, leitura: {} }), useWebLarga: () => false };
+    if (id === '@/lib/breakpoints') return { useBreakpoint: () => ({ ehCompacto: false }), useReguas: () => ({ ativa: false, cabecalho: {}, conteudo: {}, lista: {}, leitura: {} }), useWebLarga: () => false, useColunaLateral: () => 0 };
     if (id === '@/lib/useFabRolagem') return { useFabRolagem: () => ({ onScroll() {}, props: { style: {} } }) };
     if (id === '@/lib/teclado') return { useKeyboardHeight: () => 0 };
     if (id === '@/components/FaixaOffline') return { useModoOffline: () => false, useMotivoOffline: () => null, useRecarregarAoChegarDadoNovo() {} };

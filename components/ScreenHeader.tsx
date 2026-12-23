@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { fonts, spacing, theme, type, textStyles, tracking } from '@/lib/theme';
-import { colunaConteudo, useReguas } from '@/lib/breakpoints';
+import { colunaConteudo, useBreakpoint, useColunaLateral, useReguas } from '@/lib/breakpoints';
+import { ALTURA_FAIXA_TOPO } from '@/lib/painel-lateral';
+import { ALTURA_CABECALHO } from './HeaderAction';
 import { useFaixaTopoVisivel } from '@/lib/faixa-topo';
 
 /**
@@ -20,6 +22,8 @@ export default function ScreenHeader({
   right,
   children,
   coluna = colunaConteudo,
+  mes,
+  complemento,
 }: {
   left?: ReactNode;
   eyebrow?: string;
@@ -40,6 +44,11 @@ export default function ScreenHeader({
      de grade; Lançamentos e Boletos passam `colunaLista`, mais estreita, e é
      justamente por isso que este prop existe. */
   coluna?: StyleProp<ViewStyle>;
+  /** Web com barra lateral: seletor de mês no lugar do título, que continua
+      sendo o cabeçalho da tela para a leitura de tela. */
+  mes?: ReactNode;
+  /** Web com barra lateral: texto curto ao lado do seletor ou do título. */
+  complemento?: ReactNode;
 }) {
   const faixaTopoVisivel = useFaixaTopoVisivel();
   /* Com a fonte do sistema bem acima do normal, título e ações não cabem lado
@@ -48,6 +57,28 @@ export default function ScreenHeader({
   const { fontScale, width } = useWindowDimensions();
   const quebraAcoes = fontScale >= FONTE_GRANDE || (Platform.OS === 'web' && width < 480);
   const reguas = useReguas();
+  const { ehAmplo } = useBreakpoint();
+  const colunaLateral = useColunaLateral();
+  if (colunaLateral > 0) {
+    return (
+      <View style={styles.faixa}>
+        <View style={[styles.faixaLinha, reguas.ativa ? reguas.cabecalho : coluna]}>
+          <View style={styles.faixaEsquerda}>
+            {left}
+            {mes ? <Text accessibilityRole="header" style={styles.soLeitura}>{title}</Text> : null}
+            {mes}
+            {/* Com a barra só de ícones o nome da tela aparece ao lado do
+                seletor. O que não cabe desce para a linha escondida. */}
+            {mes ? (!ehAmplo && <Text style={styles.faixaTitulo} numberOfLines={1} aria-hidden>{title}</Text>)
+              : <Text style={styles.faixaTitulo} numberOfLines={1} accessibilityRole="header">{title}</Text>}
+            {eyebrowBadges}
+            {complemento}
+          </View>
+          {right ? <View style={styles.right}>{right}</View> : null}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={[styles.header, faixaTopoVisivel && styles.headerComFaixa]}>
       <View style={[styles.interno, reguas.ativa ? reguas.cabecalho : coluna]}>
@@ -102,6 +133,33 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.rule,
   },
   headerComFaixa: { paddingTop: spacing.sm },
+  /* Web com barra lateral: faixa de altura fixa, a mesma da logo na barra e a
+     que posiciona o topo do Granachat fixo. */
+  faixa: {
+    height: ALTURA_FAIXA_TOPO,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.rule,
+  },
+  faixaLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  /* Uma linha só: a folga de 4 é para o contorno do foco não ser cortado. */
+  faixaEsquerda: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    alignContent: 'flex-start',
+    columnGap: spacing.lg,
+    rowGap: spacing.md,
+    flexShrink: 1,
+    minWidth: 0,
+    height: ALTURA_CABECALHO + 2 * spacing.xs,
+    padding: spacing.xs,
+    margin: -spacing.xs,
+    overflow: 'hidden',
+  },
+  faixaTitulo: { ...textStyles.title, color: theme.ink, lineHeight: ALTURA_CABECALHO },
+  soLeitura: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   interno: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   /* Regra dura, não negociável: o seletor de carteira e os botões de ação

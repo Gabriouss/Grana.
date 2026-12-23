@@ -38,9 +38,11 @@ type MonthSelectorProps = {
   embutido?: boolean;
   /** Fora de lista que rola: as setas agem já no encostar (só no nativo). */
   fixo?: boolean;
+  /** Web com barra lateral: botão compacto de 36 dentro do cabeçalho. */
+  noCabecalho?: boolean;
 };
 
-export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas, embutido = false, fixo = false }: MonthSelectorProps) {
+export default function MonthSelector({ year, month, onChange, currentYear, currentMonth, mode = 'month', anteriorDesabilitado = false, proximoDesabilitado = false, mesesComLancamento, margemInferior, margemInferiorSetas, embutido = false, fixo = false, noCabecalho = false }: MonthSelectorProps) {
   const { ehAmplo } = useBreakpoint();
   /* O rótulo do mês troca no quadro do toque; a tela recalcula lista e totais
      numa transição logo depois, sem segurar o rótulo. Dois toques rápidos
@@ -63,12 +65,12 @@ export default function MonthSelector({ year, month, onChange, currentYear, curr
 
   /* Web larga (fase 3, 07/12/2026): botão compacto com a grade dos 12 meses.
      Celular e nativo seguem com as setas abaixo. */
-  if (ehAmplo && Platform.OS === 'web') {
+  if ((ehAmplo || noCabecalho) && Platform.OS === 'web') {
     return (
       <SeletorMesCompacto
         year={year} month={month} onChange={onChange} anoAtual={anoAtual} mesAtual={mesAtual}
         rotulo={formatMonthYear(year, month)} mode={mode} anteriorDesabilitado={anteriorDesabilitado}
-        proximoDesabilitado={proximoDesabilitado} mesesComLancamento={mesesComLancamento} margemInferior={margemInferior}
+        proximoDesabilitado={proximoDesabilitado} mesesComLancamento={mesesComLancamento} margemInferior={margemInferior} noCabecalho={noCabecalho}
       />
     );
   }

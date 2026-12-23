@@ -29,7 +29,7 @@ import { useFabRolagem } from '@/lib/useFabRolagem';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { colunaLista, useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
+import { colunaLista, useBreakpoint, useColunaLateral, useReguas, useWebLarga } from '@/lib/breakpoints';
 import { textoDaFaixaOffline, useModoOffline, useMotivoOffline, useRecarregarAoChegarDadoNovo } from '@/components/FaixaOffline';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import EntradaUI from '@/components/EntradaUI';
@@ -784,11 +784,27 @@ export default function LancamentosScreen() {
     [filter, semFiltroDeTipo]
   );
 
+  const cabecalhoLateral = useColunaLateral() > 0;
+  const seletorDeMes = (
+    <MonthSelector
+      fixo
+      noCabecalho={cabecalhoLateral}
+      year={selectedYear}
+      month={selectedMonth}
+      onChange={(y, m) => {
+        setSelectedYear(y);
+        setSelectedMonth(m);
+        setCategoryFilter(null); setIntervaloCategoria(null); setModoCategoria(false);
+      }}
+    />
+  );
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScreenHeader
         coluna={colunaLista}
         title="Lançamentos"
+        mes={cabecalhoLateral ? seletorDeMes : undefined}
         right={
           <>
             <BotaoPrivacidade onAviso={triggerToast} />
@@ -818,16 +834,7 @@ export default function LancamentosScreen() {
           </View>
         )}
 
-        <MonthSelector
-          fixo
-          year={selectedYear}
-          month={selectedMonth}
-          onChange={(y, m) => {
-            setSelectedYear(y);
-            setSelectedMonth(m);
-            setCategoryFilter(null); setIntervaloCategoria(null); setModoCategoria(false);
-          }}
-        />
+        {!cabecalhoLateral && seletorDeMes}
 
         {/* Resumo Rápido do Mês Selecionado.
 

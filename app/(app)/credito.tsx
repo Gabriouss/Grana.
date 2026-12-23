@@ -46,7 +46,7 @@ import { confirmarExclusaoDeLancamento } from '@/lib/excluir-lancamento';
 import { Alert } from '@/lib/alerta';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { useBreakpoint, useReguas, useWebLarga } from '@/lib/breakpoints';
+import { useBreakpoint, useColunaLateral, useReguas, useWebLarga } from '@/lib/breakpoints';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   addCreditCard,
@@ -151,6 +151,7 @@ export default function CreditoScreen() {
   /* Web larga: corpo na régua larga de 1200, centralizada como o cabeçalho, e
      cartões em grade de três (antes, dois cartões de 240 px e 690 px vazios ao lado). */
   const reguas = useReguas();
+  const cabecalhoLateral = useColunaLateral() > 0;
   const gradeCartoes = reguas.ativa;
   /* Mouse e teclado: a dica do leitor de tela diz "clique", não "toque" (auditoria M6a). */
   const webLarga = useWebLarga();
@@ -1445,9 +1446,47 @@ export default function CreditoScreen() {
     });
   }
 
+  /* Web com barra lateral: o mês mora na faixa do topo, que já aparece
+     enquanto a tela carrega para a linha não piscar. */
+  const seletorDeMes = (
+    <MonthSelector
+      noCabecalho={cabecalhoLateral}
+      year={viewYear}
+      month={viewMonth}
+      mode="invoice"
+      /* Na visão Total quem diz o que é "atual" é o ciclo dos cartões, não
+         o calendário — e quando eles discordam, ninguém diz. */
+      currentYear={
+        selectedCard
+          ? mesFaturaDoLancamento(todayISO(), selectedCard.closing_day).year
+          : faturaAtualTotal?.year
+      }
+      currentMonth={
+        selectedCard
+          ? mesFaturaDoLancamento(todayISO(), selectedCard.closing_day).month
+          : faturaAtualTotal?.month
+      }
+      onChange={(y, m) => {
+        if (selectedCardId === 'all') {
+          setSelectedYear(y);
+          setSelectedMonth(m);
+        } else {
+          setFaturaCardYear(y);
+          setFaturaCardMonth(m);
+        }
+      }}
+      /* Ritmo de 16 entre os blocos no celular. Com cartões e sem o aviso
+         de faturas fechadas, quem faz os 16 é o recuo do carrossel (que
+         também dá folga à sombra e ao cartão selecionado, que sobe 2);
+         nos outros casos é a margem do seletor. */
+      margemInferiorSetas={walletCards.length > 0 && !temFaturaFechada ? 0 : screenRhythm.gap}
+    />
+  );
+
   if (loading) {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+        {cabecalhoLateral && <ScreenHeader title="Crédito" mes={seletorDeMes} />}
         <EsqueletoRecarga variante="inicio" estilo={reguas.conteudo} />
       </SafeAreaView>
     );
@@ -1457,6 +1496,7 @@ export default function CreditoScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScreenHeader
         title="Crédito"
+        mes={cabecalhoLateral && !intervaloCategoria ? seletorDeMes : undefined}
         right={
           <>
             <HeaderAction
@@ -1548,37 +1588,7 @@ export default function CreditoScreen() {
         {intervaloCategoria ? <CategoriasContexto mostrarSeletor={false} mostrarPeriodo visao="credito" onChange={() => {}} resultado={consultaCategoria.resultado} erro={consultaCategoria.erro} carregar={consultaCategoria.carregar} /> : <>
         {/* Seletor do mês de fechamento — agregado na visão Total e fatura a
             fatura quando um cartão está selecionado. */}
-        <MonthSelector
-          year={viewYear}
-          month={viewMonth}
-          mode="invoice"
-          /* Na visão Total quem diz o que é "atual" é o ciclo dos cartões, não
-             o calendário — e quando eles discordam, ninguém diz. */
-          currentYear={
-            selectedCard
-              ? mesFaturaDoLancamento(todayISO(), selectedCard.closing_day).year
-              : faturaAtualTotal?.year
-          }
-          currentMonth={
-            selectedCard
-              ? mesFaturaDoLancamento(todayISO(), selectedCard.closing_day).month
-              : faturaAtualTotal?.month
-          }
-          onChange={(y, m) => {
-            if (selectedCardId === 'all') {
-              setSelectedYear(y);
-              setSelectedMonth(m);
-            } else {
-              setFaturaCardYear(y);
-              setFaturaCardMonth(m);
-            }
-          }}
-          /* Ritmo de 16 entre os blocos no celular. Com cartões e sem o aviso
-             de faturas fechadas, quem faz os 16 é o recuo do carrossel (que
-             também dá folga à sombra e ao cartão selecionado, que sobe 2);
-             nos outros casos é a margem do seletor. */
-          margemInferiorSetas={walletCards.length > 0 && !temFaturaFechada ? 0 : screenRhythm.gap}
-        />
+        {!cabecalhoLateral && seletorDeMes}
 
         {/* Carrossel de Cartões */}
         {temFaturaFechada && (

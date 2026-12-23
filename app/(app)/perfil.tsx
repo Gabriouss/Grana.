@@ -14,7 +14,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
-import { useReguas } from '@/lib/breakpoints';
+import { useColunaLateral, useReguas } from '@/lib/breakpoints';
+import ScreenHeader from '@/components/ScreenHeader';
 import { useRouter } from 'expo-router';
 import { ChavePrivacidade } from '@/components/BotaoPrivacidade';
 import HeaderAction from '@/components/HeaderAction';
@@ -483,8 +484,22 @@ export default function PerfilScreen() {
   const initial = (perfil?.nome || nomeLocal || userEmail)[0]?.toUpperCase() ?? 'G';
 
 
+  /* Web com barra lateral: o botão sobe para a faixa do topo, como nas outras
+     telas, e o corpo começa na mesma altura delas. */
+  const cabecalhoLateral = useColunaLateral() > 0;
+  const voltar = (
+    <HeaderAction
+      icon="arrow-back"
+      label="Voltar"
+      naRolagem={!cabecalhoLateral}
+      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      accessibilityLabel="Voltar para a tela anterior"
+    />
+  );
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
+      {cabecalhoLateral && <ScreenHeader title="Perfil" left={voltar} />}
       <ScrollView showsVerticalScrollIndicator={!reguas.ativa} style={styles.container} contentContainerStyle={[styles.content, reguas.leitura, { paddingBottom: paddingConteudo }]}>
         {/* Saída explícita.
             O Perfil é registrado com `href: null` em `_layout.tsx`, então ele
@@ -494,15 +509,7 @@ export default function PerfilScreen() {
             a única saída era tocar uma aba lá embaixo, que não é "voltar" —
             é começar outra coisa. `canGoBack` cobre o caso de o Perfil ter
             sido aberto por link direto, quando não há histórico para desfazer. */}
-        <View style={styles.voltarLinha}>
-          <HeaderAction
-            icon="arrow-back"
-            label="Voltar"
-            naRolagem
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            accessibilityLabel="Voltar para a tela anterior"
-          />
-        </View>
+        {!cabecalhoLateral && <View style={styles.voltarLinha}>{voltar}</View>}
 
         {/* Header com Avatar */}
         <View style={styles.header}>

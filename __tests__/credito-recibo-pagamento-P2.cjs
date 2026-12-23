@@ -42,7 +42,7 @@ function ambiente(opts = {}) {
     '@/lib/wallet-context': { useWallet: () => ({ activeWalletId: 'total', activeWallet: wallet, wallets }) },
     '@/lib/privacy-context': { usePrivacy: () => ({ hidden: false, toggle() {} }) },
     '@/lib/teclado': { useKeyboardHeight: () => 0 }, '@/lib/tab-bar': { useTabBarInset: () => ({ paddingConteudoComFab: 40, total: 40 }) },
-    '@/lib/breakpoints': { colunaConteudo: {}, useBreakpoint: () => ({ ehCompacto: true }), useReguas: () => ({ ativa: false, conteudo: {}, leitura: {} }), useWebLarga: () => false },
+    '@/lib/breakpoints': { colunaConteudo: {}, useBreakpoint: () => ({ ehCompacto: true }), useReguas: () => ({ ativa: false, conteudo: {}, leitura: {} }), useWebLarga: () => false, useColunaLateral: () => 0 },
     '@/lib/theme': { paletaCartao: [], tracking: {}, fonts: {}, radius: {}, spacing: {}, theme: {}, screenRhythm: {}, card: {}, type: {}, lh: () => 16, touchTarget: 44, hitSlopPara: () => ({}) },
     '@/lib/linhaLista': { linhaLista: { recuo: {}, hover: {} } }, '@/lib/limits': { LIMITS: {} }, '@/lib/use-categorias': { useCategorias: () => ({ resultado: null }) }, '@/lib/categorias-cliente': { linhasDaCategoria: () => [] },
     '@/lib/abertura-por-parametro': { useAberturaPorParametro() {} },

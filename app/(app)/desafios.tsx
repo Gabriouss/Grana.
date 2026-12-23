@@ -236,6 +236,7 @@ export default function DesafiosScreen() {
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
         <ScreenHeader
           eyebrow="Todas as carteiras"
+          complemento={<Text style={styles.todasAsCarteiras}>Todas as carteiras</Text>}
           title="Desafios"
           right={
             <>
@@ -287,6 +288,7 @@ export default function DesafiosScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScreenHeader
         eyebrow="Todas as carteiras"
+        complemento={<Text style={styles.todasAsCarteiras}>Todas as carteiras</Text>}
         title="Desafios"
         right={
           <>
@@ -513,6 +515,7 @@ const styles = StyleSheet.create({
   detailsButtonText: { color: theme.inkSoft, fontSize: type.corpo, letterSpacing: tracking.corpo, lineHeight: lh(type.corpo, 'corpo'), fontFamily: fonts.light, textAlign: 'center' },
   scroll: { flex: 1 },
   content: { padding: screenRhythm.padding, gap: screenRhythm.gap },
+  todasAsCarteiras: { color: theme.inkFaint, fontSize: type.apoio, letterSpacing: tracking.rotulo, lineHeight: 36, fontFamily: fonts.light },
   heroCard: {
     backgroundColor: theme.paperRaised,
     borderRadius: cardTokens.radius,

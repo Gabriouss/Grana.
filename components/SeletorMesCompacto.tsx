@@ -10,6 +10,7 @@ import AppModal from './AppModal';
 import TransicaoMes from './TransicaoMes';
 import CamadaVidro from './CamadaVidro';
 import IconeGrana from './IconeGrana';
+import { ALTURA_CABECALHO } from './HeaderAction';
 
 const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const LARGURA_PAINEL = 336;
@@ -40,6 +41,8 @@ export type SeletorMesCompactoProps = {
   mesesComLancamento?: ReadonlySet<string>;
   /** Espaço abaixo do botão; a Início aproxima o botão do primeiro bloco. */
   margemInferior?: number;
+  /** Na faixa do topo: 36 de altura, como os botões vizinhos, e sem margem. */
+  noCabecalho?: boolean;
 };
 
 /**
@@ -54,7 +57,7 @@ export type SeletorMesCompactoProps = {
  */
 export default function SeletorMesCompacto({
   year, month, onChange, anoAtual, mesAtual, rotulo, mode,
-  anteriorDesabilitado, proximoDesabilitado, mesesComLancamento, margemInferior,
+  anteriorDesabilitado, proximoDesabilitado, mesesComLancamento, margemInferior, noCabecalho = false,
 }: SeletorMesCompactoProps) {
   const [aberto, setAberto] = useState(false);
   const [anoVisivel, setAnoVisivel] = useState(year);
@@ -140,14 +143,14 @@ export default function SeletorMesCompacto({
 
   return (
     <>
-      <View ref={botaoRef} collapsable={false} style={[styles.ancoraBotao, margemInferior !== undefined && { marginBottom: margemInferior }]}>
+      <View ref={botaoRef} collapsable={false} style={[styles.ancoraBotao, margemInferior !== undefined && { marginBottom: margemInferior }, noCabecalho && styles.ancoraNoCabecalho]}>
         <AppPressable
           onPress={() => (aberto ? fechar() : abrir())}
           accessibilityRole="button"
           accessibilityLabel={`${rotulo}. Escolher ${mode === 'invoice' ? 'fatura' : 'mês'}`}
           accessibilityState={{ expanded: aberto }}
           scaleOnPress={false}
-          style={({ hovered }) => [styles.botao, hovered && styles.botaoHover]}
+          style={({ hovered }) => [styles.botao, noCabecalho && styles.botaoNoCabecalho, hovered && styles.botaoHover]}
         >
           <TransicaoMes ano={year} mes={month}>
             <Text style={styles.botaoTexto}>{rotulo}</Text>
@@ -257,6 +260,8 @@ export default function SeletorMesCompacto({
 
 const styles = StyleSheet.create({
   ancoraBotao: { alignSelf: 'flex-start', marginBottom: spacing.md },
+  ancoraNoCabecalho: { alignSelf: 'center', marginBottom: 0 },
+  botaoNoCabecalho: { height: ALTURA_CABECALHO },
   botao: {
     flexDirection: 'row',
     alignItems: 'center',
