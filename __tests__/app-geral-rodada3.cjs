@@ -111,7 +111,9 @@ try {
     assert.equal(cli(dir, zero, fim).status, 1, 'primeiro push também preserva essa política');
   });
   caso('CI executa as três suítes 8A sem ligar a guarda', () => {
-    const comandos = require('../package.json').scripts['test:ci'].split(' && ');
+    // Desde o 20231d62 o test:ci roda por scripts/rodar-test-ci.cjs, que lê a lista.
+    assert.equal(require('../package.json').scripts['test:ci'], 'node scripts/rodar-test-ci.cjs', 'test:ci usa o runner');
+    const comandos = require('../scripts/rodar-test-ci.cjs').lerLista(path.resolve(__dirname, '../scripts/test-ci.lista'));
     for (const arq of ['app-geral', 'app-geral-revisao', 'app-geral-rodada3']) {
       assert.ok(comandos.includes(`node __tests__/${arq}.cjs`), 'falta suíte ' + arq + ' no test:ci');
     }
