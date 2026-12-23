@@ -116,6 +116,7 @@ node __tests__/voice-fallback.cjs
 node __tests__/voz-offline.cjs
 node __tests__/voz-transcricao-sem-relacao.cjs
 node __tests__/widget-voz-cartoes.cjs
+node __tests__/voz-endereco-da-web.cjs
 node __tests__/saldos-carteira.cjs
 node __tests__/wallet-context-auth.cjs
 node __tests__/lancamentos-mes-vazio.cjs

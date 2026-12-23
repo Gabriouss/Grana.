@@ -770,15 +770,17 @@ async function processar(
     },
   };
 
-  const uri = caminho.startsWith('file://') ? caminho : `file://${caminho}`;
+  /* Na web o gravador devolve `blob:`: o endereço vai como veio, e o nome e o
+     tipo do áudio são os de lib/voz.ts, não os do arquivo do celular. */
+  const daWeb = caminho.startsWith('blob:');
+  const uri = daWeb || caminho.startsWith('file://') ? caminho : `file://${caminho}`;
   /* O prazo de rede é o mesmo nas duas entradas e mora em lib/voz.ts
      (`PRAZO_TRANSCRICAO_MS`). Ninguém o escolhe aqui: nem pela origem da fala
      (achado F2, regra 13), nem por quem chama (decisão do autor, 25/09/2026). */
   const transcricao: import('./voz').ResultadoVoz = payload.transcricao
     ? { ok: true, transcript: payload.transcricao }
     : await transcreverAudio(uri, {
-        mimeType: 'audio/m4a',
-        nomeArquivo: 'widget.m4a',
+        ...(daWeb ? {} : { mimeType: 'audio/m4a', nomeArquivo: 'widget.m4a' }),
         userId: payload.userId,
         controle: controleDaConta,
       });
