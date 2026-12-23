@@ -388,6 +388,15 @@ export default function Granachat({
      no topo e restauração do controle que abriu a conversa. */
   useModalAccessibility(painelRef, visivel && montado && !ehFixo, fechar);
 
+  /* A janela virou coluna fixa: o botão Fechar e o robô que a abriu somem no
+     mesmo desenho, e o foco cairia no `body`. Ele segue na conversa. Carregar
+     a página já com a coluna não passa por aqui. */
+  const eraJanela = useRef(false);
+  useEffect(() => {
+    if (Platform.OS === 'web' && ehFixo && eraJanela.current && !outraJanelaAberta()) inputRef.current?.focus();
+    eraJanela.current = visivel && !ehFixo;
+  }, [visivel, ehFixo]);
+
   /* Fixo: `Ctrl K` leva ao campo (na janela, quem ouve é o botão flutuante). */
   useEffect(() => {
     if (Platform.OS !== 'web' || !ehFixo) return;
@@ -763,7 +772,7 @@ export default function Granachat({
                 item.erro ? styles.bolhaTextoErro : null,
               ]}
             >
-              {falhaNoFixo ? 'Não consegui carregar o histórico agora. Confira a conexão.' : ehFixo && ocultarValores ? mascararValores(item.texto) : item.texto}
+              {falhaNoFixo ? 'Não consegui carregar o histórico agora. Confira a conexão.' : Platform.OS === 'web' && ocultarValores ? mascararValores(item.texto) : item.texto}
             </Text>
             {falhaNoFixo && (
               <AppPressable

@@ -168,6 +168,32 @@ const HISTORICO = [
       await p.getByText('Você gastou R$68,00 com lazer.').waitFor();
       return p;
     },
+    async 'ocultar valores vale também na janela, inclusive ao estreitar no meio da resposta'() {
+      const p = await abrir({ fixo: true, ocultar: true });
+      await p.getByText('Você gastou R$0.000,00 com lazer.').waitFor();
+      await campo(p).fill('E os 45 do mercado?'); await p.getByLabel('Enviar mensagem').click();
+      await p.waitForFunction(() => window.perguntas.length === 1);
+      await p.evaluate(() => window.mudar({ fixo: false, janela: true }));
+      await p.getByRole('dialog').waitFor();
+      await p.evaluate(() => window.responder('Foram R$120,00 no mercado.'));
+      await p.getByText('Foram R$0.000,00 no mercado.').waitFor();
+      await p.getByText('Você gastou R$0.000,00 com lazer.').waitFor();
+      assert.doesNotMatch(await p.evaluate(() => document.body.innerText), /68|120|45/);
+      assert.deepEqual(await p.evaluate(() => window.perguntas), ['E os 45 do mercado?'], 'a pergunta segue inteira para a IA');
+      await p.evaluate(() => window.mudar({ ocultar: false }));
+      await p.getByText('Foram R$120,00 no mercado.').waitFor();
+      return p;
+    },
+    async 'a janela que vira coluna mantém o foco na conversa'() {
+      const p = await abrir({ fixo: false, janela: true });
+      await p.getByRole('dialog').waitFor();
+      await p.getByText('Você gastou').waitFor(); await p.waitForTimeout(400);
+      await p.getByLabel('Fechar conversa').focus();
+      await p.evaluate(() => window.mudar({ fixo: true, janela: false }));
+      await p.getByRole('complementary').waitFor(); await p.waitForTimeout(500);
+      assert.equal(await foco(p), 'Mensagem para o Granabô');
+      return p;
+    },
     async 'prazo de 12 horas vale com o painel parado, sem nova leitura'() {
       const p = await abrir({ fixo: true }, { relogio: true });
       await p.clock.runFor(1000);

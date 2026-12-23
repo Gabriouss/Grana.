@@ -224,7 +224,7 @@ function ItemBarra({
   naWeb?: boolean;
   /** Item fora da lista: pinta o próprio destaque, porque a pílula não chega nele. */
   fundoProprio?: boolean;
-  /** Troca o rótulo por saudação e nome; o nome acessível continua o do item. */
+  /** Troca o rótulo por saudação e nome; o nome acessível é o texto visível mais o do item. */
   saudacao?: { periodo: string; nome: string };
   onPress: () => void;
 }) {
@@ -255,7 +255,7 @@ function ItemBarra({
       }
       /* Com o rótulo escondido (trilho de 76px) o botão fica só com o ícone,
          e um botão só de ícone sem nome é invisível para leitor de tela. */
-      accessibilityLabel={item.rotulo}
+      accessibilityLabel={mostrarRotulo && saudacao ? `${saudacao.periodo} ${saudacao.nome}, ${item.rotulo}` : item.rotulo}
       href={item.rota === 'assistente' ? undefined : item.rota === 'index' ? '/' : `/${item.rota}`}
       scaleOnPress={false}
       style={({ hovered }) => [

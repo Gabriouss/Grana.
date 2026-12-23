@@ -93,6 +93,9 @@ createRoot(document.getElementById('raiz')).render(<App />);`, {
     // "Boa noite," sobe de tom com o Perfil aceso: o apagado não alcança 4,5:1 ali.
     const tom = () => page.getByRole('link', { name: 'Perfil' }).evaluate(e => getComputedStyle([...e.querySelectorAll('div')].find(d => !d.children.length && /^Bo/.test(d.textContent))).color);
     const parado = await tom();
+    // O nome acessível começa pelo texto que se vê (WCAG 2.5.3).
+    const perfil = await page.getByRole('link', { name: 'Perfil' }).evaluate(e => [e.getAttribute('aria-label'), e.innerText.replace(/\s+/g, ' ').trim()]);
+    assert.equal(perfil[0], `${perfil[1]}, Perfil`);
     await page.getByRole('link', { name: 'Perfil' }).click(); await page.waitForFunction(() => window.rota === 'perfil');
     assert.notEqual(await tom(), parado, 'saudação mais clara no item ativo');
     assert.deepEqual(erros, []);
