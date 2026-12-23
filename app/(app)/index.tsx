@@ -1501,6 +1501,7 @@ export default function InicioScreen() {
         ref={(n) => {
           tourRefs.current.saldo = n;
         }}
+        style={blocosEmCard && styles.cresceNaGrade}
         collapsable={false}
       >
         <SafeToSpendCard carregando={livreCarregando && !livreRetratado} indisponivel={livreSemFonte && !livreRetratado} data={livreRetratado ?? safeToSpend} sugestaoArquetipo={arquetipoSugerido} destaque={entradasNoCabecalho} />

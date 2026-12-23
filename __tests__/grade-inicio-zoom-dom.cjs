@@ -10,6 +10,10 @@ const { pacote, documento, RAIZ } = require('./helpers/pacote-dom.cjs');
 for (const f of ['app/(app)/index.tsx', 'components/CreditSummaryCard.tsx', 'components/SafeToSpendCard.tsx'])
   assert.match(fs.readFileSync(path.join(RAIZ, f), 'utf8'), /cardCompacto: \{[^}]*flexGrow: 1/, `${f}: cardCompacto precisa de flexGrow: 1`);
 
+// Os envoltórios do tour ficam entre a célula e o card: sem crescer, prendem o card em cima.
+for (const bloco of ['saldo', 'credito'])
+  assert.match(fs.readFileSync(path.join(RAIZ, 'app/(app)/index.tsx'), 'utf8'), new RegExp(`tourRefs\\.current\\.${bloco} = n;\\s*\\}\\}\\s*style=\\{blocosEmCard && styles\\.cresceNaGrade\\}`), `${bloco}: o envoltório precisa crescer`);
+
 const codigo = pacote(`
 import { createRoot } from 'react-dom/client';
 import { StyleSheet, View } from 'react-native';
