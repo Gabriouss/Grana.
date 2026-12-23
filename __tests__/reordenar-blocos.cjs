@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const ts = require('typescript');
 const vm = require('node:vm');
 
-const ler = arquivo => fs.readFileSync(arquivo, 'utf8');
+const ler = arquivo => fs.readFileSync(arquivo, 'utf8').replace(/\r\n/g, '\n');
 const tela = ler('app/(app)/index.tsx');
 const seletor = ler('components/HomeCustomizerModal.tsx');
 const carrossel = ler('components/GoalsCarousel.tsx');
