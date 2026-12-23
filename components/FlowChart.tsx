@@ -91,6 +91,7 @@ export default function FlowChart({
   year,
   month,
   altura,
+  preencher = false,
 }: {
   transactions: Transaction[];
   period?: ChartPeriod;
@@ -98,7 +99,11 @@ export default function FlowChart({
   month?: number;
   /** Altura do desenho em px (padrão 160; web larga passa 124). */
   altura?: number;
+  /** O desenho ocupa a altura que sobrar no cartão; `altura` vira o mínimo.
+      Só na web larga, onde o cartão estica até a base da faixa. */
+  preencher?: boolean;
 }) {
+  const [alturaLivre, setAlturaLivre] = useState(0);
   const currentYear = year ?? new Date().getFullYear();
   const currentMonth = month ?? new Date().getMonth();
 
@@ -145,7 +150,7 @@ export default function FlowChart({
         : `${buckets[i]?.label ?? ''}: entradas R$${formatMoney(inTotals[i] ?? 0)}, saídas R$${formatMoney(outTotals[i] ?? 0)}`,
     assinatura: JSON.stringify([inTotals, outTotals, period, currentYear, currentMonth]),
     idDegrade: 'fluxoAreaFill',
-    altura,
+    altura: preencher && altura ? Math.max(altura, alturaLivre) : altura,
   });
 
   const inSelecionado = inTotals[selecionado] ?? 0;
@@ -153,7 +158,7 @@ export default function FlowChart({
   const labelSelecionado = buckets[selecionado]?.label ?? '';
 
   return (
-    <View>
+    <View style={preencher && styles.preenche}>
       {/* Cabeçalho de detalhe do balde tocado. Existe porque um balde pequeno
           perto de um pico gigante fica achatado perto de zero na curva, mas o
           valor continua ali: tocando dá pra conferir. */}
@@ -178,12 +183,22 @@ export default function FlowChart({
         </View>
       ) : null}
 
-      {desenho}
+      {/* O desenho fica solto (absoluto) dentro da área medida: a altura dele
+          nunca empurra o cartão, então medir não realimenta a medida. */}
+      {preencher ? (
+        <View
+          style={[styles.preenche, { flexBasis: altura, minHeight: altura }]}
+          onLayout={(e) => setAlturaLivre(Math.floor(e.nativeEvent.layout.height))}
+        >
+          <View style={StyleSheet.absoluteFill}>{desenho}</View>
+        </View>
+      ) : desenho}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  preenche: { flexGrow: 1 },
   selectionHeader: {
     flexDirection: 'row',
     flexWrap: 'wrap',

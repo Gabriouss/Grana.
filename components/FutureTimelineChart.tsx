@@ -69,7 +69,7 @@ function FutureTimelineChart({ meses, compacto = false }: { meses: MesProjetado[
   );
 
   return (
-    <Animated.View style={{ gap: compacto ? spacing.sm : spacing.md, opacity: progress }}>
+    <Animated.View style={[{ gap: compacto ? spacing.sm : spacing.md, opacity: progress }, compacto && styles.cresce]}>
       <View style={[styles.lista, compacto && styles.listaCompacta]}>
         {meses.map((m, i) => {
           const recorrentes = Math.max(0, m.total - m.parcelasFuturas);
@@ -150,7 +150,9 @@ const LARGURA_VALOR_COMPACTO = 84;
 
 const styles = StyleSheet.create({
   lista: { gap: spacing.sm },
-  listaCompacta: { gap: 3 },
+  /* Web larga: o cartão estica até a base da faixa e os meses dividem a sobra. */
+  cresce: { flexGrow: 1 },
+  listaCompacta: { gap: 3, flexGrow: 1, justifyContent: 'space-between' },
   linha: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   linhaCompacta: { gap: spacing.xs + 2 },
   mes: { width: LARGURA_MES, color: theme.inkFaint, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.light },

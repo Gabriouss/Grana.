@@ -126,7 +126,7 @@ export function EsqueletoDoLivre({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 /** Os números entram num fade curto quando a espera acaba; já prontos, nascem parados. */
-export function SurgirNumeros({ visivel, children }: { visivel: boolean; children: ReactNode }) {
+export function SurgirNumeros({ visivel, children, style }: { visivel: boolean; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const reduzir = useReducedMotion();
   const opacidade = useRef(Animated?.Value ? new Animated.Value(visivel ? 1 : 0) : null).current;
   const antes = useRef(visivel);
@@ -143,7 +143,7 @@ export function SurgirNumeros({ visivel, children }: { visivel: boolean; childre
     return () => anim.stop();
   }, [visivel, reduzir, opacidade]);
   if (!opacidade) return <>{children}</>;
-  return <Animated.View style={{ opacity: opacidade }}>{children}</Animated.View>;
+  return <Animated.View style={[style, { opacity: opacidade }]}>{children}</Animated.View>;
 }
 
 export default function EsqueletoRecarga({

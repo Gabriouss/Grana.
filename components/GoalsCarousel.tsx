@@ -155,7 +155,7 @@ export default function GoalsCarousel({
   if (!ligado('cofrinhos')) return null;
 
   return (
-    <View style={{ gap: spacing.sm }}>
+    <View style={[{ gap: spacing.sm }, emCard && styles.cresce]}>
       <View style={styles.headRow}>
         <Text style={emCard ? styles.cardLabel : styles.sectionLabel}>Cofrinhos & metas</Text>
         <View style={styles.levelActions}>
@@ -200,6 +200,7 @@ export default function GoalsCarousel({
       <ScrollView
         ref={scrollRef}
         horizontal
+        style={emCard && styles.cresce}
         showsHorizontalScrollIndicator={false}
         onScroll={(e) => {
           scrollX.current = e.nativeEvent.contentOffset.x;
@@ -220,7 +221,7 @@ export default function GoalsCarousel({
             return (
               <View key={g.id} style={{ position: 'relative', width: CARD_WIDTH_COMPACTO }}>
                 <AppPressable
-                  style={({ hovered }) => [styles.card, styles.cardCompacto, styles.cardEmCard, hovered && styles.cardHover]}
+                  style={({ hovered }) => [styles.card, styles.cardCompacto, styles.cardEmCard, styles.cardEsticado, hovered && styles.cardHover]}
                   onPress={() => onAbrirDeposito(g)}
                   onLongPress={() => abrirAcoes(g)}
                   accessibilityHint="Abre o depósito neste cofrinho. Para excluir, use o botão de opções."
@@ -454,6 +455,9 @@ const styles = StyleSheet.create({
   carouselArrowCompacta: { width: 28, height: 28 },
   carouselArrowHover: { backgroundColor: theme.hover },
   cardCompacto: { width: CARD_WIDTH_COMPACTO, padding: 10, gap: 4 },
+  /* O cofrinho acompanha a altura do bloco e distribui ícone, valor e barra. */
+  cresce: { flexGrow: 1 },
+  cardEsticado: { flexGrow: 1, justifyContent: 'space-between' },
   cardTopCompacto: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   iconCircleCompacto: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   cardTitleCompacto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },

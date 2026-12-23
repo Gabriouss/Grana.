@@ -45,7 +45,7 @@ export default function SafeToSpendCard({
     <SuperficieVidro variante="heroi" raio={cardTokens.radius} semPadding style={[styles.card, destaque && styles.cardCompacto]}>
       <Text style={[styles.label, destaque && styles.labelCompacto]}>Livre para gastar</Text>
 
-      <View>
+      <View style={destaque && styles.cresce}>
       {carregando ? <EsqueletoDoLivre style={styles.estado} /> : indisponivel && (
         <View style={[styles.estado, styles.estadoAviso]}>
           <Text style={styles.zeroText} accessibilityRole="alert">
@@ -54,12 +54,12 @@ export default function SafeToSpendCard({
         </View>
       )}
       {/* Mantém o espaço dos dados, sem expor valores de fontes ainda não conferidas. */}
-      <View style={{ opacity: carregando || indisponivel ? 0 : 1 }}
+      <View style={{ flexGrow: destaque ? 1 : 0, opacity: carregando || indisponivel ? 0 : 1 }}
         aria-hidden={carregando || indisponivel}
         accessibilityElementsHidden={carregando || indisponivel}
         importantForAccessibility={carregando || indisponivel ? 'no-hide-descendants' : 'auto'}>
-      <SurgirNumeros visivel={!carregando && !indisponivel}>
-      <View style={{ gap: destaque ? spacing.icone : spacing.sm }}>
+      <SurgirNumeros visivel={!carregando && !indisponivel} style={destaque && styles.cresce}>
+      <View style={destaque ? styles.corpoCompacto : { gap: spacing.sm }}>
 
       {semSaldo && !acimaDaCota ? (
         /* \u00a0: "ainda." ficava sozinha em fonte 1,3 (51-C, regra 29). */
@@ -153,6 +153,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   cardCompacto: { flexGrow: 1, borderColor: theme.ruleStrong, padding: spacing.md, gap: spacing.icone },
+  cresce: { flexGrow: 1 },
+  /* Web larga: quando o cartão estica até a base da faixa, o número fica em
+     cima e a conta se apoia embaixo. */
+  corpoCompacto: { flexGrow: 1, gap: spacing.icone, justifyContent: 'space-between' },
   label: { ...textStyles.tituloBloco },
   labelCompacto: { ...textStyles.tituloBloco },
   estado: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },

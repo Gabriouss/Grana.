@@ -1655,6 +1655,7 @@ export default function InicioScreen() {
           year={selectedYear}
           month={selectedMonth}
           altura={blocosEmCard ? 124 : undefined}
+          preencher={blocosEmCard}
         />
       </SuperficieVidro>
     ),
@@ -1796,7 +1797,7 @@ export default function InicioScreen() {
         {budgets.length === 0 ? (
           <Text style={styles.emptyText}>{`Nenhum orçamento definido. ${entradasNoCabecalho ? 'Clique' : 'Toque'} em "+ Definir" ou escolha "Modelos".`}</Text>
         ) : (
-          categorias.resultado ? <View style={blocosEmCard ? styles.budgetListaCompacta : styles.budgetLista}>{budgets.map((b) => {
+          categorias.resultado ? <View style={blocosEmCard ? [styles.budgetListaCompacta, budgets.length >= 4 && styles.distribuiNaGrade] : styles.budgetLista}>{budgets.map((b) => {
             const { gasto: spent, percentual: pct, excedido: over } = linhaDoTeto(
               categorias.resultado?.consumo.porCategoria.find(c => c.category === b.category), Number(b.amount)
             );
@@ -1871,7 +1872,7 @@ export default function InicioScreen() {
         </View>
         {/* Na web larga a lista da semana e as próximas contas ficam no mesmo
             contêiner, sem o respiro do card entre elas. */}
-        <View style={blocosEmCard ? undefined : styles.listaPadrao}>
+        <View style={!blocosEmCard ? styles.listaPadrao : dueThisWeek.length + proximosBoletos.length === 0 && styles.vazioNaGrade}>
         {dueThisWeek.length === 0 ? (
           <Text style={styles.emptyText}>{blocosEmCard && proximosBoletos.length > 0 ? 'Nada vence esta semana.' : 'Nenhuma conta a vencer.'}</Text>
         ) : (
@@ -1920,7 +1921,7 @@ export default function InicioScreen() {
         <View style={styles.cardHeadRow}>
           <Text style={estiloRotulo}>Comprometimento futuro</Text>
         </View>
-        <View style={blocosEmCard ? undefined : { minHeight: 168, justifyContent: 'center' }}>
+        <View style={blocosEmCard ? styles.cresceNaGrade : { minHeight: 168, justifyContent: 'center' }}>
           {invoicePayments === null ? (
             <Text style={styles.emptyText} accessibilityRole={carregandoPagamentos ? undefined : 'alert'}>
               {carregandoPagamentos ? 'Conferindo os pagamentos de fatura…' : 'Não consegui confirmar os pagamentos de fatura. Puxe a tela para tentar de novo.'}
@@ -2696,6 +2697,11 @@ const styles = StyleSheet.create({
   contentCompacto: { paddingTop: spacing.lg, gap: screenRhythm.gap },
   /* Cada nível entre a célula da grade e a moldura cresce até a base da faixa. */
   cresceNaGrade: { flexGrow: 1 },
+  /* Com 4 linhas ou mais, a sobra do cartão se divide entre elas; com menos,
+     a lista fica junta no topo. */
+  distribuiNaGrade: { flexGrow: 1, justifyContent: 'space-between' },
+  /* Aviso de bloco vazio: no meio do cartão esticado, não preso no topo. */
+  vazioNaGrade: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   cardCompacto: { flexGrow: 1, padding: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   cardLabelCompacto: { ...textStyles.tituloBloco },
   flowValueCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
