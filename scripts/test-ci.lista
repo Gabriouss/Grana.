@@ -247,3 +247,4 @@ node __tests__/grade-inicio-zoom-dom.cjs
 node __tests__/granachat-fixo-dom.cjs
 node __tests__/blocos-acabamento-dom.cjs
 node __tests__/seletor-segmentado-dom.cjs
+__tests__/barra-lateral-dom.cjs

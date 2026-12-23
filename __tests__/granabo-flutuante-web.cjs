@@ -97,6 +97,7 @@ vm.runInNewContext(ts.transpileModule(layout+'\nexport { AbasEmJavaScript };',{
  if(id==='expo-router')return {Tabs:'Tabs'};
  if(id==='@/lib/theme')return {theme:{},spacing:{},sombras:{},menta:()=>''};
  if(id==='@/lib/breakpoints')return {useBreakpoint:()=>({temBarraLateral:lateral})};
+ if(id==='@/components/SuperficieVidro')return {BlocosEmDestaque:{Provider:'BlocosEmDestaque'}};
  if(id==='@/lib/painel-lateral')return {PainelLateral:{Provider:'PainelLateral'},larguraDoPainel:()=>0,ALTURA_FAIXA_TOPO:69,RESPIRO_MOLDURA:16};
  if(id==='@/lib/topo-da-inicio')return {pedirTopoDaInicio:()=>{}};
  if(id==='@/lib/tab-bar')return {useTabBarInset:()=>({margem:0})};

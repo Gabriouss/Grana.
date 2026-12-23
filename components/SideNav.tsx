@@ -275,7 +275,7 @@ function ItemBarra({
       )}
       {mostrarRotulo && (saudacao ? (
         <View style={styles.pessoa}>
-          <Text style={styles.saudacao} numberOfLines={1}>{saudacao.periodo}</Text>
+          <Text style={[styles.saudacao, ativo && styles.saudacaoAtiva]} numberOfLines={1}>{saudacao.periodo}</Text>
           <Text style={[styles.rotulo, styles.nome, { color: cor }]} numberOfLines={1}>{saudacao.nome}</Text>
         </View>
       ) : (
@@ -348,5 +348,7 @@ const styles = StyleSheet.create({
   },
   pessoa: { flexShrink: 1, minWidth: 0 },
   saudacao: { color: theme.inkFaint, fontSize: type.legenda, lineHeight: lh(type.legenda, 'apoio'), letterSpacing: tracking.pequeno, fontFamily: fonts.light },
+  /* Sobre a pílula sólida da transparência reduzida o apagado cai para 3,9:1. */
+  saudacaoAtiva: { color: theme.inkSoft },
   nome: { lineHeight: lh(type.corpo, 'apoio') },
 });
