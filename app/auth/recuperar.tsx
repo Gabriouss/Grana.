@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import AppPressable from '@/components/AppPressable';
 import { useSession } from '@/lib/auth-context';
+import { useDestinoDaSessao } from '@/lib/destino-da-sessao';
 import { fonts, spacing, theme, type } from '@/lib/theme';
 
 /** Sem `PASSWORD_RECOVERY` até aqui, o link venceu, já foi usado ou foi
@@ -19,6 +20,7 @@ const PRAZO_RECUPERACAO_MS = 10_000;
 export default function RecuperarSenhaWebScreen() {
   const { session, emRecuperacao } = useSession();
   const router = useRouter();
+  const destino = useDestinoDaSessao();
   const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function RecuperarSenhaWebScreen() {
         <Text style={styles.text}>
           Não consegui abrir este link de recuperação. Ele pode ter vencido ou já ter sido usado. Peça um novo e-mail e abra o link neste mesmo navegador.
         </Text>
-        <AppPressable style={styles.botao} onPress={() => router.replace('/sign-in')}>
+        <AppPressable style={styles.botao} onPress={() => router.replace(destino ?? '/sign-in')}>
           <Text style={styles.botaoTexto}>Voltar para entrar</Text>
         </AppPressable>
       </View>

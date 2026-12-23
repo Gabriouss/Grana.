@@ -2,10 +2,12 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet, Text, View } from 'react-native';
 import AppPressable from '@/components/AppPressable';
+import { useDestinoDaSessao } from '@/lib/destino-da-sessao';
 import { fonts, lh, radius, spacing, theme, type } from '@/lib/theme';
 
 export default function NotFound() {
   const router = useRouter();
+  const destino = useDestinoDaSessao();
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -16,7 +18,7 @@ export default function NotFound() {
           O endereço pode estar errado ou a página pode ter sido movida.
         </Text>
         <AppPressable
-          onPress={() => router.replace('/')}
+          onPress={() => router.replace(destino ?? '/')}
           accessibilityRole="button"
           accessibilityLabel="Ir para a página inicial"
           style={styles.botao}

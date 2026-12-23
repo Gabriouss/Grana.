@@ -126,6 +126,28 @@ teste('ativar sem sessão continua em cadastro e entrada', async () => {
     await c.tocar(rotulo); c.chegouEm(rota); assert.equal(c.recargas, 0); assert.equal(c.tokens.length, 0);
   }
 });
+const LEGAL = 'components/LegalDocScreen.tsx';
+const DOC = { titulo: 'Documento', atualizadoEm: '', secoes: [], blocos: [] };
+for (const [nome, arquivo, rotulo, semSessao] of [
+  ['página que não existe', 'app/+not-found.tsx', 'Ir para o início', 'index'],
+  ['documento legal aberto direto', LEGAL, 'Voltar', 'index'],
+  ['link de recuperação vencido', 'app/auth/recuperar.tsx', 'Voltar para entrar', 'sign-in'],
+]) {
+  const abrir = async opcoes => {
+    const c = montar(arquivo, opcoes); c.props = { doc: DOC }; await c.desenhar();
+    for (const vencer of c.prazos) vencer();
+    return c.desenhar();
+  };
+  for (const [situacao, opcoes, rota] of [
+    ['com acesso', {}, '(app)'], ['sem assinatura', { estado: BLOQUEADO }, 'assinar'], ['sem sessão', { session: null, estado: null }, semSessao],
+    ...(arquivo.includes('recuperar') ? [] : [['trocando a senha', { emRecuperacao: true, estado: null }, 'nova-senha']]),
+  ]) teste(`${nome}, ${situacao}: vai para ${rota}`, async () => { const c = await abrir(opcoes); await c.tocar(rotulo); c.chegouEm(rota); });
+}
+teste('documento legal com histórico continua só voltando', async () => {
+  const c = montar(LEGAL, { historico: true }); c.props = { doc: DOC }; await c.desenhar(); await c.tocar('Voltar');
+  assert.equal(c.voltas, 1); assert.deepEqual(c.idas, []);
+});
+
 (async () => {
   let falhas = 0;
   for (const [nome, fn] of casos) { try { await fn(); console.log('OK', nome); } catch (e) { falhas++; console.error('FALHOU', nome, '|', e.message.split('\n')[0]); } }

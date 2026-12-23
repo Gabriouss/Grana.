@@ -8,6 +8,7 @@ import { colunaLeitura, useBreakpoint } from '@/lib/breakpoints';
 import AppPressable from '@/components/AppPressable';
 import BrandLogotype from '@/components/BrandLogotype';
 import TextoComLinks from '@/components/TextoComLinks';
+import { useDestinoDaSessao } from '@/lib/destino-da-sessao';
 import type { DocumentoLegal } from '@/lib/legal-content';
 
 type Props = { doc: DocumentoLegal };
@@ -43,6 +44,7 @@ const DOCUMENTOS = [
  */
 export default function LegalDocScreen({ doc }: Props) {
   const router = useRouter();
+  const destino = useDestinoDaSessao();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { height: alturaJanela } = useWindowDimensions();
@@ -95,7 +97,7 @@ export default function LegalDocScreen({ doc }: Props) {
       <View style={[styles.cabecalhoFixo, { paddingTop: insets.top + spacing.sm }]}>
         <View style={[colunaLeitura, styles.cabecalho]}>
           <AppPressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace(destino ?? '/'))}
             hitSlop={hitSlopPara(22)}
             style={styles.voltar}
             accessibilityRole="button"

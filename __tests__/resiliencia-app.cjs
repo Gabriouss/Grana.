@@ -10,7 +10,7 @@ assert.match(layout, /export function ErrorBoundary\(\{ error, retry \}: ErrorBo
 assert.match(layout, /console\.error\('\[erro-global\]'/);
 assert.match(layout, /onPress=\{\(\) => void retry\(\)\}/);
 assert.match(notFound, /export default function NotFound\(\)/);
-assert.match(notFound, /router\.replace\('\/'\)/);
+assert.match(notFound, /router\.replace\(destino \?\? '\/'\)/);
 assert.match(notFound, /Ir para o início/);
 
 console.log('resiliencia-app: 6 verificacoes OK');
