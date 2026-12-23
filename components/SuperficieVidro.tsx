@@ -21,7 +21,8 @@ export type VarianteSuperficieVidro = 'cartao' | 'heroi' | 'flutuante';
  * do login, na web, todo bloco `cartao` veste o material `heroi`, o mesmo do
  * Livre para gastar. Quem liga é o layout `(app)`; Entrar, criar conta,
  * assinatura, painel admin e o app instalado seguem com o `cartao` de sempre.
- * Só o material troca: raio e folga continuam os do cartão.
+ * Só o material troca: raio e folga continuam os do cartão. Atrás desses blocos
+ * só há o fundo liso da tela, então a base é opaca, sem filtro (`sobreLiso`).
  */
 export const BlocosEmDestaque = createContext<boolean | 'folgado'>(false);
 
@@ -82,6 +83,7 @@ function SuperficieVidroBase({
 }: SuperficieVidroProps) {
   const reduzirTransparencia = usePrefersReducedTransparency();
   const emDestaque = useContext(BlocosEmDestaque);
+  const destacado = !!emDestaque && !interno;
   const raioFinal = raio ?? (variante === 'heroi' ? radius.xl : card.radius);
   return (
     <View
@@ -102,7 +104,7 @@ function SuperficieVidroBase({
       {variante === 'flutuante' ? (
         <VidroFlutuante raio={raioFinal} alvoBlurNativo={alvoBlurNativo} reduzirTransparencia={reduzirTransparencia} />
       ) : (
-        <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" variante={emDestaque && !interno ? 'heroi' : variante} nativo="solido" />
+        <CamadaVidro raio={raioFinal} testID="superficie-vidro-fundo" variante={destacado ? 'heroi' : variante} sobreLiso={destacado} nativo="solido" />
       )}
       {children}
     </View>

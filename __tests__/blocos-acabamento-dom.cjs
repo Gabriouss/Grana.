@@ -20,7 +20,7 @@ import { Text, View } from 'react-native';
 import SuperficieVidro, { BlocoDaWeb, BlocosEmDestaque } from '@/components/SuperficieVidro';
 const Peca = ({ id, ...p }) => <View testID={id} style={{ width: 300 }}><SuperficieVidro {...p}><Text>{id}</Text></SuperficieVidro></View>;
 createRoot(document.getElementById('raiz')).render(<View>
-  <Peca id="fora" variante="cartao" />
+  <Peca id="fora" variante="cartao" /><Peca id="assinar" variante="heroi" />
   <BlocosEmDestaque.Provider value={true}>
     <Peca id="cartao" variante="cartao" /><Peca id="padrao" /><Peca id="interno" interno />
     <Peca id="livre" variante="heroi" raio={18} /><Peca id="flutuante" variante="flutuante" />
@@ -46,10 +46,10 @@ createRoot(document.getElementById('raiz')).render(<View>
     const page = await navegador.newPage({ viewport: { width: 800, height: 900 } });
     await page.setContent(documento(codigo));
     await page.getByTestId('flutuante').waitFor();
-    const v = await page.evaluate(() => Object.fromEntries(['fora', 'cartao', 'padrao', 'interno', 'livre', 'flutuante', 'resumo'].map(id => {
+    const v = await page.evaluate(() => Object.fromEntries(['fora', 'assinar', 'cartao', 'padrao', 'interno', 'livre', 'flutuante', 'resumo'].map(id => {
       const bloco = document.querySelector(`[data-testid="${id}"]`).firstElementChild;
       const s = getComputedStyle(bloco.querySelector('[data-testid="superficie-vidro-fundo"]')), c = getComputedStyle(bloco);
-      return [id, { material: [s.backgroundImage, s.boxShadow, s.borderTopColor].join('|'), caixa: [s.borderRadius, c.borderRadius, c.padding, bloco.offsetHeight].join('|') }];
+      return [id, { filtro: s.backdropFilter, base: s.backgroundColor, material: [s.backgroundImage, s.boxShadow, s.borderTopColor].join('|'), caixa: [s.borderRadius, c.borderRadius, c.padding, bloco.offsetHeight].join('|') }];
     })));
     assert.equal(v.cartao.material, v.livre.material, 'o bloco comum veste o material do Livre para gastar');
     assert.equal(v.padrao.material, v.livre.material, 'bloco sem variante também');
@@ -58,6 +58,11 @@ createRoot(document.getElementById('raiz')).render(<View>
     assert.notEqual(v.fora.material, v.livre.material, 'fora do app nada muda');
     assert.notEqual(v.flutuante.material, v.livre.material, 'janela e menu seguem flutuantes');
     assert.equal(v.cartao.caixa, v.fora.caixa, 'raio, folga e altura não mudam');
+    /* Filtro do navegador aplicado pela metade deixava uma emenda vertical no bloco. */
+    for (const id of ['cartao', 'padrao', 'livre', 'resumo']) assert.deepEqual([v[id].filtro, v[id].base], ['none', 'rgb(0, 38, 48)'], `${id}: base opaca, sem filtro`);
+    for (const [id, f] of [['fora', 155], ['assinar', 155], ['interno', 155], ['flutuante', 165]]) assert.equal(v[id].filtro, `blur(28px) saturate(${f / 100})`, `${id} segue com o filtro`);
+    assert.equal(v.assinar.base, 'rgba(0, 0, 0, 0)', 'a assinatura não ganha base opaca');
+    assert.equal(v.assinar.material, v.livre.material, 'degradê, sombra e borda são os mesmos');
     const folga = await page.evaluate(() => Object.fromEntries(['justo', 'largo', 'padrao', 'sem', 'interno', 'flutuante', 'eixos'].map(id => [id, getComputedStyle(document.querySelector(`[data-testid="f-${id}"]`).firstElementChild).padding])));
     assert.deepEqual(folga, { justo: '20px', largo: '28px', padrao: '20px', sem: '0px', interno: '8px', flutuante: '8px', eixos: '24px 20px' }, 'na tela larga nenhum bloco com folga própria fica a menos de 20 da borda');
     console.log('OK blocos com o acabamento do Livre para gastar');

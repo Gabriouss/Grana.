@@ -37,6 +37,16 @@ const VIDRO_WEB: Record<VarianteVidro, ViewStyle> = {
   } as unknown as ViewStyle,
 };
 
+/* Bloco sobre fundo liso: a mesma receita do herói com a cor que o filtro dava
+   ao fundo já pintada. O navegador às vezes aplicava o filtro só em parte do
+   bloco e deixava uma emenda vertical (Gabriel, 23/12/2026). */
+const HEROI_SOBRE_LISO = {
+  backgroundColor: vidro.baseBlocoSaturado,
+  backgroundImage: `${vidro.auroraBloco}, ${vidro.heroGradiente}`,
+  boxShadow: sombras.vidroHeroi,
+  borderColor: vidro.bordaHeroi,
+} as unknown as ViewStyle;
+
 export interface CamadaVidroProps {
   /** Raio da peça que a camada veste. Precisa ser o mesmo do contêiner. */
   raio: number | { topo: number; base: number };
@@ -49,6 +59,8 @@ export interface CamadaVidroProps {
   nativo?: 'solido' | 'tinta' | 'janela';
   /** Material da proposta. Padrão `flutuante`, o de barra, folha e menu. */
   variante?: VarianteVidro;
+  /** Só na web, com `heroi`: base opaca no lugar do filtro, para o bloco que só tem fundo liso atrás. */
+  sobreLiso?: boolean;
   /** Sobrescreve a cor da borda da camada quando a transparência está ativa. */
   borda?: string;
   /** Camadas nativas extras, como o BlurView da barra de abas. */
@@ -167,7 +179,7 @@ const DegradeBloco = memo(function DegradeBloco({
  * desfoque real da tela e pode ficar preso na borda. Com transparência
  * reduzida no sistema, tudo recua para o petróleo sólido `#0b2d35`.
  */
-function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', variante = 'flutuante', borda: bordaCustom, children, recuoEspecular = 0, style }: CamadaVidroProps) {
+function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', variante = 'flutuante', sobreLiso = false, borda: bordaCustom, children, recuoEspecular = 0, style }: CamadaVidroProps) {
   const reduzirTransparencia = usePrefersReducedTransparency();
   const ehWeb = Platform.OS === 'web';
   const ehBloco = variante !== 'flutuante';
@@ -186,7 +198,7 @@ function CamadaVidroBase({ raio, testID = 'camada-vidro', nativo = 'solido', var
   const fundo: ViewStyle | null = reduzirTransparencia
     ? styles.solido
     : ehWeb
-      ? VIDRO_WEB[variante]
+      ? sobreLiso && variante === 'heroi' ? HEROI_SOBRE_LISO : VIDRO_WEB[variante]
       : ehBloco
         ? styles.baseBloco
         : nativo === 'tinta' || nativo === 'janela'
