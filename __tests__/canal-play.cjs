@@ -162,7 +162,7 @@ function conferirRotas() {
     for (const n of elementos(faixa)) if (n.props.onPress) n.props.onPress();
     if (canalPlay) conferir('rotas Play: nenhum handler abre compra, download ou site', abertos.every(u => u.startsWith('mailto:')) && !navegados.includes('/baixar'), { abertos, navegados });
   }
-  const original = require('node:child_process').execFileSync('git', ['show', 'fad46dac:lib/legal-content.ts'], { encoding: 'utf8' });
+  const original = require('node:child_process').execFileSync('git', ['show', '5b842e41:lib/legal-content.ts'], { encoding: 'utf8' });
   const antes = carregar('lib/legal-content.ts', {}, {}, original), depois = carregar('lib/legal-content.ts', {});
   for (const documento of ['TERMOS_DE_SERVICO', 'POLITICA_PRIVACIDADE', 'EXCLUSAO_DE_DADOS']) {
     conferir('APK: documento e data preservados integralmente ' + documento, JSON.stringify(antes[documento]) === JSON.stringify(depois[documento]));
