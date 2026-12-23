@@ -66,11 +66,9 @@ export default function GoalsCarousel({
   const scrollX = useRef(0);
   const [larguraTrilho, setLarguraTrilho] = useState(0);
   const [larguraConteudo, setLarguraConteudo] = useState(0);
-  const dividem = !!emCard && goals.length <= 2;
   const temOverflow = !emCard || (larguraTrilho > 0 && larguraConteudo > larguraTrilho + 2);
   function scrollByCards(dir: 1 | -1) {
-    const larguraCard = emCard ? CARD_WIDTH_COMPACTO : CARD_WIDTH;
-    const delta = (larguraCard + spacing.sm) * 2 * dir;
+    const delta = (CARD_WIDTH + spacing.sm) * 2 * dir;
     scrollRef.current?.scrollTo({ x: Math.max(0, scrollX.current + delta), animated: true });
   }
 
@@ -209,7 +207,7 @@ export default function GoalsCarousel({
         scrollEventThrottle={16}
         onLayout={emCard ? (e) => setLarguraTrilho(e.nativeEvent.layout.width) : undefined}
         onContentSizeChange={emCard ? (w) => setLarguraConteudo(w) : undefined}
-        contentContainerStyle={[styles.row, emCard && styles.rowCompacta, dividem && { flexShrink: 1, minWidth: goals.length * (META_MINIMA + spacing.sm) + NOVA_META_MINIMA }]}
+        contentContainerStyle={[styles.row, emCard && styles.rowCompacta]}
       >
         {goals.map((g) => {
           const atual = Number(g.current_amount);
@@ -217,10 +215,10 @@ export default function GoalsCarousel({
           const pct = alvo > 0 ? Math.min(100, Math.round((atual / alvo) * 100)) : 0;
           const batida = atual >= alvo;
           if (emCard) {
-            /* Web larga: card paisagem. Ícone e título na mesma linha, valor e
-               alvo lado a lado, para o bloco ficar da altura do Livre para gastar. */
+            /* Web larga: mesmo tamanho do "Nova meta". Nome embaixo do ícone, em
+               até duas linhas, para caber na largura estreita. */
             return (
-              <View key={g.id} style={[styles.metaCompacta, dividem && styles.metaDividida]}>
+              <View key={g.id} style={styles.metaCompacta}>
                 <AppPressable
                   style={({ hovered }) => [styles.card, styles.cardCompacto, styles.cardEmCard, styles.cardEsticado, hovered && styles.cardHover]}
                   onPress={() => onAbrirDeposito(g)}
@@ -231,10 +229,9 @@ export default function GoalsCarousel({
                     <View style={[styles.iconCircleCompacto, { backgroundColor: g.color + '30' }]}>
                       <Ionicons name={g.icon as any} size={14} color={corVisivel(g.color)} />
                     </View>
-                    <Text style={styles.cardTitleCompacto} numberOfLines={1}>{g.title}</Text>
                     {batida && <IconeGrana nome="pago" tamanho={14} cor={theme.up} />}
-                    <View style={{ width: 28, height: 28 }} />
                   </View>
+                  <Text style={styles.cardTitleCompacto} numberOfLines={2}>{g.title}</Text>
                   <View style={styles.valoresCompactos}>
                     <PrivacyValue>
                       <Text style={styles.cardAmountCompacto}>{`R$${formatMoney(atual)}`}</Text>
@@ -426,12 +423,6 @@ export default function GoalsCarousel({
 }
 
 const CARD_WIDTH = 152;
-const CARD_WIDTH_COMPACTO = 256;
-/* Até duas metas dividem a largura do bloco com o "Nova meta", sem cortar
-   nenhum. A partir da terceira, largura cheia, setas e rolagem. */
-const META_IDEAL = 208;
-const META_MINIMA = 200;
-const NOVA_META_MINIMA = 120;
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
@@ -460,26 +451,24 @@ const styles = StyleSheet.create({
   },
   carouselArrowCompacta: { width: 28, height: 28 },
   carouselArrowHover: { backgroundColor: theme.hover },
-  /* Os cofrinhos repartem a sobra do bloco e ficam todos da mesma largura. */
-  metaCompacta: { position: 'relative', flexGrow: 1, flexShrink: 0, flexBasis: CARD_WIDTH_COMPACTO },
-  metaDividida: { flexShrink: 1, flexBasis: META_IDEAL, minWidth: META_MINIMA },
+  /* Cofrinho e "Nova meta" têm o mesmo tamanho, sem esticar com a sobra do
+     bloco (Gabriel, 23/12/2026). Se não couberem, setas e rolagem. */
+  metaCompacta: { position: 'relative', width: CARD_WIDTH, flexShrink: 0 },
   cardCompacto: { minWidth: 0, padding: 10, gap: 4 },
   /* O cofrinho acompanha a altura do bloco e distribui ícone, valor e barra. */
   cresce: { flexGrow: 1 },
   cardEsticado: { flexGrow: 1, justifyContent: 'space-between' },
-  cardTopCompacto: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  cardTopCompacto: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28 },
   iconCircleCompacto: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cardTitleCompacto: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
+  cardTitleCompacto: { color: theme.ink, fontSize: type.apoio, letterSpacing: tracking.rotulo, fontFamily: fonts.regular },
   valoresCompactos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 },
   cardAmountCompacto: { color: theme.ink, fontSize: type.nota, letterSpacing: tracking.rotulo, fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   cardTargetCompacto: { color: theme.inkFaint, fontSize: type.micro, letterSpacing: tracking.pequeno, fontVariant: ['tabular-nums'], fontFamily: fonts.light },
   trackCompacta: { height: 4, marginTop: 0 },
   textoMicro: { fontSize: type.micro, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   botaoOpcoesCompacto: { top: 10, right: 10 },
-  /* Cede a própria largura antes de apertar os cofrinhos. */
-  addCardCompacto: { flexGrow: 0, flexShrink: 20, flexBasis: CARD_WIDTH, minWidth: NOVA_META_MINIMA, padding: 10, gap: 4 },
+  addCardCompacto: { flexGrow: 0, flexShrink: 0, flexBasis: CARD_WIDTH, padding: 10, gap: 4 },
   addCardSozinho: { flexGrow: 1 },
-  /* Sem o recuo à direita: dois cofrinhos e o "Nova meta" cabem inteiros a 1280. */
   rowCompacta: { flexGrow: 1, paddingRight: 0 },
   addCardTextCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, fontFamily: fonts.light },
   row: { gap: spacing.sm, paddingVertical: 4, paddingRight: spacing.sm },
