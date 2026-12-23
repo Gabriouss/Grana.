@@ -6,7 +6,7 @@ import { corDaCategoria } from '@/lib/chart-colors';
 import { EXEMPLO_CONVERSA, EXEMPLO_LIVRE, emReais } from '@/lib/exemplo-landing';
 import RevealOnScroll from '@/components/RevealOnScroll';
 import { useEntradaNaTela } from '@/lib/motion';
-import { semViuva } from '@/lib/sem-viuva';
+import { semViuva } from '@/lib/sem-viuva-landing';
 
 const fonts = { regular: uiFonts.brandRegular, light: uiFonts.brandLight };
 

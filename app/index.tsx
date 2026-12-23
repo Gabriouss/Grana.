@@ -15,7 +15,7 @@ import GradeInterativa from '@/components/GradeInterativa';
 import { FaqItem } from '@/components/FaqItem';
 import RevealOnScroll from '@/components/RevealOnScroll';
 import { EASE_BOUNCE_HINT, EASE_ROLL, EASE_SNAP, UI_OUT, useReducedMotion, usePrefersReducedTransparency } from '@/lib/motion';
-import SegmentedTabs from '@/components/SegmentedTabs';
+import SeletorPlanoLanding from '@/components/SeletorPlanoLanding';
 import FogBackground from '@/components/FogBackground';
 import TrustMarquee from '@/components/TrustMarquee';
 import NavFlutuanteLanding from '@/components/NavFlutuanteLanding';
@@ -1549,11 +1549,11 @@ function ConteudoWeb() {
                       cabeça, que são unidades diferentes; aqui a comparação
                       fica no selo de economia e na linha de apoio.
 
-                      O controle é o `SegmentedTabs` que o aplicativo já usa
-                      nas abas internas. Reaproveitar traz de graça a mola
+                      O controle é uma cópia do seletor que o aplicativo usava
+                      nas abas internas. Ela traz de graça a mola
                       `desliza` dos tokens, o alvo de toque mínimo e o respeito
                       a "reduzir movimento". */}
-                  <SegmentedTabs
+                  <SeletorPlanoLanding
                     options={[
                       { key: 'anual', label: 'Anual' },
                       { key: 'mensal', label: 'Mensal' },

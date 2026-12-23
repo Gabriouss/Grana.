@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, spacing, fonts, type, lh } from '@/lib/theme-landing';
 import AppPressable from '@/components/AppPressable';
 import { EASE_REVEAL, useReducedMotion } from '@/lib/motion';
-import { semViuva } from '@/lib/sem-viuva';
+import { semViuva } from '@/lib/sem-viuva-landing';
 
 type Props = {
   pergunta: string;

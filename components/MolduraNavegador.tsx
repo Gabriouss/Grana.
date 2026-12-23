@@ -1,6 +1,6 @@
 import { createElement, useEffect, useId, useRef, useState } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
-import { theme, spacing, fonts, sombras, tracking } from '@/lib/theme';
+import { theme, spacing, fonts, sombras } from '@/lib/theme';
 import { EASE_LOOP } from '@/lib/motion';
 
 type Props = {
@@ -149,7 +149,7 @@ export default function MolduraNavegador({ src, legenda, largura = 520, proporca
                 vira o único texto visível da página fora da marca — a
                 Only-Font Rule do DESIGN.md não abre exceção nem pra
                 decoração de 10px. */}
-            <Text style={{ color: theme.inkFaint, fontSize: 10, letterSpacing: tracking.pequeno, fontFamily: fonts.light }}>granaponto.com.br</Text>
+            <Text style={{ color: theme.inkFaint, fontSize: 10, fontFamily: fonts.light }}>granaponto.com.br</Text>
           </View>
         </View>
       </View>
