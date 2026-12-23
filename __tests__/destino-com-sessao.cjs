@@ -42,7 +42,7 @@ function montar(arquivo, { session = SESSAO, emRecuperacao = false, estado = LIV
     '@/lib/entitlement-context': { useEntitlement: () => ({ estado: c.estado, recarregar, sincronizacao: { atencao: !!c.mensagem, mensagem: c.mensagem } }) },
     '@/lib/supabase': { supabase: { rpc: (nome, args) => { c.tokens.push(args.p_token); return Promise.resolve(rpc); } } },
     '@/lib/assinatura': { guardarTokenAtivacaoPendente: async () => {} },
-    '@/lib/theme': { theme: {}, spacing: {}, radius: {}, fonts: {}, type: {}, lh: () => 0, hitSlopPara: () => 0 },
+    '@/lib/theme': { theme: {}, spacing: {}, radius: {}, fonts: {}, type: {}, tracking: {}, textStyles: {}, lh: () => 0, hitSlopPara: () => 0 },
     '@/lib/breakpoints': { colunaFormulario: {}, colunaLeitura: {}, useBreakpoint: () => ({ ehAmplo: false }) },
     '@/lib/download-app': { obterUrlDownloadAndroid: () => null },
     '@/lib/canal': { ehCanalPlay: () => false },
