@@ -41,6 +41,7 @@ function runtime(options = {}) {
   const jsx = (type, props) => ({ type, props });
   const router = { replace: to => routes.push(to) };
   const sessionState = { session: null, emRecuperacao: false };
+  const acesso = { estado: null, recargas: 0, recarregar: async () => { acesso.recargas++; } };
   const mocks = {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': { Platform: { OS: options.os ?? 'android' }, StyleSheet: { create: x => x }, View: 'View', Text: 'Text', ActivityIndicator: 'Spinner' },
@@ -53,6 +54,7 @@ function runtime(options = {}) {
     } } } },
     'expo-router': { useRouter: () => router },
     '@/lib/auth-context': { useSession: () => sessionState },
+    '@/lib/entitlement-context': { useEntitlement: () => acesso },
     '@/components/AppPressable': { __esModule: true, default: 'Button' },
     '@/lib/theme': { fonts: {}, theme: {}, spacing: {}, type: {} },
   };
@@ -60,7 +62,7 @@ function runtime(options = {}) {
     setTimeout: (fn, ms) => { const id = ++timerId; timers.set(id, { fn, ms }); return id; },
     clearTimeout: id => timers.delete(id) };
   const auth = compile('lib/auth-context.tsx', mocks, globals);
-  return { auth, alerts, logs, calls, routes, timers, sessionState,
+  return { auth, alerts, logs, calls, routes, timers, sessionState, acesso,
     mountProvider() { index = 0; effects.length = 0; auth.SessionProvider({ children: null }); return effects.at(-1)(); },
     warm: url => warm({ url }), removed: () => removed,
     screen: compile('app/auth/callback.tsx', mocks, globals).default,
@@ -135,10 +137,79 @@ test('tela pendente conclui em dez segundos e oferece retorno utilizável', () =
   const button = nodes(tree).find(n => n.type === 'Button'); assert.ok(button); button.props.onPress(); assert.equal(c.routes.at(-1), '/sign-in');
   first.cleanups.forEach(f => f?.()); assert.equal(c.timers.size, 0);
 });
-test('sessão confirmada sai do callback e recuperação conserva rota restrita', () => {
-  for (const recovery of [true, false]) {
-    const c = runtime(); c.sessionState.session = { user: { id: 'conta-sintetica' } }; c.sessionState.emRecuperacao = recovery;
-    c.render(c.screen, true); assert.equal(c.routes.at(-1), recovery ? '/nova-senha' : '/');
+/* O destino passa pelo resolvedor REAL do expo-router, com a árvore de app/, e
+   a rota encontrada tem de estar aberta pelas guardas REAIS de app/_layout.tsx.
+   Comparar só o texto não pegou o defeito: '/' existe, mas resolve para a
+   landing (`index`), fechada com sessão, e o roteador ignora a ida calado. */
+function criarRoteador() {
+  const Module = require('node:module');
+  const carregar = Module._load;
+  const oco = new Proxy({ __esModule: true, Platform: { OS: 'web', select: o => o.web ?? o.default } }, {
+    get: (alvo, chave) => chave in alvo ? alvo[chave] : Object.assign(() => ({}), { create: x => x, get: () => ({}) }),
+  });
+  Module._load = function (id, ...resto) {
+    return /^(react-native|expo-constants|expo-linking|expo-modules-core|expo)($|\/)/.test(id) ? oco : carregar.call(this, id, ...resto);
+  };
+  try {
+    const base = path.join(root, 'node_modules/expo-router/build');
+    const { getRoutes } = require(path.join(base, 'getRoutes'));
+    const { getReactNavigationConfig } = require(path.join(base, 'getReactNavigationConfig'));
+    const { getStateFromPath } = require(path.join(base, 'fork/getStateFromPath'));
+    const arquivos = fs.readdirSync(path.join(root, 'app'), { recursive: true }).map(f => './' + String(f).replace(/\\/g, '/'))
+      .filter(f => f.endsWith('.tsx') && !/^\.\/\+(html|native-intent)/.test(f));
+    const contexto = Object.assign(() => ({ default: () => null }), { keys: () => arquivos, resolve: x => x, id: 'app' });
+    const config = getReactNavigationConfig(getRoutes(contexto), true);
+    return href => getStateFromPath.call({}, href, config).routes[0].name;
+  } finally { Module._load = carregar; }
+}
+function rotasAbertas(session, emRecuperacao, estadoAcesso) {
+  const layout = fs.readFileSync(path.join(root, 'app/_layout.tsx'), 'utf8');
+  const abertas = [];
+  const nomes = trecho => [...trecho.matchAll(/<Stack\.Screen name="([^"]+)"/g)].map(m => m[1]);
+  const grupo = /<Stack\.Protected guard=\{([^}]+)\}>([\s\S]*?)<\/Stack\.Protected>/g;
+  assert.equal([...layout.matchAll(grupo)].length, 4, 'as guardas do layout mudaram: reveja o callback');
+  for (const [, guarda, telas] of layout.matchAll(grupo)) {
+    if (vm.runInNewContext(guarda, { session, emRecuperacao, estadoAcesso })) abertas.push(...nomes(telas));
+  }
+  return [...abertas, ...nomes(layout.replace(grupo, ''))];
+}
+const CONTA = { user: { id: 'conta-sintetica' } };
+const sair = (recuperacao, estado) => {
+  const c = runtime(); c.sessionState.session = CONTA; c.sessionState.emRecuperacao = recuperacao; c.acesso.estado = estado;
+  const quadro = c.render(c.screen, true); return { c, quadro };
+};
+for (const [nome, recuperacao, estado, esperada] of [
+  ['conta com acesso liberado abre o app', false, { allowed: true }, '(app)'],
+  ['conta sem assinatura chega à tela de assinatura', false, { allowed: false }, 'assinar'],
+  ['recuperação de senha vai para a senha nova', true, null, 'nova-senha'],
+  ['recuperação de senha prevalece sobre acesso já liberado', true, { allowed: true }, 'nova-senha'],
+]) {
+  test(`${nome}, por rota que a guarda deixa aberta`, () => {
+    const { c } = sair(recuperacao, estado);
+    assert.equal(c.routes.length, 1);
+    const rota = criarRoteador()(c.routes[0]);
+    assert.ok(rotasAbertas(CONTA, recuperacao, estado).includes(rota), `'${c.routes[0]}' resolve para '${rota}', que está fechada`);
+    assert.equal(rota, esperada);
+  });
+}
+test('a landing está fechada para quem tem sessão: "/" não serve de destino', () => {
+  assert.equal(criarRoteador()('/'), 'index');
+  assert.ok(!rotasAbertas(CONTA, false, { allowed: true }).includes('index'));
+  assert.ok(!rotasAbertas(CONTA, false, { allowed: false }).includes('(app)'));
+});
+test('acesso ainda sem resposta espera, e navega quando a resposta chega', () => {
+  const { c, quadro } = sair(false, null);
+  assert.equal(c.routes.length, 0); assert.ok(nodes(quadro.tree).some(n => n.type === 'Spinner'));
+  c.acesso.estado = { allowed: false }; c.render(c.screen, true); assert.deepEqual(c.routes, ['/assinar']);
+});
+test('sessão aberta que não saiu em dez segundos ganha saída utilizável', () => {
+  for (const estado of [null, { allowed: true }, { allowed: false }]) {
+    const { c } = sair(false, estado); const antes = c.routes.length;
+    [...c.timers.values()][0].fn();
+    const tree = c.render(c.screen).tree; assert.ok(!nodes(tree).some(n => n.type === 'Spinner'), 'girando sem fim');
+    nodes(tree).find(n => n.type === 'Button').props.onPress();
+    if (estado) { assert.equal(c.routes.length, antes + 1); assert.equal(c.routes.at(-1), c.routes[0]); }
+    else { assert.equal(c.routes.length, 0); assert.equal(c.acesso.recargas, 1); }
   }
 });
 
