@@ -5,6 +5,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/lib/auth-context';
 import { guardarTokenAtivacaoPendente } from '@/lib/assinatura';
+import { useDestinoDaSessao } from '@/lib/destino-da-sessao';
+import { useEntitlement } from '@/lib/entitlement-context';
 import { supabase } from '@/lib/supabase';
 import { theme, spacing, radius, fonts, type, lh } from '@/lib/theme';
 import { colunaFormulario } from '@/lib/breakpoints';
@@ -36,6 +38,8 @@ import BrandLogotype from '@/components/BrandLogotype';
  */
 export default function Ativar() {
   const { session, isLoading: sessaoCarregando } = useSession();
+  const { recarregar, sincronizacao } = useEntitlement();
+  const destino = useDestinoDaSessao();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { token } = useLocalSearchParams<{ token?: string }>();
@@ -57,6 +61,32 @@ export default function Ativar() {
 
   const [estado, setEstado] = useState<'carregando' | 'vinculado' | 'ja-vinculado' | 'erro' | 'sem-token'>('carregando');
   const jaTentou = useRef(false);
+  const [conferencia, setConferencia] = useState<'parada' | 'conferindo' | 'pendente'>('parada');
+
+  /* O acesso que o app conhece aqui é sempre de ANTES do vínculo: a raiz só
+     monta esta tela depois da primeira resposta. Sem perguntar de novo, quem
+     acabou de pagar cairia em /assinar como se não tivesse pago. Por isso
+     /assinar nunca é destino automático daqui. */
+  const destinoLiberado = destino === '/assinar' ? null : destino;
+
+  async function abrirGrana() {
+    if (!session) {
+      router.replace('/');
+      return;
+    }
+    if (destinoLiberado) {
+      router.replace(destinoLiberado);
+      return;
+    }
+    setConferencia('conferindo');
+    await recarregar();
+    setConferencia('pendente');
+  }
+
+  // Quem já pediu para abrir entra assim que o acesso liberar.
+  useEffect(() => {
+    if (conferencia !== 'parada' && destinoLiberado) router.replace(destinoLiberado);
+  }, [conferencia, destinoLiberado, router]);
 
   useEffect(() => {
     if (sessaoCarregando || jaTentou.current) return;
@@ -83,9 +113,15 @@ export default function Ativar() {
           setEstado('erro');
         } else {
           setEstado(data ? 'vinculado' : 'ja-vinculado');
+          void recarregar();
         }
       });
-  }, [session, sessaoCarregando, token]);
+  }, [session, sessaoCarregando, token, recarregar]);
+
+  const vinculoRespondido = estado === 'vinculado' || estado === 'ja-vinculado';
+  /* O link do e-mail da compra não traz token. Quem abre já logado não tem
+     conta para criar nem onde entrar: as duas telas estão fechadas com sessão. */
+  const logadoSemVinculo = estado === 'sem-token' && !!session;
 
   return (
     <View style={styles.container}>
@@ -114,21 +150,38 @@ export default function Ativar() {
           </>
         )}
 
-        {(estado === 'vinculado' || estado === 'ja-vinculado') && (
+        {(vinculoRespondido || logadoSemVinculo) && (
           <>
-            <Text style={styles.eyebrow}>Tudo certo</Text>
-            <Text style={styles.subtitle}>
-              {estado === 'vinculado'
-                ? 'Sua assinatura foi vinculada a esta conta.'
-                : 'Esta assinatura já estava vinculada à sua conta.'}
+            <Text style={styles.eyebrow}>
+              {conferencia === 'pendente' ? 'Confirmando a compra' : vinculoRespondido ? 'Tudo certo' : 'Quase lá'}
+            </Text>
+            <Text style={styles.subtitle} accessibilityLiveRegion="polite">
+              {conferencia === 'pendente'
+                ? sincronizacao.mensagem ?? (estado === 'vinculado'
+                  ? 'Sua assinatura foi vinculada a esta conta, mas o acesso ainda não foi liberado. Pode levar alguns instantes. Antes de pagar de novo, verifique outra vez.'
+                  : 'Ainda não encontramos uma assinatura ativa nesta conta. Se você acabou de pagar, a confirmação pode levar alguns instantes. Confira também se a compra foi feita com o e-mail desta conta.')
+                : estado === 'vinculado'
+                  ? 'Sua assinatura foi vinculada a esta conta.'
+                  : estado === 'ja-vinculado'
+                    ? 'Esta assinatura já estava vinculada à sua conta.'
+                    : 'Você já entrou na sua conta. Vamos conferir sua assinatura e abrir o app.'}
             </Text>
             <AppPressable
               style={({ hovered }) => [styles.primaryBtn, hovered && styles.primaryBtnHover]}
-              onPress={() => router.replace('/')}
+              onPress={() => void abrirGrana()}
+              disabled={conferencia === 'conferindo'}
             >
-              <Text style={styles.primaryBtnText}>Ir para o Grana.</Text>
+              <Text style={styles.primaryBtnText}>
+                {conferencia === 'conferindo' ? 'Verificando…' : conferencia === 'pendente' ? 'Verificar de novo' : 'Ir para o Grana.'}
+              </Text>
             </AppPressable>
-            {!ehCanalPlay() && <AppPressable
+            {conferencia === 'pendente' && <AppPressable
+              style={({ hovered }) => [styles.secondaryBtn, hovered && styles.secondaryBtnHover]}
+              onPress={() => router.replace('/assinar')}
+            >
+              <Text style={styles.secondaryBtnText}>Ver minha assinatura</Text>
+            </AppPressable>}
+            {vinculoRespondido && !ehCanalPlay() && <AppPressable
               style={({ hovered }) => [styles.secondaryBtn, hovered && styles.secondaryBtnHover]}
               onPress={abrirDownload}
             >
@@ -148,7 +201,7 @@ export default function Ativar() {
           </>
         )}
 
-        {estado === 'sem-token' && (
+        {estado === 'sem-token' && !session && (
           <>
             <Text style={styles.eyebrow}>Quase lá</Text>
             <Text style={styles.subtitle}>
