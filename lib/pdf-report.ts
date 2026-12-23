@@ -49,6 +49,30 @@ function cabecalhoDaFonte(): { base: string; faces: string } {
   return { base: `<base href="${globalThis.location?.origin ?? ''}/" />`, faces: faces.join('\n') };
 }
 
+/* Teto da espera: numa rede ruim a fonte pode não chegar. O texto já está todo
+   na página (o `document.write` é síncrono), então vale imprimir com a fonte
+   reserva em vez de deixar a pessoa sem relatório. */
+const LIMITE_DA_ESPERA_MS = 8000;
+
+/* Consulta o estado em vez de ouvir `load`: depois do `document.close()` o
+   navegador pode já ter dado a página por pronta, e o evento não volta. As
+   fontes são pedidas aqui porque `fonts.ready` sozinho pode responder antes de
+   o navegador começar a baixá-las. */
+async function esperarPaginaEFontes(janela: Window, sinal: AbortSignal): Promise<void> {
+  const limite = Date.now() + LIMITE_DA_ESPERA_MS;
+  const { fonts } = janela.document;
+  let fontesProntas = !fonts;
+  if (fonts) {
+    const pedidos: Promise<unknown>[] = [];
+    fonts.forEach((fonte) => pedidos.push(fonte.load()));
+    void Promise.allSettled(pedidos).then(() => fonts.ready).then(() => { fontesProntas = true; });
+  }
+  while (!sinal.aborted && !janela.closed && Date.now() < limite
+    && (janela.document.readyState !== 'complete' || !fontesProntas)) {
+    await new Promise<void>((resolve) => setTimeout(resolve, 50));
+  }
+}
+
 export async function gerarRelatorioPdf(dados: DadosRelatorio, origem: OrigemRelatorioPdf): Promise<{ uri: string; compartilhado: boolean }> {
   const conferir = () => conferirOrigemRelatorio(origem, dados.transactions, dados.bills);
   conferir();
@@ -68,17 +92,18 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio, origem: OrigemRel
      `default-src 'self'` e um iframe `srcdoc`/`blob:` seria bloqueado — uma
      janela aberta a partir do clique não passa por essa restrição. */
   if (Platform.OS === 'web') {
-    const janela = globalThis.window?.open('', '_blank', 'noopener,width=900,height=1200');
+    /* Sem `noopener` aqui: com ele o navegador abre a janela mas devolve `null`,
+       e o relatório caía sempre no aviso de pop-up bloqueado. O isolamento vem
+       de `opener = null`, antes de qualquer conteúdo entrar na janela. */
+    const janela = globalThis.window?.open('', '_blank', 'width=900,height=1200');
     if (!janela) {
       throw new Error('O navegador bloqueou a janela do relatório. Permita pop-ups para este site e tente de novo.');
     }
-    const cancelar = () => {
-      janela.onload = null;
-      janela.close();
-    };
+    const cancelar = () => janela.close();
     origem.sinal.addEventListener('abort', cancelar, { once: true });
     try {
       conferir();
+      janela.opener = null;
       janela.document.open();
       janela.document.write(html);
       janela.document.close();
@@ -87,11 +112,14 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio, origem: OrigemRel
       cancelar();
       throw erro;
     }
-    /* `onload` em vez de imprimir na sequência: sem esperar, o Safari abre a
-       caixa de impressão com a página ainda em branco. */
-    janela.onload = () => {
+    /* Sem esperar, o Safari abre a caixa de impressão com a página ainda em
+       branco. O botão não fica preso à espera: ela segue por conta própria, e o
+       cancelamento por troca de conta continua valendo até a impressão. */
+    void (async () => {
       try {
+        await esperarPaginaEFontes(janela, origem.sinal);
         conferir();
+        if (janela.closed) return;
         janela.focus();
         conferir();
         janela.print();
@@ -101,7 +129,7 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio, origem: OrigemRel
       } finally {
         origem.sinal.removeEventListener('abort', cancelar);
       }
-    };
+    })();
     return { uri: '', compartilhado: true };
   }
 

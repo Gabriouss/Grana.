@@ -36,8 +36,17 @@ function ambiente(opts = {}) {
     }
     delete() { chamadas.push(['apagar', this.uri]); if (opts.falhaExcluir) throw Error('falha sintética ao excluir'); arquivos.delete(this.uri); }
   }
-  const janela = { onload: null, document: { open() {}, write(html) { chamadas.push(['html-web', html]); }, close() {} },
-    close() { chamadas.push(['fechar-janela']); }, focus() { chamadas.push(['foco']); opts.noFoco?.(api); }, print() { chamadas.push(['imprimir-web']); } };
+  // Janela como a do navegador: `noopener` devolve null, e o `load` de um
+  // documento escrito por document.write não chega a quem se inscreve depois.
+  const fontes = opts.fontes ?? [Promise.resolve()];
+  const janela = { onload: null, closed: false, opener: 'app',
+    document: { readyState: opts.estado ?? 'complete', open() {}, close() {},
+      write(html) { chamadas.push(['html-web', html, janela.opener]); },
+      fonts: { forEach: fn => fontes.forEach(p => fn({ load: () => { chamadas.push(['pedir-fonte']); return p; } })), ready: Promise.resolve() } },
+    close() { janela.closed = true; chamadas.push(['fechar-janela']); }, focus() { chamadas.push(['foco']); opts.noFoco?.(api); }, print() { chamadas.push(['imprimir-web']); } };
+  // Relógio manual na web: a espera só anda quando o teste manda.
+  let agora = 0; const timers = [];
+  const relogio = opts.web ? { Date: class extends Date { static now() { return agora; } }, setTimeout: (fn, ms) => timers.push({ fn, em: agora + ms }) } : { setTimeout };
   const transacoes = opts.transacoes ?? [{ id: 'tx-A', user_id: 'A', amount: 10 }];
   let props = { ano: 2026, mes: 9, carteira: 'Total', transactions: transacoes, ...opts.props };
   const consumo = { origemSintetica: 'categorias-A' };
@@ -72,7 +81,7 @@ function ambiente(opts = {}) {
     const exports = {};
     vm.runInNewContext(ts.transpileModule(fs.readFileSync(arquivo, 'utf8'), { fileName: arquivo, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText,
       { exports, require: id => { assert.ok(id in mods, 'import inesperado: ' + id); return mods[id]; }, console: { warn: (...v) => logs.push(v), error: (...v) => logs.push(v) },
-        AbortController, atob, setTimeout, clearTimeout, requestAnimationFrame: fn => frames.push(fn), window: { open: () => { chamadas.push(['abrir-janela']); return janela; } } }, { filename: rel });
+        AbortController, atob, clearTimeout, ...relogio, requestAnimationFrame: fn => frames.push(fn), window: { open: (_u, _alvo, recursos = '') => { chamadas.push(['abrir-janela']); return opts.bloqueado || /noopener/.test(recursos) ? null : janela; } } }, { filename: rel });
     return exports;
   }
   mods['@/lib/sessao-offline'] = carregar('lib/sessao-offline.ts');
@@ -84,6 +93,7 @@ function ambiente(opts = {}) {
   render();
   const api = { chamadas, logs, alertas, arquivos, janela, transacoes, consumo, gerador, render,
     clicar: () => render().props.onPress(),
+    async passar(ms) { for (const fim = agora + ms; agora < fim;) { agora += 50; timers.splice(0).forEach(t => t.em <= agora ? t.fn() : timers.push(t)); await flush(); } },
     async quadro() { frames.splice(0).forEach(fn => fn()); await flush(); },
     trocar(dono, id, token) { const nova = sessao(dono, id, token); if (!opts.sessaoFicticia) session = nova; for (const fn of listeners) fn(dono ? 'SIGNED_IN' : 'SIGNED_OUT', nova); },
     mudarDemo(valor) { demo = valor; render(); },
@@ -182,12 +192,59 @@ caso('mudança do modo demo durante await cancela', async () => {
   const imprimir = pendente(), a = ambiente({ demo: true, imprimir }), p = a.clicar(); await a.quadro(); a.mudarDemo(false); imprimir.resolve(); await p;
   assert.equal(contar(a, 'compartilhar'), 0); apenasAlheio(a);
 });
-caso('web: troca depois de abrir e antes de onload fecha só a janela própria', async () => {
-  const a = ambiente({ web: true }), p = a.clicar(); await a.quadro(); await p; const onload = a.janela.onload; assert.equal(typeof onload, 'function');
-  a.trocar('B'); onload(); semEntrega(a); assert.ok(contar(a, 'fechar-janela') >= 1);
+caso('web: imprime uma vez com a página já pronta, sem depender do evento load', async () => {
+  const a = ambiente({ web: true }), p = a.clicar(); await a.quadro(); await p; await a.passar(500);
+  assert.equal(a.alertas.length, 0, 'não acusa pop-up bloqueado'); assert.equal(contar(a, 'imprimir-web'), 1);
+  a.janela.onload?.(); await a.passar(20000); assert.equal(contar(a, 'imprimir-web'), 1); assert.equal(contar(a, 'fechar-janela'), 0);
+});
+caso('web: a janela perde o acesso ao app antes de receber o HTML', async () => {
+  const a = ambiente({ web: true }), p = a.clicar(); await a.quadro(); await p;
+  assert.equal(a.chamadas.find(c => c[0] === 'html-web')[2], null);
+});
+caso('web: pop-up bloqueado continua mostrando o aviso', async () => {
+  const a = ambiente({ web: true, bloqueado: true }), p = a.clicar(); await a.quadro(); await p; await a.passar(20000);
+  assert.equal(a.alertas[0][0], 'Erro ao gerar relatório'); semEntrega(a);
+  await assert.rejects(a.direto(), /bloqueou a janela.*Permita pop-ups/);
+});
+caso('web: espera a página e as fontes antes de imprimir', async () => {
+  const fonte = pendente(), a = ambiente({ web: true, estado: 'loading', fontes: [fonte.promise] }), p = a.clicar(); await a.quadro(); await p;
+  assert.equal(contar(a, 'pedir-fonte'), 1); await a.passar(1000); semEntrega(a);
+  a.janela.document.readyState = 'complete'; await a.passar(1000); semEntrega(a);
+  fonte.resolve(); await flush(); await a.passar(100); assert.equal(contar(a, 'imprimir-web'), 1);
+});
+caso('web: fonte que falha ou não chega não deixa a pessoa sem relatório', async () => {
+  const falha = Promise.reject(Error('sem rede')); falha.catch(() => {});
+  for (const fonte of [falha, new Promise(() => {})]) {
+    const a = ambiente({ web: true, fontes: [fonte] }), p = a.clicar(); await a.quadro(); await p; await a.passar(20000); assert.equal(contar(a, 'imprimir-web'), 1);
+  }
+});
+caso('web: troca de conta, saída ou desmontagem durante a espera fecha a janela e não imprime', async () => {
+  for (const sair of [a => a.trocar('B'), a => a.trocar(null), a => a.desmontar()]) {
+    const fonte = pendente(), a = ambiente({ web: true, fontes: [fonte.promise] }), p = a.clicar(); await a.quadro(); await p; await a.passar(500);
+    sair(a); assert.equal(a.janela.closed, true, 'fecha na hora'); fonte.resolve(); await flush(); await a.passar(20000); semEntrega(a);
+  }
+});
+caso('web: janela fechada pela pessoa durante a espera não imprime', async () => {
+  const fonte = pendente(), a = ambiente({ web: true, fontes: [fonte.promise] }), p = a.clicar(); await a.quadro(); await p;
+  a.janela.closed = true; fonte.resolve(); await flush(); await a.passar(20000); semEntrega(a);
 });
 caso('web: troca durante focus ainda impede print', async () => {
-  const a = ambiente({ web: true, noFoco: api => api.trocar('B') }), p = a.clicar(); await a.quadro(); await p; a.janela.onload(); semEntrega(a);
+  const a = ambiente({ web: true, noFoco: api => api.trocar('B') }), p = a.clicar(); await a.quadro(); await p; await a.passar(500);
+  assert.equal(contar(a, 'foco'), 1); semEntrega(a); assert.equal(a.janela.closed, true);
+});
+caso('web: depois de impresso, trocar de conta não fecha a janela', async () => {
+  const a = ambiente({ web: true }), p = a.clicar(); await a.quadro(); await p; await a.passar(500); a.trocar('B');
+  assert.equal(contar(a, 'imprimir-web'), 1); assert.equal(contar(a, 'fechar-janela'), 0);
+});
+caso('web: texto digitado pela pessoa entra escapado no relatório real', async () => {
+  const { montarHtml } = require('./_carregar-ts.cjs').carregar('lib/pdf-report-html.ts');
+  const mau = '<img src=x onerror="alert(1)">';
+  const soma = { tudo: 90000, avista: 90000, credito: 0 };
+  const html = montarHtml({ ano: 2026, mes: 9, carteira: mau,
+    transactions: [{ id: 't', user_id: 'A', type: 'out', amount: 900, description: mau, category: mau, occurred_on: '2026-10-05', wallet: mau }],
+    bills: [{ id: 'b', user_id: 'A', description: mau, category: mau, amount: 5, due_date: '2026-10-05', status: 'paid', paid: true, paid_at: '2026-10-05' }],
+    consumoCategorias: { saidas: [], ids: [], porDia: [], total: soma, porCategoria: [{ ...soma, category: mau, color: '"><script>x</script>' }] } }, { base: '', faces: '' });
+  assert.ok(html.includes('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;')); assert.doesNotMatch(html, /<img|<script/i);
 });
 caso('dois cliques no mesmo quadro iniciam apenas uma geração', async () => {
   const a = ambiente(), p = a.clicar(), q = a.clicar(); await a.quadro(); await Promise.all([p, q]); assert.equal(contar(a, 'imprimir'), 1); assert.equal(contar(a, 'compartilhar'), 1);

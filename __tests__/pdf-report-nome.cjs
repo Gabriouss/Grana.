@@ -53,7 +53,7 @@ function carregar({ plataforma = 'android', disponivel = true, falhaMover = fals
     './pdf-report-html': { montarHtml: () => '<html>relatorio</html>' },
   };
   const exports = {};
-  const janela = { document: { open() {}, write() {}, close() {} } };
+  const janela = { closed: false, close() {}, focus() {}, print() {}, document: { readyState: 'complete', open() {}, write() {}, close() {} } };
   const codigo = ts.transpileModule(fonte, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText;
