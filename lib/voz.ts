@@ -140,7 +140,12 @@ async function tentarUmaVez(
       const blob = await (await fetch(uri)).blob();
       if (blob.size === 0) return { ok: false, codigo: 'audio_ausente' };
       if (blob.size > MAX_AUDIO_BYTES) return { ok: false, codigo: 'audio_grande' };
-      form.append('audio', blob, nomeArquivo);
+      /* O nome segue o formato que o navegador gravou: o Safari grava mp4.
+         O tipo pode vir com parâmetros ("audio/webm;codecs=opus") ou vazio. */
+      const formato = blob.type.split(';')[0].trim().toLowerCase();
+      const nomeDoFormato = /mp4|m4a|aac/.test(formato) ? 'lancamento.m4a'
+        : formato.includes('ogg') ? 'lancamento.ogg' : nomeArquivo;
+      form.append('audio', blob, opts.nomeArquivo ?? nomeDoFormato);
     } catch {
       return { ok: false, codigo: 'audio_ausente' };
     }

@@ -28,7 +28,7 @@ class FormGravado {
 }
 
 /** Uma fala completa, do endereço do gravador ao envio e à gravação. */
-async function falar({ plataforma, caminho, source }) {
+async function falar({ plataforma, caminho, source, tipoDoAudio = 'audio/webm' }) {
   const visto = { chamadas: [], abertos: [], envios: [], escritas: [], falhas: [], sucessos: 0 };
   const armazem = new Map();
   const cache = new Map();
@@ -96,7 +96,7 @@ async function falar({ plataforma, caminho, source }) {
       fetch: async (uri) => {
         visto.abertos.push(uri);
         if (uri !== caminho) throw new TypeError('Failed to fetch');
-        return { blob: async () => new Blob(['audio-web'], { type: 'audio/webm' }) };
+        return { blob: async () => new Blob(['audio-web'], { type: tipoDoAudio }) };
       },
       require(id) {
         if (id in dubles) return dubles[id];
@@ -166,6 +166,25 @@ async function falar({ plataforma, caminho, source }) {
   assert.deepEqual(web.escritas, [{ requestId: 'req-1', origem: 'app', valor: 120 }]);
   assert.equal(web.sucessos, 1);
   ok('web: a fala completa grava uma única vez, com um recibo');
+
+  /* ── 3. Web: o nome segue o formato que o navegador gravou ───────────── */
+  /* O Safari grava mp4, e o nome saía `.webm` com conteúdo mp4. */
+  for (const [tipoDoAudio, nome] of [
+    ['audio/mp4', 'lancamento.m4a'],
+    ['audio/mp4;codecs=mp4a.40.2', 'lancamento.m4a'],
+    ['audio/aac', 'lancamento.m4a'],
+    ['audio/ogg;codecs=opus', 'lancamento.ogg'],
+    ['audio/webm', 'lancamento.webm'],
+    ['audio/webm;codecs=opus', 'lancamento.webm'],
+    ['', 'lancamento.webm'],
+  ]) {
+    const v = await falar({ plataforma: 'web', caminho: blob, source: 'app', tipoDoAudio });
+    assert.equal(v.envios.length, 1, tipoDoAudio);
+    assert.equal(v.envios[0].arquivo, nome, `nome para "${tipoDoAudio}"`);
+    assert.equal(v.envios[0].valor.type, tipoDoAudio, 'o tipo do áudio não é trocado');
+    assert.equal(v.escritas.length, 1);
+    ok(`web: áudio "${tipoDoAudio || 'sem tipo'}" sai como ${nome}`);
+  }
 
   console.log(`\n${checagens}/${checagens} checagens do endereço do áudio passaram`);
 })().catch((erro) => { console.error(erro); process.exitCode = 1; });
