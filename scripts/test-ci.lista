@@ -207,7 +207,6 @@ npm run test:t5
 npm run test:parser
 node __tests__/modo-teste.cjs
 node __tests__/canal-play.cjs
-node scripts/rodar-test-ci.cjs
 node __tests__/sobra-do-mes.cjs
 node __tests__/pergunta-sobra-do-mes.cjs
 node __tests__/fase4-categorias.cjs
