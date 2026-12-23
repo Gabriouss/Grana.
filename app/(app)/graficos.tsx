@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
    * chegava a valer, porque o teto da LINHA apertava antes dele. */
   donutRowLargo: {
     gap: spacing.xl,
-    maxWidth: 580,
+    maxWidth: Platform.OS === 'web' ? 660 : 580,
     alignSelf: 'center',
   },
   /* No celular donut e legenda empilham. Lado a lado, o donut de 150 mais o
@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   legendColLargo: {
-    maxWidth: 280,
+    maxWidth: Platform.OS === 'web' ? 360 : 280,
   },
   /* Empilhada, a legenda precisa vencer o `alignItems:'center'` do
      `donutRow`, que senão a encolheria até a largura do conteúdo e deixaria
@@ -683,6 +683,9 @@ const styles = StyleSheet.create({
   legendName: {
     flex: 1.1, minWidth: 0,
     color: theme.ink,
+    /* Na web o nome nunca fica mais estreito que a maior palavra dele: antes
+       "Investimentos" partia no meio (Gabriel, 23/12/2026). */
+    ...(Platform.OS === 'web' && { minWidth: 'min-content' as never }),
     fontSize: type.nota, letterSpacing: tracking.rotulo,
     lineHeight: lh(type.nota, 'corpo'), fontFamily: fonts.regular },
   // O nome e o valor dividem a sobra. O centro não depende dos dígitos da quantia.
