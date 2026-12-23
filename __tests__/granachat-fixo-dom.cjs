@@ -64,7 +64,9 @@ createRoot(document.getElementById('raiz')).render(<App />);`, {
     exports.textoDoAssistente=t=>t;
     window.leituras=0;window.perguntas=[];
     exports.fetchMensagens=async()=>{window.leituras++;if(window.FALHAR)throw Error('sem rede');return window.HISTORICO??[];};
-    exports.enviarPergunta=(texto,_h,sinal)=>{window.perguntas.push(texto);return new Promise((ok,nao)=>{window.responder=t=>ok({resposta:t,ferramenta:null});
+    exports.enviarPergunta=(texto,_h,sinal)=>{window.perguntas.push(texto);return new Promise((ok,nao)=>{window.responder=t=>{const criado_em=new Date().toISOString(),n=window.perguntas.length;
+        /* Como no servidor: a resposta entra no histórico, que o chat relê ao reabrir. */
+        window.HISTORICO=[...(window.HISTORICO??[]),{id:'p'+n,papel:'usuario',texto,criado_em},{id:'r'+n,papel:'assistente',texto:t,criado_em}];ok({resposta:t,ferramenta:null});};
       sinal.addEventListener('abort',()=>{window.abortou=true;nao(Object.assign(Error('abortado'),{name:'AbortError'}));});});};`,
 });
 
