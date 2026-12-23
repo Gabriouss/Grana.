@@ -2,11 +2,12 @@
 /**
  * Regressão do foco em caixas de texto (web e componentes compartilhados):
  * - Nenhum TextInput recebe outline retangular interno;
- * - O foco acende a própria borda (ou traço inferior) da caixa externa com
- *   theme.bordaFoco, preservando o border-radius real do campo;
+ * - Na web, caixa selecionada não ganha traçado nenhum (Gabriel, 23/12/2026);
+ * - A regra vale com os nomes de classe do site publicado, que não trazem
+ *   "textinput" (o RN Web só põe o nome em desenvolvimento);
  * - Botões, links e demais controles continuam com anel :focus-visible no Tab,
  *   sem que border-radius: 4px sobrescreva classes .r-borderRadius-* do RN Web;
- * - CampoBusca e PasswordInput trocam borderColor no estado de foco nativo/web.
+ * - CampoBusca e PasswordInput acendem a borda só no app instalado.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -96,40 +97,18 @@ ok(
     ok(appended.length === 1 && appended[0].id === 'grana-foco', 'web injeta #grana-foco sem duplicar');
 
     const css = appended[0].textContent;
-    ok(
-      css.includes(':where(:focus-visible:not(input[class*="css-textinput-"], textarea[class*="css-textinput-"]))'),
-      'anel :focus-visible usa :where() e exclui TextInput do RN Web'
-    );
-    ok(
-      /textarea\[class\*="css-textinput-"]\s*\{\s*position:\s*relative/.test(css),
-      'TextInput usa position: relative para não ficar atrás de camadas irmãs absolutas (ex.: SuperficieVidro no Granabô)'
-    );
-    ok(
-      /input\[class\*="css-textinput-"]:focus[\s\S]*?outline:\s*none\s*!important/.test(css),
-      'TextInput remove outline interno no foco'
-    );
-    ok(
-      css.includes(`border-color: ${realTheme.theme.bordaFoco} !important`),
-      'foco aplica theme.bordaFoco na borda do campo/contêiner'
-    );
-    ok(
-      css.includes('*:has(> input[class*="css-textinput-"]:focus:not([class*="r-borderWidth-"])'),
-      'caixa composta externa acende via :has(> input:focus) sem subir para cartões ancestrais'
-    );
-    ok(
-      css.includes('*:has(> div:not([class*="r-borderWidth-"])') &&
-        css.includes('> textarea[class*="css-textinput-"]:focus'),
-      'caixa composta em ScrollView (ex.: FeedbackModal) também acende a borda externa'
-    );
-    ok(
-      css.includes('@media (prefers-reduced-motion: no-preference)'),
-      'transição de borda respeita prefers-reduced-motion'
-    );
+    ok(!css.includes('css-textinput'), 'nenhuma regra depende do nome de classe que some em produção');
+    ok(/:where\(:focus-visible:not\(input\[class\*="css-"]/.test(css), 'anel :focus-visible usa :where() e exclui a caixa de texto do RN Web');
+    ok(/:where\(input\[class\*="css-"][^{]*textarea\[class\*="css-"][^{]*\{\s*position:\s*relative/.test(css),
+      'caixa de texto usa position: relative para não ficar atrás de camadas irmãs absolutas (ex.: SuperficieVidro no Granabô)');
+    ok(/:is\(input\[class\*="css-"][^{]*textarea\[class\*="css-"][^{]*:focus\s*\{\s*outline:\s*none\s*!important/.test(css), 'caixa de texto selecionada fica sem contorno');
+    ok(!/border-color|:has\(/.test(css), 'nem a caixa de fora acende na web');
+    ok(css.includes(':not([type="checkbox"])') && css.includes(':not(.admin-visual *)'), 'interruptores e painel admin mantêm o próprio foco');
   }
 }
 
 /* ── 2. Estado de foco nos componentes compartilhados (nativo + web) ────── */
-function mountShared(relPath, props) {
+function mountShared(relPath, props, OS = 'android') {
   let slots = [];
   let cursor = 0;
   const jsx = (type, p) => ({ type, props: p });
@@ -153,6 +132,7 @@ function mountShared(relPath, props) {
           View: 'View',
           Text: 'Text',
           TextInput: 'TextInput',
+          Platform: { OS },
           StyleSheet: { create: (x) => x },
         };
       }
@@ -243,6 +223,15 @@ function findNode(tree, predicate) {
     flattenStyle(tree.props.style).borderColor === realTheme.theme.rule && blurs === 1,
     'PasswordInput restaura theme.rule no blur e repassa onBlur'
   );
+}
+
+for (const [arquivo, props] of [
+  ['components/CampoBusca.tsx', { value: 'pix', onChangeText() {} }],
+  ['components/PasswordInput.tsx', { value: '123456', onChangeText() {}, accessibilityLabel: 'Senha' }],
+]) {
+  const m = mountShared(arquivo, props, 'web');
+  findNode(m.render(), (n) => n.type === 'TextInput').props.onFocus({});
+  ok(flattenStyle(m.render().props.style).borderColor === realTheme.theme.rule, `${arquivo}: na web a borda não acende com o foco`);
 }
 
 /* ── 3. Nenhum componente mantém outlineStyle fixo em estilo de campo ───── */

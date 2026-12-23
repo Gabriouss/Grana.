@@ -1,5 +1,5 @@
 import { forwardRef, useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, fonts, type, tracking } from '@/lib/theme';
 import AppPressable from './AppPressable';
@@ -44,7 +44,7 @@ const PasswordInput = forwardRef<TextInput, Pick<
   const [focado, setFocado] = useState(false);
 
   return (
-    <View style={[styles.caixa, { backgroundColor }, focado && styles.caixaFocada]}>
+    <View style={[styles.caixa, { backgroundColor }, focado && Platform.OS !== 'web' && styles.caixaFocada]}>
       <TextInput
         ref={ref}
         accessibilityLabel={accessibilityLabel}
@@ -84,6 +84,7 @@ const styles = StyleSheet.create({
     borderColor: theme.rule,
     borderRadius: radius.md,
   },
+  // Só no app instalado: na web o Gabriel pediu a caixa sem traçado (23/12/2026).
   caixaFocada: {
     borderColor: theme.bordaFoco,
   },

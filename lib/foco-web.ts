@@ -87,10 +87,16 @@ export function instalarAnelDeFoco(): void {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   if (document.getElementById('grana-foco')) return;
 
-  const bordaFoco = theme.bordaFoco ?? theme.accent2;
-  const camposTexto = 'input[class*="css-textinput-"], textarea[class*="css-textinput-"]';
-  const semBordaPropria =
-    ':not([class*="r-borderWidth-"]):not([class*="r-borderBottomWidth-"]):not([style*="border-width"]):not([style*="border-bottom-width"])';
+  /* Caixa de texto do RN Web, em desenvolvimento e no site publicado. Em
+     produção o RN Web tira o nome da classe (`css-textinput-abc` vira
+     `css-abc`), então a regra não pode depender dele: sem isto o anel dos
+     botões contornava o campo por dentro no ar (Gabriel, 23/12/2026).
+     O painel admin tem o próprio desenho de foco e fica de fora. */
+  const foraDoAdmin = ':not(.admin-visual *):not(.cn-raiz *)';
+  const camposTexto = [
+    `input[class*="css-"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])${foraDoAdmin}`,
+    `textarea[class*="css-"]${foraDoAdmin}`,
+  ].join(', ');
 
   const estilo = document.createElement('style');
   estilo.id = 'grana-foco';
@@ -108,37 +114,16 @@ export function instalarAnelDeFoco(): void {
     /* No RN Web, View nasce com position: relative e TextInput com static; sem
        isto, camadas irmãs absolutas ao fundo (como SuperficieVidro no Granabô)
        pintam por cima do campo e borram o texto e a borda de foco. */
-    input[class*="css-textinput-"],
-    textarea[class*="css-textinput-"] {
+    :where(${camposTexto}) {
       position: relative;
     }
 
-    /* Em <input> e <textarea>, o navegador ativa :focus-visible também no
-       clique. Em vez de desenhar um retângulo interno que cria borda dupla ou
-       achata o raio do campo, o foco acende a própria borda (ou sublinhado) da
-       caixa externa, preservando o raio real do componente. */
-    input[class*="css-textinput-"]:focus,
-    input[class*="css-textinput-"]:focus-visible,
-    textarea[class*="css-textinput-"]:focus,
-    textarea[class*="css-textinput-"]:focus-visible {
+    /* Caixa de texto selecionada não ganha traçado nenhum (Gabriel,
+       23/12/2026): o cursor piscando dentro dela já mostra onde se escreve. O
+       navegador liga :focus-visible em campo também no clique, por isso a
+       regra vale para os dois. */
+    :is(${camposTexto}):focus {
       outline: none !important;
-      border-color: ${bordaFoco} !important;
-    }
-
-    *:has(> input[class*="css-textinput-"]:focus${semBordaPropria}),
-    *:has(> textarea[class*="css-textinput-"]:focus${semBordaPropria}),
-    *:has(> div${semBordaPropria} > textarea[class*="css-textinput-"]:focus${semBordaPropria}) {
-      border-color: ${bordaFoco} !important;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      input[class*="css-textinput-"],
-      textarea[class*="css-textinput-"],
-      *:has(> input[class*="css-textinput-"]${semBordaPropria}),
-      *:has(> textarea[class*="css-textinput-"]${semBordaPropria}),
-      *:has(> div${semBordaPropria} > textarea[class*="css-textinput-"]${semBordaPropria}) {
-        transition: border-color 120ms ease-out;
-      }
     }
 
     /* Clique de mouse não deixa anel para trás. */
