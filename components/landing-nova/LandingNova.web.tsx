@@ -264,7 +264,7 @@ export default function LandingNova() {
           <div className="par">
             <div className="quadro q1">
               <div className="q-t"><h3>No horário que você escolher</h3><p>O Grana. pergunta se faltou anotar algo e avisa das contas e faturas antes de vencer.</p></div>
-              <div className="tinta" role="img" aria-label="Notificações do Grana. num Android, às 20:30: uma pergunta se teve algum gasto hoje, uma conta e uma fatura que vencem em 3 dias">
+              <div className="noite" role="img" aria-label="Notificações do Grana. num Android, às 20:30: uma pergunta se teve algum gasto hoje, uma conta e uma fatura que vencem em 3 dias">
                 <div aria-hidden="true"><p className="hora">20:30</p><p className="data">qui., 24 de dez.</p></div>
                 <Granabo pose="tresQuartos" classe="bo" lado={256} />
                 <div className="avs" aria-hidden="true">
