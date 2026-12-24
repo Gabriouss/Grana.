@@ -9,7 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, type, fonts, tracking } from '@/lib/theme';
 import { MONTH_NAMES } from '@/lib/format';
 import { fetchBills } from '@/lib/data';
-import { conferirOrigemRelatorio, gerarRelatorioPdf, RelatorioPdfCancelado } from '@/lib/pdf-report';
+import { abrirJanelaDoRelatorio, conferirOrigemRelatorio, gerarRelatorioPdf, RelatorioPdfBloqueado, RelatorioPdfCancelado } from '@/lib/pdf-report';
 import { useSession } from '@/lib/auth-context';
 import { identidadeDaSessao } from '@/lib/sessao-offline';
 import { supabase } from '@/lib/supabase';
@@ -96,13 +96,23 @@ export default function ExportPdfButton({
     const lancamentos = transactions.map(t => ({ ...t }));
     let contas = bills?.map(b => ({ ...b }));
     setGerando(true);
+    let janela: Window | null = null;
+    const fecharJanela = () => janela?.close();
     try {
       if (!origem.demo && contexto.current.auth !== identidade) controlador.abort();
       conferirOrigemRelatorio(origem, lancamentos, contas);
+      // Ainda no toque: ver `abrirJanelaDoRelatorio`.
+      janela = abrirJanelaDoRelatorio();
+      controlador.signal.addEventListener('abort', fecharJanela, { once: true });
       /* Deixa o React Native pintar o estado ocupado antes de a geração do
          documento iniciar trabalho síncrono. Sem este quadro, o primeiro
-         recibo visual só aparecia depois que o PDF já estava pronto. */
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+         recibo visual só aparecia depois que o PDF já estava pronto. Na web a
+         janela nova pode cobrir esta aba, e aí o navegador não desenha quadro
+         nenhum: o relógio garante que a geração siga. */
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+        if (janela) setTimeout(resolve, 100);
+      });
       conferirOrigemRelatorio(origem, lancamentos, contas);
       if (!contas) {
         try {
@@ -120,7 +130,9 @@ export default function ExportPdfButton({
       if (apuracao?.resultado && apuracao.resultado.userId !== origem.dono) throw new RelatorioPdfCancelado();
       if (apuracao && !apuracao.resultado) throw new Error(apuracao.erro ?? 'Categorias indisponíveis.');
       const consumoCategorias = apuracao?.resultado?.consumo ?? apurarGastosCategoria(lancamentos, { inicio: inicioCategorias, fim: fimCategorias });
-      const { compartilhado, uri } = await gerarRelatorioPdf({ ano, mes, transactions: lancamentos, bills: contas, carteira, wrapped, periodo, consumoCategorias }, origem);
+      // Daqui em diante quem fecha a janela numa troca de conta é o gerador.
+      controlador.signal.removeEventListener('abort', fecharJanela);
+      const { compartilhado, uri } = await gerarRelatorioPdf({ ano, mes, transactions: lancamentos, bills: contas, carteira, wrapped, periodo, consumoCategorias }, origem, janela);
       conferirOrigemRelatorio(origem, lancamentos, contas);
       /* `uri` vazio é o caminho da web, onde o relatório abre numa janela
          própria e quem salva o PDF é a caixa de impressão do navegador — não
@@ -129,6 +141,7 @@ export default function ExportPdfButton({
         Alert.alert('Relatório gerado', `O compartilhamento não está disponível neste aparelho. O arquivo ficou em:\n${uri}`);
       }
     } catch (e: any) {
+      fecharJanela();
       if (e instanceof RelatorioPdfCancelado) {
         console.warn('[relatorio-pdf] exportação cancelada por mudança de contexto.');
         if (montado.current) Alert.alert('Exportação cancelada', 'A conta ou a tela mudou. Gere o relatório novamente na conta atual.');
@@ -136,7 +149,9 @@ export default function ExportPdfButton({
       }
       console.error('[relatorio-pdf] falha ao gerar relatório');
       if (!montado.current) return;
-      Alert.alert('Erro ao gerar relatório', isLikelyNetworkError(e)
+      Alert.alert('Erro ao gerar relatório', e instanceof RelatorioPdfBloqueado
+        ? e.message
+        : isLikelyNetworkError(e)
         ? mensagemErro(e)
         : 'Não foi possível gerar o relatório. Tente novamente.');
     } finally {

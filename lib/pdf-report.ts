@@ -46,6 +46,13 @@ async function esperarImpressaoAnterior(): Promise<void> {
   }
 }
 
+export class RelatorioPdfBloqueado extends Error {
+  constructor() {
+    super('O navegador bloqueou a janela do relatório. Permita pop-ups para este site e tente de novo.');
+    this.name = 'RelatorioPdfBloqueado';
+  }
+}
+
 export class RelatorioPdfCancelado extends Error {
   constructor() {
     super('A conta ou a tela mudou durante a exportação.');
@@ -92,7 +99,27 @@ async function esperarPaginaEFontes(janela: Window, sinal: AbortSignal): Promise
   }
 }
 
-export async function gerarRelatorioPdf(dados: DadosRelatorio, origem: OrigemRelatorioPdf): Promise<{ uri: string; compartilhado: boolean }> {
+/**
+ * Abre a janela do relatório na web. Quem chama do toque chama ANTES de
+ * qualquer espera: depois de uma rede lenta o navegador não reconhece mais o
+ * toque e bloqueia a janela, e o Safari é o mais rígido nisso.
+ */
+export function abrirJanelaDoRelatorio(): Window | null {
+  if (Platform.OS !== 'web') return null;
+  /* Sem `noopener` aqui: com ele o navegador abre a janela mas devolve `null`,
+     e o relatório caía sempre no aviso de pop-up bloqueado. O isolamento vem
+     de `opener = null`, antes de qualquer conteúdo entrar na janela. */
+  const janela = globalThis.window?.open('', '_blank', 'width=900,height=1200');
+  if (!janela) throw new RelatorioPdfBloqueado();
+  janela.opener = null;
+  const { base, faces } = cabecalhoDaFonte();
+  janela.document.open();
+  janela.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">${base}<title>Relatório Grana.</title><style>${faces} body{margin:0;min-height:100vh;display:grid;place-items:center;font:300 18px NeueMachina-Light,sans-serif;color:#333;background:#fff}</style></head><body><p role="status">Preparando seu relatório…</p></body></html>`);
+  janela.document.close();
+  return janela;
+}
+
+export async function gerarRelatorioPdf(dados: DadosRelatorio, origem: OrigemRelatorioPdf, janelaAberta?: Window | null): Promise<{ uri: string; compartilhado: boolean }> {
   const conferir = () => conferirOrigemRelatorio(origem, dados.transactions, dados.bills);
   conferir();
   const html = montarHtml(dados, cabecalhoDaFonte());
@@ -111,18 +138,13 @@ export async function gerarRelatorioPdf(dados: DadosRelatorio, origem: OrigemRel
      `default-src 'self'` e um iframe `srcdoc`/`blob:` seria bloqueado — uma
      janela aberta a partir do clique não passa por essa restrição. */
   if (Platform.OS === 'web') {
-    /* Sem `noopener` aqui: com ele o navegador abre a janela mas devolve `null`,
-       e o relatório caía sempre no aviso de pop-up bloqueado. O isolamento vem
-       de `opener = null`, antes de qualquer conteúdo entrar na janela. */
-    const janela = globalThis.window?.open('', '_blank', 'width=900,height=1200');
-    if (!janela) {
-      throw new Error('O navegador bloqueou a janela do relatório. Permita pop-ups para este site e tente de novo.');
-    }
+    const janela = janelaAberta ?? abrirJanelaDoRelatorio()!;
+    // Fechada pela pessoa enquanto os dados chegavam: ela desistiu.
+    if (janela.closed) return { uri: '', compartilhado: true };
     const cancelar = () => janela.close();
     origem.sinal.addEventListener('abort', cancelar, { once: true });
     try {
       conferir();
-      janela.opener = null;
       janela.document.open();
       janela.document.write(html);
       janela.document.close();

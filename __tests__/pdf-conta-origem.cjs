@@ -236,6 +236,31 @@ caso('web: depois de impresso, trocar de conta não fecha a janela', async () =>
   const a = ambiente({ web: true }), p = a.clicar(); await a.quadro(); await p; await a.passar(500); a.trocar('B');
   assert.equal(contar(a, 'imprimir-web'), 1); assert.equal(contar(a, 'fechar-janela'), 0);
 });
+caso('web: a janela abre no próprio toque, antes de qualquer busca', async () => {
+  const boletos = pendente(), a = ambiente({ web: true, boletos }), p = a.clicar();
+  assert.equal(contar(a, 'abrir-janela'), 1, 'ainda no toque'); assert.equal(contar(a, 'buscar-boletos'), 0);
+  assert.match(a.chamadas.find(c => c[0] === 'html-web')[1], /Preparando seu relatório/);
+  await a.quadro(); boletos.resolve([]); await p; await a.passar(500);
+  assert.equal(contar(a, 'abrir-janela'), 1, 'não abre outra'); assert.equal(contar(a, 'imprimir-web'), 1);
+  assert.match(a.chamadas.filter(c => c[0] === 'html-web').pop()[1], /relatório sintético/);
+});
+caso('web: aba coberta pela janela, sem quadro nenhum, ainda gera', async () => {
+  const a = ambiente({ web: true }), p = a.clicar(); await a.passar(1000); await p; await a.passar(1000); assert.equal(contar(a, 'imprimir-web'), 1);
+});
+caso('web: pop-up bloqueado diz o que fazer e não busca nada', async () => {
+  const a = ambiente({ web: true, bloqueado: true }), p = a.clicar(); await a.quadro(); await p;
+  assert.match(a.alertas[0][1], /Permita pop-ups/); assert.equal(contar(a, 'buscar-boletos'), 0);
+});
+caso('web: falha ou troca de conta durante a busca fecha a janela', async () => {
+  const categorias = pendente(), a = ambiente({ web: true, categorias }), p = a.clicar(); await a.quadro(); categorias.reject(Error('falha')); await p;
+  assert.equal(a.janela.closed, true); assert.equal(a.alertas.length, 1); semEntrega(a);
+  const boletos = pendente(), b = ambiente({ web: true, boletos }), q = b.clicar(); await b.quadro(); b.trocar('B');
+  assert.equal(b.janela.closed, true, 'fecha na hora'); boletos.resolve([]); await q; await b.passar(9000); semEntrega(b);
+});
+caso('web: janela fechada pela pessoa durante a busca encerra sem erro', async () => {
+  const boletos = pendente(), a = ambiente({ web: true, boletos }), p = a.clicar(); await a.quadro(); a.janela.closed = true; boletos.resolve([]); await p; await a.passar(9000);
+  assert.equal(a.alertas.length, 0); semEntrega(a); assert.equal(contar(a, 'abrir-janela'), 1);
+});
 caso('web: texto digitado pela pessoa entra escapado no relatório real', async () => {
   const { montarHtml } = require('./_carregar-ts.cjs').carregar('lib/pdf-report-html.ts');
   const mau = '<img src=x onerror="alert(1)">';
@@ -249,6 +274,8 @@ caso('web: texto digitado pela pessoa entra escapado no relatório real', async 
 caso('dois cliques no mesmo quadro iniciam apenas uma geração', async () => {
   const a = ambiente(), p = a.clicar(), q = a.clicar(); await a.quadro(); await Promise.all([p, q]); assert.equal(contar(a, 'imprimir'), 1); assert.equal(contar(a, 'compartilhar'), 1);
 });
+/* Caso que nunca resolve esvazia o laço e o Node sairia com 0, como se passasse. */
+process.exitCode = 1;
 (async () => {
   let falhas = 0;
   for (const [nome, fn] of casos) { try { await fn(); console.log('PrismPDF OK ' + nome); } catch (e) { falhas++; console.error('PrismPDF FALHA ' + nome + ': ' + e.message); } }
