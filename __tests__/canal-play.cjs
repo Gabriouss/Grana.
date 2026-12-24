@@ -165,9 +165,14 @@ function conferirRotas() {
   }
   const original = require('node:child_process').execFileSync('git', ['show', '5b842e41:lib/legal-content.ts'], { encoding: 'utf8' });
   const antes = carregar('lib/legal-content.ts', {}, {}, original), depois = carregar('lib/legal-content.ts', {});
-  for (const documento of ['TERMOS_DE_SERVICO', 'POLITICA_PRIVACIDADE', 'EXCLUSAO_DE_DADOS']) {
+  for (const documento of ['TERMOS_DE_SERVICO', 'EXCLUSAO_DE_DADOS']) {
     conferir('APK: documento e data preservados integralmente ' + documento, JSON.stringify(antes[documento]) === JSON.stringify(depois[documento]));
   }
+  // Política: a referência é o texto aprovado em 24/12/2026 (aviso do app de iPhone). A data é a do dia da publicação.
+  const { titulo, atualizadoEm, blocos } = depois.POLITICA_PRIVACIDADE;
+  const digital = require('node:crypto').createHash('sha256').update(JSON.stringify([titulo, blocos])).digest('hex');
+  conferir('APK: Política igual ao texto aprovado', digital === '4ffcd778a72f9e55f043465a34110f88c6ee819fba6c11543e5755dcc1c63511', digital);
+  conferir('APK: data da Política', atualizadoEm === '24 de dezembro de 2026', atualizadoEm);
 }
 
 // 1. canal

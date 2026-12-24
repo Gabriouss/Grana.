@@ -25,6 +25,7 @@ import PainelWebDestaque from '@/components/PainelWebDestaque';
 import ScrollLinkedView from '@/components/ScrollLinkedView';
 import TrilhaPassos from '@/components/TrilhaPassos';
 import ConversaGranachat from '@/components/ConversaGranachat';
+import LandingNova from '@/components/landing-nova/LandingNova';
 import NoSeuBolso from '@/components/NoSeuBolso';
 import BentoFerramentas from '@/components/BentoFerramentas';
 import landingMeta from '@/landing-meta.json';
@@ -52,7 +53,7 @@ export default function LandingPage() {
   if (Platform.OS !== 'web') {
     return <Redirect href="/sign-in" />;
   }
-  return <ConteudoWeb />;
+  return <LandingNova />;
 }
 
 /**

@@ -36,7 +36,7 @@ const EMAIL_CONTATO = '[contato@granaponto.com.br](mailto:contato@granaponto.com
 
 export const POLITICA_PRIVACIDADE: DocumentoLegal = {
   titulo: 'Política de Privacidade',
-  atualizadoEm: ehCanalPlay() ? '27 de novembro de 2026' : '26 de outubro de 2026',
+  atualizadoEm: '24 de dezembro de 2026',
   blocos: [
     {
       tipo: 'paragrafo',
@@ -61,6 +61,7 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
         'Notificações (opcional): guardamos o token técnico de push, o fuso horário, preferências de janela e o estado de entrega para enviar os lembretes que você ativou. O token pode ser removido pelo app ao sair da conta ou deixar de usar o aparelho.',
         ...(ehCanalPlay() ? ['Avisos dos bancos (opcional): com seu aceite, lemos título e texto apenas dos bancos selecionados do catálogo, inclusive com o app fechado. Esses textos ficam no diário deste aparelho e não são enviados ao servidor. Textos guardados há 7 dias ou mais são apagados ao retomar, ler ou gravar o diário. Com o app e o serviço parados, a limpeza espera a próxima execução. Uma falha de exclusão gera aviso no app para tentar novamente. Você pode apagar o diário e desligar a leitura em Perfil ou revogar o acesso no Android. Desligar não apaga lançamentos já confirmados; os dados financeiros que você confirma são sincronizados com sua conta.'] : []),
         'Atendimento por e-mail: quando você escreve para contato@granaponto.com.br ou suporte@granaponto.com.br, recebemos o seu endereço de e-mail, o nome que aparece no remetente, o assunto, o texto e os anexos da mensagem, e guardamos as respostas que trocamos com você.',
+        'Aviso do app de iPhone (opcional, no site): quando você pede para ser avisado do lançamento do Grana. no iPhone, guardamos o seu nome, o seu e-mail e, se você quiser informar, o seu celular com DDD. Guardamos também o tipo de aparelho em que você preencheu (iPhone, Android ou computador), a data do pedido, a versão do texto que você aceitou e, só se você permitiu a medição no site, os parâmetros de campanha (utm) do link que trouxe você até a página. Se você marcar a caixa de novidades e ofertas, guardamos essa escolha com a data e a versão do texto. Para limitar envios repetidos e automáticos, o endereço de rede da sua conexão é transformado num código protegido por uma chave secreta, e esse código é apagado em até 3 dias. O endereço em si não fica no nosso cadastro. O Supabase, que hospeda o serviço, registra esse endereço por um tempo limitado, por segurança.',
         'Dados técnicos mínimos: identificador interno da conta, horários de criação/atualização dos seus registros e recibos técnicos de operações, para o funcionamento normal do banco de dados.',
         'Dados de acesso à conta: a data de cadastro, se o e-mail foi confirmado, a data e a hora do último login com e-mail e senha e a última vez que o app renovou a sua sessão.',
       ],
@@ -83,6 +84,7 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
         'Manter sua sessão conectada com segurança entre usos do app.',
         'Enviar os e-mails da sua conta (confirmação de cadastro e troca de senha) e responder às mensagens que você manda para o nosso atendimento.',
         `Consultar os dados de acesso da sua conta numa ferramenta interna da equipe, para atender você no suporte e conferir o estado da sua assinatura, e acompanhar o uso do app, conta a conta e em números totais. A base legal é a execução do contrato (LGPD, art. 7º, V) e, para o acompanhamento de uso, o legítimo interesse (LGPD, art. 7º, IX, e art. 10). Você pode se opor a esse acompanhamento escrevendo para ${EMAIL_CONTATO}.`,
+        'Avisar por e-mail quando o Grana. chegar ao iPhone, para quem pediu esse aviso no site. Só quem marcou a caixa de novidades e ofertas recebe também outros e-mails sobre o Grana., e todos eles trazem um link para sair. A base legal é o seu consentimento (LGPD, art. 7º, I). O celular, se informado, fica guardado só para esse mesmo aviso e não recebe mensagens enquanto não houver um canal ligado para isso. Esse cadastro não cria uma conta no Grana. e não fica ligado a uma conta que você tenha ou venha a ter.',
       ],
     },
     {
@@ -110,7 +112,7 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
         `Google (ML Kit), biblioteca que lê a foto da nota no próprio aparelho, no Android. Segundo a documentação do Google, o ML Kit não envia aos servidores do Google a imagem, o conteúdo lido nem o resultado da leitura. A biblioteca envia ao Google métricas de diagnóstico e uso: dados do aparelho e da versão do app, um identificador por instalação, configuração e tamanho da leitura, tempo de processamento, versão do recurso, eventos e códigos de erro. O Google informa que usa essas métricas para manter, melhorar e proteger as APIs. O Grana. não recebe essas métricas. A biblioteca faz parte do app e é iniciada sempre que ele abre, inclusive pelo widget, mesmo que você não use a foto da nota. Por isso, não garantimos que nenhuma métrica seja enviada sem o uso dessas funções. A base legal desse envio é o legítimo interesse (LGPD, art. 7º, IX, e art. 10): manter a leitura da foto da nota funcionando com segurança. Você pode se opor a esse tratamento. Deixar de usar a foto da nota, que é opcional, evita as métricas dessa leitura, e você também pode escrever para ${EMAIL_CONTATO}.`,
         'Google Ads e Meta, somente se você chegou por um anúncio e seguiu dali para a compra: recebem o identificador daquele clique e a informação de que a compra aconteceu, para medir a campanha. A Meta recebe ainda, se você aceitar no site, as visitas descritas na seção anterior pelo Pixel. Nenhuma das duas recebe seus dados financeiros nem seu uso do app.',
         'Microsoft (Clarity), somente na página inicial pública do site (granaponto.com.br): recebe eventos técnicos de interação com a página (rolagem, cliques, dimensões da tela e dados técnicos do navegador) para mapas de calor e gravação anonimizada da sessão, com cookies desligados por padrão e só gravando cookies de sessão (_clck e _clsk) se você aceitar no aviso de privacidade. Não roda no aplicativo nem recebe dados financeiros.',
-        'Resend, serviço de e-mail: envia os e-mails da sua conta (confirmação de cadastro, troca de senha e avisos sobre prazo e estado da assinatura) e recebe as mensagens que você manda para contato@granaponto.com.br e suporte@granaponto.com.br. Para isso, recebe o seu endereço de e-mail e o conteúdo dessas mensagens. Os avisos de assinatura informam o prazo de acesso e como renovar ou atualizar a cobrança, sem incluir seus lançamentos, saldos, cartões ou metas.',
+        'Resend, serviço de e-mail: envia os e-mails da sua conta (confirmação de cadastro, troca de senha e avisos sobre prazo e estado da assinatura) e recebe as mensagens que você manda para contato@granaponto.com.br e suporte@granaponto.com.br. Para isso, recebe o seu endereço de e-mail e o conteúdo dessas mensagens. Os avisos de assinatura informam o prazo de acesso e como renovar ou atualizar a cobrança, sem incluir seus lançamentos, saldos, cartões ou metas. Se você pediu o aviso do app de iPhone no site, a Resend também recebe o seu nome e o seu e-mail para enviar esse aviso e, se você aceitou, as novidades e ofertas.',
         'Google (Gmail), a caixa de e-mail em que o nosso atendimento lê e responde as suas mensagens. As mensagens que você manda para o atendimento, com os anexos, e as nossas respostas ficam guardadas nessa caixa.',
         ehCanalPlay()
           ? 'Assinaturas já vinculadas à conta: o prestador responsável pelo pagamento nos informa o e-mail usado na contratação e o estado da assinatura (ativa, atrasada, cancelada, reembolsada), só para liberar o acesso correspondente. O Grana. não recebe nem armazena dados de cartão.'
@@ -126,6 +128,11 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
       tipo: 'paragrafo',
       texto:
         'Seus dados ficam armazenados enquanto sua conta existir. Você pode excluir a conta a qualquer momento diretamente no app (Perfil → Excluir conta e dados, ou na tela de assinatura), o que apaga permanentemente seus lançamentos, contas, orçamentos e categorias, sem necessidade de contato prévio.',
+    },
+    {
+      tipo: 'paragrafo',
+      texto:
+        'O pedido de aviso do app de iPhone feito no site tem prazo próprio. Se você pediu só o aviso, apagamos o seu cadastro 90 dias depois do lançamento do app de iPhone ou 24 meses depois do pedido, o que acontecer primeiro. Se você aceitou receber novidades e ofertas, o cadastro fica até você pedir para sair, pelo link presente em todo e-mail de novidades ou por contato@granaponto.com.br. Como esse cadastro não é ligado a uma conta do Grana., excluir a conta no app não o apaga: para isso, peça por contato@granaponto.com.br, a partir do e-mail cadastrado, e apagamos todos os pedidos feitos com aquele endereço.',
     },
     {
       tipo: 'paragrafo',
@@ -156,7 +163,8 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
         'Corrigir dados incompletos, inexatos ou desatualizados (editando-os diretamente no app);',
         'Solicitar a exclusão de dados desnecessários ou excessivos;',
         'Excluir sua conta e todos os dados associados, pelo próprio app ou pelo e-mail de contato acima;',
-        'Solicitar informações sobre com quem seus dados são compartilhados.',
+        'Solicitar informações sobre com quem seus dados são compartilhados;',
+        'Retirar o seu consentimento para o aviso do app de iPhone ou para as novidades e ofertas, quando quiser, pelo link de saída do e-mail ou por contato@granaponto.com.br. Retirar o consentimento não afeta o que foi feito antes dele.',
       ],
     },
     { tipo: 'subtitulo', texto: '7. Segurança' },

@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+
+export const PASTA = '/telas/landing-nova/';
+
+/** Leva a uma seção sem mudar o endereço: hash novo mexeria na medição da página. */
+export function irPara(id: string) {
+  const alvo = document.getElementById(id);
+  if (!alvo) return;
+  const calmo = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  alvo.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' });
+  alvo.focus({ preventScroll: true });
+}
+
+export function LinkSecao({ para, classe, children }: { para: string; classe?: string; children: ReactNode }) {
+  const ir = (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    irPara(para);
+  };
+  return <a className={classe} href={`#${para}`} onClick={ir}>{children}</a>;
+}
+
+/**
+ * Poses do Granabô. `parada` é o que vem no HTML e o que fica para quem pediu
+ * menos movimento; `anima` só baixa quando a pose chega perto da tela. Para
+ * trocar uma pose pelo 3D aprovado, basta mudar os dois nomes aqui.
+ */
+const POSES = {
+  loop: { parada: 'granabo-loop-320-parado.webp', anima: 'granabo-loop-320.webp' },
+  feliz: { parada: 'granabo-feliz-400-parado.webp', anima: 'granabo-feliz-400.webp' },
+  tresQuartos: { parada: 'granabo-tres-quartos-256-parado.webp', anima: 'granabo-tres-quartos-256.webp' },
+  frente: { parada: 'granabo-frente-208-parado.webp', anima: 'granabo-frente-208.webp' },
+} as const satisfies Record<string, { parada: string; anima: string | null }>;
+
+export function Granabo({ pose, classe, lado, alt = '' }: { pose: keyof typeof POSES; classe?: string; lado: number; alt?: string }) {
+  const { parada, anima }: { parada: string; anima: string | null } = POSES[pose];
+  const img = useRef<HTMLImageElement>(null);
+  const [arquivo, setArquivo] = useState(parada);
+
+  useEffect(() => {
+    const el = img.current;
+    if (!el || !anima || !('IntersectionObserver' in window)) return;
+    const calmo = window.matchMedia('(prefers-reduced-motion:reduce)');
+    if (calmo.matches) return;
+    let vivo = true;
+    const o = new IntersectionObserver((vs) => {
+      if (!vs.some((v) => v.isIntersecting)) return;
+      o.disconnect();
+      // Troca só com o arquivo inteiro: a pose parada nunca some no meio do caminho.
+      const novo = new Image();
+      novo.onload = () => { if (vivo && !calmo.matches) setArquivo(anima); };
+      novo.src = PASTA + anima;
+    }, { root: el.closest('dialog') ? null : el.closest('.gl'), rootMargin: '300px 0px' });
+    o.observe(el);
+    const mudou = () => { if (calmo.matches) setArquivo(parada); };
+    calmo.addEventListener('change', mudou);
+    return () => { vivo = false; o.disconnect(); calmo.removeEventListener('change', mudou); };
+  }, [parada, anima]);
+
+  return <img ref={img} className={classe} src={PASTA + arquivo} width={lado} height={lado} loading="lazy" alt={alt} />;
+}
+
+/** Avatar pequeno da conversa: usa o mesmo arquivo da pose de frente, sem baixar outro. */
+export function Avatar() {
+  return <Granabo pose="frente" lado={208} />;
+}
+
+export function Tela({ arquivo, alt, classe = 'cel', cedo = false }: { arquivo: string; alt: string; classe?: string; cedo?: boolean }) {
+  return <img className={classe || undefined} src={PASTA + arquivo} width={848} height={1680} loading={cedo ? 'eager' : 'lazy'} alt={alt} />;
+}
