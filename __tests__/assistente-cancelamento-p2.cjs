@@ -96,6 +96,20 @@ caso('recusa HTTP conhecida conserva mensagem e não agenda retry', async () => 
   const p = iniciar(c); await flush();
   assert.equal(p.estado, 'rejeitado'); assert.equal(p.erro.message, 'Limite sintético.'); assert.equal(c.posts.length, 1);
 });
+caso('recusa sem JSON é recusa, não resultado incerto; 5xx sem JSON segue incerto', async () => {
+  const html = async () => { throw new SyntaxError('Unexpected token <'); };
+  for (const [status, incerto, texto] of [[404, false, /Não consegui pensar/], [429, false, /Muitas perguntas/], [502, true, /./]]) {
+    const c = ambiente(); c.fetch = async () => ({ ok: false, status, json: html });
+    const p = iniciar(c); await flush();
+    assert.equal(p.estado, 'rejeitado'); assert.equal(p.erro.resultadoRemotoIncerto, incerto, 'status ' + status);
+    assert.match(p.erro.message, texto); assert.equal(c.posts.length, 1);
+  }
+});
+caso('cancelar durante o corpo de uma recusa continua valendo', async () => {
+  const c = ambiente(), corpo = pendente(), ctrl = new AbortController(); c.fetch = async () => ({ ok: false, status: 404, json: () => corpo.promise });
+  const p = iniciar(c, ctrl.signal); await flush(); ctrl.abort(); await flush();
+  assert.equal(p.estado, 'rejeitado'); assert.equal(p.erro.codigo, 'chat_cancelada'); corpo.reject(new SyntaxError('tardio')); await flush(); assert.equal(c.timerCount(), 0);
+});
 caso('modo de teste também cancela seu atraso e não acessa sessão/rede', async () => {
   const c = ambiente({ modoTeste: true }), ctrl = new AbortController();
   const p = iniciar(c, ctrl.signal); await flush(); ctrl.abort(); await flush();

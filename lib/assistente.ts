@@ -230,7 +230,9 @@ export async function enviarPergunta(
       });
     });
     // Também protegido quando o fetch já entregou os cabeçalhos e o corpo trava.
-    const body = await aguardar(() => res.json());
+    /* Recusa com corpo que não é JSON (página de erro do servidor) continua
+       sendo recusa: quem decide é o status. Só o 200 ilegível fica incerto. */
+    const body = await aguardar(() => res.ok ? res.json() : res.json().catch(() => null));
     if (!res.ok) {
       throw Object.assign(new Error(body?.mensagem ?? (res.status === 429
         ? 'Muitas perguntas seguidas. Espera um minutinho.'
