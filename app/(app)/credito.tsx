@@ -850,6 +850,7 @@ export default function CreditoScreen() {
     const geracao = contextoCredito.current.geracao;
     const vigente = () => montadoCredito.current && geracao === contextoCredito.current.geracao;
     let recarregar = false;
+    let enviado = false;
     pagamentoEmCurso.current = geracao;
     setPaySaving(true);
     try {
@@ -875,6 +876,7 @@ export default function CreditoScreen() {
           extra_transaction_ids: [...(inv.extra_transaction_ids ?? []), fakeTx.id],
         }));
       } else if (pagandoRestante && currentInvoicePayment) {
+        enviado = true;
         const registro = await payCardInvoiceRemainder({
           invoice: currentInvoicePayment,
           amount,
@@ -925,6 +927,7 @@ export default function CreditoScreen() {
         setTransactions((prev) => [fakeTx, ...prev]);
         setInvoicePayments((prev) => [...prev, fakePayment]);
       } else {
+        enviado = true;
         const registro = await payCardInvoice({
           card: selectedCard,
           year: viewYear,
@@ -965,6 +968,10 @@ export default function CreditoScreen() {
         if (recarregar) void loadData().catch(() => {
           if (vigente()) console.warn('[credito] atualização secundária do pagamento indisponível.');
         });
+      } else if (enviado && montadoCredito.current) {
+        /* O pedido saiu e a conta mudou antes da resposta. Sem valor nem cartão:
+           quem lê pode já ser outra pessoa. */
+        Alert.alert('Confira o pagamento', 'O acesso à conta mudou durante o pagamento. Confira o histórico da conta de origem antes de qualquer novo pagamento.');
       }
     }
   }

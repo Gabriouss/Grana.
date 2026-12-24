@@ -109,6 +109,10 @@ function ambiente(opts = {}) {
 const contar = (a, tipo) => a.chamadas.filter(c => c[0] === tipo).length;
 function observar(p) { const r = { terminou: false }; p.then(() => { r.terminou = true; }); return r; }
 function sucesso(a, mensagem = 'Fatura paga') { const e = a.estado(); assert.equal(e.toastMsg, mensagem); assert.equal(e.toastVisible, true); assert.equal(e.payInvoiceOpen, false); assert.equal(e.paySaving, false); }
+function avisoNeutro(a) {
+  assert.equal(a.alertas.length, 1, 'um aviso, e só um'); assert.equal(a.alertas[0][0], 'Confira o pagamento');
+  assert.doesNotMatch(a.alertas[0][1], /R\$|\d|Cartão|detalhe/, 'sem dado da conta anterior');
+}
 const casos = [], caso = (nome, fn) => casos.push([nome, fn]);
 caso('pagamento e restante concluem recibo enquanto refresh de cartões está pendente', async () => {
   for (const restante of [false, true]) {
@@ -156,7 +160,14 @@ caso('toques no mesmo quadro fazem uma única chamada financeira', async () => {
 caso('troca de conta e A -> B -> A descartam publicação financeira abandonada', async () => {
   for (const voltar of [false, true]) {
     const a = ambiente(); await a.pronto(); const p = a.pagar(); a.trocar('B'); if (voltar) a.trocar('A'); a.rpc.resolve(pagamento()); await p; await flush();
-    assert.equal(contar(a, 'refresh-cartoes'), 0); assert.equal(contar(a, 'haptic-sucesso'), 0); assert.equal(a.estado().toastVisible, false); assert.equal(a.alertas.length, 0); assert.equal(contar(a, 'rpc-fatura'), 1);
+    assert.equal(contar(a, 'refresh-cartoes'), 0); assert.equal(contar(a, 'haptic-sucesso'), 0); assert.equal(a.estado().toastVisible, false); avisoNeutro(a); assert.equal(contar(a, 'rpc-fatura'), 1);
+  }
+});
+caso('troca de conta no meio avisa também no restante e quando o banco falha', async () => {
+  for (const [restante, falha] of [[true, false], [false, true], [true, true]]) {
+    const a = ambiente({ restante }); await a.pronto(); const p = a.pagar(); a.trocar('B');
+    if (falha) a.rpc.reject(Error('detalhe da conta A')); else a.rpc.resolve(pagamento()); await p; await flush();
+    avisoNeutro(a); assert.equal(contar(a, 'refresh-cartoes'), 0);
   }
 });
 caso('nova sessão da mesma conta cancela recibo; refresh da mesma sessão preserva', async () => {
