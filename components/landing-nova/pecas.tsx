@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type TransitionEvent } from 'react';
 import { semViuva } from '@/lib/sem-viuva';
 
 export const PASTA = '/telas/landing-nova/';
@@ -13,6 +13,66 @@ export function sv(texto: string): string {
   const base = semViuva(texto.replace(/Play Store/g, `Play${NB}Store`));
   return base.replace(/(\S+) (\S+)$/, (tudo, a: string, b: string) =>
     a.length + 1 + b.length <= 24 ? `${a}${NB}${b}` : tudo);
+}
+
+/**
+ * Painel expansível com animação de altura por `grid-template-rows` (funciona
+ * também no Safari, sem depender de `interpolate-size` ou `::details-content`).
+ * Mantém `overflow: visible` só depois que termina de abrir, para cabeçalhos
+ * fixos (`sticky`) continuarem funcionando.
+ */
+export function Sanfona({
+  classe,
+  inicial = false,
+  gatilho,
+  children,
+}: {
+  classe: string;
+  inicial?: boolean;
+  gatilho: (aberto: boolean) => ReactNode;
+  children: ReactNode;
+}) {
+  const [aberto, setAberto] = useState(inicial);
+  const [solto, setSolto] = useState(inicial);
+  const id = useId();
+  const corpo = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = corpo.current;
+    if (!el) return;
+    if (aberto) el.removeAttribute('inert');
+    else el.setAttribute('inert', '');
+  }, [aberto]);
+
+  function alternar() {
+    setAberto((v) => {
+      const proximo = !v;
+      if (!proximo) setSolto(false);
+      else if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion:reduce)').matches) setSolto(true);
+      return proximo;
+    });
+  }
+
+  function fimTransicao(e: TransitionEvent<HTMLDivElement>) {
+    if (e.target === e.currentTarget && e.propertyName === 'grid-template-rows' && aberto) setSolto(true);
+  }
+
+  return (
+    <div className={aberto ? `${classe} on` : classe} data-aberto={aberto ? 'true' : 'false'}>
+      <button type="button" className="sanfona-g" aria-expanded={aberto} aria-controls={id} onClick={alternar}>
+        {gatilho(aberto)}
+      </button>
+      <div
+        id={id}
+        ref={corpo}
+        className={`sanfona-c${aberto ? ' on' : ''}${solto ? ' solto' : ''}`}
+        aria-hidden={!aberto}
+        onTransitionEnd={fimTransicao}
+      >
+        <div className="sanfona-in">{children}</div>
+      </div>
+    </div>
+  );
 }
 
 /** Leva a uma seção sem mudar o endereço: hash novo mexeria na medição da página. */

@@ -2,7 +2,7 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { atribuirCampanha, consentimentoMarketingAtual } from '@/lib/consentimento-marketing';
 import { COMPRA_WEB, FASE, MOSTRAR_PRECO, URL_PLAY_STORE, VALORES, type PlanoWeb } from '@/lib/oferta-landing';
 import Icone from './Icone';
-import { Granabo, sv } from './pecas';
+import { Granabo, Sanfona, sv } from './pecas';
 
 const HOJE = FASE === 'hoje';
 
@@ -81,8 +81,18 @@ const LINHAS: [string, ReactNode, ReactNode, ReactNode, ReactNode][] = [
 function LadoALado() {
   const precos = MOSTRAR_PRECO ? (VALORES as Record<string, string> | null) : null;
   return (
-    <details className="lado">
-      <summary><span className="lado-b"><Icone nome="tabela" /><span className="l-ab">{sv(HOJE ? 'Comparar os planos do lançamento' : 'Ver tudo lado a lado')}</span><span className="l-fe">{sv('Fechar a comparação')}</span></span></summary>
+    <Sanfona
+      classe="lado"
+      gatilho={(aberto) => (
+        <span className="lado-b">
+          <Icone nome="tabela" />
+          <span className="l-rot">
+            <span className="l-ab" aria-hidden={aberto}>{sv(HOJE ? 'Comparar os planos do lançamento' : 'Ver tudo lado a lado')}</span>
+            <span className="l-fe" aria-hidden={!aberto}>{sv('Fechar a comparação')}</span>
+          </span>
+        </span>
+      )}
+    >
       {HOJE && <p className="lado-n"><b>{sv('Estes são os planos que chegam com o app na Play Store.')}</b> {sv('Quem assina hoje, no mensal ou no anual, usa voz, foto da nota, Pix colado, Granabô, importação de extrato, relatório em PDF e widgets. As notificações do banco ainda vão chegar.')}</p>}
       <table>
         <thead><tr><th><span className="sr">Recurso</span></th><th scope="col">Grátis</th><th scope="col">Mensal</th><th scope="col">Semestral</th><th scope="col" className="an">Anual</th></tr></thead>
@@ -93,7 +103,7 @@ function LadoALado() {
           ))}
         </tbody>
       </table>
-    </details>
+    </Sanfona>
   );
 }
 

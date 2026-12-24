@@ -278,15 +278,22 @@ export const ESTILOS_LANDING = `
 .gl .gratis-f h3{font-size:26px;line-height:1.15;margin-bottom:4px}
 .gl .gratis-f p{color:var(--soft);font-size:16px;line-height:1.5}
 .gl .gratis-f .nota:not(:empty){margin-top:8px}
+.gl .sanfona-c{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1)}
+.gl .sanfona-c.on{grid-template-rows:1fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1)}
+.gl .sanfona-in{min-height:0;overflow:hidden;opacity:0;transform:translateY(-8px);transition:opacity .18s ease,transform .24s cubic-bezier(.4,0,.2,1)}
+.gl .sanfona-c.on .sanfona-in{opacity:1;transform:none;transition:opacity .32s ease .06s,transform .38s cubic-bezier(.22,1,.36,1)}
+.gl .sanfona-c.on.solto .sanfona-in{overflow:visible}
 .gl .lado{margin-top:30px;border:0!important}
-.gl .lado summary{display:flex;justify-content:center;padding:0;min-height:0}
-.gl .lado summary::after{display:none!important}
+.gl .lado .sanfona-g{display:flex;justify-content:center;width:100%;padding:0;min-height:0;background:none;border:0;font:inherit;cursor:pointer}
 .gl .lado-b{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:440px;min-height:62px;padding:12px 26px;border-radius:20px;background:#edfff6;color:var(--petroleo);font-size:19px;font-weight:400;line-height:1.2;box-shadow:0 18px 44px rgba(0,12,16,.4);transition:background-color .2s}
-.gl .lado summary:hover .lado-b{background:#fff}
-.gl .lado-b .ic{width:24px;height:24px}
-.gl .l-fe{display:none}
-.gl .lado[open] .l-ab{display:none}
-.gl .lado[open] .l-fe{display:inline}
+.gl .lado .sanfona-g:hover .lado-b{background:#fff}
+.gl .lado-b .ic{width:24px;height:24px;flex:none}
+.gl .l-rot{display:inline-grid;align-items:center;justify-items:center}
+.gl .l-ab,.gl .l-fe{grid-area:1/1;white-space:nowrap;transition:opacity .22s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+.gl .l-ab{opacity:1;transform:none}
+.gl .l-fe{opacity:0;transform:translateY(6px);pointer-events:none}
+.gl .lado.on .l-ab{opacity:0;transform:translateY(-6px);pointer-events:none}
+.gl .lado.on .l-fe{opacity:1;transform:none;pointer-events:auto}
 .gl .lado table{margin-top:26px}
 .gl .lado thead th{position:sticky;top:80px;z-index:2;background:#073a44;border-top:1px solid rgba(174,255,227,.22);border-bottom:1px solid rgba(174,255,227,.22)}
 .gl .lado thead th:first-child{border-radius:14px 0 0 14px}
@@ -310,21 +317,16 @@ export const ESTILOS_LANDING = `
 .gl .planos-r{margin:30px auto 0;text-align:center;color:var(--soft);font-size:15px;line-height:1.55;max-width:50em}
 .gl .enche .trilho i{animation:gl-enche 1s cubic-bezier(.2,.7,.2,1) both}
 @keyframes gl-enche{from{transform:scaleX(0)}}
-.gl .faq{background:var(--paper)}
-.gl .faq h2{margin-bottom:28px}
-.gl details{border-top:1px solid var(--linha)}
-.gl details:last-child{border-bottom:1px solid var(--linha)}
-.gl summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:64px;padding:16px 0;font-size:19px;line-height:1.35;font-weight:400}
-.gl summary::-webkit-details-marker{display:none}
-.gl summary::after{content:"";width:11px;height:11px;flex:none;border-right:1.75px solid var(--menta);border-bottom:1.75px solid var(--menta);transform:rotate(45deg);transition:transform .25s;margin:-6px 6px 0 0}
-.gl details[open] summary::after{transform:rotate(225deg);margin-top:6px}
-.gl details p{color:var(--soft);padding:0 34px 24px 0;max-width:40em}
 .gl .faq{background:var(--claro);padding-bottom:150px}
-.gl .faq details{border-color:rgba(5,34,41,.2)!important}
-.gl .faq details p{color:var(--petroleo-soft)}
-.gl .faq summary::after{border-color:#0d7d74}
+.gl .faq h2{margin-bottom:28px}
+.gl .faq-item{border-top:1px solid rgba(5,34,41,.2)}
+.gl .faq-item:last-child{border-bottom:1px solid rgba(5,34,41,.2)}
+.gl .faq-item .sanfona-g{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:64px;padding:16px 0;font-size:19px;line-height:1.35;font-weight:400}
+.gl .faq-item .sanfona-g::after{content:"";width:11px;height:11px;flex:none;border-right:1.75px solid #0d7d74;border-bottom:1.75px solid #0d7d74;transform:rotate(45deg);transition:transform .28s cubic-bezier(.22,1,.36,1),margin-top .28s cubic-bezier(.22,1,.36,1);margin:-6px 6px 0 0}
+.gl .faq-item.on .sanfona-g::after{transform:rotate(225deg);margin-top:6px}
+.gl .faq-item p{color:var(--petroleo-soft);padding:0 34px 24px 0;max-width:40em}
 .gl .faq-c{display:grid}
-.gl .faq-c>div+div details:first-child{border-top:0}
+.gl .faq-c>div+div .faq-item:first-child{border-top:0}
 .gl .avisa{padding-bottom:140px}
 .gl .faq+.avisa{padding-top:0}
 .gl .faq:has(+.avisa){padding-bottom:76px}
@@ -363,11 +365,13 @@ export const ESTILOS_LANDING = `
 .gl .pronto .btn{margin-top:22px}
 .gl .troca{display:block;margin:10px auto 0;min-height:44px;padding:8px 14px;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .gl [hidden]{display:none!important}
-.gl .fim{position:relative;margin-top:-64px;border-radius:44px 44px 0 0;box-shadow:0 -24px 60px rgba(5,60,60,.18);background:radial-gradient(ellipse 80% 90% at 50% 110%,rgba(174,255,227,.34),transparent 70%),linear-gradient(180deg,#052229,#04475c);text-align:center;overflow:hidden;padding-bottom:0}
+.gl .fim{position:relative;margin-top:-64px;border-radius:44px 44px 0 0;box-shadow:0 -24px 60px rgba(5,60,60,.18);background:radial-gradient(ellipse 80% 90% at 50% 110%,rgba(174,255,227,.34),transparent 70%),linear-gradient(180deg,#052229,#04475c);text-align:center;overflow:hidden;padding-bottom:52px}
 .gl .fim h2{font-size:38px;max-width:11em;margin:0 auto}
 .gl .fim .acoes{justify-content:center}
 .gl .fim .fino{margin-left:auto;margin-right:auto}
-.gl .fim .mascote{width:250px;margin:34px auto -46px}
+.gl .palco-fim{position:relative;width:min(290px,100%);margin:38px auto 0}
+.gl .fim .mascote{position:relative;z-index:2;width:250px;margin:0 auto}
+.gl .base-fim{position:relative;z-index:1;display:block;width:100%;height:auto;margin:-44px auto 0;pointer-events:none}
 .gl footer{background:var(--fundo);padding:44px 0 120px;font-size:16px;color:var(--soft)}
 .gl footer .w{display:grid;gap:22px}
 .gl footer img{width:110px}
@@ -415,7 +419,7 @@ export const ESTILOS_LANDING = `
   .gl .gratis-f .btn{width:auto;padding:12px 32px}
   .gl .med{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
   .gl .faq-c{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}
-  .gl .faq-c>div+div details:first-child{border-top:1px solid rgba(5,34,41,.2)}
+  .gl .faq-c>div+div .faq-item:first-child{border-top:1px solid rgba(5,34,41,.2)}
   .gl .planos thead th{padding:18px 4px;font-size:19px;letter-spacing:0}
   .gl .planos tbody th{font-size:17px;padding:15px 10px 15px 0}
   .gl .planos td,.gl .preco td{padding:15px 8px;font-size:18px!important}
@@ -502,7 +506,7 @@ export const ESTILOS_LANDING = `
   .gl .gratis-f h3{font-size:30px}
   .gl .faq h2{margin-bottom:48px}
   .gl .faq-c{gap:0 80px}
-  .gl .faq summary{font-size:20px;min-height:76px}
+  .gl .faq .sanfona-g{font-size:20px;min-height:76px}
   .gl .faq.sec{padding-bottom:200px}
   .gl .avisa.sec{padding-bottom:200px}
   .gl .faq+.avisa.sec,.gl .avisa+.faq.sec{padding-top:0}
@@ -515,9 +519,11 @@ export const ESTILOS_LANDING = `
   .gl .avisa-g img{width:200px;margin:-5px}
   .gl .avisa-g span{margin-bottom:96px;font-size:18px}
   .gl .avisa .vf{padding:32px}
-  .gl .fim{margin-top:-90px;border-radius:72px 72px 0 0}
+  .gl .fim{margin-top:-90px;border-radius:72px 72px 0 0;padding-bottom:68px}
   .gl .fim h2{font-size:72px;line-height:1.02}
-  .gl .fim .mascote{width:340px;margin-bottom:-70px}
+  .gl .palco-fim{width:400px;margin-top:46px}
+  .gl .fim .mascote{width:340px;margin:0 auto}
+  .gl .base-fim{margin-top:-60px}
   .gl footer .w{grid-template-columns:1fr auto;align-items:center}
 }
 @media (min-width:1280px){.gl .hero h1{font-size:68px}}

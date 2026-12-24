@@ -9,7 +9,7 @@ import Demo from './Demo';
 import { ESTILOS_LANDING } from './estilos';
 import Granachat from './Granachat';
 import Icone from './Icone';
-import { Granabo, LinkSecao, PASTA, Tela, irPara, sv } from './pecas';
+import { Granabo, LinkSecao, PASTA, Sanfona, Tela, irPara, sv } from './pecas';
 import Planos from './Planos';
 
 const HOJE = FASE === 'hoje';
@@ -162,7 +162,7 @@ export default function LandingNova() {
   const duvidas = (
     <section key="faq" className="sec claro faq" id="faq"><div className="w">
       <h2>Dúvidas</h2>
-      <div className="faq-c">{DUVIDAS.map((coluna, c) => <div key={c}>{coluna.map(([p, r], i) => <details key={p} open={c === 0 && i === 0}><summary>{sv(p)}</summary><p>{sv(r)}</p></details>)}</div>)}</div>
+      <div className="faq-c">{DUVIDAS.map((coluna, c) => <div key={c}>{coluna.map(([p, r], i) => <Sanfona key={p} classe="faq-item" inicial={c === 0 && i === 0} gatilho={() => <span>{sv(p)}</span>}><p>{sv(r)}</p></Sanfona>)}</div>)}</div>
     </div></section>
   );
 
@@ -288,7 +288,50 @@ export default function LandingNova() {
           <h2>{sv('O próximo gasto já pode ficar anotado.')}</h2>
           <div className="acoes">{botaoInicial}</div>
           {!ios && <p className="fino">{sv(HOJE ? 'Hoje pela web. Em breve, também na Play Store.' : 'Grátis para começar. Você decide o resto depois.')}</p>}
-          <Granabo pose="feliz" classe="mascote" lado={400} />
+          <div className="palco-fim">
+            <Granabo pose="feliz" classe="mascote" lado={400} />
+            <svg className="base-fim" viewBox="0 0 420 124" width={420} height={124} aria-hidden="true">
+              <defs>
+                <radialGradient id="pf-chao" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#011318" stopOpacity="0.68" />
+                  <stop offset="68%" stopColor="#011318" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#011318" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="pf-lado" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#031a22" />
+                  <stop offset="22%" stopColor="#094252" />
+                  <stop offset="50%" stopColor="#0d5768" />
+                  <stop offset="78%" stopColor="#073947" />
+                  <stop offset="100%" stopColor="#02151c" />
+                </linearGradient>
+                <radialGradient id="pf-topo" cx="50%" cy="42%" r="60%">
+                  <stop offset="0%" stopColor="#267980" />
+                  <stop offset="52%" stopColor="#0d4b5a" />
+                  <stop offset="100%" stopColor="#052a35" />
+                </radialGradient>
+                <linearGradient id="pf-borda" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#aeffe3" stopOpacity="0.16" />
+                  <stop offset="50%" stopColor="#aeffe3" stopOpacity="0.58" />
+                  <stop offset="100%" stopColor="#aeffe3" stopOpacity="0.16" />
+                </linearGradient>
+                <radialGradient id="pf-luz" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#aeffe3" stopOpacity="0.24" />
+                  <stop offset="100%" stopColor="#aeffe3" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="pf-sombra" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#011116" stopOpacity="0.72" />
+                  <stop offset="58%" stopColor="#01151b" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#01151b" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="210" cy="94" rx="194" ry="24" fill="url(#pf-chao)" />
+              <path d="M 38 46 L 38 74 A 172 34 0 0 0 382 74 L 382 46 Z" fill="url(#pf-lado)" />
+              <path d="M 38 74 A 172 34 0 0 0 382 74" fill="none" stroke="rgba(1,16,20,.65)" strokeWidth="2" />
+              <ellipse cx="210" cy="46" rx="172" ry="34" fill="url(#pf-topo)" stroke="url(#pf-borda)" strokeWidth="1.8" />
+              <ellipse cx="210" cy="48" rx="126" ry="20" fill="url(#pf-luz)" />
+              <ellipse cx="210" cy="47" rx="80" ry="15" fill="url(#pf-sombra)" />
+            </svg>
+          </div>
         </div></section>
       </main>
 
