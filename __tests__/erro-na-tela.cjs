@@ -61,6 +61,12 @@ checar('falha ao chamar a Edge Function tem frase humana',
   mensagemErro(semFuncao, 'x'),
   'Não foi possível falar com o servidor. Verifique a internet e tente de novo.');
 
+/* A função respondeu com falha: o SDK só traz inglês, a tela usa o apoio. */
+for (const name of ['FunctionsHttpError', 'FunctionsRelayError']) {
+  checar(name + ' usa a frase de apoio',
+    mensagemErro(Object.assign(new Error('Edge Function returned a non-2xx status code'), { name, context: { status: 500 } }), 'apoio'), 'apoio');
+}
+
 /* Mesmo curta, uma mensagem com cara de JSON não é frase para ler. O teto de
    tamanho sozinho deixaria passar um objeto pequeno. */
 checar('json curto também é barrado', mensagemErro(new Error('{"user_id":"abc"}'), 'apoio'), 'apoio');

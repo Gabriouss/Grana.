@@ -77,6 +77,12 @@ export function mensagemErro(e: unknown, apoio = 'Tente novamente.'): string {
   if ((e as { name?: unknown } | null)?.name === 'FunctionsFetchError') {
     return 'Não foi possível falar com o servidor. Verifique a internet e tente de novo.';
   }
+  /* A função respondeu recusando: o SDK só diz, em inglês, "Edge Function
+     returned a non-2xx status code". A frase de apoio da tela diz mais. */
+  if (['FunctionsHttpError', 'FunctionsRelayError'].includes(String((e as { name?: unknown } | null)?.name))) {
+    console.error('[erro] a função do servidor recusou o pedido', (e as { context?: { status?: number } }).context?.status);
+    return apoio;
+  }
   const bruta = textoDoErro(e);
   for (const [constraint, frase] of Object.entries(NOMES_LONGOS)) {
     if (bruta.includes(constraint)) return frase;

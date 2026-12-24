@@ -74,6 +74,36 @@ test('falha na saida apos exclusao mantem erro visivel e nao redireciona', async
   await r.send(); freed(r); assert.equal(r.count('deleteUserAccount'), 1); assert.equal(r.count('signOut'), 1);
   assert.equal(r.routes.length, 0); assert.match(r.text, /falha-saida-sintetica/);
 });
+/* `reauthenticate` real, recortada de lib/data.ts: só o SDK é dublê. */
+function reautenticar(getUser, signIn) {
+  const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), ts = require('typescript');
+  const cwd = path.resolve(__dirname, '..'), base = process.env.AUTH_UI_BASE;
+  const ler = f => (base ? require('node:child_process').execFileSync('git', ['show', `${base}:${f}`], { cwd, encoding: 'utf8' }) : fs.readFileSync(path.join(cwd, f), 'utf8')).replace(/\r\n/g, '\n');
+  const data = ler('lib/data.ts'), inicio = data.indexOf('export async function reauthenticate');
+  const recorte = data.slice(inicio, data.indexOf('export async function deleteUserAccount'));
+  const rede = ler('lib/cache-de-tela.ts').match(/export function isLikelyNetworkError[\s\S]*?\n}\n/)[0];
+  const exports = {};
+  vm.runInNewContext(ts.transpileModule(rede + recorte, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText,
+    { exports, supabase: { auth: { getUser, signInWithPassword: signIn } } });
+  return exports.reauthenticate('SenhaFicticia19');
+}
+const logado = async () => ({ data: { user: { email: 'teste@fixture.invalid' } }, error: null });
+const semRede = { name: 'AuthRetryableFetchError', message: 'Network request failed', status: 0 };
+test('sem rede nao diz sessao expirada nem senha incorreta', async () => {
+  const antes = await reautenticar(async () => ({ data: { user: null }, error: semRede }), () => { throw Error('nao chama'); });
+  const depois = await reautenticar(logado, async () => ({ error: semRede }));
+  for (const r of [antes, depois]) { assert.equal(r.ok, false); assert.match(r.error, /Sem conexão com a internet/); }
+});
+test('cada recusa do login tem a sua frase', async () => {
+  const com = error => reautenticar(logado, async () => ({ error }));
+  assert.equal((await com({ code: 'invalid_credentials', status: 400, message: 'Invalid login credentials' })).error, 'Senha incorreta.');
+  assert.match((await com({ status: 429, message: 'rate' })).error, /Muitas tentativas/);
+  assert.match((await com({ name: 'AuthRetryableFetchError', status: 503, message: '{}' })).error, /servidor não respondeu/);
+  assert.match((await com({ status: 400, message: 'captcha protection' })).error, /confirmar sua senha agora/);
+  assert.equal((await com(null)).ok, true);
+  const expirada = await reautenticar(async () => ({ data: { user: null }, error: { name: 'AuthSessionMissingError', status: 400, message: 'Auth session missing!' } }), null);
+  assert.match(expirada.error, /Sessão expirada/);
+});
 (async () => {
   let failed = 0;
   for (const [name, body] of cases) { try { await body(); console.log('OK', name); } catch (e) { failed++; console.log('FAIL', name, e.message); } }

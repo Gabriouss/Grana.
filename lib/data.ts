@@ -1,6 +1,6 @@
 import type { EscritaDaConta } from './escrita-da-conta';
 import { supabase } from './supabase';
-import { atualizarTelaGuardada, comCacheOffline, herdarOrigem, invalidarRespostasAtrasadas, lerTela } from './cache-de-tela';
+import { atualizarTelaGuardada, comCacheOffline, herdarOrigem, invalidarRespostasAtrasadas, isLikelyNetworkError, lerTela } from './cache-de-tela';
 import { idDoUsuarioLocal } from './sessao-offline';
 
 /* Até 26/09/2026 cartões e categorias passavam por uma `referenciaLocal`, um
@@ -1178,11 +1178,28 @@ export async function unlinkWhatsapp(): Promise<void> {
 export async function reauthenticate(password: string): Promise<{ ok: boolean; error?: string }> {
   const { data, error: userError } = await supabase.auth.getUser();
   const email = data?.user?.email;
-  if (userError || !email) return { ok: false, error: 'Sessão expirada. Entre novamente.' };
+  if (userError || !email) return { ok: false, error: semRespostaDoLogin(userError) ?? 'Sessão expirada. Entre novamente.' };
 
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { ok: false, error: 'Senha incorreta.' };
-  return { ok: true };
+  if (!error) return { ok: true };
+  /* Só a recusa da senha vira "Senha incorreta": sem rede, a frase mandava a
+     pessoa procurar erro onde não havia. */
+  if (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message ?? '')) {
+    return { ok: false, error: 'Senha incorreta.' };
+  }
+  if (error.status === 429) return { ok: false, error: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.' };
+  return { ok: false, error: semRespostaDoLogin(error) ?? 'Não foi possível confirmar sua senha agora. Tente de novo.' };
+}
+
+/** O login não respondeu (sem rede ou servidor fora): a frase certa, ou `null`
+    quando ele respondeu e recusou. */
+function semRespostaDoLogin(erro: { name?: string; status?: number } | null): string | null {
+  if (!erro) return null;
+  if ((erro.status ?? 0) >= 500) return 'O servidor não respondeu agora. Tente de novo em instantes.';
+  if (erro.name === 'AuthRetryableFetchError' || isLikelyNetworkError(erro)) {
+    return 'Sem conexão com a internet. Verifique e tente de novo.';
+  }
+  return null;
 }
 
 /**
