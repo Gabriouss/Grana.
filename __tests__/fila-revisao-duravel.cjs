@@ -81,5 +81,24 @@ async function unica(h, original) {
     assert.equal(h.ler(FILA).length + h.ler(REVISAO).length, 0);
     total++;
   }
+  for (const bruto of ['{cortado', 'null', '{"destino":"fila","fila":[]}']) {
+    const h = montar(new Map([[FILA, JSON.stringify([item('x')])], [REVISAO, JSON.stringify([revisao(item('y'))])], [JOURNAL, bruto]]));
+    const fila = h.carregar('fila-pendente');
+    assert.deepEqual(Array.from(await fila.getQueue(), i => i.localId), ['x'], 'diário ilegível não esconde a fila');
+    assert.deepEqual(Array.from(await fila.listarEmRevisao(), i => i.localId), ['y']);
+    assert.equal(h.estado.disco.get(JOURNAL + ':ilegivel'), bruto, 'o bruto fica guardado à parte');
+    assert.equal(h.estado.disco.has(JOURNAL), false);
+    await h.carregar('offline-cache').flushPendingQueue();
+    assert.equal(h.estado.chamadas.length, 1, 'o envio volta a andar, uma vez só');
+    total++;
+  }
+  {
+    const h = montar(new Map([[FILA, JSON.stringify([item('x')])], [JOURNAL, '{cortado']]));
+    h.estado.antesDeGravar = async k => { if (k.startsWith(JOURNAL)) throw new Error('sem espaço'); };
+    await assert.rejects(h.carregar('fila-pendente').atualizarFila(() => []), /sem espaço/);
+    assert.equal(h.estado.disco.get(JOURNAL), '{cortado', 'sem cópia, o diário não é largado');
+    assert.equal(h.ler(FILA).length, 1); assert.equal(h.estado.escritas.length, 0);
+    total++;
+  }
   console.log(total + ' cenários reais passaram; 16 interrupções, concorrência, falha de disco e chave preservada');
 })().catch(e => { console.error(e); process.exitCode = 1; });

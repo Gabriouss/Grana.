@@ -441,6 +441,7 @@ export class FilaCheiaError extends Error {
    devolver à fila ou descartar por escolha da pessoa. */
 export const REVISAO_KEY = 'grana:queue:precisa-de-revisao';
 const MOVIMENTO_KEY = 'grana:queue:movimento';
+const MOVIMENTO_ILEGIVEL_KEY = 'grana:queue:movimento:ilegivel';
 
 export type ItemEmRevisao = PendingItem & {
   motivo: { code: string; message: string };
@@ -478,12 +479,25 @@ async function aplicarMovimento(movimento: Movimento): Promise<void> {
 async function recuperarMovimento(): Promise<void> {
   const raw = await AsyncStorage.getItem(MOVIMENTO_KEY);
   if (!raw) return;
-  const movimento = JSON.parse(raw) as Movimento;
-  if (!movimento || !['fila', 'revisao'].includes(movimento.destino) ||
-      !Array.isArray(movimento.fila) || !Array.isArray(movimento.revisao)) {
-    throw new Error('Não foi possível recuperar a movimentação da fila. Os registros foram preservados.');
+  const movimento = lerMovimento(raw);
+  if (movimento) return aplicarMovimento(movimento);
+  /* Ilegível, ele travava todo envio e todo salvamento sem rede, para sempre.
+     Largar é seguro: `mover` grava o destino antes de tirar da origem, então o
+     pior caso é o item estar nas duas listas, nunca em nenhuma. O bruto fica à
+     parte e, se nem isso couber no disco, a falha sobe e nada é mexido. */
+  console.error('[fila-pendente] a movimentação da fila está ilegível; o conteúdo foi guardado à parte');
+  const jaTem = await AsyncStorage.getItem(MOVIMENTO_ILEGIVEL_KEY);
+  await AsyncStorage.setItem(jaTem && jaTem !== raw ? `${MOVIMENTO_ILEGIVEL_KEY}:${Date.now()}` : MOVIMENTO_ILEGIVEL_KEY, raw);
+  await AsyncStorage.removeItem(MOVIMENTO_KEY);
+}
+
+function lerMovimento(raw: string): Movimento | null {
+  try {
+    const m = JSON.parse(raw) as Movimento | null;
+    return m && ['fila', 'revisao'].includes(m.destino) && Array.isArray(m.fila) && Array.isArray(m.revisao) ? m : null;
+  } catch {
+    return null;
   }
-  await aplicarMovimento(movimento);
 }
 
 async function mover(movimento: Movimento): Promise<void> {
