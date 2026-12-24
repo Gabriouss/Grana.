@@ -48,7 +48,7 @@ createRoot(document.getElementById('raiz')).render(<App />);`, {
   '@/lib/wallet-context': 'exports.useWallet=()=>({activeWalletId:"c1"});',
   '@/lib/privacy-context': 'exports.usePrivacy=()=>({hidden:!!window.OCULTAR});',
   '@/lib/janelas-abertas': 'exports.registrarJanelaAberta=()=>{window.janelas=(window.janelas??0)+1;return()=>{window.janelas--;};};',
-  '@/components/Granabo3D': 'const {createElement:h}=require("react");exports.__esModule=true;exports.default=p=>h("i",{"data-mascote":p.variante,"data-quieto":String(!!p.quieto),"data-estado":p.estado});',
+  '@/components/Granabo3D': 'const {createElement:h}=require("react");exports.__esModule=true;exports.default=p=>h("i",{"data-mascote":p.variante,"data-estado":p.estado});',
   '@/components/IconeGrana': 'exports.__esModule=true;exports.default=()=>null;',
   'expo-blur': 'exports.BlurView=()=>null;',
   'react-native-safe-area-context': 'const z={top:0,bottom:0,left:0,right:0};exports.useSafeAreaInsets=()=>z;exports.initialWindowMetrics={insets:z};',
@@ -97,9 +97,9 @@ const HISTORICO = [
         const el = document.querySelector('[role="complementary"],aside'), c = el.getBoundingClientRect();
         return { dialogos: document.querySelectorAll('[role="dialog"],[aria-modal="true"]').length, nome: el.getAttribute('aria-label'), titulo: document.querySelector('h1,h2,[role="heading"]')?.textContent,
           direita: innerWidth - c.right, base: innerHeight - c.bottom, topo: c.top, largura: c.width, janelas: window.janelas ?? 0, perguntas: window.perguntas.length, leituras: window.leituras,
-          superficie: document.querySelector('[data-superficie]')?.dataset.superficie, quieto: [...document.querySelectorAll('[data-mascote="hero"]')].every(m => m.dataset.quieto === 'true' && m.dataset.estado === 'repouso') };
+          superficie: document.querySelector('[data-superficie]')?.dataset.superficie, emRepouso: [...document.querySelectorAll('[data-mascote="hero"]')].every(m => m.dataset.estado === 'repouso') };
       });
-      assert.deepEqual(r, { dialogos: 0, nome: 'Granachat, conversa com o Granabô', titulo: 'Granachat', direita: 16, base: 16, topo: 80, largura: 400, janelas: 0, perguntas: 0, leituras: 1, superficie: 'heroi', quieto: true });
+      assert.deepEqual(r, { dialogos: 0, nome: 'Granachat, conversa com o Granabô', titulo: 'Granachat', direita: 16, base: 16, topo: 80, largura: 400, janelas: 0, perguntas: 0, leituras: 1, superficie: 'heroi', emRepouso: true });
       assert.deepEqual(p.redes, [], 'painel aberto não fala com a rede');
       return p;
     },

@@ -826,7 +826,6 @@ export default function Granachat({
               variante="hero"
               estado={ehFixo ? 'repouso' : pulsoMascote > 0 ? 'feliz' : 'saudacao'}
               pulsoInteracao={pulsoMascote}
-              quieto={ehFixo}
             />
           </AppPressable>
           )}

@@ -4,24 +4,23 @@ import { Asset } from 'expo-asset';
 import { Image as ImagemAnimada } from 'expo-image';
 import { menta, sombras, theme } from '@/lib/theme';
 import { useReducedMotion } from '@/lib/motion';
+import GranaboFluido from './GranaboFluido';
 
 export type EstadoGranabo3D = 'saudacao' | 'repouso' | 'pensando' | 'feliz' | 'inclinado';
 export type VarianteGranabo3D = 'hero' | 'botao' | 'avatar' | 'nav';
 
-type PoseGranabo = 'frente' | 'piscando' | 'inclinado' | 'pensando' | 'feliz' | 'tresQuartos';
-/** O que está desenhado: uma pose parada ou um dos dois filmes. */
-type Quadro = PoseGranabo | 'filmeAba' | 'filmeSaudacao';
+type PoseGranabo = 'frente' | 'inclinado' | 'pensando' | 'feliz';
+/** O que está desenhado: uma pose parada ou o filme da barra. */
+type Quadro = PoseGranabo | 'filmeAba';
 
 /* Pacote v3 opção B (21/12/2026): visor sem reflexo e brilho desfocado nos
    flancos. Poses a 512 px: o maior uso é 93 dp (326 px a 3,5x). Os arquivos
    antigos continuam em assets/granabo/ porque a landing ainda os usa. */
 const ATIVOS_3D: Record<PoseGranabo, ImageSourcePropType> = {
   frente: require('@/assets/granabo/v3/granabo-frente.png'),
-  piscando: require('@/assets/granabo/v3/granabo-piscando.png'),
   inclinado: require('@/assets/granabo/v3/granabo-inclinado.png'),
   pensando: require('@/assets/granabo/v3/granabo-pensando.png'),
   feliz: require('@/assets/granabo/v3/granabo-feliz.png'),
-  tresQuartos: require('@/assets/granabo/v3/granabo-tres-quartos.png'),
 };
 
 /* Filmes em WebP animado. `Image` do React Native só anima WebP no Android com
@@ -30,27 +29,12 @@ const ATIVOS_3D: Record<PoseGranabo, ImageSourcePropType> = {
 const FILMES_3D = {
   /** Repouso na barra: 1,58 s em laço, já com flutuação e piscada. */
   filmeAba: { fonte: require('@/assets/granabo/v3/granabo-aba-loop.webp'), capa: ATIVOS_3D.frente },
-  /** Giro de entrada do Granachat: toca uma vez e termina de frente. */
-  filmeSaudacao: { fonte: require('@/assets/granabo/v3/granabo-saudacao.webp'), capa: ATIVOS_3D.tresQuartos },
 } as const;
-const SAUDACAO_MS = 1584;
-/** De frente por um instante depois do giro, antes de inclinar. */
-const PAUSA_APOS_SAUDACAO_MS = 400;
-/** Se o filme não carregar, a saudação termina mesmo assim. */
-const LIMITE_CARGA_SAUDACAO_MS = 1500;
 
-/** Duracao do fundido entre expressoes. Piscada fica de fora: ela e um corte de ~150ms por natureza. */
+/** Duracao do fundido entre expressoes. */
 const FUNDIDO_POSE_MS = 120;
 /** Quanto a pose "feliz" fica no ar depois de um toque no mascote. */
 const FELIZ_APOS_TOQUE_MS = 900;
-
-/**
- * Intervalo ate a proxima piscada: irregular (2,8 a 5,4s) em vez de metronomo de 3,6s,
- * e de vez em quando dupla. Piscada em intervalo fixo e o que mais denuncia "animacao em loop".
- */
-function proximoIntervaloDePiscada() {
-  return 2800 + Math.random() * 2600;
-}
 
 export interface Granabo3DProps {
   /** Tamanho em dp do mascote 3D (largura = altura). */
@@ -61,9 +45,6 @@ export interface Granabo3DProps {
   estado?: EstadoGranabo3D;
   /** Contador incremental para disparar um pulinho de reação (ex.: toque no mascote). */
   pulsoInteracao?: number;
-  /** Parado em repouso, de frente: só pisca. Não flutua nem inclina a cabeça;
-      reage a `estado` e a `pulsoInteracao`. Para onde o mascote fica sempre na tela. */
-  quieto?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -73,47 +54,25 @@ let posesPreparadas = false;
 /**
  * Mascote Granabô 3D oficial (modelo Blender W3 + boca L3 em Cycles).
  *
- * Sustenta tanto a entrada animada 3D na tela vazia do Granachat quanto as
- * expressões reativas durante a conversa (repouso com piscadas naturais,
- * pensando ao consultar lançamentos e feliz ao responder ou ser acionado),
- * além do botão central elevado da barra de abas e dos avatares de navegação.
+ * Na tela vazia do Granachat (`hero`) é a animação contínua de `GranaboFluido`:
+ * chega, respira, olha em volta e reage ao toque. Na conversa mostra expressões
+ * (pensando ao consultar lançamentos, feliz ao responder ou ser acionado), e
+ * serve ainda ao botão central da barra de abas e aos avatares de navegação.
  */
 export default function Granabo3D({
   tamanho = 64,
   variante = 'avatar',
   estado = 'repouso',
   pulsoInteracao = 0,
-  quieto = false,
   style,
 }: Granabo3DProps) {
   const reduzirMovimento = useReducedMotion();
-  const [piscando, setPiscando] = useState(false);
-  const [inclinadoRepouso, setInclinadoRepouso] = useState(false);
-  const [saudacaoEmCurso, setSaudacaoEmCurso] = useState(estado === 'saudacao' && !reduzirMovimento);
-  const [giroCarregado, setGiroCarregado] = useState(false);
-  const [giroTerminou, setGiroTerminou] = useState(false);
 
   const flutuacao = useRef(new Animated.Value(0)).current;
   const pulo = useRef(new Animated.Value(0)).current;
   const haloPulso = useRef(new Animated.Value(0)).current;
-
-  /* ── Saudação: o giro toca uma vez, para de frente e assenta inclinado ── */
-  useEffect(() => {
-    const vai = estado === 'saudacao' && !reduzirMovimento;
-    setSaudacaoEmCurso(vai);
-    setGiroCarregado(false);
-    setGiroTerminou(false);
-  }, [estado, reduzirMovimento]);
-  useEffect(() => {
-    if (!saudacaoEmCurso) return;
-    const inicio = giroCarregado ? 0 : LIMITE_CARGA_SAUDACAO_MS;
-    const tGiro = setTimeout(() => setGiroTerminou(true), inicio + SAUDACAO_MS);
-    const tFim = setTimeout(() => setSaudacaoEmCurso(false), inicio + SAUDACAO_MS + PAUSA_APOS_SAUDACAO_MS);
-    return () => {
-      clearTimeout(tGiro);
-      clearTimeout(tFim);
-    };
-  }, [saudacaoEmCurso, giroCarregado]);
+  /** Altura do corpo nos filmes do destaque: move só a sombra. */
+  const alturaFluida = useRef(new Animated.Value(0)).current;
 
   /* ── Pausa loops contínuos quando o app vai para segundo plano ────────── */
   const [appAtivo, setAppAtivo] = useState(() => !AppState?.currentState || AppState.currentState === 'active');
@@ -122,65 +81,16 @@ export default function Granabo3D({
     return () => sub?.remove?.();
   }, []);
 
-  /* ── Piscadas naturais e leve inclinação simpática em repouso ─────────── */
+  /* ── Destaque do Granachat: animação contínua no lugar das poses ──────── */
+  const fluido = variante === 'hero' && appAtivo && !reduzirMovimento && estado !== 'pensando' && estado !== 'inclinado';
+  // A chegada toca uma vez por montagem: voltar ao app retoma direto do laço.
+  const jaChegou = useRef(false);
   useEffect(() => {
-    if (!appAtivo || reduzirMovimento || saudacaoEmCurso || (estado !== 'repouso' && estado !== 'saudacao')) {
-      setPiscando(false);
-      setInclinadoRepouso(false);
-      return;
-    }
-    // Piscada curta, em intervalo irregular, no destaque (hero). Na barra ela
-    // já vem no filme em laço.
-    if (variante !== 'hero') return;
+    if (fluido) jaChegou.current = true;
+  }, [fluido]);
 
-    let cancelado = false;
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    const agenda = (fn: () => void, ms: number) => {
-      const t = setTimeout(() => {
-        timers.delete(t);
-        if (!cancelado) fn();
-      }, ms);
-      timers.add(t);
-    };
-    let passo = 0;
-
-    const piscar = (dupla: boolean) => {
-      setPiscando(true);
-      agenda(() => {
-        setPiscando(false);
-        if (dupla) {
-          agenda(() => {
-            setPiscando(true);
-            agenda(() => setPiscando(false), 130);
-          }, 170);
-        }
-      }, 150);
-    };
-
-    const proxima = () => {
-      agenda(() => {
-        passo += 1;
-        piscar(Math.random() < 0.18);
-        if (!quieto && passo % 2 === 1) {
-          agenda(() => {
-            setInclinadoRepouso(true);
-            agenda(() => setInclinadoRepouso(false), 1200);
-          }, 150);
-        }
-        proxima();
-      }, proximoIntervaloDePiscada());
-    };
-    proxima();
-
-    return () => {
-      cancelado = true;
-      timers.forEach(clearTimeout);
-      timers.clear();
-    };
-  }, [appAtivo, estado, quieto, reduzirMovimento, saudacaoEmCurso, variante]);
-
-  /* ── Flutuação 3D contínua (hero) e pulso de consulta. Na barra ela já vem
-     no filme em laço; somar as duas dobraria o balanço ─────────────────── */
+  /* ── Flutuação enquanto consulta. No destaque e na barra ela já vem no
+     filme em laço; somar as duas dobraria o balanço ────────────────────── */
   useEffect(() => {
     if (!appAtivo || reduzirMovimento) {
       flutuacao.setValue(0);
@@ -188,13 +98,12 @@ export default function Granabo3D({
       return;
     }
 
-    const deveFlutuar = (variante === 'hero' && !quieto) || estado === 'pensando';
-    if (!deveFlutuar) {
+    if (estado !== 'pensando') {
       flutuacao.setValue(0);
       return;
     }
 
-    const duracaoCiclo = estado === 'pensando' ? 900 : 2200;
+    const duracaoCiclo = 900;
     const loopFlutuacao = Animated.loop(
       Animated.sequence([
         Animated.timing(flutuacao, {
@@ -214,7 +123,7 @@ export default function Granabo3D({
     loopFlutuacao.start();
 
     return () => loopFlutuacao.stop();
-  }, [appAtivo, estado, flutuacao, haloPulso, quieto, reduzirMovimento, variante]);
+  }, [appAtivo, estado, flutuacao, haloPulso, reduzirMovimento]);
 
   /* ── Pulinho quando fica feliz ou recebe toque interativo ───────────────
      Nao pula na montagem: item de navegacao que ja nasce ativo (estado feliz)
@@ -223,7 +132,8 @@ export default function Granabo3D({
   useEffect(() => {
     const montagem = primeiraRodadaPulo.current;
     primeiraRodadaPulo.current = false;
-    if (reduzirMovimento) {
+    // No destaque, o pulo já está no filme do toque.
+    if (reduzirMovimento || fluido) {
       pulo.setValue(0);
       return;
     }
@@ -245,7 +155,7 @@ export default function Granabo3D({
         useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start();
-  }, [estado, pulo, pulsoInteracao, reduzirMovimento]);
+  }, [estado, fluido, pulo, pulsoInteracao, reduzirMovimento]);
 
   /* ── Feliz por um instante depois do toque ──────────────────────────────
      Antes a pose "feliz" do toque so aparecia se ele estivesse piscando, ou
@@ -260,12 +170,9 @@ export default function Granabo3D({
 
   /* ── Escolha da pose 3D do Blender ────────────────────────────────────── */
   const pose: Quadro = (() => {
-    if (saudacaoEmCurso) return giroTerminou ? 'frente' : 'filmeSaudacao';
     if (estado === 'pensando') return 'pensando';
     if (estado === 'feliz' || felizPorToque) return 'feliz';
     if (estado === 'inclinado') return 'inclinado';
-    if (piscando) return 'piscando';
-    if (inclinadoRepouso) return 'inclinado';
     if (estado === 'saudacao') return 'inclinado';
     // Fora de foco ou com movimento reduzido, a barra fica na pose parada.
     if (variante === 'botao' && appAtivo && !reduzirMovimento) return 'filmeAba';
@@ -273,15 +180,13 @@ export default function Granabo3D({
   })();
 
   /* Fundido curto entre expressoes: a pose anterior fica por baixo enquanto a
-     nova sobe. Trocar a fonte direto era um corte seco. Piscada e saudacao em
-     quadros ficam de fora: sao cortes por natureza. */
+     nova sobe. Trocar a fonte direto era um corte seco. */
   const [poseExibida, setPoseExibida] = useState<Quadro>(pose);
   const [poseAnterior, setPoseAnterior] = useState<Quadro | null>(null);
   const fundido = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (pose === poseExibida) return;
-    const corte = reduzirMovimento || pose === 'piscando' || poseExibida === 'piscando' || saudacaoEmCurso;
-    if (corte) {
+    if (reduzirMovimento) {
       fundido.stopAnimation();
       fundido.setValue(1);
       setPoseAnterior(null);
@@ -299,10 +204,10 @@ export default function Granabo3D({
     }).start(({ finished }) => {
       if (finished) setPoseAnterior(null);
     });
-  }, [pose, poseExibida, reduzirMovimento, saudacaoEmCurso, fundido]);
+  }, [pose, poseExibida, reduzirMovimento, fundido]);
 
-  /* Poses decodificadas antes de precisarem: a primeira piscada ou troca nao
-     pisca de verdade. Falha de prefetch nao muda nada, a pose carrega na hora. */
+  /* Poses decodificadas antes de precisarem: a primeira troca nao
+     pisca. Falha de prefetch nao muda nada, a pose carrega na hora. */
   useEffect(() => {
     if (posesPreparadas) return;
     posesPreparadas = true;
@@ -316,7 +221,7 @@ export default function Granabo3D({
   }, []);
 
   /* Mantém os nós nativos `Animated.add` e `interpolate` estáveis entre
-     piscadas: recriá-los a cada `setPiscando` descartava o nó de entrada no
+     renders: recriá-los a cada troca de pose descartava o nó de entrada no
      meio do quadro e lançava `Illegal node ID set as an input for Animated.Add`
      no `NativeAnimatedNodesManager` do Android. */
   const nosAnimadosRef = useRef<{
@@ -325,6 +230,8 @@ export default function Granabo3D({
     escala: Animated.AnimatedInterpolation<number>;
     escalaSombra: Animated.AnimatedInterpolation<number>;
     opacidadeSombra: Animated.AnimatedInterpolation<number>;
+    escalaSombraFluida: Animated.AnimatedInterpolation<number>;
+    opacidadeSombraFluida: Animated.AnimatedInterpolation<number>;
   } | null>(null);
   if (nosAnimadosRef.current?.variante !== variante) {
     const amplitudeY = variante === 'hero' ? -6 : variante === 'botao' ? -2.5 : -2;
@@ -346,9 +253,20 @@ export default function Granabo3D({
         inputRange: [0, 1],
         outputRange: [0.55, 0.28],
       }),
+      // Pixels do filme: abaixo do repouso ele ainda está chegando; acima, pulando.
+      escalaSombraFluida: alturaFluida.interpolate({
+        inputRange: [-55, -8, 0, 31],
+        outputRange: [0.7, 1.04, 1, 0.78],
+        extrapolate: 'clamp',
+      }),
+      opacidadeSombraFluida: alturaFluida.interpolate({
+        inputRange: [-55, -8, 0, 31],
+        outputRange: [0, 0.55, 0.55, 0.26],
+        extrapolate: 'clamp',
+      }),
     };
   }
-  const { deslocamentoY, escala, escalaSombra, opacidadeSombra } = nosAnimadosRef.current;
+  const { deslocamentoY, escala, escalaSombra, opacidadeSombra, escalaSombraFluida, opacidadeSombraFluida } = nosAnimadosRef.current;
 
   const diametroEsfera = variante === 'botao' ? tamanho : tamanho;
   const raio = diametroEsfera / 2;
@@ -378,52 +296,62 @@ export default function Granabo3D({
           variante === 'avatar' && styles.esferaAvatar,
         ]}
       >
-        {/* Pedestal esférico escuro interno: impede vazamento da linha da barra
-            pelos recortes laterais do G e realça o vidro escuro 3D do núcleo */}
-        <View
-          style={[
-            styles.nucleoFundo,
-            {
-              width: diametroEsfera * 0.86,
-              height: diametroEsfera * 0.86,
-              borderRadius: (diametroEsfera * 0.86) / 2,
-            },
-            variante === 'botao' && styles.nucleoFundoBotao,
-          ]}
-        />
-        <View style={{ width: diametroEsfera * 1.06, height: diametroEsfera * 1.06 }}>
-          {/* Chave por quadro: ao virar "anterior", a camada continua montada,
-              e o filme não recomeça no meio do fundido. */}
-          {(poseAnterior ? [poseAnterior, poseExibida] : [poseExibida]).map((quadro) => {
-            const opacidade = quadro === poseExibida && poseAnterior ? fundido : 1;
-            if (quadro === 'filmeAba' || quadro === 'filmeSaudacao') {
-              return (
-                <Animated.View key={quadro} style={[StyleSheet.absoluteFill, { opacity: opacidade }]}>
-                  <ImagemAnimada
-                    source={FILMES_3D[quadro].fonte}
-                    placeholder={FILMES_3D[quadro].capa}
-                    placeholderContentFit="contain"
-                    contentFit="contain"
-                    transition={0}
-                    style={styles.filme}
-                    onLoad={quadro === 'filmeSaudacao' ? () => setGiroCarregado(true) : undefined}
+        {fluido ? (
+          <GranaboFluido
+            lado={diametroEsfera * 1.06}
+            chegar={estado === 'saudacao' && !jaChegou.current}
+            toques={pulsoInteracao}
+            altura={alturaFluida}
+          />
+        ) : (
+          <>
+            {/* Pedestal esférico escuro interno: impede vazamento da linha da barra
+                pelos recortes laterais do G e realça o vidro escuro 3D do núcleo */}
+            <View
+              style={[
+                styles.nucleoFundo,
+                {
+                  width: diametroEsfera * 0.86,
+                  height: diametroEsfera * 0.86,
+                  borderRadius: (diametroEsfera * 0.86) / 2,
+                },
+                variante === 'botao' && styles.nucleoFundoBotao,
+              ]}
+            />
+            <View style={{ width: diametroEsfera * 1.06, height: diametroEsfera * 1.06 }}>
+              {/* Chave por quadro: ao virar "anterior", a camada continua montada,
+                  e o filme não recomeça no meio do fundido. */}
+              {(poseAnterior ? [poseAnterior, poseExibida] : [poseExibida]).map((quadro) => {
+                const opacidade = quadro === poseExibida && poseAnterior ? fundido : 1;
+                if (quadro === 'filmeAba') {
+                  return (
+                    <Animated.View key={quadro} style={[StyleSheet.absoluteFill, { opacity: opacidade }]}>
+                      <ImagemAnimada
+                        source={FILMES_3D[quadro].fonte}
+                        placeholder={FILMES_3D[quadro].capa}
+                        placeholderContentFit="contain"
+                        contentFit="contain"
+                        transition={0}
+                        style={styles.filme}
+                        accessible={false}
+                      />
+                    </Animated.View>
+                  );
+                }
+                return (
+                  <Animated.Image
+                    key={quadro}
+                    source={ATIVOS_3D[quadro]}
+                    style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: opacidade }]}
+                    resizeMode="contain"
+                    fadeDuration={0}
                     accessible={false}
                   />
-                </Animated.View>
-              );
-            }
-            return (
-              <Animated.Image
-                key={quadro}
-                source={ATIVOS_3D[quadro]}
-                style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: opacidade }]}
-                resizeMode="contain"
-                fadeDuration={0}
-                accessible={false}
-              />
-            );
-          })}
-        </View>
+                );
+              })}
+            </View>
+          </>
+        )}
       </Animated.View>
 
       {/* Sombra projetada no chão para o palco 3D do modo hero */}
@@ -435,8 +363,8 @@ export default function Granabo3D({
               width: tamanho * 0.58,
               height: Math.max(8, Math.round(tamanho * 0.09)),
               borderRadius: tamanho * 0.3,
-              opacity: reduzirMovimento ? 0.45 : opacidadeSombra,
-              transform: reduzirMovimento ? [] : [{ scaleX: escalaSombra }],
+              opacity: reduzirMovimento ? 0.45 : fluido ? opacidadeSombraFluida : opacidadeSombra,
+              transform: reduzirMovimento ? [] : [{ scaleX: fluido ? escalaSombraFluida : escalaSombra }],
             },
           ]}
         />
