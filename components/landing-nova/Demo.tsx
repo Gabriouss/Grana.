@@ -3,7 +3,7 @@ import { MENSAGEM_LANCAMENTO_TESTE } from '@/components/TesteInterativo';
 import { ROTA_TESTE } from '@/lib/modo-teste';
 import { FASE } from '@/lib/oferta-landing';
 import Icone from './Icone';
-import { Avatar, LinkSecao, PASTA } from './pecas';
+import { Avatar, LinkSecao, PASTA, sv } from './pecas';
 
 /**
  * O app de verdade dentro da página (rota `/experimentar`, conta de exemplo, sem
@@ -124,7 +124,7 @@ function NoCelular() {
   const abrir = () => { if (!vez) setVez(1); };
   return (
     <div className="mexe" id="teste">
-      <p className="dica"><Avatar /><span role="status">{dica}</span></p>
+      <p className="dica"><Avatar /><span role="status">{sv(dica)}</span></p>
       <div className="ap">
         <img className="ap-m" src={`${PASTA}cel-vazio.webp`} width={848} height={1680} loading="lazy" alt="" />
         <div className="sim" ref={caixa}>
@@ -206,7 +206,7 @@ function NoComputador() {
       >
         <div className="palco-in" ref={dentro}>
           <div className="palco-b">
-            <p className="dica"><Avatar /><span role="status">{dica}</span></p>
+            <p className="dica"><Avatar /><span role="status">{sv(dica)}</span></p>
             <button type="button" className="fecha" ref={fecha} onClick={fechar}><Icone nome="fechar" />Fechar</button>
           </div>
           <div className="sim" ref={caixa}>
@@ -223,16 +223,16 @@ export default function Demo() {
   return (
     <section className="sec demo" id="demo"><div className="w">
       <div className="demo-t">
-        <h2>Quer ver funcionando? Mexe aqui mesmo.</h2>
-        <p className="lead">Com uma conta de exemplo, dá pra colar um Pix e ver o mês mudar.</p>
+        <h2>{sv('Quer ver funcionando? Mexe aqui mesmo.')}</h2>
+        <p className="lead">{sv('Com uma conta de exemplo, dá pra colar um Pix e ver o mês mudar.')}</p>
       </div>
       <NoCelular />
       <NoComputador />
       <div className="dois">
-        <div><h3>Anota no celular, confere no computador.</h3><p>É a mesma conta nos dois. O gasto que você anotou na rua já está lá quando você abre o notebook.</p></div>
+        <div><h3>{sv('Anota no celular, confere no computador.')}</h3><p>{sv('É a mesma conta nos dois. O gasto que você anotou na rua já está lá quando você abre o notebook.')}</p></div>
         <div>
           <h3>Gostou?</h3>
-          <p>{FASE === 'hoje' ? 'Quem assina usa pela web, no navegador, e também no app de Android.' : 'Dá pra levar no Android ou usar pela web, no navegador.'}</p>
+          <p>{sv(FASE === 'hoje' ? 'Quem assina usa pela web, no navegador, e também no app de Android.' : 'Dá pra levar no Android ou usar pela web, no navegador.')}</p>
           <div className="acoes"><LinkSecao para="planos" classe="btn">Ver os planos</LinkSecao></div>
         </div>
       </div>

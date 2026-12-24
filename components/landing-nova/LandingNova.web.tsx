@@ -9,7 +9,7 @@ import Demo from './Demo';
 import { ESTILOS_LANDING } from './estilos';
 import Granachat from './Granachat';
 import Icone from './Icone';
-import { Granabo, LinkSecao, PASTA, Tela, irPara } from './pecas';
+import { Granabo, LinkSecao, PASTA, Tela, irPara, sv } from './pecas';
 import Planos from './Planos';
 
 const HOJE = FASE === 'hoje';
@@ -46,7 +46,7 @@ type PropsNotificacao = { cor: string; icone?: 'banco'; quando: string; titulo: 
 const Notificacao = ({ cor, icone, quando, titulo, texto, g }: PropsNotificacao) => (
   <div className={g ? 'av g' : 'av'}>
     <i style={{ background: cor }}>{icone ? <Icone nome={icone} classe="" /> : <img src={`${PASTA}g-icone.webp`} width={80} height={80} alt="" />}</i>
-    <div><small>{quando}</small><strong>{titulo}</strong><span>{texto}</span></div>
+    <div><small>{quando}</small><strong>{sv(titulo)}</strong><span>{sv(texto)}</span></div>
   </div>
 );
 
@@ -58,15 +58,15 @@ function Mes() {
     <section className="sec claro mes"><div className="w">
       <div className="mes-in">
         <div>
-          <h2>Tudo que você anota vira um mês fácil de entender.</h2>
-          <div className="abas">{MES.map((m, i) => <button key={m.nome} type="button" aria-pressed={i === vez} onClick={() => setVez(i)}><b>{m.nome}</b><span>{m.diz}</span></button>)}</div>
+          <h2>{sv('Tudo que você anota vira um mês fácil de entender.')}</h2>
+          <div className="abas">{MES.map((m, i) => <button key={m.nome} type="button" aria-pressed={i === vez} onClick={() => setVez(i)}><b>{sv(m.nome)}</b><span>{sv(m.diz)}</span></button>)}</div>
         </div>
-        <p className="diz">{MES[vez].diz}</p>
+        <p className="diz">{sv(MES[vez].diz)}</p>
         <div className="telas js">
           {MES.map((m, i) => <img key={m.tela} className={i === vez ? 'on' : undefined} aria-hidden={i !== vez} src={PASTA + m.tela} width={848} height={1680} loading={montada ? 'eager' : 'lazy'} alt={m.alt} />)}
         </div>
       </div>
-      <p className="mais">E ainda tem cofrinhos pra cada plano seu, contas a pagar com lembrete e a opção de importar o extrato do banco e conferir.</p>
+      <p className="mais">{sv('E ainda tem cofrinhos pra cada plano seu, contas a pagar com lembrete e a opção de importar o extrato do banco e conferir.')}</p>
     </div></section>
   );
 }
@@ -162,7 +162,7 @@ export default function LandingNova() {
   const duvidas = (
     <section key="faq" className="sec claro faq" id="faq"><div className="w">
       <h2>Dúvidas</h2>
-      <div className="faq-c">{DUVIDAS.map((coluna, c) => <div key={c}>{coluna.map(([p, r], i) => <details key={p} open={c === 0 && i === 0}><summary>{p}</summary><p>{r}</p></details>)}</div>)}</div>
+      <div className="faq-c">{DUVIDAS.map((coluna, c) => <div key={c}>{coluna.map(([p, r], i) => <details key={p} open={c === 0 && i === 0}><summary>{sv(p)}</summary><p>{sv(r)}</p></details>)}</div>)}</div>
     </div></section>
   );
 
@@ -197,12 +197,12 @@ export default function LandingNova() {
       <main id="conteudo-principal" tabIndex={-1}>
         <section className="hero" id="inicio"><div className="w">
           <div>
-            <h1>O gasto anotado <span>antes de você esquecer.</span></h1>
-            <p className="lead">Você fala, fotografa a nota ou cola o Pix, e o Grana. organiza o mês pra você. No celular e no computador, com a mesma conta.</p>
+            <h1>{sv('O gasto anotado')} <span>{sv('antes de você esquecer.')}</span></h1>
+            <p className="lead">{sv('Você fala, fotografa a nota ou cola o Pix, e o Grana. organiza o mês pra você. No celular e no computador, com a mesma conta.')}</p>
             <div className="acoes">{botaoInicial}</div>
             {ios
-              ? <p className="fino">No iPhone, o Grana. funciona pela web. {HOJE ? 'Foto da nota e widgets ficam só no app de Android.' : 'Foto da nota, widgets e notificações do banco ficam só no app de Android.'}{MOSTRAR_AVISO && <> <LinkSecao para="aviso">Me avisa quando sair no iPhone</LinkSecao></>}</p>
-              : <p className="fino">{HOJE ? 'Já dá pra assinar pela web. Em breve, o app também chega à Play Store.' : 'Grátis para começar, no Android. No computador, é só entrar com a mesma conta.'}</p>}
+              ? <p className="fino">{sv(`No iPhone, o Grana. funciona pela web. ${HOJE ? 'Foto da nota e widgets ficam só no app de Android.' : 'Foto da nota, widgets e notificações do banco ficam só no app de Android.'}`)}{MOSTRAR_AVISO && <> <LinkSecao para="aviso">{sv('Me avisa quando sair no iPhone')}</LinkSecao></>}</p>
+              : <p className="fino">{sv(HOJE ? 'Já dá pra assinar pela web. Em breve, o app também chega à Play Store.' : 'Grátis para começar, no Android. No computador, é só entrar com a mesma conta.')}</p>}
             <LinkSecao para="reconhece" classe="desce">Role para conhecer<Icone nome="desce" /></LinkSecao>
           </div>
           <div className="hero-cena"><img src={`${PASTA}hero.webp`} srcSet={`${PASTA}hero-900.webp 900w, ${PASTA}hero.webp 1760w`} sizes="(min-width:980px) 60vw, 100vw" width={1760} height={1178} fetchPriority="high" alt="O Grana. aberto num celular e num notebook. No notebook, a tela inicial aparece com o Granachat aberto do lado direito" /></div>
@@ -211,38 +211,38 @@ export default function LandingNova() {
         <section className="sec claro onde" id="reconhece" tabIndex={-1}><div className="w">
           <div className="onde-in">
             <div>
-              <h2><em>Reconhece isso?</em> Pra onde foi o dinheiro?</h2>
-              <p className="lead">Você olha o saldo e não sabe explicar a diferença. Acontece com muita gente, e tem explicação: gasto pequeno some da memória antes do fim do dia.</p>
+              <h2><em>{sv('Reconhece isso?')}</em> {sv('Pra onde foi o dinheiro?')}</h2>
+              <p className="lead">{sv('Você olha o saldo e não sabe explicar a diferença. Acontece com muita gente, e tem explicação: gasto pequeno some da memória antes do fim do dia.')}</p>
             </div>
             <ul className="some" aria-label="Exemplos de gastos pequenos do dia">
-              {GASTOS.map(([nome, valor]) => <li key={nome}><span>{nome}</span><span>{reais(valor)}</span></li>)}
-              <li aria-hidden="true"><span>O que era mesmo?</span><span>{reais('22,00')}</span></li>
+              {GASTOS.map(([nome, valor]) => <li key={nome}><span>{sv(nome)}</span><span>{reais(valor)}</span></li>)}
+              <li aria-hidden="true"><span>{sv('O que era mesmo?')}</span><span>{reais('22,00')}</span></li>
             </ul>
           </div>
           <div className="tres">
-            <div className="surge"><h3>O extrato não explica</h3><p>Você olha a lista de débitos e não reconhece boa parte do que está ali.</p></div>
-            <div className="surge"><h3>O gasto pequeno some</h3><p>{`Café, entrega, um Pix de${NB}${reais('12')}. Um por um não pesa, e somados viram o mês.`}</p></div>
-            <div className="surge"><h3>O mês fecha no escuro</h3><p>Sem ver o quadro inteiro, fica difícil guardar alguma coisa pra você.</p></div>
+            <div className="surge"><h3>{sv('O extrato não explica')}</h3><p>{sv('Você olha a lista de débitos e não reconhece boa parte do que está ali.')}</p></div>
+            <div className="surge"><h3>{sv('O gasto pequeno some')}</h3><p>{sv(`Café, entrega, um Pix de${NB}${reais('12')}. Um por um não pesa, e somados viram o mês.`)}</p></div>
+            <div className="surge"><h3>{sv('O mês fecha no escuro')}</h3><p>{sv('Sem ver o quadro inteiro, fica difícil guardar alguma coisa pra você.')}</p></div>
           </div>
         </div></section>
 
         <section className="sec anotar"><div className="w">
-          <h2>Do jeito que for mais fácil na hora.</h2>
-          <p className="lead">Três jeitos de anotar, e em todos você pode conferir e ajustar.</p>
+          <h2>{sv('Do jeito que for mais fácil na hora.')}</h2>
+          <p className="lead">{sv('Três jeitos de anotar, e em todos você pode conferir e ajustar.')}</p>
           <div className="jeitos">
-            <div className="jeito"><h3><Icone nome="voz" />Falando</h3><p>“Pão na padaria, três e cinquenta e sete.” Pelo app ou pelo widget, sem sair da tela inicial.</p><div className="corta"><Tela arquivo="cel-voz.webp" alt="Tela inicial de um Android com os widgets do Grana., enquanto o gasto falado é lançado" /></div></div>
-            <div className="jeito"><h3><Icone nome="foto" />Fotografando</h3><p>Uma foto da nota, e o valor já vem preenchido.</p><div className="corta"><Tela arquivo="cel-nota.webp" alt={`Celular fotografando um cupom de mercado de${NB}${reais('69,00')}`} /></div></div>
-            <div className="jeito"><h3><Icone nome="colar" />Colando o Pix</h3><p>Copiou o comprovante, é só colar. Valor, data e categoria já vêm no lugar.</p><div className="corta"><Tela arquivo="cel-pix.webp" alt={`Lançamento da Padaria do Bairro preenchido a partir de um Pix de${NB}${reais('32,50')}`} /></div></div>
+            <div className="jeito"><h3><Icone nome="voz" />Falando</h3><p>{sv('“Pão na padaria, três e cinquenta e sete.” Pelo app ou pelo widget, sem sair da tela inicial.')}</p><div className="corta"><Tela arquivo="cel-voz.webp" alt="Tela inicial de um Android com os widgets do Grana., enquanto o gasto falado é lançado" /></div></div>
+            <div className="jeito"><h3><Icone nome="foto" />Fotografando</h3><p>{sv('Uma foto da nota, e o valor já vem preenchido.')}</p><div className="corta"><Tela arquivo="cel-nota.webp" alt={`Celular fotografando um cupom de mercado de${NB}${reais('69,00')}`} /></div></div>
+            <div className="jeito"><h3><Icone nome="colar" />{sv('Colando o Pix')}</h3><p>{sv('Copiou o comprovante, é só colar. Valor, data e categoria já vêm no lugar.')}</p><div className="corta"><Tela arquivo="cel-pix.webp" alt={`Lançamento da Padaria do Bairro preenchido a partir de um Pix de${NB}${reais('32,50')}`} /></div></div>
           </div>
         </div></section>
 
         <section className="sec menta banco"><div className="w banco-in">
           <div>
-            <span className="pilula">{HOJE ? 'Em breve, com o app na Play Store' : 'Nos planos semestral e anual, no Android'}</span>
-            <h2>{HOJE ? 'Passou o cartão, o gasto vai aparecer pra você conferir.' : 'Passou o cartão, o gasto já aparece pra você conferir.'}</h2>
-            <p className="lead">{HOJE ? 'Quando chegar a notificação da compra, o Grana. vai separar o valor e a loja. Você dá uma olhada, ajusta se precisar e salva.' : 'Quando chega a notificação da compra, o Grana. separa o valor e a loja. Você dá uma olhada, ajusta se precisar e salva.'}</p>
-            <p className="bancos"><small>{HOJE ? 'Vai funcionar com' : 'Funciona com'}</small>Nubank, Itaú, Inter, Bradesco, Santander, C6 Bank, Mercado Pago, Caixa, Banco do Brasil e BTG Pactual.</p>
-            <p className="fino">{HOJE ? 'Você vai escolher quais bancos ligar, e o texto das notificações fica só no seu aparelho.' : 'Você escolhe quais bancos ligar, e o texto das notificações fica só no seu aparelho.'}</p>
+            <span className="pilula">{sv(HOJE ? 'Em breve, com o app na Play Store' : 'Nos planos semestral e anual, no Android')}</span>
+            <h2>{sv(HOJE ? 'Passou o cartão, o gasto vai aparecer pra você conferir.' : 'Passou o cartão, o gasto já aparece pra você conferir.')}</h2>
+            <p className="lead">{sv(HOJE ? 'Quando chegar a notificação da compra, o Grana. vai separar o valor e a loja. Você dá uma olhada, ajusta se precisar e salva.' : 'Quando chega a notificação da compra, o Grana. separa o valor e a loja. Você dá uma olhada, ajusta se precisar e salva.')}</p>
+            <p className="bancos"><small>{sv(HOJE ? 'Vai funcionar com' : 'Funciona com')}</small>{sv('Nubank, Itaú, Inter, Bradesco, Santander, C6 Bank, Mercado Pago, Caixa, Banco do Brasil e BTG Pactual.')}</p>
+            <p className="fino">{sv(HOJE ? 'Você vai escolher quais bancos ligar, e o texto das notificações fica só no seu aparelho.' : 'Você escolhe quais bancos ligar, e o texto das notificações fica só no seu aparelho.')}</p>
             <div className="acoes"><LinkSecao para="planos" classe="btn">Comparar os planos</LinkSecao></div>
           </div>
           <div className="android" role="img" aria-label={`Tela de bloqueio de um Android com as notificações de compra do Nubank e do Itaú e, por cima, a do Grana. pedindo para conferir o gasto de${NB}${reais('86,40')}`}>
@@ -260,10 +260,10 @@ export default function LandingNova() {
         <Demo />
 
         <section className="sec claro lemb"><div className="w">
-          <h2>Um lembrete na hora certa. Um placar que não julga.</h2>
+          <h2>{sv('Um lembrete na hora certa. Um placar que não julga.')}</h2>
           <div className="par">
             <div className="quadro q1">
-              <div className="q-t"><h3>No horário que você escolher</h3><p>O Grana. pergunta se faltou anotar algo e avisa das contas e faturas antes de vencer.</p></div>
+              <div className="q-t"><h3>{sv('No horário que você escolher')}</h3><p>{sv('O Grana. pergunta se faltou anotar algo e avisa das contas e faturas antes de vencer.')}</p></div>
               <div className="noite" role="img" aria-label="Notificações do Grana. num Android, às 20:30: uma pergunta se teve algum gasto hoje, uma conta e uma fatura que vencem em 3 dias">
                 <div aria-hidden="true"><p className="hora">20:30</p><p className="data">qui., 24 de dez.</p></div>
                 <Granabo pose="tresQuartos" classe="bo" lado={512} />
@@ -275,7 +275,7 @@ export default function LandingNova() {
               </div>
             </div>
             <div className="quadro q2">
-              <div className="q-t"><h3>No seu ritmo</h3><p>O Score de hábito mostra como anda a sua constância. Pulou um dia? No outro dá pra continuar.</p></div>
+              <div className="q-t"><h3>{sv('No seu ritmo')}</h3><p>{sv('O Score de hábito mostra como anda a sua constância. Pulou um dia? No outro dá pra continuar.')}</p></div>
               <div className="q-cel"><Tela arquivo="cel-desafios.webp" alt="Tela de Desafios do Grana., com o Score de hábito em 264 de 1000 e o calendário dos dias com registro" /></div>
             </div>
           </div>
@@ -285,15 +285,15 @@ export default function LandingNova() {
         <Fragment>{ios ? [aviso, duvidas] : [duvidas, aviso]}</Fragment>
 
         <section className="sec fim" id="baixar"><div className="w">
-          <h2>O próximo gasto já pode ficar anotado.</h2>
+          <h2>{sv('O próximo gasto já pode ficar anotado.')}</h2>
           <div className="acoes">{botaoInicial}</div>
-          {!ios && <p className="fino">{HOJE ? 'Hoje pela web. Em breve, também na Play Store.' : 'Grátis para começar. Você decide o resto depois.'}</p>}
+          {!ios && <p className="fino">{sv(HOJE ? 'Hoje pela web. Em breve, também na Play Store.' : 'Grátis para começar. Você decide o resto depois.')}</p>}
           <Granabo pose="feliz" classe="mascote" lado={400} />
         </div></section>
       </main>
 
       <footer><div className="w">
-        <div><img src={`${PASTA}logo.svg`} width={110} height={28} alt="Grana." /><p style={{ marginTop: 12 }}>Controle financeiro que cabe na sua rotina.</p></div>
+        <div><img src={`${PASTA}logo.svg`} width={110} height={28} alt="Grana." /><p style={{ marginTop: 12 }}>{sv('Controle financeiro que cabe na sua rotina.')}</p></div>
         <nav aria-label="Rodapé">
           {LINKS_RODAPE.map(([nome, href]) => <a key={nome} href={href} target="_blank" rel="noopener">{nome}</a>)}
           <button type="button" id="preferencias-privacidade" onClick={abrirPreferenciasMarketing}>Preferências de privacidade</button>

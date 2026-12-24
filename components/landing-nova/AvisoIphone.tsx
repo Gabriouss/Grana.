@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type Fo
 import { CHAVES_CAMPANHA, lerConsentimento, valorDeCampanhaValido } from '@/lib/consentimento-marketing';
 import { AVISO_IPHONE, VERSAO_AVISO_IPHONE } from '@/lib/oferta-landing';
 import Icone from './Icone';
-import { Granabo, LinkSecao } from './pecas';
+import { Granabo, LinkSecao, sv } from './pecas';
 
 type Campo = 'nome' | 'email' | 'celular';
 type Erros = Partial<Record<Campo, string>>;
@@ -162,30 +162,30 @@ export default function AvisoIphone() {
   return (
     <section className="sec claro avisa" id="aviso" tabIndex={-1}><div className="w"><div className="avisa-c">
       <div className="avisa-t">
-        <h2>O app de iPhone ainda não saiu. Quer que a gente te avise?</h2>
-        <p className="lead">Deixa seu contato, e você fica sabendo quando ele for lançado. Enquanto isso, dá pra usar o Grana. pela web.</p>
-        <div className="avisa-g" aria-hidden="true"><Granabo pose="tresQuartos" lado={512} /><span>Pode deixar comigo.</span></div>
+        <h2>{sv('O app de iPhone ainda não saiu. Quer que a gente te avise?')}</h2>
+        <p className="lead">{sv('Deixa seu contato, e você fica sabendo quando ele for lançado. Enquanto isso, dá pra usar o Grana. pela web.')}</p>
+        <div className="avisa-g" aria-hidden="true"><Granabo pose="tresQuartos" lado={512} /><span>{sv('Pode deixar comigo.')}</span></div>
       </div>
       <div className="vf">
         {!feito ? (
           <form noValidate data-clarity-mask="true" onSubmit={enviar} aria-busy={enviando}>
-            <div className="campo"><label htmlFor="l-nome">Nome</label><input id="l-nome" name="nome" type="text" autoComplete="name" autoCapitalize="words" enterKeyHint="next" maxLength={80} required {...ligar('nome')} /><span className="erro" id="e-nome">{erros.nome}</span></div>
-            <div className="campo"><label htmlFor="l-email">E-mail</label><input id="l-email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} enterKeyHint="next" maxLength={254} required placeholder="voce@exemplo.com" {...ligar('email')} /><span className="erro" id="e-email">{erros.email}</span></div>
-            <div className="campo"><label htmlFor="l-cel">Celular com DDD <small>(opcional)</small></label><input id="l-cel" name="celular" type="tel" inputMode="tel" autoComplete="tel-national" enterKeyHint="done" maxLength={20} placeholder="(11) 91234-5678" {...ligar('celular')} /><span className="erro" id="e-celular">{erros.celular}</span></div>
+            <div className="campo"><label htmlFor="l-nome">Nome</label><input id="l-nome" name="nome" type="text" autoComplete="name" autoCapitalize="words" enterKeyHint="next" maxLength={80} required {...ligar('nome')} /><span className="erro" id="e-nome">{erros.nome ? sv(erros.nome) : ''}</span></div>
+            <div className="campo"><label htmlFor="l-email">E-mail</label><input id="l-email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} enterKeyHint="next" maxLength={254} required placeholder="voce@exemplo.com" {...ligar('email')} /><span className="erro" id="e-email">{erros.email ? sv(erros.email) : ''}</span></div>
+            <div className="campo"><label htmlFor="l-cel">{sv('Celular com DDD')} <small>(opcional)</small></label><input id="l-cel" name="celular" type="tel" inputMode="tel" autoComplete="tel-national" enterKeyHint="done" maxLength={20} placeholder="(11) 91234-5678" {...ligar('celular')} /><span className="erro" id="e-celular">{erros.celular ? sv(erros.celular) : ''}</span></div>
             {/* Campo que gente não vê e robô preenche. */}
             <div className="hp" aria-hidden="true"><label>Site<input ref={armadilha} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
-            <label className="quer"><input type="checkbox" name="novidades" checked={novidades} onChange={(e) => setNovidades(e.target.checked)} /><span>Também quero receber novidades e ofertas do Grana.</span></label>
-            <button className="btn" type="submit" disabled={enviando}>{enviando ? 'Enviando…' : 'Me avisa no lançamento'}</button>
-            <p className="erro falha" role="alert">{falha}</p>
-            <p className="uso">A gente usa seu contato só pra avisar do app de iPhone e, se você marcar, pra mandar novidades. <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a></p>
+            <label className="quer"><input type="checkbox" name="novidades" checked={novidades} onChange={(e) => setNovidades(e.target.checked)} /><span>{sv('Também quero receber novidades e ofertas do Grana.')}</span></label>
+            <button className="btn" type="submit" disabled={enviando}>{enviando ? 'Enviando…' : sv('Me avisa no lançamento')}</button>
+            <p className="erro falha" role="alert">{falha ? sv(falha) : ''}</p>
+            <p className="uso">{sv('A gente usa seu contato só pra avisar do app de iPhone e, se você marcar, pra mandar novidades.')} <a href="/privacidade" target="_blank" rel="noopener">{sv('Política de Privacidade')}</a></p>
           </form>
         ) : (
           <div className="pronto" ref={pronto} tabIndex={-1} data-clarity-mask="true">
             <span className="ok"><Icone nome="ok" /></span>
-            <h3>{`Anotado, ${feito.nome}!`}</h3>
-            <p>{`Quando o app de iPhone sair, o aviso chega em ${feito.email}.${feito.novidades ? ' As novidades vão pro mesmo lugar.' : ''}`}</p>
-            <LinkSecao para="planos" classe="btn">Usar pela web por enquanto</LinkSecao>
-            <button type="button" className="troca" onClick={corrigir}>Corrigir meu contato</button>
+            <h3>{sv(`Anotado, ${feito.nome}!`)}</h3>
+            <p>{sv(`Quando o app de iPhone sair, o aviso chega em ${feito.email}.${feito.novidades ? ' As novidades vão pro mesmo lugar.' : ''}`)}</p>
+            <LinkSecao para="planos" classe="btn">{sv('Usar pela web por enquanto')}</LinkSecao>
+            <button type="button" className="troca" onClick={corrigir}>{sv('Corrigir meu contato')}</button>
           </div>
         )}
       </div>

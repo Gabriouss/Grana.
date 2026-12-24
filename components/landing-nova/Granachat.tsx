@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icone from './Icone';
-import { Avatar, Granabo } from './pecas';
+import { Avatar, Granabo, sv } from './pecas';
 
 /* Conversa de exemplo da página: respostas prontas, com os números da conta
    fictícia. Nada sai do navegador. */
@@ -97,9 +97,9 @@ export default function Granachat() {
       <div className="gran-t">
         <Granabo pose="loop" classe="mascote" lado={512} alt="Granabô sorrindo" />
         <div>
-          <h2>Pergunta pro Granabô.</h2>
-          <p className="lead" style={{ marginTop: 14 }}>Ele olha o que você anotou e responde. Se você pedir, ele anota o gasto também. Experimenta aqui:</p>
-          <div className="tente">{TENTE.map((t) => <button key={t} type="button" onClick={() => perguntar(t)}>{t}</button>)}</div>
+          <h2>{sv('Pergunta pro Granabô.')}</h2>
+          <p className="lead" style={{ marginTop: 14 }}>{sv('Ele olha o que você anotou e responde. Se você pedir, ele anota o gasto também. Experimenta aqui:')}</p>
+          <div className="tente">{TENTE.map((t) => <button key={t} type="button" onClick={() => perguntar(t)}>{sv(t)}</button>)}</div>
         </div>
       </div>
       <div className="gran-c">
@@ -108,22 +108,22 @@ export default function Granachat() {
           <div className="falas" ref={caixa} role="log" aria-live="polite" aria-label="Conversa com o Granabô" tabIndex={0}>
             {falas.length === 0 && (
               <div className="vazio">
-                <span className="oi">Oi! Tudo na ponta do lápis por aqui</span>
+                <span className="oi">{sv('Oi! Tudo na ponta do lápis por aqui')}</span>
                 <Granabo pose="frente" lado={328} />
-                <b>Eu sou o Granabô</b>
-                <p>Pergunte sobre gastos, crédito e boletos ou peça um lançamento direto por aqui.</p>
-                <div className="sug">{SUGESTOES.map(([rotulo, q]) => <button key={rotulo} type="button" onClick={() => perguntar(q)}>{rotulo}</button>)}</div>
+                <b>{sv('Eu sou o Granabô')}</b>
+                <p>{sv('Pergunte sobre gastos, crédito e boletos ou peça um lançamento direto por aqui.')}</p>
+                <div className="sug">{SUGESTOES.map(([rotulo, q]) => <button key={rotulo} type="button" onClick={() => perguntar(q)}>{sv(rotulo)}</button>)}</div>
               </div>
             )}
-            {falas.map((f, i) => <div key={i} className={`f ${f.quem}`}>{f.texto}</div>)}
-            {pensando && <div className="f ele pensa">Granabô está pensando…</div>}
+            {falas.map((f, i) => <div key={i} className={`f ${f.quem}`}>{sv(f.texto)}</div>)}
+            {pensando && <div className="f ele pensa">{sv('Granabô está pensando…')}</div>}
           </div>
           <form className="entra" onSubmit={enviar}>
             <input type="text" maxLength={160} autoComplete="off" aria-label="Mensagem para o Granabô" placeholder="Escreva para o Granabô" value={msg} onChange={(e) => setMsg(e.target.value)} />
             <button type="submit" aria-label="Enviar mensagem"><Icone nome="enviar" /></button>
           </form>
         </div>
-        <p className="chat-n">Conversa de exemplo, com uma conta fictícia.</p>
+        <p className="chat-n">{sv('Conversa de exemplo, com uma conta fictícia.')}</p>
       </div>
     </div></section>
   );

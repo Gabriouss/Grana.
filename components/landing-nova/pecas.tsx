@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { semViuva } from '@/lib/sem-viuva';
 
 export const PASTA = '/telas/landing-nova/';
+
+const NB = '\u00a0';
+/**
+ * Evita palavra viúva nos textos da landing e mantém "Play Store" indivisível.
+ * Usa `semViuva` e cobre pares maiores que o teto de 14 caracteres do app
+ * (na landing as colunas comportam até 24 caracteres sem partir palavra).
+ */
+export function sv(texto: string): string {
+  const base = semViuva(texto.replace(/Play Store/g, `Play${NB}Store`));
+  return base.replace(/(\S+) (\S+)$/, (tudo, a: string, b: string) =>
+    a.length + 1 + b.length <= 24 ? `${a}${NB}${b}` : tudo);
+}
 
 /** Leva a uma seção sem mudar o endereço: hash novo mexeria na medição da página. */
 export function irPara(id: string) {
