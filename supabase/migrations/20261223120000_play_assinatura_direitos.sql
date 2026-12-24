@@ -20,8 +20,13 @@ alter table public.subscriptions add constraint subscriptions_provider_check
 create table if not exists public.play_config (
   id smallint primary key default 1 check (id = 1),
   adesao_aberta boolean not null default false,
-  ambiente_aceito text not null default 'PRODUCTION' check (ambiente_aceito in ('PRODUCTION', 'SANDBOX')),
+  -- Sem chave global de ambiente (revisao 24/12, L3): producao vale sempre;
+  -- Sandbox vale so para quem esta em play_testadores.
   corte_vitalicio timestamptz,
+  -- Teto da captura offline declarada pelo aparelho (revisao 24/12, L4):
+  -- limite + maior entre pct% do limite e o minimo. Gratis voz: 15 + 10.
+  offline_extra_pct smallint not null default 50 check (offline_extra_pct between 0 and 1000),
+  offline_extra_min smallint not null default 10 check (offline_extra_min between 0 and 1000),
   -- Cortesia (provider interno, plano cortesia) em conta criada DEPOIS desta
   -- data vale como Anual, com os limites do Anual (P6: conta do revisor da
   -- Google Play). Conta criada ate a data segue legado, como os vitalicios.
@@ -103,6 +108,9 @@ create table if not exists public.play_assinaturas (
 create index if not exists play_assinaturas_user_idx on public.play_assinaturas (user_id, ambiente);
 
 -- 7. Eventos recebidos (idempotencia). Sem corpo bruto: so hash e campos de auditoria.
+-- pendente: compra ou restauracao feita antes do logIn (so ids anonimos da
+-- RevenueCat). Guarda o evento normalizado ate a conta aparecer num evento
+-- posterior (alias ou TRANSFER) ou na reconciliacao; depois volta a nulo.
 create table if not exists public.play_eventos (
   event_id text primary key check (length(event_id) between 1 and 200),
   corpo_hash text not null,
@@ -112,9 +120,28 @@ create table if not exists public.play_eventos (
   original_transaction_id text,
   evento_ts timestamptz,
   estado text not null check (estado in (
-    'recebido', 'processado', 'ignorado', 'atrasado', 'conflito', 'teste_negado')),
+    'recebido', 'processado', 'ignorado', 'atrasado', 'conflito', 'teste_negado',
+    'pendente', 'reconciliado')),
   detalhe text,
+  ids_rc text[],
+  pendente jsonb,
   recebido_em timestamptz not null default now()
+);
+create index if not exists play_eventos_pendente_ids_idx on public.play_eventos
+  using gin (ids_rc) where estado = 'pendente';
+create index if not exists play_eventos_pendente_tx_idx on public.play_eventos
+  (ambiente, original_transaction_id) where estado = 'pendente';
+
+-- 7b. Contas de teste da Play (Sandbox). So o servico escreve (painel SQL).
+create table if not exists public.play_testadores (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+
+-- 7c. Ultima reconciliacao pedida por conta (freio da play-reconciliar).
+create table if not exists public.play_reconciliacoes (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  ultima_em timestamptz not null default now()
 );
 
 -- 8. Contadores. mes = primeiro dia do mes em America/Sao_Paulo;
@@ -143,7 +170,8 @@ do $$
 declare t text;
 begin
   foreach t in array array['play_config','play_limites','play_produtos','play_contas',
-                           'play_assinaturas','play_eventos','play_uso_mensal','play_uso_operacoes'] loop
+                           'play_assinaturas','play_eventos','play_uso_mensal','play_uso_operacoes',
+                           'play_testadores','play_reconciliacoes'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on table public.%I from anon, authenticated', t);
   end loop;
@@ -161,6 +189,26 @@ $$;
 create or replace function public.play_limite_de(p_plano text, p_recurso text)
 returns integer language sql stable security definer set search_path = '' as $$
   select l.limite from public.play_limites l where l.plano = p_plano and l.recurso = p_recurso
+$$;
+
+-- Producao vale para todos; Sandbox so para conta em play_testadores.
+create or replace function public.play_ambiente_vale(p_user uuid, p_amb text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce(p_amb = 'PRODUCTION', false)
+      or (p_amb = 'SANDBOX' and exists (select 1 from public.play_testadores t where t.user_id = p_user))
+$$;
+
+-- Tipo de evento da RevenueCat -> estado da assinatura (nulo = informativo).
+create or replace function public.play_estado_do_tipo(p_tipo text, p_reembolso boolean)
+returns text language sql immutable set search_path = '' as $$
+  select case
+    when p_tipo in ('INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION', 'NON_RENEWING_PURCHASE',
+                    'SUBSCRIPTION_EXTENDED', 'REFUND_REVERSED', 'TEMPORARY_ENTITLEMENT_GRANT') then 'active'
+    when p_tipo = 'CANCELLATION' then case when coalesce(p_reembolso, false) then 'refunded' else 'canceled' end
+    when p_tipo = 'BILLING_ISSUE' then 'billing_issue'
+    when p_tipo = 'SUBSCRIPTION_PAUSED' then 'paused'
+    when p_tipo = 'EXPIRATION' then 'expired'
+  end
 $$;
 
 -- Cortesia em conta nova (depois de cortesia_anual_apos) vale como Anual.
@@ -213,7 +261,7 @@ begin
   select a.plano into v_plano
   from public.play_assinaturas a
   where a.user_id = p_user
-    and a.ambiente = coalesce(v_cfg.ambiente_aceito, 'PRODUCTION')
+    and public.play_ambiente_vale(p_user, a.ambiente)
     and a.plano is not null
     and (
       (a.estado in ('active', 'canceled', 'paused')
@@ -297,7 +345,7 @@ begin
   v_participa := coalesce(v_plano in ('gratis', 'mensal', 'semestral', 'anual'), false);
   select * into v_conta from public.play_contas where user_id = v_user;
   select * into v_ass from public.play_assinaturas
-  where user_id = v_user and ambiente = v_cfg.ambiente_aceito
+  where user_id = v_user and public.play_ambiente_vale(v_user, ambiente)
   order by ultimo_evento_ts desc limit 1;
 
   if v_participa then
@@ -355,7 +403,7 @@ end;
 $$;
 
 -- Reserva/consumo de recurso medido. Idempotente por operacao. Offline (voz e
--- foto) passa mesmo acima do limite, mas conta. Legado e nao participante:
+-- foto) passa acima do limite ate o teto offline, e conta. Legado e nao participante:
 -- permitido, sem contar.
 create or replace function public.consumir_uso_plano(
   p_recurso text,
@@ -375,6 +423,7 @@ declare
   v_usado integer;
   v_offline boolean := coalesce(p_capturado_offline, false) and p_recurso in ('voz', 'foto');
   v_linhas_max integer;
+  v_teto integer;
 begin
   if v_user is null then
     raise exception 'Não autenticado' using errcode = '42501';
@@ -433,6 +482,17 @@ begin
     return query select false, case when v_per = 'total' then 'total' else 'mes' end, v_lim, v_usado, 0;
     return;
   end if;
+  -- Offline e declarado pelo aparelho: passa acima do limite so ate o teto
+  -- (L4). Acima dele o app guarda a captura como rascunho para lancar a mao;
+  -- o lancamento em si nunca e barrado por aqui.
+  if v_offline and v_lim is not null then
+    select v_lim + greatest(ceil(v_lim * c.offline_extra_pct / 100.0)::integer, c.offline_extra_min::integer)
+      into v_teto from public.play_config c where c.id = 1;
+    if v_usado >= coalesce(v_teto, v_lim) then
+      return query select false, 'offline_teto', v_lim, v_usado, 0;
+      return;
+    end if;
+  end if;
 
   insert into public.play_uso_mensal as u (user_id, recurso, mes, usos)
   values (v_user, p_recurso, v_mes, 1)
@@ -447,8 +507,152 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Evento da RevenueCat (so service_role, chamado pelo revenuecat-webhook)
+-- Eventos da RevenueCat e reconciliacao (so service_role)
 -- ---------------------------------------------------------------------------
+
+-- Nucleo: aplica um evento (ou uma linha da foto da API) a uma conta que
+-- existe. Devolve {resultado, detalhe}. Usado pelo webhook, pela vinculacao
+-- de pendentes e por play_reconciliar. Regras: recibo de outra conta e
+-- conflito; evento mais antigo que o ultimo e atrasado (mas o teste de 7
+-- dias ainda fica marcado); Sandbox so vale para testador.
+create or replace function public.play_processar_evento(p_evento jsonb, p_user uuid)
+returns text[] language plpgsql security definer set search_path = '' as $$
+declare
+  v_id text := p_evento ->> 'event_id';
+  v_tipo text := p_evento ->> 'tipo';
+  v_amb text := p_evento ->> 'ambiente';
+  v_tx text := nullif(p_evento ->> 'original_transaction_id', '');
+  v_prod text := nullif(p_evento ->> 'produto_base', '');
+  v_periodo text := nullif(p_evento ->> 'periodo_tipo', '');
+  v_loja text := nullif(p_evento ->> 'loja', '');
+  v_ts timestamptz := (p_evento ->> 'evento_ts')::timestamptz;
+  v_expira timestamptz := nullif(p_evento ->> 'expira_em', '')::timestamptz;
+  v_carencia timestamptz := nullif(p_evento ->> 'carencia_ate', '')::timestamptz;
+  v_estado text;
+  v_plano text;
+  v_linha public.play_assinaturas;
+  v_achou boolean;
+  v_conta public.play_contas;
+  v_res text := 'processado';
+  v_det text;
+begin
+  v_estado := coalesce(nullif(p_evento ->> 'estado', ''),
+    public.play_estado_do_tipo(v_tipo, coalesce((p_evento ->> 'reembolso')::boolean, false)));
+
+  if not public.play_ambiente_vale(p_user, v_amb) then
+    return array['ignorado', 'sandbox_fora_da_lista'];
+  elsif v_estado is null then
+    return array['ignorado', 'informativo'];
+  elsif v_tx is null then
+    return array['ignorado', 'sem_recibo'];
+  end if;
+
+  if v_prod is not null then
+    select p.plano into v_plano from public.play_produtos p where p.produto_base = v_prod;
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended('play_recibo:' || v_amb || ':' || v_tx, 0));
+  select * into v_linha from public.play_assinaturas a
+  where a.ambiente = v_amb and a.original_transaction_id = v_tx
+  for update;
+  v_achou := found;
+
+  if v_achou and v_linha.user_id <> p_user then
+    return array['conflito', 'recibo_de_outra_conta'];
+  end if;
+
+  if v_achou and v_linha.ultimo_evento_ts > v_ts then
+    -- Teste que chega depois da renovacao continua contando como usado (L5).
+    if v_estado = 'active' and v_periodo = 'TRIAL' then
+      update public.play_contas
+      set teste_usado_em = v_ts, teste_plano = v_plano, teste_recibo = v_tx
+      where user_id = p_user and teste_usado_em is null;
+    end if;
+    return array['atrasado', 'evento_mais_antigo_que_o_ultimo'];
+  end if;
+
+  if v_prod is not null and v_plano is null then v_det := 'produto_desconhecido'; end if;
+  perform public.play_garantir_conta(p_user, 'compra');
+
+  -- 7 dias gratis: uma vez por conta do Grana.
+  if v_estado = 'active' and v_periodo = 'TRIAL' then
+    select * into v_conta from public.play_contas where user_id = p_user for update;
+    if v_conta.teste_usado_em is not null and v_conta.teste_recibo is distinct from v_tx then
+      v_estado := 'teste_negado'; v_res := 'teste_negado'; v_det := 'teste_ja_usado';
+    else
+      update public.play_contas
+      set teste_usado_em = coalesce(teste_usado_em, v_ts),
+          teste_plano = coalesce(teste_plano, v_plano),
+          teste_recibo = coalesce(teste_recibo, v_tx)
+      where user_id = p_user;
+    end if;
+  elsif v_achou and v_linha.estado = 'teste_negado' and v_estado in ('canceled', 'paused')
+        and coalesce(v_periodo, v_linha.periodo_tipo) = 'TRIAL' then
+    v_estado := 'teste_negado';
+  end if;
+
+  if not v_achou then
+    insert into public.play_assinaturas (
+      user_id, ambiente, loja, original_transaction_id, produto_id, plano, estado,
+      periodo_tipo, expira_em, carencia_ate, ultimo_evento_ts, ultimo_evento_id)
+    values (
+      p_user, v_amb, v_loja, v_tx, v_prod, v_plano, v_estado, v_periodo, v_expira,
+      case when v_estado = 'billing_issue' then coalesce(v_carencia, v_expira) end,
+      v_ts, v_id);
+  else
+    update public.play_assinaturas set
+      loja = coalesce(v_loja, loja),
+      produto_id = coalesce(v_prod, produto_id),
+      plano = case when v_prod is not null then v_plano else plano end,
+      estado = v_estado,
+      periodo_tipo = coalesce(v_periodo, periodo_tipo),
+      expira_em = coalesce(v_expira, expira_em),
+      carencia_ate = case when v_estado = 'billing_issue' then coalesce(v_carencia, v_expira, expira_em) end,
+      ultimo_evento_ts = v_ts,
+      ultimo_evento_id = v_id,
+      atualizado_em = now()
+    where id = v_linha.id;
+  end if;
+  return array[v_res, v_det];
+end;
+$$;
+
+-- Reaplica, em ordem de evento_ts, os pendentes que a RevenueCat liga a esta
+-- conta: mesmo id anonimo (alias ou transferred_from) ou mesmo recibo.
+-- Devolve {vinculados, conflitos}.
+create or replace function public.play_vincular_pendentes(p_user uuid, p_ids text[], p_amb text, p_tx text)
+returns integer[] language plpgsql security definer set search_path = '' as $$
+declare
+  r record;
+  v_r text[];
+  v_n integer := 0;
+  v_c integer := 0;
+begin
+  for r in
+    select e.event_id, e.pendente from public.play_eventos e
+    where e.estado = 'pendente'
+      and ((cardinality(coalesce(p_ids, '{}')) > 0 and e.ids_rc && p_ids)
+        or (p_tx is not null and e.ambiente = p_amb and e.original_transaction_id = p_tx))
+    order by e.evento_ts, e.event_id
+    for update
+  loop
+    v_r := public.play_processar_evento(r.pendente, p_user);
+    v_n := v_n + 1;
+    if v_r[1] = 'conflito' then
+      -- Recibo de outra conta: segue pendente para o dono (mesmo recibo) ou a
+      -- reconciliacao dele; a conta que tentou vincular nao ganha nada.
+      v_c := v_c + 1;
+      update public.play_eventos set detalhe = 'conflito_ao_vincular' where event_id = r.event_id;
+    else
+      update public.play_eventos
+      set estado = v_r[1], detalhe = coalesce(v_r[2], 'pendente_vinculado'),
+          user_id = p_user, pendente = null, ids_rc = null
+      where event_id = r.event_id;
+    end if;
+  end loop;
+  return array[v_n, v_c];
+end;
+$$;
 
 create or replace function public.play_aplicar_evento(p_evento jsonb)
 returns text language plpgsql security definer set search_path = '' as $$
@@ -458,33 +662,33 @@ declare
   v_tipo text := p_evento ->> 'tipo';
   v_amb text := p_evento ->> 'ambiente';
   v_tx text := nullif(p_evento ->> 'original_transaction_id', '');
-  v_prod text := nullif(p_evento ->> 'produto_base', '');
-  v_periodo text := nullif(p_evento ->> 'periodo_tipo', '');
-  v_loja text := nullif(p_evento ->> 'loja', '');
-  v_reembolso boolean := coalesce((p_evento ->> 'reembolso')::boolean, false);
   v_ts timestamptz;
-  v_expira timestamptz;
-  v_carencia timestamptz;
   v_user uuid;
-  v_cfg public.play_config;
-  v_plano text;
-  v_estado text;
-  v_linha public.play_assinaturas;
-  v_achou boolean;
-  v_conta public.play_contas;
+  v_ids text[] := '{}';
+  v_de text[] := '{}';
   v_hash_antigo text;
+  v_r text[];
+  v_v integer[];
   v_res text;
   v_det text;
 begin
   begin
     v_ts := (p_evento ->> 'evento_ts')::timestamptz;
-    v_expira := nullif(p_evento ->> 'expira_em', '')::timestamptz;
-    v_carencia := nullif(p_evento ->> 'carencia_ate', '')::timestamptz;
+    perform nullif(p_evento ->> 'expira_em', '')::timestamptz, nullif(p_evento ->> 'carencia_ate', '')::timestamptz;
     v_user := nullif(p_evento ->> 'user_id', '')::uuid;
+    if jsonb_typeof(p_evento -> 'ids_rc') = 'array' then
+      select coalesce(array_agg(distinct x), '{}') into v_ids
+      from jsonb_array_elements_text(p_evento -> 'ids_rc') x where length(x) between 1 and 300;
+    end if;
+    if jsonb_typeof(p_evento -> 'transferido_de') = 'array' then
+      select coalesce(array_agg(distinct x), '{}') into v_de
+      from jsonb_array_elements_text(p_evento -> 'transferido_de') x where length(x) between 1 and 300;
+    end if;
   exception when others then
     raise exception 'evento_invalido' using errcode = '22023';
   end;
-  if v_id is null or length(v_id) not between 1 and 200 or v_hash is null or v_tipo is null or v_ts is null then
+  if v_id is null or length(v_id) not between 1 and 200 or v_hash is null or v_tipo is null or v_ts is null
+     or cardinality(v_ids) > 50 or cardinality(v_de) > 50 then
     raise exception 'evento_invalido' using errcode = '22023';
   end if;
 
@@ -497,91 +701,38 @@ begin
     return case when v_hash_antigo = v_hash then 'duplicado' else 'conflito_hash' end;
   end if;
 
-  select * into v_cfg from public.play_config where id = 1;
-  v_estado := case
-    when v_tipo in ('INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION', 'NON_RENEWING_PURCHASE',
-                    'SUBSCRIPTION_EXTENDED', 'REFUND_REVERSED', 'TEMPORARY_ENTITLEMENT_GRANT') then 'active'
-    when v_tipo = 'CANCELLATION' then case when v_reembolso then 'refunded' else 'canceled' end
-    when v_tipo = 'BILLING_ISSUE' then 'billing_issue'
-    when v_tipo = 'SUBSCRIPTION_PAUSED' then 'paused'
-    when v_tipo = 'EXPIRATION' then 'expired'
-  end;
-
   if v_tipo = 'TEST' then
     v_res := 'ignorado'; v_det := 'evento_de_teste';
   elsif v_amb is null or v_amb not in ('PRODUCTION', 'SANDBOX') then
     v_res := 'ignorado'; v_det := 'ambiente_desconhecido';
-  elsif v_user is null or not exists (select 1 from auth.users u where u.id = v_user) then
+  elsif v_user is null then
+    -- Compra ou restauracao antes do logIn (M1): fica guardada, sem dar plano,
+    -- ate a conta aparecer. Nunca vira plano so por pedido do app.
+    if v_tipo <> 'TRANSFER' and v_tx is not null and cardinality(v_ids) > 0
+       and public.play_estado_do_tipo(v_tipo, coalesce((p_evento ->> 'reembolso')::boolean, false)) is not null then
+      update public.play_eventos set estado = 'pendente', detalhe = 'aguardando_conta',
+        ids_rc = v_ids, pendente = p_evento - 'estado'
+      where event_id = v_id;
+      return 'pendente';
+    end if;
+    v_res := 'ignorado'; v_det := 'sem_conta';
+  elsif not exists (select 1 from auth.users u where u.id = v_user) then
     v_res := 'ignorado'; v_det := 'sem_conta';
   elsif v_tipo = 'TRANSFER' then
-    -- Recibo nunca muda de conta sozinho.
-    v_res := 'conflito'; v_det := 'transferencia_nao_automatica';
-  elsif v_estado is null then
-    v_res := 'ignorado'; v_det := 'informativo';
-  elsif v_tx is null then
-    v_res := 'ignorado'; v_det := 'sem_recibo';
-  else
-    if v_prod is not null then
-      select p.plano into v_plano from public.play_produtos p where p.produto_base = v_prod;
-    end if;
-
-    perform pg_advisory_xact_lock(hashtextextended('play_recibo:' || v_amb || ':' || v_tx, 0));
-    select * into v_linha from public.play_assinaturas a
-    where a.ambiente = v_amb and a.original_transaction_id = v_tx
-    for update;
-    v_achou := found;
-
-    if v_achou and v_linha.user_id <> v_user then
+    -- Recibo nunca muda de conta sozinho: so os pendentes dos ids de origem
+    -- (sem dono ainda) vao para a conta de destino.
+    v_v := public.play_vincular_pendentes(v_user, v_de, null, null);
+    if v_v[1] = 0 then
+      v_res := 'conflito'; v_det := 'transferencia_nao_automatica';
+    elsif v_v[2] > 0 then
       v_res := 'conflito'; v_det := 'recibo_de_outra_conta';
-    elsif v_achou and v_linha.ultimo_evento_ts > v_ts then
-      v_res := 'atrasado'; v_det := 'evento_mais_antigo_que_o_ultimo';
     else
-      v_res := 'processado';
-      if v_prod is not null and v_plano is null then v_det := 'produto_desconhecido'; end if;
-
-      if v_amb = v_cfg.ambiente_aceito then
-        perform public.play_garantir_conta(v_user, 'compra');
-        -- 7 dias gratis: uma vez por conta do Grana.
-        if v_estado = 'active' and v_periodo = 'TRIAL' then
-          select * into v_conta from public.play_contas where user_id = v_user for update;
-          if v_conta.teste_usado_em is not null and v_conta.teste_recibo is distinct from v_tx then
-            v_estado := 'teste_negado'; v_res := 'teste_negado'; v_det := 'teste_ja_usado';
-          else
-            update public.play_contas
-            set teste_usado_em = coalesce(teste_usado_em, v_ts),
-                teste_plano = coalesce(teste_plano, v_plano),
-                teste_recibo = coalesce(teste_recibo, v_tx)
-            where user_id = v_user;
-          end if;
-        elsif v_achou and v_linha.estado = 'teste_negado' and v_estado in ('canceled', 'paused')
-              and coalesce(v_periodo, v_linha.periodo_tipo) = 'TRIAL' then
-          v_estado := 'teste_negado';
-        end if;
-      end if;
-
-      if not v_achou then
-        insert into public.play_assinaturas (
-          user_id, ambiente, loja, original_transaction_id, produto_id, plano, estado,
-          periodo_tipo, expira_em, carencia_ate, ultimo_evento_ts, ultimo_evento_id)
-        values (
-          v_user, v_amb, v_loja, v_tx, v_prod, v_plano, v_estado, v_periodo, v_expira,
-          case when v_estado = 'billing_issue' then coalesce(v_carencia, v_expira) end,
-          v_ts, v_id);
-      else
-        update public.play_assinaturas set
-          loja = coalesce(v_loja, loja),
-          produto_id = coalesce(v_prod, produto_id),
-          plano = case when v_prod is not null then v_plano else plano end,
-          estado = v_estado,
-          periodo_tipo = coalesce(v_periodo, periodo_tipo),
-          expira_em = coalesce(v_expira, expira_em),
-          carencia_ate = case when v_estado = 'billing_issue' then coalesce(v_carencia, v_expira, expira_em) end,
-          ultimo_evento_ts = v_ts,
-          ultimo_evento_id = v_id,
-          atualizado_em = now()
-        where id = v_linha.id;
-      end if;
+      v_res := 'processado'; v_det := 'pendentes_vinculados';
     end if;
+  else
+    perform public.play_vincular_pendentes(v_user, array_remove(v_ids, v_user::text), v_amb, v_tx);
+    v_r := public.play_processar_evento(p_evento - 'estado', v_user);
+    v_res := v_r[1]; v_det := v_r[2];
   end if;
 
   update public.play_eventos set estado = v_res, detalhe = v_det where event_id = v_id;
@@ -589,9 +740,102 @@ begin
 end;
 $$;
 
--- Permissoes: interno fechado; app so nas tres RPCs; webhook so na de evento.
+-- Freio da play-reconciliar: no maximo uma consulta a RevenueCat por conta
+-- a cada 60 s. true = pode consultar agora.
+create or replace function public.play_reconciliar_reservar(p_user uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if p_user is null then return false; end if;
+  insert into public.play_reconciliacoes as r (user_id, ultima_em) values (p_user, now())
+  on conflict (user_id) do update set ultima_em = excluded.ultima_em
+  where r.ultima_em < now() - interval '60 seconds';
+  return found;
+end;
+$$;
+
+-- Reconciliacao (M1): a Edge Function play-reconciliar le, com chave secreta,
+-- as assinaturas da conta na RevenueCat (o uid vem do JWT, nunca do corpo) e
+-- manda a foto. Mesmas regras do webhook: recibo de outra conta e conflito,
+-- foto mais antiga que o ultimo evento nao desfaz nada.
+-- p_foto: {consultado_em, assinaturas: [{original_transaction_id, produto_base,
+--   ambiente, loja, periodo_tipo, estado, expira_em, carencia_ate}]}
+create or replace function public.play_reconciliar(p_user uuid, p_foto jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_ts timestamptz;
+  a jsonb;
+  v_r text[];
+  v_p integer := 0;
+  v_c integer := 0;
+  v_a integer := 0;
+  v_i integer := 0;
+begin
+  if p_user is null or not exists (select 1 from auth.users u where u.id = p_user) then
+    raise exception 'conta_invalida' using errcode = '22023';
+  end if;
+  begin
+    v_ts := (p_foto ->> 'consultado_em')::timestamptz;
+  exception when others then
+    raise exception 'foto_invalida' using errcode = '22023';
+  end;
+  if v_ts is null or v_ts > statement_timestamp() + interval '5 minutes'
+     or jsonb_typeof(p_foto -> 'assinaturas') is distinct from 'array'
+     or jsonb_array_length(p_foto -> 'assinaturas') > 50 then
+    raise exception 'foto_invalida' using errcode = '22023';
+  end if;
+
+  -- Valida tudo antes de aplicar qualquer linha.
+  for a in select x from jsonb_array_elements(p_foto -> 'assinaturas') x loop
+    if jsonb_typeof(a) is distinct from 'object'
+       or coalesce(a ->> 'estado', '') not in ('active', 'canceled', 'billing_issue', 'paused', 'expired', 'refunded')
+       or coalesce(a ->> 'ambiente', '') not in ('PRODUCTION', 'SANDBOX')
+       or length(coalesce(a ->> 'original_transaction_id', '')) not between 1 and 300 then
+      raise exception 'assinatura_invalida' using errcode = '22023';
+    end if;
+    begin
+      perform nullif(a ->> 'expira_em', '')::timestamptz, nullif(a ->> 'carencia_ate', '')::timestamptz;
+    exception when others then
+      raise exception 'assinatura_invalida' using errcode = '22023';
+    end;
+  end loop;
+
+  for a in select x from jsonb_array_elements(p_foto -> 'assinaturas') x loop
+    v_r := public.play_processar_evento(jsonb_build_object(
+      'event_id', 'reconciliacao:' || v_ts::text,
+      'tipo', 'RECONCILIACAO',
+      'estado', a ->> 'estado',
+      'ambiente', a ->> 'ambiente',
+      'loja', a ->> 'loja',
+      'original_transaction_id', a ->> 'original_transaction_id',
+      'produto_base', a ->> 'produto_base',
+      'periodo_tipo', a ->> 'periodo_tipo',
+      'evento_ts', v_ts,
+      'expira_em', a ->> 'expira_em',
+      'carencia_ate', a ->> 'carencia_ate'), p_user);
+    if v_r[1] in ('processado', 'teste_negado', 'atrasado') then
+      if v_r[1] = 'atrasado' then v_a := v_a + 1; else v_p := v_p + 1; end if;
+      -- O recibo e desta conta: pendentes dele ficam resolvidos.
+      update public.play_eventos
+      set estado = 'reconciliado', detalhe = 'reconciliado_pela_api', user_id = p_user, pendente = null, ids_rc = null
+      where estado = 'pendente' and ambiente = a ->> 'ambiente'
+        and original_transaction_id = a ->> 'original_transaction_id';
+    elsif v_r[1] = 'conflito' then
+      v_c := v_c + 1;
+    else
+      v_i := v_i + 1;
+    end if;
+  end loop;
+
+  return jsonb_build_object('processadas', v_p, 'conflitos', v_c, 'atrasadas', v_a, 'ignoradas', v_i,
+    'plano', public.play_plano_efetivo(p_user));
+end;
+$$;
+
+-- Permissoes: interno fechado; app so nas tres RPCs; servico no webhook e na reconciliacao.
 revoke all on function public.play_mes_sp() from public, anon;
 revoke all on function public.play_limite_de(text, text) from public, anon, authenticated;
+revoke all on function public.play_ambiente_vale(uuid, text) from public, anon, authenticated;
+revoke all on function public.play_estado_do_tipo(text, boolean) from public, anon, authenticated;
 revoke all on function public.play_plano_efetivo(uuid) from public, anon, authenticated;
 revoke all on function public.play_cortesia_anual(uuid) from public, anon, authenticated;
 revoke all on function public.play_garantir_conta(uuid, text) from public, anon, authenticated;
@@ -599,9 +843,15 @@ revoke all on function public.play_uso_atual(uuid, text, text) from public, anon
 revoke all on function public.play_estado() from public, anon;
 revoke all on function public.play_aderir() from public, anon;
 revoke all on function public.consumir_uso_plano(text, text, text, boolean, integer) from public, anon;
+revoke all on function public.play_processar_evento(jsonb, uuid) from public, anon, authenticated;
+revoke all on function public.play_vincular_pendentes(uuid, text[], text, text) from public, anon, authenticated;
 revoke all on function public.play_aplicar_evento(jsonb) from public, anon, authenticated;
+revoke all on function public.play_reconciliar_reservar(uuid) from public, anon, authenticated;
+revoke all on function public.play_reconciliar(uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.play_mes_sp() to authenticated, service_role;
 grant execute on function public.play_estado() to authenticated;
 grant execute on function public.play_aderir() to authenticated;
 grant execute on function public.consumir_uso_plano(text, text, text, boolean, integer) to authenticated;
 grant execute on function public.play_aplicar_evento(jsonb) to service_role;
+grant execute on function public.play_reconciliar_reservar(uuid) to service_role;
+grant execute on function public.play_reconciliar(uuid, jsonb) to service_role;

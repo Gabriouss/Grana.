@@ -208,15 +208,18 @@ begin
   v_limite := public.play_limite_de(v_plano, v_recurso);
 
   if tg_table_name = 'transactions' then
-    -- Conta toda criacao do mes. Bloqueia so a criacao direta online: linha
-    -- gerada por recorrencia (parent_id) ou vinda da fila do aparelho
-    -- (client_request_id) passa mesmo acima do limite.
-    insert into public.play_uso_mensal as u (user_id, recurso, mes, usos)
-    values (new.user_id, 'lancamentos', public.play_mes_sp(), 1)
-    on conflict (user_id, recurso, mes) do update set usos = u.usos + 1
-    returning u.usos into v_qtd;
-    if v_limite is not null and v_qtd > v_limite
-       and new.parent_id is null and new.client_request_id is null then
+    -- So confere. A contagem fica no gatilho AFTER (play_contar_lancamento),
+    -- que nao roda quando o upsert da fila cai no ON CONFLICT DO NOTHING (L5).
+    -- Bloqueia so a criacao direta online: linha gerada por recorrencia
+    -- (parent_id) ou vinda da fila do aparelho (client_request_id) passa
+    -- mesmo acima do limite.
+    if v_limite is null or new.parent_id is not null or new.client_request_id is not null then
+      return new;
+    end if;
+    perform pg_advisory_xact_lock(hashtextextended(new.user_id::text || ':lancamentos', 0));
+    select u.usos into v_qtd from public.play_uso_mensal u
+    where u.user_id = new.user_id and u.recurso = 'lancamentos' and u.mes = public.play_mes_sp();
+    if coalesce(v_qtd, 0) >= v_limite then
       raise exception 'limite_do_plano:lancamentos' using errcode = 'P0001';
     end if;
     return new;
@@ -253,3 +256,30 @@ create trigger play_limitar_criacao before insert on public.goals
 drop trigger if exists play_limitar_criacao on public.transactions;
 create trigger play_limitar_criacao before insert on public.transactions
   for each row execute function public.play_limitar_criacao();
+
+-- Conta o lancamento so quando a linha entra de verdade (AFTER INSERT nao
+-- dispara para linha descartada pelo ON CONFLICT DO NOTHING da fila).
+create or replace function public.play_contar_lancamento()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.user_id is null then return null; end if;
+  if coalesce(public.play_plano_efetivo(new.user_id), '') not in ('gratis', 'mensal', 'semestral', 'anual') then
+    return null;
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text || ':lancamentos', 0));
+  insert into public.play_uso_mensal as u (user_id, recurso, mes, usos)
+  values (new.user_id, 'lancamentos', public.play_mes_sp(), 1)
+  on conflict (user_id, recurso, mes) do update set usos = u.usos + 1;
+  return null;
+end;
+$$;
+
+revoke all on function public.play_contar_lancamento() from public, anon, authenticated;
+
+drop trigger if exists play_contar_lancamento on public.transactions;
+create trigger play_contar_lancamento after insert on public.transactions
+  for each row execute function public.play_contar_lancamento();

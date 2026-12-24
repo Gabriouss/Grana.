@@ -238,3 +238,5 @@ node __tests__/sobra-dia-de-registro.cjs
 node __tests__/credito-espaco-faturas.cjs
 node __tests__/play-assinatura-sql.cjs
 node __tests__/revenuecat-webhook.cjs
+node __tests__/play-correcoes-sql.cjs
+node __tests__/play-reconciliar.cjs
