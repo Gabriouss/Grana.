@@ -3,11 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, radius, spacing, card as cardTokens, fonts, type, lh, tracking, textStyles } from '@/lib/theme';
 import { formatMoney, todayISO } from '@/lib/format';
-import { resumoDeFaturas } from '@/lib/creditoFaturas';
+import { comprasRecentesDasFaturas, resumoDeFaturas } from '@/lib/creditoFaturas';
 import { dataVencimentoFatura } from '@/lib/faturaCiclo';
 import { BANKS, type CreditCard, type CreditCardInvoicePayment, type Transaction } from '@/lib/types';
 import AppPressable from './AppPressable';
 import PrivacyValue from './PrivacyValue';
+
+/** Linhas montadas para a grade escolher; ela mostra só as que cabem. */
+const MAXIMO_DE_COMPRAS = 12;
 
 /**
  * Bloco "Resumo de Faturas de Crédito" da Home (item 2 do Plano Mestre) —
@@ -77,6 +80,11 @@ export default function CreditSummaryCard({
     }))
     .sort((a, b) => b.aPagar + b.valor - (a.aPagar + a.valor))
     .slice(0, 3);
+
+  /* Web larga (24/12/2026): o card estica até a base da faixa e sobrava vazio.
+     A sobra vira as compras que formam o "Em aberto", das mais novas às mais
+     antigas. No celular o card tem a altura do conteúdo e não há sobra. */
+  const compras = compacto ? comprasRecentesDasFaturas(resumo, todayISO(), MAXIMO_DE_COMPRAS) : [];
 
   return (
     <AppPressable style={({ hovered }) => [styles.card, compacto && styles.cardCompacto, hovered && styles.cardHover]} onPress={onPress}>
@@ -152,6 +160,32 @@ export default function CreditSummaryCard({
               );
             })}
           </View>
+          {compacto && (
+            <View>
+              {compras.length === 0 && (
+                <View style={styles.opcionalGrade} {...({ dataSet: { opcionalGrade: '1' } } as object)}>
+                  <Text style={[styles.emptyText, styles.emptyTextCompacto]}>
+                    {cards.length > 1 ? 'Nenhuma compra nestas faturas.' : 'Nenhuma compra nesta fatura.'}
+                  </Text>
+                </View>
+              )}
+              {/* O rótulo vai junto da primeira compra: sem espaço para ela,
+                  não sobra um título solto. */}
+              {compras.map(({ compra, cartao }, i) => (
+                <View key={compra.id} style={styles.opcionalGrade} {...({ dataSet: { opcionalGrade: '1' } } as object)}>
+                  {i === 0 && <Text style={styles.cardSub}>Últimas compras</Text>}
+                  <View style={[styles.compraRow, i > 0 && styles.compraDivisor]}>
+                    <Text style={[styles.cardSub, styles.compraDia]} numberOfLines={1}>{diaEMes(new Date(`${compra.occurred_on.slice(0, 10)}T12:00:00`))}</Text>
+                    <Text style={styles.compraNome} numberOfLines={1}>{compra.description}</Text>
+                    <DetalheDaCompra compra={compra} cartao={cards.length > 1 ? cartao.name : null} />
+                    <PrivacyValue>
+                      <Text style={styles.compraValor}>{`R$${formatMoney(Number(compra.amount))}`}</Text>
+                    </PrivacyValue>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
         </>
       )}
     </AppPressable>
@@ -161,6 +195,13 @@ export default function CreditSummaryCard({
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 function diaEMes(data: Date): string {
   return `${data.getDate()} ${MESES_CURTOS[data.getMonth()]}`;
+}
+
+/** "3/10x · C6": a parcela só quando há, o cartão só com mais de um. */
+function DetalheDaCompra({ compra, cartao }: { compra: Transaction; cartao: string | null }) {
+  const parcelas = compra.installment_total ?? 1;
+  const partes = [parcelas > 1 ? `${compra.installment_current ?? 1}/${parcelas}x` : null, cartao].filter(Boolean);
+  return partes.length ? <Text style={[styles.cardSub, styles.compraDetalhe]} numberOfLines={1}>{partes.join(' · ')}</Text> : null;
 }
 
 const styles = StyleSheet.create({
@@ -186,6 +227,14 @@ const styles = StyleSheet.create({
   emptyTextCompacto: { fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'corpo'), fontFamily: fonts.light },
   cardBloco: { gap: 2 },
   opcionalGrade: { display: 'none', flexDirection: 'column' },
+  compraRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, paddingVertical: 5 },
+  compraDivisor: { borderTopWidth: 1, borderTopColor: theme.rule },
+  /* Largura fixa: os nomes começam na mesma vertical, seja "5 jan" ou "22 dez". */
+  compraDia: { width: 52, fontVariant: ['tabular-nums'] },
+  /* O nome da compra cede espaço antes do valor, e o do cartão tem teto. */
+  compraDetalhe: { maxWidth: '35%', flexShrink: 0 },
+  compraNome: { flex: 1, minWidth: 0, color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'apoio'), fontFamily: fonts.regular },
+  compraValor: { color: theme.ink, fontSize: type.legenda, letterSpacing: tracking.pequeno, lineHeight: lh(type.legenda, 'valor'), fontVariant: ['tabular-nums'], fontFamily: fonts.regular },
   cardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
   dot: { width: 7, height: 7, borderRadius: 3.5 },

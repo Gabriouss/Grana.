@@ -244,6 +244,7 @@ node __tests__/sobra-janelas.cjs
 node __tests__/sobra-dia-de-registro.cjs
 node __tests__/credito-espaco-faturas.cjs
 node __tests__/grade-inicio-zoom-dom.cjs
+node __tests__/faturas-compras-dom.cjs
 node __tests__/granachat-fixo-dom.cjs
 node __tests__/blocos-acabamento-dom.cjs
 node __tests__/seletor-segmentado-dom.cjs

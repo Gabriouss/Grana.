@@ -435,6 +435,8 @@ export type ResumoDeFaturas = {
     cartao: CreditCard;
     ciclo: CicloFatura;
     valor: number;
+    /** As linhas que somam `valor`: quem lista a fatura não filtra de novo. */
+    compras: Transaction[];
     incerto: boolean;
     aPagarAgora: { ciclo: CicloFatura; valor: number } | null;
   }[];
@@ -453,7 +455,8 @@ export function resumoDeFaturas(
   const datas = datasCarregadas(transacoes, datasExtras);
   const porCartao = cartoes.map((cartao) => {
     const ciclo = noMesCorrente ? mesFaturaDoLancamento(hojeISO, cartao.closing_day) : { year, month };
-    const valor = somaDaFatura(filtrarLancamentosDaFatura(transacoes, cartoes, cartao.id, ciclo.year, ciclo.month, datasExtras));
+    const compras = filtrarLancamentosDaFatura(transacoes, cartoes, cartao.id, ciclo.year, ciclo.month, datasExtras);
+    const valor = somaDaFatura(compras);
     /* Sem a compra original, a estimativa pela data pode estar UMA fatura
        adiante ou atrás. Avisa nos dois ciclos próximos; só olhar os itens já
        filtrados deixaria a fatura que perdeu a parcela parecer completa. */
@@ -473,12 +476,29 @@ export function resumoDeFaturas(
       const { restante } = situacaoDaFatura(totalFechado, pagamento, null);
       if (restante > 0) aPagarAgora = { ciclo: fechado, valor: restante };
     }
-    return { cartao, ciclo, valor, incerto, aPagarAgora };
+    return { cartao, ciclo, valor, compras, incerto, aPagarAgora };
   });
   const somar = (valores: number[]) => valores.reduce((centavos, v) => centavos + Math.round(v * 100), 0) / 100;
   const total = somar(porCartao.map((item) => item.valor));
   const totalAPagarAgora = somar(porCartao.map((item) => item.aPagarAgora?.valor ?? 0));
   return { noMesCorrente, total, totalAPagarAgora, incerto: porCartao.some((item) => item.incerto), porCartao };
+}
+
+/**
+ * As compras mais novas das faturas do resumo, de todos os cartões juntos.
+ * Parcela com data depois de hoje já está na fatura, mas ainda não é compra
+ * recente: vai para o fim, para não abrir a lista com um dia que não chegou.
+ */
+export function comprasRecentesDasFaturas(
+  resumo: Pick<ResumoDeFaturas, 'porCartao'>,
+  hojeISO: string,
+  maximo: number
+): { compra: Transaction; cartao: CreditCard }[] {
+  const cartaoDe = new Map(resumo.porCartao.flatMap(({ cartao, compras }) => compras.map((c) => [c.id, cartao] as const)));
+  const ordenadas = ordenarLancamentosRecentesPrimeiro(resumo.porCartao.flatMap(({ compras }) => compras));
+  const jaFeitas = ordenadas.filter((c) => c.occurred_on.slice(0, 10) <= hojeISO);
+  const futuras = ordenadas.filter((c) => c.occurred_on.slice(0, 10) > hojeISO).reverse();
+  return [...jaFeitas, ...futuras].slice(0, maximo).map((compra) => ({ compra, cartao: cartaoDe.get(compra.id)! }));
 }
 
 /**
