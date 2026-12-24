@@ -237,7 +237,7 @@ export const ESTILOS_LANDING = `
 .gl .planos{position:relative;background:radial-gradient(ellipse 46% 44% at 50% 46%,rgba(46,190,160,.5),transparent 74%),radial-gradient(ellipse 50% 40% at 0% 100%,rgba(4,90,116,.6),transparent 74%),linear-gradient(180deg,#02141a,#05303a 55%,#052229);overflow:hidden;overflow:clip;scroll-margin-top:-28px}
 .gl .planos-t{text-align:center;max-width:820px;margin:0 auto}
 .gl .planos-t .lead{margin:16px auto 0}
-.gl .ofertas{isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:112px}
+.gl .ofertas{isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;--sobe:88px;margin-top:calc(var(--sobe) + 42px)}
 .gl .oferta{position:relative;display:flex;flex-direction:column;border-radius:28px;padding:26px 22px 22px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 48%,rgba(174,255,227,.06)),rgba(6,44,52,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 50px rgba(0,12,16,.28)}
 .gl .oferta h3{font-size:30px;line-height:1.1}
 .gl .oferta>p{color:var(--soft);font-size:16px;line-height:1.45;margin-top:8px}
@@ -271,7 +271,7 @@ export const ESTILOS_LANDING = `
 .gl .oferta.an .btn.vaz:hover{background:rgba(5,34,41,.08)}
 .gl .oferta.an .nota{color:#0b3a45}
 .gl .selo{align-self:flex-start;background:var(--petroleo);color:var(--menta);border-radius:99px;font-size:14px;line-height:1.3;padding:6px 14px;margin-bottom:14px}
-.gl .espia{position:absolute;right:16px;top:-88px;width:132px;z-index:-1}
+.gl .espia{position:absolute;left:calc(50% - 66px);top:calc(var(--sobe) * -1);width:132px;z-index:-1}
 .gl .oferta.an{isolation:auto}
 .gl .gratis-f{display:grid;gap:18px;margin-top:32px;border-radius:28px;padding:24px 22px;border:1px solid rgba(174,255,227,.5);background:linear-gradient(120deg,rgba(174,255,227,.2),rgba(174,255,227,.05)),rgba(6,44,52,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .gl .gratis-f .btn{width:100%;min-height:58px;font-size:18px}
@@ -481,10 +481,10 @@ export const ESTILOS_LANDING = `
   .gl .avs{font-size:17px;gap:9px;margin-top:26px}
   .gl .q-cel{margin-top:40px}
   .gl .q-cel img{width:370px;margin-left:-185px}
-  .gl .ofertas{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr) minmax(0,1fr);gap:22px;align-items:center;margin-top:130px}
+  .gl .ofertas{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr) minmax(0,1fr);gap:22px;align-items:center;--sobe:130px;margin-top:calc(var(--sobe) + 56px)}
   .gl .oferta{padding:32px 28px 28px;min-height:710px}
   .gl .oferta.an{order:0;padding:40px 36px 36px;min-height:660px}
-  .gl[data-fase=hoje] .ofertas{align-items:stretch;margin-top:146px}
+  .gl[data-fase=hoje] .ofertas{align-items:stretch;margin-top:calc(var(--sobe) + 76px)}
   .gl[data-fase=hoje] .oferta{min-height:0}
   .gl[data-fase=hoje] .oferta.an{margin:-20px 0}
   .gl[data-fase=hoje] .lado{margin-top:52px}
@@ -494,7 +494,7 @@ export const ESTILOS_LANDING = `
   .gl .oferta.an .med{gap:19px;margin:30px 0 26px}
   .gl .oferta.an .trilho{height:9px}
   .gl .valor{font-size:44px}.gl .oferta.an .valor{font-size:64px}
-  .gl .espia{width:200px;right:26px;top:-130px}
+  .gl .espia{width:200px;left:calc(50% - 100px)}
   .gl .planos thead th{font-size:20px}
   .gl .lado thead th{top:92px}
   .gl .planos{scroll-margin-top:-46px}
