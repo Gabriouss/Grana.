@@ -132,7 +132,7 @@ export default function Planos({ ios }: { ios: boolean }) {
           <Saidas plano="mensal" ios={ios} />
         </div>
         <div className="oferta an">
-          <Granabo pose="feliz" classe="espia" lado={400} />
+          <Granabo pose="feliz" classe="espia" lado={768} />
           <span className="selo">{sv(HOJE ? 'Pro ano todo' : 'O maior espaço em tudo')}</span>
           <h3>Anual</h3><p>{sv('Pra quem quer o ano inteiro resolvido de uma vez.')}</p>
           <Valor plano="anual" por="por ano" />

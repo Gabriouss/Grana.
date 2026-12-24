@@ -289,7 +289,7 @@ export default function LandingNova() {
           <div className="acoes">{botaoInicial}</div>
           {!ios && <p className="fino">{sv(HOJE ? 'Hoje pela web. Em breve, também na Play Store.' : 'Grátis para começar. Você decide o resto depois.')}</p>}
           <div className="palco-fim">
-            <Granabo pose="feliz" classe="mascote" lado={400} />
+            <Granabo pose="feliz" classe="mascote" lado={768} />
             <svg className="base-fim" viewBox="0 0 420 124" width={420} height={124} aria-hidden="true">
               <defs>
                 <radialGradient id="pf-chao" cx="50%" cy="50%" r="50%">

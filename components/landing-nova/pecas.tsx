@@ -100,7 +100,7 @@ export function LinkSecao({ para, classe, children }: { para: string; classe?: s
  */
 const POSES = {
   loop: { parada: 'granabo-loop-512-parado.webp', anima: 'granabo-loop-512.webp' },
-  feliz: { parada: 'granabo-feliz-400-parado.webp', anima: 'granabo-feliz-400.webp' },
+  feliz: { parada: 'granabo-feliz-768-parado.webp', anima: 'granabo-feliz-768.webp' },
   tresQuartos: { parada: 'granabo-tres-quartos-512-parado.webp', anima: 'granabo-tres-quartos-512.webp' },
   frente: { parada: 'granabo-frente-328-parado.webp', anima: 'granabo-frente-328.webp' },
 } as const satisfies Record<string, { parada: string; anima: string | null }>;
