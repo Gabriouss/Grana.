@@ -57,18 +57,26 @@ export const ESTILOS_LANDING = `
 .gl .fino{font-size:15px;color:var(--soft);margin-top:14px;max-width:34em}
 .gl .claro .fino{color:var(--petroleo-soft)}.gl .menta .fino{color:#0b3a45}
 .gl .topo{position:sticky;top:12px;z-index:30;height:0}
-.gl .vidro{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:1320px;height:60px;margin:0 auto;padding:0 8px 0 20px;border-radius:30px;border:1px solid rgba(255,255,255,.1);
-  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(6,46,54,.42);
-  -webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px rgba(0,14,18,.18);transition:background-color .35s ease-out}
-.gl .vidro.lente{-webkit-backdrop-filter:url(#gl-lente) blur(10px) saturate(120%);backdrop-filter:url(#gl-lente) blur(10px) saturate(120%)}
-.gl .vidro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(220px 60px at var(--x,22%) 0,rgba(255,255,255,.07),transparent 72%);pointer-events:none}
-.gl .vidro.escuro{background-color:rgba(5,38,46,.78)}
-.gl .vidro>img{width:98px}
+/* Vidro claro por natureza: véu branco sobre a cor de trás. Em seção clara (.dia) o véu cresce e o logo passa ao escuro oficial.
+   Só desfoque no filtro: somar saturação ou distorção faz o Chrome mostrar o texto de trás nítido junto das bordas. */
+.gl .vidro{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:1320px;height:60px;margin:0 auto;padding:0 8px 0 20px;border-radius:30px;border:1px solid rgba(255,255,255,.12);
+  background-color:rgba(200,244,233,.15);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  box-shadow:0 8px 24px rgba(0,14,18,.12);transition:background-color .3s ease-out,border-color .3s ease-out}
+.gl .vidro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(220px 60px at var(--x,22%) 0,rgba(255,255,255,.06),transparent 72%);pointer-events:none}
+.gl .vidro.dia{background-color:rgba(250,255,253,.5);border-color:rgba(5,34,41,.08)}
+.gl .marca{position:relative;display:block;width:98px;flex:none}
+.gl .marca img{width:100%;transition:opacity .3s ease-out}
+.gl .marca .tinta{position:absolute;inset:0;opacity:0}
+.gl .dia .marca .tinta{opacity:1}
+.gl .dia .marca img:first-child{opacity:0}
+.gl .topo .btn{transition:background-color .3s ease-out,color .3s ease-out,transform .2s}
+.gl .topo .dia .btn{background:var(--petroleo);color:var(--ink)}
+.gl .topo .dia .btn:hover{background:#0b3a45}
+.gl .topo .dia :focus-visible{outline-color:var(--petroleo)}
 .gl .topo-b{display:flex;gap:8px}
 .gl .topo .btn{white-space:nowrap;min-height:44px;padding:8px 18px;font-size:15px;border-radius:22px}
 .gl .topo .btn.vaz{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.08)}
-.gl #lente-svg{position:absolute;width:0;height:0}
 .gl .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;gap:10px;padding:8px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),rgba(5,38,46,.62);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 36px rgba(0,14,18,.34)}
 .gl .barra.on{display:flex}
 .gl .barra .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;border-radius:19px}
@@ -427,7 +435,7 @@ export const ESTILOS_LANDING = `
   .gl .sec{padding:120px 0}
   .gl .topo{top:16px}
   .gl .vidro{width:calc(100% - 48px);height:68px;border-radius:34px;padding:0 11px 0 28px}
-  .gl .vidro>img{width:118px}
+  .gl .marca{width:118px}
   .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:88px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
   .gl .onde{scroll-margin-top:-96px}
   .gl .hero h1{font-size:60px;margin:0 0 22px}

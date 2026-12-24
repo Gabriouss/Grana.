@@ -71,35 +71,11 @@ function Mes() {
   );
 }
 
-/** Barra de vidro: borda que entorta o fundo onde o navegador desenha, brilho que segue o mouse e tom conforme a seção de trás. */
-function ligarVidro(pagina: HTMLElement, vidro: HTMLElement, mapa: SVGFEImageElement | null): () => void {
-  const lente = () => {
-    const w = Math.round(vidro.offsetWidth), h = Math.round(vidro.offsetHeight);
-    if (!w || !h || !mapa) return;
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const x = c.getContext('2d');
-    if (!x) return;
-    const d = x.createImageData(w, h), r = h / 2, faixa = h * 0.42;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const cx = Math.min(Math.max(i + 0.5, r), w - r), dx = i + 0.5 - cx, dy = j + 0.5 - r;
-      const dist = Math.hypot(dx, dy) || 1, borda = r - dist, k = (j * w + i) * 4;
-      const f = borda < faixa ? Math.pow(1 - Math.max(borda, 0) / faixa, 2) : 0;
-      d.data[k] = 128 - 127 * f * dx / dist; d.data[k + 1] = 128 - 127 * f * dy / dist; d.data[k + 2] = 128; d.data[k + 3] = 255;
-    }
-    x.putImageData(d, 0, 0);
-    const url = c.toDataURL(), teste = new Image();
-    teste.onload = () => {
-      mapa.setAttribute('href', url); mapa.setAttribute('width', String(w)); mapa.setAttribute('height', String(h));
-      vidro.classList.add('lente');
-    };
-    teste.src = url;
-  };
-  let espera: ReturnType<typeof setTimeout> | undefined;
-  const mudouTamanho = () => { clearTimeout(espera); espera = setTimeout(lente, 160); };
-  const temLente = /Chrome\/\d/.test(navigator.userAgent) && !/Android|Mobile/.test(navigator.userAgent);
-  if (temLente) { lente(); window.addEventListener('resize', mudouTamanho); }
+/** O que é claro dentro das seções escuras e pode passar por trás do logo. */
+const CLAROS = '.btn:not(.vaz):not(.min),.oferta.an,.lado-b,.ap img,.janela img';
 
+/** Barra de vidro: brilho que segue o mouse e tom conforme o que passa por trás do logo. */
+function ligarVidro(pagina: HTMLElement, vidro: HTMLElement): () => void {
   const brilho = (e: PointerEvent) => {
     const q = vidro.getBoundingClientRect();
     vidro.style.setProperty('--x', `${((e.clientX - q.left) / q.width * 100).toFixed(1)}%`);
@@ -107,16 +83,24 @@ function ligarVidro(pagina: HTMLElement, vidro: HTMLElement, mapa: SVGFEImageEle
   let quadro = 0;
   const tom = () => {
     quadro = 0;
-    const y = vidro.getBoundingClientRect().top + vidro.offsetHeight / 2;
-    vidro.classList.toggle('escuro', [...pagina.querySelectorAll('.claro,.menta')].some((s) => { const q = s.getBoundingClientRect(); return q.top < y && q.bottom > y; }));
+    const logo = vidro.querySelector('.marca')!.getBoundingClientRect();
+    // Basta algo claro encostar no logo: o vidro claro lê bem sobre os dois fundos, o escuro não.
+    // Onde duas seções se sobrepõem, vale a que está por cima (a última).
+    const claraEm = (y: number) => {
+      const s = [...pagina.querySelectorAll('main section, footer')].filter((x) => { const q = x.getBoundingClientRect(); return q.top <= y && q.bottom > y; }).pop();
+      return !!s && s.matches('.claro,.menta');
+    };
+    const encosta = (x: Element) => { const q = x.getBoundingClientRect(); return q.width > 0 && q.top < logo.bottom + 8 && q.bottom > logo.top - 8 && q.left < logo.right && q.right > logo.left; };
+    vidro.classList.toggle('dia', claraEm(logo.top - 4) || claraEm(logo.bottom + 4) || [...pagina.querySelectorAll(CLAROS)].some((x) => !vidro.contains(x) && encosta(x)));
   };
   const rolou = () => { if (!quadro) quadro = requestAnimationFrame(tom); };
   vidro.addEventListener('pointermove', brilho);
   pagina.addEventListener('scroll', rolou, { passive: true });
+  window.addEventListener('resize', rolou);
   tom();
   return () => {
-    clearTimeout(espera); cancelAnimationFrame(quadro);
-    window.removeEventListener('resize', mudouTamanho);
+    cancelAnimationFrame(quadro);
+    window.removeEventListener('resize', rolou);
     vidro.removeEventListener('pointermove', brilho);
     pagina.removeEventListener('scroll', rolou);
   };
@@ -159,7 +143,6 @@ const LINKS_RODAPE: [string, string][] = [['Instagram', 'https://www.instagram.c
 export default function LandingNova() {
   const pagina = useRef<HTMLDivElement>(null);
   const vidro = useRef<HTMLDivElement>(null);
-  const mapa = useRef<SVGFEImageElement>(null);
   // O HTML pronto é o de Android e computador; no iPhone os textos trocam ao abrir.
   const [ios, setIos] = useState(false);
 
@@ -170,7 +153,7 @@ export default function LandingNova() {
     if (destino) requestAnimationFrame(() => irPara(destino));
     const p = pagina.current, v = vidro.current;
     if (!p || !v) return;
-    const largar = [ligarVidro(p, v, mapa.current), ligarCenas(p)];
+    const largar = [ligarVidro(p, v), ligarCenas(p)];
     return () => largar.forEach((f) => f());
   }, []);
 
@@ -206,15 +189,8 @@ export default function LandingNova() {
       </Head>
       <style id="estilos-landing" dangerouslySetInnerHTML={{ __html: ESTILOS_LANDING }} />
       <LinkSecao para="conteudo-principal" classe="pula">Pular para o conteúdo</LinkSecao>
-      <svg className="lente-svg" aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
-        <filter id="gl-lente" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feImage ref={mapa} x="0" y="0" width="100" height="60" preserveAspectRatio="none" result="mapa" />
-          <feDisplacementMap in="SourceGraphic" in2="mapa" scale="14" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-
       <header className="topo"><div className="vidro" ref={vidro}>
-        <img src={`${PASTA}logo.svg`} width={128} height={33} alt="Grana." />
+        <span className="marca"><img src={`${PASTA}logo-branco.svg`} width={128} height={33} alt="Grana." /><img className="tinta" src={`${PASTA}logo-escuro.svg`} width={128} height={33} alt="" aria-hidden="true" /></span>
         <div className="topo-b"><LinkSecao para="planos" classe="btn">Ver os planos</LinkSecao></div>
       </div></header>
 
@@ -288,7 +264,7 @@ export default function LandingNova() {
           <div className="par">
             <div className="quadro q1">
               <div className="q-t"><h3>No horário que você escolher</h3><p>O Grana. pergunta se faltou anotar algo e avisa das contas e faturas antes de vencer.</p></div>
-              <div className="noite" role="img" aria-label="Notificações do Grana. num Android, às 20:30: uma pergunta se teve algum gasto hoje, uma conta e uma fatura que vencem em 3 dias">
+              <div className="tinta" role="img" aria-label="Notificações do Grana. num Android, às 20:30: uma pergunta se teve algum gasto hoje, uma conta e uma fatura que vencem em 3 dias">
                 <div aria-hidden="true"><p className="hora">20:30</p><p className="data">qui., 24 de dez.</p></div>
                 <Granabo pose="tresQuartos" classe="bo" lado={256} />
                 <div className="avs" aria-hidden="true">
