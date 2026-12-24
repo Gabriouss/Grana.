@@ -209,7 +209,7 @@ export default function LandingNova() {
       <svg className="lente-svg" aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
         <filter id="gl-lente" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feImage ref={mapa} x="0" y="0" width="100" height="60" preserveAspectRatio="none" result="mapa" />
-          <feDisplacementMap in="SourceGraphic" in2="mapa" scale="46" xChannelSelector="R" yChannelSelector="G" />
+          <feDisplacementMap in="SourceGraphic" in2="mapa" scale="14" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </svg>
 
@@ -227,11 +227,12 @@ export default function LandingNova() {
             {ios
               ? <p className="fino">No iPhone, o Grana. funciona pela web. {HOJE ? 'Foto da nota e widgets ficam só no app de Android.' : 'Foto da nota, widgets e notificações do banco ficam só no app de Android.'}{MOSTRAR_AVISO && <> <LinkSecao para="aviso">Me avisa quando sair no iPhone</LinkSecao></>}</p>
               : <p className="fino">{HOJE ? 'Já dá pra assinar pela web. Em breve, o app também chega à Play Store.' : 'Grátis para começar, no Android. No computador, é só entrar com a mesma conta.'}</p>}
+            <LinkSecao para="reconhece" classe="desce">Role para conhecer<Icone nome="desce" /></LinkSecao>
           </div>
           <div className="hero-cena"><img src={`${PASTA}hero.webp`} srcSet={`${PASTA}hero-900.webp 900w, ${PASTA}hero.webp 1760w`} sizes="(min-width:980px) 60vw, 100vw" width={1760} height={1178} fetchPriority="high" alt="O Grana. aberto num celular e num notebook. No notebook, a tela inicial aparece com o Granachat aberto do lado direito" /></div>
         </div></section>
 
-        <section className="sec claro onde"><div className="w">
+        <section className="sec claro onde" id="reconhece" tabIndex={-1}><div className="w">
           <div className="onde-in">
             <div>
               <h2><em>Reconhece isso?</em> Pra onde foi o dinheiro?</h2>

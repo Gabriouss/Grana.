@@ -57,13 +57,13 @@ export const ESTILOS_LANDING = `
 .gl .fino{font-size:15px;color:var(--soft);margin-top:14px;max-width:34em}
 .gl .claro .fino{color:var(--petroleo-soft)}.gl .menta .fino{color:#0b3a45}
 .gl .topo{position:sticky;top:12px;z-index:30;height:0}
-.gl .vidro{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:1320px;height:60px;margin:0 auto;padding:0 8px 0 20px;border-radius:30px;border:1px solid rgba(255,255,255,.2);
-  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 46%,rgba(174,255,227,.1)),rgba(6,46,54,.34);
-  -webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.22),inset 18px 0 24px -20px rgba(255,255,255,.75),inset -18px 0 24px -20px rgba(174,255,227,.75),inset 0 -14px 20px -18px rgba(174,255,227,.55),0 16px 36px rgba(0,14,18,.26);transition:background-color .35s ease-out}
-.gl .vidro.lente{-webkit-backdrop-filter:url(#gl-lente) blur(5px) saturate(175%);backdrop-filter:url(#gl-lente) blur(5px) saturate(175%)}
-.gl .vidro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(150px 60px at var(--x,22%) 0,rgba(255,255,255,.34),transparent 72%);pointer-events:none}
-.gl .vidro.escuro{background-color:rgba(5,38,46,.68)}
+.gl .vidro{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:1320px;height:60px;margin:0 auto;padding:0 8px 0 20px;border-radius:30px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(6,46,54,.42);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px rgba(0,14,18,.18);transition:background-color .35s ease-out}
+.gl .vidro.lente{-webkit-backdrop-filter:url(#gl-lente) blur(10px) saturate(120%);backdrop-filter:url(#gl-lente) blur(10px) saturate(120%)}
+.gl .vidro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(220px 60px at var(--x,22%) 0,rgba(255,255,255,.07),transparent 72%);pointer-events:none}
+.gl .vidro.escuro{background-color:rgba(5,38,46,.78)}
 .gl .vidro>img{width:98px}
 .gl .topo-b{display:flex;gap:8px}
 .gl .topo .btn{white-space:nowrap;min-height:44px;padding:8px 18px;font-size:15px;border-radius:22px}
@@ -72,11 +72,18 @@ export const ESTILOS_LANDING = `
 .gl .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;gap:10px;padding:8px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),rgba(5,38,46,.62);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 36px rgba(0,14,18,.34)}
 .gl .barra.on{display:flex}
 .gl .barra .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;border-radius:19px}
-.gl .hero{overflow:hidden;background:
+.gl .hero{position:relative;overflow:hidden;background:
   radial-gradient(ellipse 58% 62% at 70% 60%,rgba(38,158,140,.62),transparent 74%),
   radial-gradient(ellipse 60% 50% at 100% 0%,rgba(4,71,92,.9),transparent 72%),
   linear-gradient(180deg,#052229,#031a20)}
-.gl .hero .w{padding-top:112px;padding-bottom:40px}
+/* A primeira tela enche a janela; em janela muito alta para em 1160px, sem nunca descer de 77%. */
+.gl .hero .w{display:flex;flex-direction:column;justify-content:center;padding-top:104px;padding-bottom:40px;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px))}
+.gl .desce{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;font-size:16px;line-height:1.25;white-space:nowrap;color:var(--soft);text-decoration:none;border:1px solid rgba(174,255,227,.28);border-radius:22px;margin-top:16px;transition:color .2s,border-color .2s}
+.gl .desce:hover{color:var(--ink);border-color:rgba(174,255,227,.6)}
+.gl .hero .desce:focus-visible{border-radius:22px}
+.gl .desce .ic{width:20px;height:20px;animation:gl-desce 1.6s cubic-bezier(.2,.7,.2,1) 1.2s 3}
+@keyframes gl-desce{40%{transform:translateY(5px)}}
+.gl .onde{scroll-margin-top:-60px}
 .gl .hero h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
 .gl .hero h1 span{color:var(--menta)}
 .gl .hero-cena{margin:34px -14px 0 -8px}
@@ -377,6 +384,10 @@ export const ESTILOS_LANDING = `
 @keyframes gl-cai{from{opacity:0;transform:translateY(-26px) scale(.97)}}
 @media (max-width:639px){
   .gl .acoes .btn{flex:1 1 100%}
+  .gl .hero .acoes{margin-top:22px}
+  .gl .hero .fino{margin-top:12px}
+  .gl .desce{display:flex;width:max-content;margin:12px auto 0}
+  .gl .hero-cena{margin-top:26px}
 }
 @media (min-width:640px){
   .gl .tres{grid-template-columns:repeat(3,1fr)}
@@ -417,7 +428,8 @@ export const ESTILOS_LANDING = `
   .gl .topo{top:16px}
   .gl .vidro{width:calc(100% - 48px);height:68px;border-radius:34px;padding:0 11px 0 28px}
   .gl .vidro>img{width:118px}
-  .gl .hero .w{max-width:1400px;padding-top:120px;padding-bottom:50px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center;min-height:min(800px,calc(100vh - 40px))}
+  .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:88px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
+  .gl .onde{scroll-margin-top:-96px}
   .gl .hero h1{font-size:60px;margin:0 0 22px}
   .gl .hero-cena{margin:0 -40px 0 -10px}
   .gl .onde-in{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end}
@@ -501,6 +513,28 @@ export const ESTILOS_LANDING = `
   .gl footer .w{grid-template-columns:1fr auto;align-items:center}
 }
 @media (min-width:1280px){.gl .hero h1{font-size:68px}}
+/* Janela larga e alta: título e aparelhos crescem, e os aparelhos avançam para a margem direita. */
+@media (min-width:1600px) and (min-height:900px){
+  .gl .hero .w{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+  .gl .hero h1{font-size:78px}
+  .gl .hero .lead{font-size:22px}
+  .gl .hero-cena{margin-right:calc(-1*min(220px,50vw - 680px))}
+}
+/* Janela baixa: tudo encolhe junto para o convite caber na abertura. */
+@media (min-width:980px) and (max-height:820px){
+  .gl .hero .w{padding-top:100px;padding-bottom:72px}
+  .gl .hero h1{font-size:clamp(44px,7.4vh,60px);margin-bottom:16px}
+  .gl .hero .lead{font-size:18px}
+  .gl .hero .acoes{margin-top:20px}
+  .gl .hero-cena img{width:min(100%,max(480px,calc((100vh - 180px)*1.494)));margin:0 auto}
+}
+/* No computador o convite fica no pé da primeira tela. */
+@media (min-width:980px) and (min-height:600px){
+  .gl .desce{position:absolute;left:50%;bottom:20px;transform:translateX(-50%)}
+}
+@media (min-width:980px) and (max-aspect-ratio:1/1){
+  .gl .hero .w{min-height:77vh;min-height:77svh}
+}
 @media (min-width:980px) and (max-width:1279px){
   .gl .hora{font-size:78px}
   .gl .bo{width:139px;right:30px;top:20px}
