@@ -16,6 +16,11 @@ export type EventoPlay = {
   expira_em: string | null;
   carencia_ate: string | null;
   reembolso: boolean;
+  /* Todos os ids da RevenueCat no evento (uuid em minusculas e ids anonimos).
+     Com eles o banco liga a compra feita antes do logIn a conta (M1). */
+  ids_rc: string[];
+  /* TRANSFER: ids de origem (transferred_from). */
+  transferido_de: string[];
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,6 +44,23 @@ function contaDoEvento(e: Record<string, unknown>): string | null {
   if (Array.isArray(e.aliases)) candidatos.push(...e.aliases);
   for (const c of candidatos) if (typeof c === 'string' && UUID.test(c)) return c.toLowerCase();
   return null;
+}
+
+function idRc(v: unknown): string | null {
+  const t = texto(v);
+  if (!t) return null;
+  return UUID.test(t) ? t.toLowerCase() : t;
+}
+
+function listaIds(...fontes: unknown[]): string[] {
+  const ids = new Set<string>();
+  for (const f of fontes) {
+    for (const v of Array.isArray(f) ? f : [f]) {
+      const id = idRc(v);
+      if (id && ids.size < 50) ids.add(id);
+    }
+  }
+  return [...ids];
 }
 
 export function normalizarEventoRevenueCat(
@@ -77,8 +99,76 @@ export function normalizarEventoRevenueCat(
       expira_em: data(ev.expiration_at_ms),
       carencia_ate: data(ev.grace_period_expiration_at_ms),
       reembolso,
+      ids_rc: listaIds(ev.app_user_id, ev.original_app_user_id, ev.aliases, ev.transferred_from, ev.transferred_to),
+      transferido_de: tipo === 'TRANSFER' ? listaIds(ev.transferred_from) : [],
     },
   };
+}
+
+export type AssinaturaFoto = {
+  original_transaction_id: string;
+  produto_base: string;
+  ambiente: 'PRODUCTION' | 'SANDBOX';
+  loja: 'PLAY_STORE';
+  periodo_tipo: string | null;
+  estado: 'active' | 'canceled' | 'billing_issue' | 'expired' | 'refunded';
+  expira_em: string | null;
+  carencia_ate: string | null;
+};
+
+function dataIso(v: unknown): string | null {
+  if (typeof v !== 'string' || v.length > 40) return null;
+  const ms = Date.parse(v);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
+/* Foto das assinaturas da Play de uma conta, a partir da resposta de
+   GET /v1/subscribers/{app_user_id} da RevenueCat (play-reconciliar).
+   So loja Play. O recibo e o store_transaction_id sem o sufixo "..N" da
+   renovacao (GPA.1234..5 -> GPA.1234), que deve bater com o
+   original_transaction_id dos webhooks: A CONFERIR com uma compra de teste. */
+export function fotoDoAssinante(
+  corpo: unknown,
+  agora: Date,
+): { ok: true; foto: { consultado_em: string; assinaturas: AssinaturaFoto[] } } | { ok: false; motivo: string } {
+  if (!corpo || typeof corpo !== 'object') return { ok: false, motivo: 'corpo_invalido' };
+  const sub = (corpo as { subscriber?: unknown }).subscriber;
+  if (!sub || typeof sub !== 'object') return { ok: false, motivo: 'sem_assinante' };
+  const lista = (sub as { subscriptions?: unknown }).subscriptions;
+  const assinaturas: AssinaturaFoto[] = [];
+  if (lista && typeof lista === 'object') {
+    for (const [produto, bruto] of Object.entries(lista as Record<string, unknown>)) {
+      if (!bruto || typeof bruto !== 'object' || assinaturas.length >= 50) continue;
+      const a = bruto as Record<string, unknown>;
+      if (String(a.store ?? '').toLowerCase() !== 'play_store') continue;
+      const recibo = texto(a.store_transaction_id)?.replace(/\.\.\d+$/, '');
+      const base = texto(produto, 200)?.split(':')[0];
+      if (!recibo || !base) continue;
+      const expira = dataIso(a.expires_date);
+      const carencia = dataIso(a.grace_period_expires_date);
+      const vivo = (iso: string | null) => iso === null || Date.parse(iso) > agora.getTime();
+      let estado: AssinaturaFoto['estado'];
+      if (dataIso(a.refunded_at)) estado = 'refunded';
+      else if (dataIso(a.billing_issues_detected_at) && vivo(carencia ?? expira)) estado = 'billing_issue';
+      else if (!vivo(expira)) estado = 'expired';
+      else if (dataIso(a.unsubscribe_detected_at)) estado = 'canceled';
+      else estado = 'active';
+      const periodo = texto(a.period_type, 20);
+      assinaturas.push({
+        original_transaction_id: recibo,
+        produto_base: base,
+        ambiente: a.is_sandbox === true ? 'SANDBOX' : 'PRODUCTION',
+        loja: 'PLAY_STORE',
+        periodo_tipo: periodo ? periodo.toUpperCase() : null,
+        estado,
+        expira_em: expira,
+        carencia_ate: carencia,
+      });
+    }
+  }
+  const consultado = dataIso((corpo as { request_date?: unknown }).request_date);
+  const consultadoMs = consultado ? Math.min(Date.parse(consultado), agora.getTime()) : agora.getTime();
+  return { ok: true, foto: { consultado_em: new Date(consultadoMs).toISOString(), assinaturas } };
 }
 
 /* Authorization configurado no painel da RevenueCat. Aceita o valor puro ou

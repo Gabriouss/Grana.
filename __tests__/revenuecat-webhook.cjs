@@ -73,6 +73,11 @@ const stubs = {
   eq(rc.normalizarEventoRevenueCat({ event: { ...base.event, type: 'TRANSFER', transferred_to: [UID], app_user_id: 'x' } }, 'h').evento.user_id,
     UID, 'transferencia usa o destino');
   eq(rc.normalizarEventoRevenueCat({ event: { ...base.event, aliases: [], app_user_id: 'nao-uuid' } }, 'h').evento.user_id, null, 'sem uuid: sem conta');
+  eq(n.evento.ids_rc, ['$RCAnonymousID:abc', UID], 'ids da RevenueCat para ligar compra feita antes do logIn (M1)');
+  const tr = rc.normalizarEventoRevenueCat({ event: { ...base.event, type: 'TRANSFER', transferred_from: ['$RCAnonymousID:abc'],
+    transferred_to: [UID.toUpperCase()] } }, 'h').evento;
+  eq([tr.user_id, tr.transferido_de], [UID, ['$RCAnonymousID:abc']], 'TRANSFER leva os ids de origem');
+  eq(n.evento.transferido_de, [], 'fora do TRANSFER nao ha origem');
   eq(rc.normalizarEventoRevenueCat({ event: { type: 'RENEWAL' } }, 'h').ok, false, 'sem id: recusa');
   eq(rc.normalizarEventoRevenueCat(null, 'h').ok, false, 'corpo vazio: recusa');
   const igual = (a, b) => a === b;
