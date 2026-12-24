@@ -266,7 +266,7 @@ export default function LandingNova() {
               <div className="q-t"><h3>No horário que você escolher</h3><p>O Grana. pergunta se faltou anotar algo e avisa das contas e faturas antes de vencer.</p></div>
               <div className="noite" role="img" aria-label="Notificações do Grana. num Android, às 20:30: uma pergunta se teve algum gasto hoje, uma conta e uma fatura que vencem em 3 dias">
                 <div aria-hidden="true"><p className="hora">20:30</p><p className="data">qui., 24 de dez.</p></div>
-                <Granabo pose="tresQuartos" classe="bo" lado={256} />
+                <Granabo pose="tresQuartos" classe="bo" lado={512} />
                 <div className="avs" aria-hidden="true">
                   <Notificacao g cor="#052229" quando="Grana. · agora" titulo="Fechando o dia?" texto="Teve algum gasto hoje? Se teve, dá pra registrar agora 👀" />
                   <Notificacao cor="#052229" quando="Grana. · 18:00" titulo="Conta vence em 3 dias" texto="Internet vence em 3 dias." />

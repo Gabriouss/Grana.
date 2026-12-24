@@ -26,10 +26,10 @@ export function LinkSecao({ para, classe, children }: { para: string; classe?: s
  * trocar uma pose pelo 3D aprovado, basta mudar os dois nomes aqui.
  */
 const POSES = {
-  loop: { parada: 'granabo-loop-320-parado.webp', anima: 'granabo-loop-320.webp' },
+  loop: { parada: 'granabo-loop-512-parado.webp', anima: 'granabo-loop-512.webp' },
   feliz: { parada: 'granabo-feliz-400-parado.webp', anima: 'granabo-feliz-400.webp' },
-  tresQuartos: { parada: 'granabo-tres-quartos-256-parado.webp', anima: 'granabo-tres-quartos-256.webp' },
-  frente: { parada: 'granabo-frente-208-parado.webp', anima: 'granabo-frente-208.webp' },
+  tresQuartos: { parada: 'granabo-tres-quartos-512-parado.webp', anima: 'granabo-tres-quartos-512.webp' },
+  frente: { parada: 'granabo-frente-328-parado.webp', anima: 'granabo-frente-328.webp' },
 } as const satisfies Record<string, { parada: string; anima: string | null }>;
 
 export function Granabo({ pose, classe, lado, alt = '' }: { pose: keyof typeof POSES; classe?: string; lado: number; alt?: string }) {
@@ -62,7 +62,7 @@ export function Granabo({ pose, classe, lado, alt = '' }: { pose: keyof typeof P
 
 /** Avatar pequeno da conversa: usa o mesmo arquivo da pose de frente, sem baixar outro. */
 export function Avatar() {
-  return <Granabo pose="frente" lado={208} />;
+  return <Granabo pose="frente" lado={328} />;
 }
 
 export function Tela({ arquivo, alt, classe = 'cel', cedo = false }: { arquivo: string; alt: string; classe?: string; cedo?: boolean }) {

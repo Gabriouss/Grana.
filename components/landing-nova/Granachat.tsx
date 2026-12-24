@@ -95,7 +95,7 @@ export default function Granachat() {
   return (
     <section className="sec gran" id="granachat"><div className="w gran-in">
       <div className="gran-t">
-        <Granabo pose="loop" classe="mascote" lado={320} alt="Granabô sorrindo" />
+        <Granabo pose="loop" classe="mascote" lado={512} alt="Granabô sorrindo" />
         <div>
           <h2>Pergunta pro Granabô.</h2>
           <p className="lead" style={{ marginTop: 14 }}>Ele olha o que você anotou e responde. Se você pedir, ele anota o gasto também. Experimenta aqui:</p>
@@ -109,7 +109,7 @@ export default function Granachat() {
             {falas.length === 0 && (
               <div className="vazio">
                 <span className="oi">Oi! Tudo na ponta do lápis por aqui</span>
-                <Granabo pose="frente" lado={208} />
+                <Granabo pose="frente" lado={328} />
                 <b>Eu sou o Granabô</b>
                 <p>Pergunte sobre gastos, crédito e boletos ou peça um lançamento direto por aqui.</p>
                 <div className="sug">{SUGESTOES.map(([rotulo, q]) => <button key={rotulo} type="button" onClick={() => perguntar(q)}>{rotulo}</button>)}</div>

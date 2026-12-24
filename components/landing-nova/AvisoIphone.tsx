@@ -164,7 +164,7 @@ export default function AvisoIphone() {
       <div className="avisa-t">
         <h2>O app de iPhone ainda não saiu. Quer que a gente te avise?</h2>
         <p className="lead">Deixa seu contato, e você fica sabendo quando ele for lançado. Enquanto isso, dá pra usar o Grana. pela web.</p>
-        <div className="avisa-g" aria-hidden="true"><Granabo pose="tresQuartos" lado={256} /><span>Pode deixar comigo.</span></div>
+        <div className="avisa-g" aria-hidden="true"><Granabo pose="tresQuartos" lado={512} /><span>Pode deixar comigo.</span></div>
       </div>
       <div className="vf">
         {!feito ? (
