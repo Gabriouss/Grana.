@@ -5,7 +5,7 @@ import { Avatar, Granabo, sv } from './pecas';
 /* Conversa de exemplo da página: respostas prontas, com os números da conta
    fictícia. Nada sai do navegador. */
 const NB = '\u00a0';
-const reais = (v: number) => `R$${NB}${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const reais = (v: number) => `R$${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const PISTAS: [string, RegExp][] = [

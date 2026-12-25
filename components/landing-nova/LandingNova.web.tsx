@@ -17,7 +17,7 @@ const HOJE = FASE === 'hoje';
 /** No servidor local a dobra aparece para conferência; sem a função no ar, o envio avisa que não guardou. */
 const MOSTRAR_AVISO = AVISO_IPHONE || __DEV__;
 const NB = '\u00a0';
-const reais = (v: string) => `R$${NB}${v}`;
+const reais = (v: string) => `R$${v}`;
 
 const GASTOS: [string, string][] = [['Café', '9,50'], ['Pix do lanche', '12,00'], ['Estacionamento', '15,00'], ['Entrega', '38,90'], ['Farmácia', '27,40']];
 const MES = [

@@ -10,7 +10,7 @@ import { Avatar, LinkSecao, PASTA, sv } from './pecas';
  * login e sem servidor). As dicas e o Pix que se cola sozinho são os da prévia
  * aprovada; o que era imagem ali, aqui é o app inteiro.
  */
-const PIX = 'Você pagou um Pix de\u00a0R$ 32,50 a Padaria do Bairro hoje.';
+const PIX = 'Você pagou um Pix de\u00a0R$32,50 a Padaria do Bairro hoje.';
 const DICAS = {
   cel: {
     inicio: 'Que tal anotar um Pix? É só tocar em “Colar comprovante”.',
