@@ -1,6 +1,6 @@
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { atribuirCampanha, consentimentoMarketingAtual } from '@/lib/consentimento-marketing';
-import { COMPRA_WEB, FASE, MOSTRAR_PRECO, URL_PLAY_STORE, VALORES, type PlanoWeb } from '@/lib/oferta-landing';
+import { COMPRA_WEB, FASE, GRATIS_HOJE, MOSTRAR_PRECO, URL_PLAY_STORE, VALORES, type PlanoWeb } from '@/lib/oferta-landing';
 import Icone from './Icone';
 import { Granabo, Sanfona, sv } from './pecas';
 
@@ -46,10 +46,18 @@ const Medidas = ({ valores }: { valores: [string, number][] }) => (
   </ul>
 );
 
+/** O espaço que não quebra mantém o R$ junto do número. */
+const reais = (v: number) => `R$\u00a0${v.toFixed(2).replace('.', ',')}`;
+
 function Valor({ plano, por }: { plano: PlanoWeb | 'semestral'; por: string }) {
-  if (!MOSTRAR_PRECO || !VALORES) return null;
-  return <div className="valor">{(VALORES as Record<string, string>)[plano]}<small>{por}</small></div>;
+  const valor = VALORES[plano];
+  if (!MOSTRAR_PRECO || valor === undefined) return null;
+  return <div className="valor"><span>{reais(valor)}</span><small>{por}</small></div>;
 }
+
+/** A conta sai dos dois valores, então a economia nunca fica diferente do preço. */
+const ANO_NO_MENSAL = MOSTRAR_PRECO && VALORES.mensal && VALORES.anual ? VALORES.mensal * 12 : null;
+const ECONOMIA = ANO_NO_MENSAL && VALORES.anual ? ANO_NO_MENSAL - VALORES.anual : null;
 
 const NA_ASSINATURA = ['Voz, foto da nota e Pix colado', 'Perguntas pro Granabô', 'Cartões, carteiras e cofrinhos', 'Importação de extrato e relatório em PDF', 'Widgets na tela inicial, no Android'];
 const NO_SEMESTRAL = ['5 cartões, 3 carteiras e 5 cofrinhos', '15 importações de extrato por mês', 'Widgets na tela inicial', 'Notificações do banco'];
@@ -79,7 +87,10 @@ const LINHAS: [string, ReactNode, ReactNode, ReactNode, ReactNode][] = [
 ];
 
 function LadoALado() {
-  const precos = MOSTRAR_PRECO ? (VALORES as Record<string, string> | null) : null;
+  const { gratis: vg, mensal: vm, semestral: vs, anual: va } = VALORES;
+  // Só com os quatro valores: a tabela é dos planos da loja, e meia linha de preço confunde.
+  const precos = MOSTRAR_PRECO && vg !== undefined && vm !== undefined && vs !== undefined && va !== undefined
+    ? { gratis: reais(vg), mensal: reais(vm), semestral: reais(vs), anual: reais(va) } : null;
   const rotuloAbrir = sv(HOJE ? 'Comparar os planos do lançamento' : 'Ver tudo lado a lado');
   const rotuloFechar = sv('Fechar a comparação');
   return (
@@ -110,9 +121,10 @@ export default function Planos({ ios }: { ios: boolean }) {
     <section className="sec planos" id="planos" tabIndex={-1}><div className="w">
       <div className="planos-t">
         <h2>{sv(HOJE ? 'O Grana. inteiro, no mensal ou no anual.' : ios ? 'Escolhe pelo tanto que você usa.' : 'Começa grátis. Cresce quando fizer sentido.')}</h2>
+        {HOJE && <p className="lead">{sv('Hoje, os dois liberam os mesmos recursos. Muda o jeito de pagar.')}</p>}
         <p className="lead">{sv(ios ? 'No iPhone, você usa pela web. O plano fica na sua conta e vale no computador também.' : 'O plano fica na sua conta e vale no celular e no computador.')}</p>
       </div>
-      {!ios && (
+      {!ios && (!HOJE || GRATIS_HOJE === 'destaque') && (
         <div className="gratis-f">
           <div>
             <h3>{sv(HOJE ? 'Grátis, junto com a Play Store' : 'Grátis, pra sentir a diferença')}</h3>
@@ -131,9 +143,10 @@ export default function Planos({ ios }: { ios: boolean }) {
         </div>
         <div className="oferta an">
           <Granabo pose="feliz" classe="espia" lado={768} />
-          <span className="selo">{sv(HOJE ? 'Pro ano todo' : 'O maior espaço em tudo')}</span>
+          <span className="selo">{HOJE ? (ECONOMIA ? `Economize ${reais(ECONOMIA)}` : sv('Pro ano todo')) : sv('O maior espaço em tudo')}</span>
           <h3>Anual</h3><p>{sv('Pra quem quer o ano inteiro resolvido de uma vez.')}</p>
           <Valor plano="anual" por="por ano" />
+          {ANO_NO_MENSAL && <p className="conta">{sv(`Valor à vista. No mensal, 12 meses somam ${reais(ANO_NO_MENSAL)}.`)}</p>}
           {HOJE ? <Tem itens={NA_ASSINATURA} /> : <><Medidas valores={[['170', 100], ['200', 100], ['150', 100], ['20', 100]]} /><Tem itens={['10 cartões, 5 carteiras e 15 cofrinhos', '40 importações de extrato por mês', 'Widgets na tela inicial', 'Notificações do banco']} /></>}
           <Saidas plano="anual" ios={ios} />
         </div>
@@ -146,6 +159,7 @@ export default function Planos({ ios }: { ios: boolean }) {
           {!HOJE && !ios && <div className="saidas"><BaixarNaLoja vazado /></div>}
         </div>
       </div>
+      {HOJE && !ios && GRATIS_HOJE === 'discreto' && <p className="gratis-d">{sv('Quando o app chegar à Play Store, vai ter também um plano grátis, com limites por mês.')}</p>}
       <LadoALado />
       <p className="planos-r">{sv(HOJE
         ? 'O acesso fica na sua conta logo depois do pagamento. A foto da nota e os widgets ficam no app de Android, que hoje você baixa pelo nosso site e, em breve, pela Play Store.'

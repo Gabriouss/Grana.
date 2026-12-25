@@ -10,8 +10,20 @@
 export type FaseLanding = 'hoje' | 'play';
 export const FASE: FaseLanding = 'hoje' as FaseLanding;
 
-/** Preço à mostra na página. Desligado por decisão do Gabriel. */
-export const MOSTRAR_PRECO: boolean = false;
+/**
+ * Preço à mostra na página. Ligado: em 25/12/2026 o Gabriel disse que a falta
+ * dele era problema de design, não estratégia. Vale para a fase `hoje`; na
+ * `play`, ligar só com o valor do Semestral decidido, senão um plano fica sem preço.
+ */
+export const MOSTRAR_PRECO: boolean = FASE === 'hoje';
+
+/**
+ * Opção grátis na dobra de planos, enquanto ela ainda não existe (só fase `hoje`).
+ * `destaque`: cartão acima dos planos, como estava. `discreto`: uma linha depois
+ * dos planos. `fora`: só na dúvida do fim da página. A escolha é do Gabriel.
+ */
+export type GratisHoje = 'destaque' | 'discreto' | 'fora';
+export const GRATIS_HOJE: GratisHoje = 'discreto' as GratisHoje;
 
 /**
  * Dobra "Quer que a gente te avise?" e o link do topo. Só ligar com a função
@@ -30,5 +42,9 @@ export const COMPRA_WEB: Record<PlanoWeb, string> = {
   anual: 'https://pay.cakto.com.br/323b2rs',
 };
 
-/** Valores de cada plano. Para mostrar, ligar `MOSTRAR_PRECO` e preencher aqui: desligado, nem o código da página os carrega. */
-export const VALORES: Record<PlanoWeb | 'semestral' | 'gratis', string> | null = null;
+/**
+ * Total que a pessoa paga, com a taxa de serviço, igual ao checkout (conferido em
+ * 25/12/2026). O anual é o valor à vista: parcelado no cartão, entram juros. Plano
+ * sem valor aqui aparece sem preço, como o Semestral, que ainda não tem oferta.
+ */
+export const VALORES: Partial<Record<PlanoWeb | 'semestral' | 'gratis', number>> = { mensal: 9.9, anual: 97.9 };

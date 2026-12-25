@@ -3,7 +3,7 @@ import Head from 'expo-router/head';
 import ConsentimentoMarketing from '@/components/ConsentimentoMarketing';
 import landingMeta from '@/landing-meta.json';
 import { abrirPreferenciasMarketing } from '@/lib/consentimento-marketing';
-import { AVISO_IPHONE, FASE } from '@/lib/oferta-landing';
+import { AVISO_IPHONE, FASE, GRATIS_HOJE, MOSTRAR_PRECO } from '@/lib/oferta-landing';
 import AvisoIphone from './AvisoIphone';
 import Demo from './Demo';
 import { ESTILOS_LANDING } from './estilos';
@@ -42,6 +42,9 @@ const DUVIDAS: [string, string][][] = [
     ['Já assino pelo site. E agora?', 'Seu acesso continua. É só entrar com a mesma conta.'],
   ],
 ];
+
+// Na fase `hoje`, a lista abre com o pagamento, e a opção grátis, que ainda vai chegar, fecha a coluna.
+if (HOJE && GRATIS_HOJE !== 'destaque') DUVIDAS[0].push(DUVIDAS[0].shift()!);
 
 type PropsNotificacao = { cor: string; icone?: 'banco'; quando: string; titulo: string; texto: string; g?: boolean };
 const Notificacao = ({ cor, icone, quando, titulo, texto, g }: PropsNotificacao) => (
@@ -168,7 +171,7 @@ export default function LandingNova() {
   );
 
   return (
-    <div className={ios ? 'gl ios' : 'gl'} data-fase={FASE} ref={pagina}>
+    <div className={['gl', ios && 'ios', MOSTRAR_PRECO && 'com-preco'].filter(Boolean).join(' ')} data-fase={FASE} ref={pagina}>
       <Head>
         <title>{landingMeta.title}</title>
         <meta name="description" content={landingMeta.description} />
