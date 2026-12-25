@@ -80,16 +80,20 @@ const LINHAS: [string, ReactNode, ReactNode, ReactNode, ReactNode][] = [
 
 function LadoALado() {
   const precos = MOSTRAR_PRECO ? (VALORES as Record<string, string> | null) : null;
+  const rotuloAbrir = sv(HOJE ? 'Comparar os planos do lançamento' : 'Ver tudo lado a lado');
+  const rotuloFechar = sv('Fechar a comparação');
   return (
     <Sanfona
       classe="lado"
       gatilho={(aberto) => (
-        <span className="lado-b">
-          <Icone nome="tabela" />
-          <span className="l-rot">
-            <span className="l-ab" aria-hidden={aberto}>{sv(HOJE ? 'Comparar os planos do lançamento' : 'Ver tudo lado a lado')}</span>
-            <span className="l-fe" aria-hidden={!aberto}>{sv('Fechar a comparação')}</span>
+        <span className="lado-bar">
+          <span className="l-linha" aria-hidden="true" />
+          <span className="lado-b">
+            <span className="l-ico" aria-hidden="true"><Icone nome="tabela" /></span>
+            <span className="l-rot" key={aberto ? 'fe' : 'ab'}>{aberto ? rotuloFechar : rotuloAbrir}</span>
+            <span className="l-seta" aria-hidden="true"><Icone nome="desce" /></span>
           </span>
+          <span className="l-linha l-linha-d" aria-hidden="true" />
         </span>
       )}
     >
