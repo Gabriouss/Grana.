@@ -56,7 +56,7 @@ export default function ConsentimentoMarketing() {
     const checkout = (evento: Event) => {
       const plano = (evento as CustomEvent).detail as PlanoPixel;
       pixel.evento('InitiateCheckout', plano);
-      clarity.evento(plano === 'anual' ? 'InitiateCheckout_anual' : 'InitiateCheckout_mensal');
+      clarity.evento(`InitiateCheckout_${plano}`);
     };
     const alvo = document.getElementById('precos');
     const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => {

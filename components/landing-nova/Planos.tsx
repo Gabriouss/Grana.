@@ -49,7 +49,7 @@ const Medidas = ({ valores }: { valores: [string, number][] }) => (
 /** O espaço que não quebra mantém o R$ junto do número. */
 const reais = (v: number) => `R$\u00a0${v.toFixed(2).replace('.', ',')}`;
 
-function Valor({ plano, por }: { plano: PlanoWeb | 'semestral'; por: string }) {
+function Valor({ plano, por }: { plano: PlanoWeb; por: string }) {
   const valor = VALORES[plano];
   if (!MOSTRAR_PRECO || valor === undefined) return null;
   return <div className="valor"><span>{reais(valor)}</span><small>{por}</small></div>;
@@ -57,6 +57,7 @@ function Valor({ plano, por }: { plano: PlanoWeb | 'semestral'; por: string }) {
 
 /** A conta sai dos dois valores, então a economia nunca fica diferente do preço. */
 const ANO_NO_MENSAL = MOSTRAR_PRECO && VALORES.mensal && VALORES.anual ? VALORES.mensal * 12 : null;
+const SEMESTRE_NO_MENSAL = MOSTRAR_PRECO && VALORES.mensal && VALORES.semestral ? VALORES.mensal * 6 : null;
 const ECONOMIA = ANO_NO_MENSAL && VALORES.anual ? ANO_NO_MENSAL - VALORES.anual : null;
 
 const NA_ASSINATURA = ['Voz, foto da nota e Pix colado', 'Perguntas pro Granabô', 'Cartões, carteiras e cofrinhos', 'Importação de extrato e relatório em PDF', 'Widgets na tela inicial, no Android'];
@@ -102,7 +103,7 @@ function LadoALado() {
         </span>
       )}
     >
-      {HOJE && <p className="lado-n"><b>{sv('Estes são os planos que chegam com o app na Play Store.')}</b> {sv('Quem assina hoje, no mensal ou no anual, usa voz, foto da nota, Pix colado, Granabô, importação de extrato, relatório em PDF e widgets. As notificações do banco ainda vão chegar.')}</p>}
+      {HOJE && <p className="lado-n"><b>{sv('Estes são os planos que chegam com o app na Play Store.')}</b> {sv('Quem assina hoje, em qualquer plano, usa voz, foto da nota, Pix colado, Granabô, importação de extrato, relatório em PDF e widgets. As notificações do banco ainda vão chegar.')}</p>}
       <table>
         <thead><tr><th><span className="sr">Recurso</span></th><th scope="col">Grátis</th><th scope="col">Mensal</th><th scope="col">Semestral</th><th scope="col" className="an">Anual</th></tr></thead>
         <tbody>
@@ -120,8 +121,8 @@ export default function Planos({ ios }: { ios: boolean }) {
   return (
     <section className="sec planos" id="planos" tabIndex={-1}><div className="w">
       <div className="planos-t">
-        <h2>{sv(HOJE ? 'O Grana. inteiro, no mensal ou no anual.' : ios ? 'Escolhe pelo tanto que você usa.' : 'Começa grátis. Cresce quando fizer sentido.')}</h2>
-        {HOJE && <p className="lead">{sv('Hoje, os dois liberam os mesmos recursos. Muda o jeito de pagar.')}</p>}
+        <h2>{sv(HOJE ? 'O Grana. inteiro, em qualquer um dos três planos.' : ios ? 'Escolhe pelo tanto que você usa.' : 'Começa grátis. Cresce quando fizer sentido.')}</h2>
+        {HOJE && <p className="lead">{sv('Hoje, os três liberam os mesmos recursos. Muda o jeito de pagar.')}</p>}
         <p className="lead">{sv(ios ? 'No iPhone, você usa pela web. O plano fica na sua conta e vale no computador também.' : 'O plano fica na sua conta e vale no celular e no computador.')}</p>
       </div>
       {!ios && (!HOJE || GRATIS_HOJE === 'destaque') && (
@@ -151,12 +152,11 @@ export default function Planos({ ios }: { ios: boolean }) {
           <Saidas plano="anual" ios={ios} />
         </div>
         <div className="oferta">
-          {HOJE && <span className="breve">{sv('Em breve')}</span>}
           <h3>Semestral</h3><p>{sv('Pra quem quer seis meses pra pegar o hábito.')}</p>
           <Valor plano="semestral" por="por semestre" />
-          {HOJE ? <p className="vem-ai">{sv('Vai chegar com:')}</p> : <Medidas valores={[['130', 76], ['100', 50], ['60', 40], ['5', 25]]} />}
-          <Tem itens={NO_SEMESTRAL} />
-          {!HOJE && !ios && <div className="saidas"><BaixarNaLoja vazado /></div>}
+          {SEMESTRE_NO_MENSAL && <p className="conta">{sv(`Valor à vista. No mensal, 6 meses somam ${reais(SEMESTRE_NO_MENSAL)}.`)}</p>}
+          {HOJE ? <Tem itens={NA_ASSINATURA} /> : <><Medidas valores={[['130', 76], ['100', 50], ['60', 40], ['5', 25]]} /><Tem itens={NO_SEMESTRAL} /></>}
+          {HOJE ? <Saidas plano="semestral" ios={ios} /> : !ios && <div className="saidas"><BaixarNaLoja vazado /></div>}
         </div>
       </div>
       {HOJE && !ios && GRATIS_HOJE === 'discreto' && <p className="gratis-d">{sv('Quando o app chegar à Play Store, vai ter também um plano grátis, com limites por mês.')}</p>}

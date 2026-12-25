@@ -13,7 +13,7 @@ export const FASE: FaseLanding = 'hoje' as FaseLanding;
 /**
  * Preço à mostra na página. Ligado: em 25/12/2026 o Gabriel disse que a falta
  * dele era problema de design, não estratégia. Vale para a fase `hoje`; na
- * `play`, ligar só com o valor do Semestral decidido, senão um plano fica sem preço.
+ * `play`, ligar só com os preços da loja decididos.
  */
 export const MOSTRAR_PRECO: boolean = FASE === 'hoje';
 
@@ -36,15 +36,16 @@ export const VERSAO_AVISO_IPHONE = 'iphone-2026-12-24';
 /** Endereço do app na loja. Sem ele, nenhum botão da Play Store aparece. */
 export const URL_PLAY_STORE: string | null = null;
 
-export type PlanoWeb = 'mensal' | 'anual';
+export type PlanoWeb = 'mensal' | 'semestral' | 'anual';
 export const COMPRA_WEB: Record<PlanoWeb, string> = {
   mensal: 'https://pay.cakto.com.br/esgddv2_1096987',
   anual: 'https://pay.cakto.com.br/323b2rs',
+  semestral: 'https://pay.cakto.com.br/okspr8o',
 };
 
 /**
  * Total que a pessoa paga, com a taxa de serviço, igual ao checkout (conferido em
- * 25/12/2026). O anual é o valor à vista: parcelado no cartão, entram juros. Plano
- * sem valor aqui aparece sem preço, como o Semestral, que ainda não tem oferta.
+ * 25/12/2026). Semestral e anual são o valor à vista: parcelado no cartão, entram
+ * juros. Plano sem valor aqui aparece sem preço.
  */
-export const VALORES: Partial<Record<PlanoWeb | 'semestral' | 'gratis', number>> = { mensal: 9.9, anual: 97.9 };
+export const VALORES: Partial<Record<PlanoWeb | 'gratis', number>> = { mensal: 9.9, semestral: 54.9, anual: 97.9 };

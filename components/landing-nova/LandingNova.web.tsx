@@ -28,7 +28,7 @@ const MES = [
 ];
 const DUVIDAS: [string, string][][] = [
   [
-    HOJE ? ['Vai ter opção grátis?', 'Vai, quando o app chegar à Play Store, com limites por mês. Hoje, o Grana. é por assinatura, mensal ou anual.'] : ['É grátis mesmo?', 'Dá pra usar de graça, com limites por mês. Quem quer mais espaço assina pelo app ou pela web.'],
+    HOJE ? ['Vai ter opção grátis?', 'Vai, quando o app chegar à Play Store, com limites por mês. Hoje, o Grana. é por assinatura mensal, semestral ou anual.'] : ['É grátis mesmo?', 'Dá pra usar de graça, com limites por mês. Quem quer mais espaço assina pelo app ou pela web.'],
     ['Como eu pago?', HOJE ? 'Pela web, aqui na página, com cartão ou Pix. O plano fica na sua conta, então vale no celular e no computador.' : 'No Android, dentro do app, pela Play Store. Pela web, aqui na página. O plano fica na sua conta, então vale no celular e no computador.'],
     ['Como ele lê as notificações do banco?', HOJE ? 'Esse recurso chega com o app na Play Store. Ele só lê se você ligar: você escolhe os bancos, confere cada gasto antes de salvar e pode desligar quando quiser.' : 'Só se você ligar. Você escolhe os bancos, confere cada gasto antes de salvar e pode desligar quando quiser.'],
     ['Preciso dar acesso à minha conta bancária?', HOJE ? 'Não. Você anota falando, fotografando a nota ou colando o Pix, e o Grana. não pede acesso à sua conta.' : 'Não. O Grana. lê a notificação que o banco já manda pro seu celular, e só se você ligar.'],

@@ -2,7 +2,7 @@ import { CHAVES_CAMPANHA, valorDeCampanhaValido } from './consentimento-marketin
 
 /** Preparação somente. A liberação operacional é independente do consentimento. */
 export type EventoPixel = 'PageView' | 'ViewContent' | 'InitiateCheckout';
-export type PlanoPixel = 'mensal' | 'anual';
+export type PlanoPixel = 'mensal' | 'semestral' | 'anual';
 export type ConfigPixel = { id?: string; liberado: boolean };
 type Transporte = { iniciar: (id: string) => void; pronto: () => boolean; enviar: (id: string, evento: EventoPixel, dados: object, eventoId: string) => void; parar: () => void };
 
@@ -25,7 +25,7 @@ export function criarPixel(config: ConfigPixel, permitido: () => boolean, public
     evento(evento: EventoPixel, plano?: PlanoPixel): boolean {
       // A lista existe em runtime também: Purchase/CAPI e parâmetros livres não entram.
       if (!['PageView', 'ViewContent', 'InitiateCheckout'].includes(evento)) return false;
-      if (evento === 'InitiateCheckout' && plano !== 'mensal' && plano !== 'anual') return false;
+      if (evento === 'InitiateCheckout' && plano !== 'mensal' && plano !== 'semestral' && plano !== 'anual') return false;
       sincronizar();
       if (!autorizado() || !transporte.pronto()) return false; // Sem fila ou replay retroativo.
       if (evento !== 'InitiateCheckout' && unicos.has(evento)) return false;

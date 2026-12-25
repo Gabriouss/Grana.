@@ -399,10 +399,7 @@ export const ESTILOS_LANDING = `
 .gl .breve::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .gl .loja{text-align:center;color:var(--soft);font-size:15px;line-height:1.4;min-height:44px;display:flex;align-items:center;justify-content:center}
 .gl .oferta.an .loja{color:#0b3a45}
-.gl .oferta .breve{align-self:flex-start;margin-bottom:14px}
-.gl .vem-ai{color:var(--soft);font-size:15px;margin-top:20px}
 .gl[data-fase=hoje] .tem{margin-top:22px}
-.gl[data-fase=hoje] .vem-ai+.tem{margin-top:12px}
 .gl[data-fase=hoje] .gratis-f{justify-items:start}
 .gl .gratis-d{color:var(--soft);font-size:16px;line-height:1.5;margin:36px auto 0;max-width:34em;text-align:center}
 .gl[data-fase=hoje] .gratis-d+.lado{margin-top:24px}

@@ -3,7 +3,7 @@ import Clarity from '@microsoft/clarity';
 const claritySdk = ((Clarity as unknown as { default?: typeof Clarity })?.default ?? Clarity) as typeof Clarity;
 
 export const CLARITY_PROJECT_ID_PADRAO = 'ymgmai34pz';
-export type EventoClarity = 'PageView' | 'ViewContent' | 'InitiateCheckout_mensal' | 'InitiateCheckout_anual';
+export type EventoClarity = 'PageView' | 'ViewContent' | 'InitiateCheckout_mensal' | 'InitiateCheckout_semestral' | 'InitiateCheckout_anual';
 export type TransporteClarity = {
   iniciar: (id: string) => void;
   consentimento: (aceito: boolean) => void;
@@ -15,6 +15,7 @@ const EVENTOS_PERMITIDOS: readonly EventoClarity[] = [
   'PageView',
   'ViewContent',
   'InitiateCheckout_mensal',
+  'InitiateCheckout_semestral',
   'InitiateCheckout_anual',
 ];
 
