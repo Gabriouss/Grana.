@@ -11,16 +11,17 @@ export type FaseLanding = 'hoje' | 'play';
 export const FASE: FaseLanding = 'hoje' as FaseLanding;
 
 /**
- * Preço à mostra na página. Ligado: em 25/12/2026 o Gabriel disse que a falta
- * dele era problema de design, não estratégia. Vale para a fase `hoje`; na
- * `play`, ligar só com os preços da loja decididos.
+ * Preço à mostra na página. Ligado por decisão do Gabriel em 25/12/2026
+ * ("preço pode ficar"). Vale para a fase `hoje`; na `play`, ligar só com os
+ * preços da loja decididos.
  */
 export const MOSTRAR_PRECO: boolean = FASE === 'hoje';
 
 /**
  * Opção grátis na dobra de planos, enquanto ela ainda não existe (só fase `hoje`).
  * `destaque`: cartão acima dos planos, como estava. `discreto`: uma linha depois
- * dos planos. `fora`: só na dúvida do fim da página. A escolha é do Gabriel.
+ * dos planos. `fora`: só na dúvida do fim da página. Fica `discreto`, decisão
+ * definitiva do Gabriel em 25/12/2026.
  */
 export type GratisHoje = 'destaque' | 'discreto' | 'fora';
 export const GRATIS_HOJE: GratisHoje = 'discreto' as GratisHoje;
