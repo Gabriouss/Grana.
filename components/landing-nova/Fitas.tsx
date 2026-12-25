@@ -8,7 +8,7 @@ const FITAS = [
 const VOLTAS = [0, 1, 2];
 
 /**
- * Duas fitas cruzadas no pé da primeira tela, no lugar do antigo "Role para conhecer"
+ * Duas fitas cruzadas sobre a divisa entre a primeira tela e a segunda dobra, no lugar do antigo "Role para conhecer"
  * (pedido do Gabriel em 25/12/2026). O movimento é todo do CSS: cada trilha tem dois
  * grupos idênticos e anda até -50%, onde a cópia está exatamente no lugar do original.
  * O leitor de tela ouve cada lista uma vez só.
