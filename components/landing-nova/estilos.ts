@@ -169,7 +169,7 @@ export const ESTILOS_LANDING = `
 .gl .chat{display:flex;flex-direction:column;height:600px;width:100%;border-radius:20px;border:1px solid rgba(174,255,227,.24);background:linear-gradient(162deg,#123840 0%,#06343a 34%,#042a31 62%,#051d25 100%);box-shadow:0 34px 60px rgba(0,10,14,.45);overflow:hidden}
 .gl .chat-c{display:flex;align-items:center;gap:10px;margin:0 20px;padding:12px 0;border-bottom:1px solid rgba(174,255,227,.2);font-size:19px;font-weight:400}
 .gl .chat-c img{width:42px;height:42px;margin:-1px}
-.gl .falas{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 8px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:rgba(174,255,227,.25) transparent}
+.gl .falas{flex:1;overflow-y:auto;padding:18px 20px 8px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:rgba(174,255,227,.25) transparent}
 .gl .vazio{margin:auto 0;text-align:center}
 .gl .vazio>*{margin-bottom:10px}
 .gl .vazio img{width:109px;margin:2px auto 5px}
