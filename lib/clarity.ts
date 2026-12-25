@@ -30,9 +30,9 @@ export function limparCookiesClarity(win: Pick<Window, 'location'>, doc: Pick<Do
 }
 
 /**
- * O projeto do Clarity está configurado com cookies desativados por padrão no painel.
- * Na rota pública limpa (`/`), inicia em modo sem cookies (`consentV2` negado) e só
- * libera o armazenamento de cookies quando o visitante aceita no banner de privacidade.
+ * Só roda na rota pública limpa (`/`). Os cookies vêm ligados por padrão (autor, 26/10/2026):
+ * `consentV2` segue `consentimentoMarketingAtual()`. Quando a pessoa desliga a medição em
+ * Preferências de privacidade, os cookies são apagados e o Clarity continua sem eles.
  */
 export function criarClarity(
   id: string | undefined,
