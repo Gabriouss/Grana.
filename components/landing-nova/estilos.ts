@@ -102,6 +102,7 @@ export const ESTILOS_LANDING = `
 .gl .onde{scroll-margin-top:-60px}
 .gl .hero h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
 .gl .hero h1 span{color:var(--menta)}
+.gl .hero h1 .junto{color:inherit}
 .gl .hero-cena{margin:34px -14px 0 -8px}
 .gl .hero-cena img{width:100%}
 .gl .claro{background:var(--claro);color:var(--petroleo)}
@@ -464,6 +465,7 @@ export const ESTILOS_LANDING = `
   .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:16px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
   .gl .onde{scroll-margin-top:-96px}
   .gl .hero h1{font-size:60px;margin:0 0 22px}
+  .gl .hero h1 .junto{white-space:nowrap}
   .gl .hero-cena{margin:0 -40px 0 -10px}
   .gl .onde-in{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end}
   .gl .some{margin-top:0;font-size:34px}

@@ -201,7 +201,7 @@ export default function LandingNova() {
       <main id="conteudo-principal" tabIndex={-1}>
         <section className="hero" id="inicio"><div className="w">
           <div>
-            <h1>{sv('O gasto anotado')} <span>{sv('antes de você esquecer.')}</span></h1>
+            <h1><span className="junto">{sv('O gasto anotado')}</span> <span>{sv('antes de você esquecer.')}</span></h1>
             <p className="lead">{sv('Você fala, fotografa a nota ou cola o Pix, e o Grana. organiza o mês pra você. No celular e no computador, com a mesma conta.')}</p>
             <div className="acoes">{botaoInicial}</div>
             {ios
