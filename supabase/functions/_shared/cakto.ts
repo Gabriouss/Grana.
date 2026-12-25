@@ -88,12 +88,27 @@ export function normalizarEventoCakto(
     orderId,
     subscriptionId,
     email: texto(body, ['data.customer.email'], 320)?.toLowerCase() ?? null,
-    plan: texto(body, ['data.product.name', 'data.offer.name'], 200),
+    plan: ofertaIdCakto(body),
     /* Até quando o acesso vale. Numa renovação bem-sucedida é a próxima
        cobrança; no cancelamento a Cakto zera este campo, e aí quem decide o
        fim do acesso é a função do banco. */
     accessUntil: acessoAte(body, type, eventAt),
   };
+}
+
+/** Id curto da oferta na Cakto (`data.offer.id` ou string direta em `offer`).
+ *  Nunca cai em `product.name`: mensal, semestral e anual são ofertas do mesmo
+ *  produto ("Grana."), e mandar o nome do produto num aviso sem `offer`
+ *  apagaria o id já gravado em `subscriptions.plan`. */
+function ofertaIdCakto(body: Record<string, unknown>): string | null {
+  for (const caminho of ['data.offer.id', 'data.offer', 'data.subscription.offer.id', 'data.subscription.offer']) {
+    const valor = pegar(body, [caminho]);
+    if (typeof valor === 'string' || typeof valor === 'number') {
+      const limpo = String(valor).trim();
+      if (limpo) return limpo.slice(0, 100);
+    }
+  }
+  return null;
 }
 
 /* Até quando o acesso vale, com rede de segurança para o plano ANUAL.
@@ -116,11 +131,11 @@ function acessoAte(
   type: TipoEventoAssinatura,
   eventAt: string,
 ): string | null {
-  const explicita = dataIso(texto(body, ['data.subscription.next_payment_date']));
+  const explicita = dataIso(texto(body, ['data.subscription.next_payment_date', 'data.next_payment_date']));
   if (explicita) return explicita;
   if (type !== 'approved' && type !== 'renewed') return null;
 
-  const dias = Number(texto(body, ['data.subscription.recurrence_period']));
+  const dias = Number(texto(body, ['data.subscription.recurrence_period', 'data.recurrence_period']));
   if (!Number.isFinite(dias) || dias < 1 || dias > 400) return null;
 
   const base = new Date(eventAt);
@@ -218,7 +233,7 @@ export function linhaCobrancaCakto(
     moeda: 'BRL',
     metodo_pagamento: texto(body, ['data.paymentMethod', 'data.subscription.paymentMethod'], 40),
     parcelas: Number.isInteger(parcelas) && parcelas > 0 && parcelas <= 24 ? parcelas : null,
-    oferta_id: texto(body, ['data.offer.id'], 100),
+    oferta_id: ofertaIdCakto(body),
     produto_id: texto(body, ['data.product.id'], 100),
     /* Cupom, UTM e sck ficam FORA (revisão do Watchtower, 16/10/2026): são
        texto livre e podem conter dado pessoal. Voltam só com códigos de

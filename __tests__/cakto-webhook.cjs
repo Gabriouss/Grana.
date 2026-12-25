@@ -83,7 +83,45 @@ const aprovado = cakto.normalizarEventoCakto(BASE);
 checar('tipo', aprovado.type, 'approved');
 checar('id do pedido', aprovado.orderId, '1f1c81d2-088a-412d-8bb7-3d5269d64f58');
 checar('id da assinatura', aprovado.subscriptionId, 'd464132a-fcfa-4693-a6aa-a99483f06740');
-checar('plano vem do produto, não da oferta', aprovado.plan, 'Grana. Completo');
+checar('plano vem do id da oferta, não do nome do produto comum', aprovado.plan, 'jbwjmis');
+
+/* Mensal, semestral e anual são ofertas do mesmo produto ("Grana."). O id da
+   oferta distingue os três mesmo quando alguém renomeia oferta ou produto. */
+for (const [idOferta, nomeOferta] of [
+  ['esgddv2', 'Grana.'],
+  ['okspr8o', 'Grana. Semestral'],
+  ['323b2rs', 'Grana. Anual'],
+]) {
+  const evOferta = cakto.normalizarEventoCakto(clone({}, {
+    product: { ...BASE.data.product, name: 'Grana.' },
+    offer: { id: idOferta, name: nomeOferta, price: 53.91 },
+  }));
+  checar(`oferta ${idOferta} (${nomeOferta}) identifica o plano pelo id`, evOferta.plan, idOferta);
+}
+checar('oferta como string direta (formato de assinatura na API)',
+  cakto.normalizarEventoCakto(clone({}, { offer: 'okspr8o', product: { name: 'Grana.' } })).plan, 'okspr8o');
+checar('oferta aninhada em data.subscription.offer',
+  cakto.normalizarEventoCakto(clone({}, {
+    offer: null,
+    product: { name: 'Grana.' },
+    subscription: { ...BASE.data.subscription, offer: { id: '323b2rs', name: 'Grana. Anual' } },
+  })).plan, '323b2rs');
+
+/* Se renovação, atraso, cancelamento ou reembolso vierem sem id da oferta,
+   `plan` tem que ser nulo (nunca `product.name` = "Grana." nem "[object Object]"),
+   para `coalesce(nullif(p_plan, ''), s.plan)` preservar o plano já gravado. */
+for (const eventoSemOferta of ['subscription_renewed', 'subscription_canceled', 'purchase_refused', 'refund', 'chargeback']) {
+  const semObj = cakto.normalizarEventoCakto(clone({ event: eventoSemOferta }, {
+    offer: undefined,
+    product: { ...BASE.data.product, name: 'Grana.' },
+  }));
+  checar(`${eventoSemOferta} sem offer não cai em product.name`, semObj.plan, null);
+  const semId = cakto.normalizarEventoCakto(clone({ event: eventoSemOferta }, {
+    offer: { name: 'Grana. Semestral' },
+    product: { ...BASE.data.product, name: 'Grana.' },
+  }));
+  checar(`${eventoSemOferta} com offer sem id não vira [object Object] nem product.name`, semId.plan, null);
+}
 // E-mail entra minúsculo porque a coluna compara com o e-mail da conta.
 checar('e-mail normalizado', aprovado.email, 'tokipi8246@gamebcs.com');
 // A Cakto manda com fuso -03:00; a coluna é timestamptz e espera UTC.
@@ -175,12 +213,38 @@ const semData = (recurrence, extra = {}) => clone(extra, {
 });
 
 // Anual: 365 dias a partir do pagamento (08/04/2025 17:43 UTC -> 08/04/2026).
-checar('anual sem data explícita usa recurrence_period',
+checar('anual (365 dias) sem data explícita usa recurrence_period',
   cakto.normalizarEventoCakto(semData(365)).accessUntil, '2026-04-08T17:43:43.575Z');
 
+// Semestral: 183 dias (oferta atual) e 180 dias (ajuste de texto do checkout).
+checar('semestral (183 dias) sem data explícita usa recurrence_period',
+  cakto.normalizarEventoCakto(semData(183)).accessUntil, '2025-10-08T17:43:43.575Z');
+checar('semestral (180 dias) sem data explícita usa recurrence_period',
+  cakto.normalizarEventoCakto(semData(180)).accessUntil, '2025-10-05T17:43:43.575Z');
+
 // Mensal: mesma regra, 30 dias.
-checar('mensal sem data explícita usa recurrence_period',
+checar('mensal (30 dias) sem data explícita usa recurrence_period',
   cakto.normalizarEventoCakto(semData(30)).accessUntil, '2025-05-08T17:43:43.575Z');
+
+// Com next_payment_date explícito nos três prazos (30, 183 e 365 dias), vale a data explícita.
+for (const [rotulo, dias, dataExplicita, esperadoUtc] of [
+  ['mensal 30d', 30, '2025-05-08T14:43:39.000000-03:00', '2025-05-08T17:43:39.000Z'],
+  ['semestral 183d', 183, '2025-10-08T14:43:39.000000-03:00', '2025-10-08T17:43:39.000Z'],
+  ['anual 365d', 365, '2026-04-08T14:43:39.000000-03:00', '2026-04-08T17:43:39.000Z'],
+]) {
+  checar(`${rotulo} com next_payment_date usa a data explícita`,
+    cakto.normalizarEventoCakto(clone({}, {
+      subscription: { ...BASE.data.subscription, recurrence_period: dias, next_payment_date: dataExplicita },
+    })).accessUntil, esperadoUtc);
+}
+
+// Payload em formato de assinatura no topo de data (data.next_payment_date / data.recurrence_period).
+checar('renovação com recurrence_period no topo de data (183 dias)',
+  cakto.normalizarEventoCakto(clone({ event: 'subscription_renewed' }, {
+    subscription: { id: 'sub-topo' },
+    next_payment_date: null,
+    recurrence_period: 183,
+  })).accessUntil, '2025-10-08T17:43:43.575Z');
 
 // A data explícita continua mandando quando existe.
 checar('next_payment_date vence recurrence_period',
@@ -293,5 +357,124 @@ for (const chave of Object.keys(linha)) {
   checar(`migration tem a coluna gravada "${chave}"`, new RegExp(`\\b${chave} `).test(sqlLivro), true);
 }
 
-console.log(`\n${total - falhas}/${total} checagens do webhook da Cakto passaram — ${falhas} falhas`);
-if (falhas > 0) process.exit(1);
+// ---- ciclo real no Postgres (`processar_evento_assinatura` + `normalizarEventoCakto`) ----
+(async () => {
+  const { PGlite } = await import('@electric-sql/pglite');
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create schema if not exists extensions;
+      create function extensions.gen_random_bytes(integer) returns bytea language sql as $$
+        select decode(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'hex')
+      $$;
+      create function extensions.digest(text, text) returns bytea language sql as $$
+        select sha256(convert_to($1, 'UTF8'))
+      $$;
+      create table public.subscriptions (
+        id uuid primary key default gen_random_uuid(),
+        user_id uuid,
+        provider text not null default 'kiwify' constraint subscriptions_provider_check check (provider in ('kiwify', 'cakto', 'interno')),
+        provider_order_id text not null,
+        provider_subscription_id text,
+        email_compra text not null,
+        plan text,
+        status text not null default 'active',
+        access_until timestamptz not null,
+        grace_until timestamptz,
+        activation_token text,
+        activation_token_hash text,
+        activation_expires_at timestamptz,
+        last_event_at timestamptz,
+        last_event_id text,
+        last_event_metadata jsonb,
+        created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(),
+        unique (provider, provider_order_id)
+      );
+      create table public.webhook_events (
+        id bigserial primary key,
+        provider text not null constraint webhook_events_provider_check check (provider in ('kiwify', 'cakto', 'whatsapp', 'eas')),
+        event_id text not null,
+        event_type text not null,
+        payload_hash text not null,
+        status text not null default 'processing',
+        attempts integer not null default 1,
+        processing_started_at timestamptz not null default now(),
+        processed_at timestamptz,
+        last_error_code text,
+        updated_at timestamptz not null default now(),
+        unique (provider, event_id)
+      );
+      create role anon; create role authenticated; create role service_role;
+    `);
+    await db.exec(fs.readFileSync('supabase/migrations/20260909170000_cakto_provider.sql', 'utf8'));
+
+    let n = 0;
+    async function enviar(payload) {
+      const ev = cakto.normalizarEventoCakto(payload);
+      const hash = String(++n).padStart(64, '0');
+      const r = await db.query(
+        `select public.processar_evento_assinatura('cakto', $1, $2, $3, $4, $5, $6, $7, $8, $9) as res`,
+        [ev.eventId, ev.type, hash, ev.eventAt, ev.orderId, ev.subscriptionId, ev.email, ev.plan, ev.accessUntil],
+      );
+      return r.rows[0].res;
+    }
+
+    // 1. Compra semestral (`okspr8o`, produto "Grana.", 183 dias sem next_payment_date).
+    checar('SQL: compra semestral processada', await enviar(clone({}, {
+      id: 'ord-sem-1',
+      paidAt: '2026-12-25T12:00:00Z',
+      product: { ...BASE.data.product, name: 'Grana.' },
+      offer: { id: 'okspr8o', name: 'Grana. Semestral', price: 53.91 },
+      subscription: { ...BASE.data.subscription, id: 'sub-sem-1', next_payment_date: null, recurrence_period: 183 },
+    })), 'processed');
+    let sub = (await db.query(`select plan, status, access_until from public.subscriptions where provider_subscription_id = 'sub-sem-1'`)).rows[0];
+    checar('SQL: grava id da oferta semestral em subscriptions.plan', sub.plan, 'okspr8o');
+    checar('SQL: prazo de 183 dias gravado', new Date(sub.access_until).toISOString(), '2027-06-26T12:00:00.000Z');
+
+    // 2. Renovação SEM bloco `offer`, mas COM `product.name = "Grana."`: não apaga `okspr8o`.
+    checar('SQL: renovação sem offer processada', await enviar(clone({ event: 'subscription_renewed' }, {
+      id: 'ord-sem-2',
+      paidAt: '2027-06-26T12:00:00Z',
+      offer: undefined,
+      product: { ...BASE.data.product, name: 'Grana.' },
+      subscription: { ...BASE.data.subscription, id: 'sub-sem-1', next_payment_date: null, recurrence_period: 183 },
+    })), 'processed');
+    sub = (await db.query(`select plan, status, access_until from public.subscriptions where provider_subscription_id = 'sub-sem-1'`)).rows[0];
+    checar('SQL: renovação sem offer preserva okspr8o', [sub.plan, sub.status], ['okspr8o', 'active']);
+    checar('SQL: renovação estende mais 183 dias', new Date(sub.access_until).toISOString(), '2027-12-26T12:00:00.000Z');
+
+    // 3. Cancelamento SEM bloco `offer` e COM `product.name = "Grana."`: preserva `okspr8o` e o prazo pago.
+    checar('SQL: cancelamento sem offer processado', await enviar(clone({ event: 'subscription_canceled' }, {
+      id: 'ord-sem-2',
+      paidAt: null,
+      canceledAt: '2027-07-01T12:00:00Z',
+      offer: undefined,
+      product: { ...BASE.data.product, name: 'Grana.' },
+      subscription: { ...BASE.data.subscription, id: 'sub-sem-1', status: 'canceled', next_payment_date: null, canceledAt: '2027-07-01T12:00:00Z' },
+    })), 'processed');
+    sub = (await db.query(`select plan, status, access_until from public.subscriptions where provider_subscription_id = 'sub-sem-1'`)).rows[0];
+    checar('SQL: cancelamento sem offer preserva okspr8o e prazo', [sub.plan, sub.status, new Date(sub.access_until).toISOString()],
+      ['okspr8o', 'canceled', '2027-12-26T12:00:00.000Z']);
+
+    // 4. Reembolso SEM bloco `offer`: encerra o acesso na hora e preserva `okspr8o` para histórico.
+    checar('SQL: reembolso sem offer processado', await enviar(clone({ event: 'refund' }, {
+      id: 'ord-sem-2',
+      refundedAt: '2027-07-02T15:00:00Z',
+      offer: undefined,
+      product: { ...BASE.data.product, name: 'Grana.' },
+      subscription: { ...BASE.data.subscription, id: 'sub-sem-1', next_payment_date: null },
+    })), 'processed');
+    sub = (await db.query(`select plan, status, access_until from public.subscriptions where provider_subscription_id = 'sub-sem-1'`)).rows[0];
+    checar('SQL: reembolso corta acesso e preserva okspr8o', [sub.plan, sub.status, new Date(sub.access_until).toISOString()],
+      ['okspr8o', 'refunded', '2027-07-02T15:00:00.000Z']);
+  } finally {
+    await db.close();
+  }
+
+  console.log(`\n${total - falhas}/${total} checagens do webhook da Cakto passaram (${falhas} falhas)`);
+  if (falhas > 0) process.exit(1);
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
