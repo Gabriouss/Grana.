@@ -80,17 +80,25 @@ export const ESTILOS_LANDING = `
 .gl .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;gap:10px;padding:8px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),rgba(5,38,46,.62);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 36px rgba(0,14,18,.34)}
 .gl .barra.on{display:flex}
 .gl .barra .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;border-radius:19px}
-.gl .hero{position:relative;overflow:hidden;background:
+/* A primeira tela enche a janela; em janela muito alta para em 1160px, sem nunca descer de 77%.
+   O corte (clip) segura as fitas, que são mais largas que a tela; hidden fica para navegador antigo. */
+.gl .hero{position:relative;display:flex;flex-direction:column;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px));overflow:hidden;overflow:clip;background:
   radial-gradient(ellipse 58% 62% at 70% 60%,rgba(38,158,140,.62),transparent 74%),
   radial-gradient(ellipse 60% 50% at 100% 0%,rgba(4,71,92,.9),transparent 72%),
   linear-gradient(180deg,#052229,#031a20)}
-/* A primeira tela enche a janela; em janela muito alta para em 1160px, sem nunca descer de 77%. */
-.gl .hero .w{display:flex;flex-direction:column;justify-content:center;padding-top:104px;padding-bottom:40px;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px))}
-.gl .desce{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;font-size:16px;line-height:1.25;white-space:nowrap;color:var(--soft);text-decoration:none;border:1px solid rgba(174,255,227,.28);border-radius:22px;margin-top:16px;transition:color .2s,border-color .2s}
-.gl .desce:hover{color:var(--ink);border-color:rgba(174,255,227,.6)}
-.gl .hero .desce:focus-visible{border-radius:22px}
-.gl .desce .ic{width:20px;height:20px;animation:gl-desce 1.6s cubic-bezier(.2,.7,.2,1) 1.2s 3}
-@keyframes gl-desce{40%{transform:translateY(5px)}}
+.gl .hero .w{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:center;padding-top:104px;padding-bottom:8px}
+/* Fitas cruzadas na passagem para a segunda dobra (pedido do Gabriel, 25/12/2026). A folga em vw acompanha a
+   inclinação: na borda da tela a fita de cima sobe 1,75vw, e a de baixo desce 1,31vw. Sem gap entre os dois grupos
+   da trilha, senão o laço dá um tranco. 84s = 28s por volta da lista, com três voltas em cada grupo. */
+.gl .grana-fitas{position:relative;flex:none;overflow:hidden;padding:calc(1.75vw + 12px) 0 calc(1.4vw + 12px)}
+.gl .grana-fita{width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);background:var(--menta);color:var(--petroleo)}
+.gl .grana-fita--b{margin-top:calc(1.5vw - .5rem);transform:rotate(1.5deg);background:var(--abismo);color:var(--ink)}
+.gl .grana-fita__trilha{display:flex;width:max-content;animation:grana-fita-rolar 84s linear infinite;will-change:transform}
+.gl .grana-fita--b .grana-fita__trilha{animation-direction:reverse}
+.gl .grana-fita__grupo{display:flex;flex-shrink:0;gap:2rem;padding:.5rem 2rem .5rem 0;list-style:none;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
+.gl .grana-fita__grupo li::after{content:"•";margin-left:2rem;opacity:.6}
+@keyframes grana-fita-rolar{to{transform:translateX(-50%)}}
+@media (hover:hover){.gl .grana-fita:hover .grana-fita__trilha{animation-play-state:paused}}
 .gl .onde{scroll-margin-top:-60px}
 .gl .hero h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
 .gl .hero h1 span{color:var(--menta)}
@@ -418,7 +426,6 @@ export const ESTILOS_LANDING = `
   .gl .acoes .btn{flex:1 1 100%}
   .gl .hero .acoes{margin-top:22px}
   .gl .hero .fino{margin-top:12px}
-  .gl .desce{display:flex;width:max-content;margin:12px auto 0}
   .gl .hero-cena{margin-top:26px}
 }
 @media (min-width:640px){
@@ -460,7 +467,9 @@ export const ESTILOS_LANDING = `
   .gl .topo{top:16px}
   .gl .vidro{width:calc(100% - 48px);height:68px;border-radius:34px;padding:0 11px 0 28px}
   .gl .marca{width:118px}
-  .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:88px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
+  .gl .grana-fita__grupo{gap:2.5rem;padding:.65rem 2.5rem .65rem 0;font-size:16px}
+  .gl .grana-fita__grupo li::after{margin-left:2.5rem}
+  .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:16px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
   .gl .onde{scroll-margin-top:-96px}
   .gl .hero h1{font-size:60px;margin:0 0 22px}
   .gl .hero-cena{margin:0 -40px 0 -10px}
@@ -554,20 +563,16 @@ export const ESTILOS_LANDING = `
   .gl .hero .lead{font-size:22px}
   .gl .hero-cena{margin-right:calc(-1*min(220px,50vw - 680px))}
 }
-/* Janela baixa: tudo encolhe junto para o convite caber na abertura. */
+/* Janela baixa: tudo encolhe junto para as fitas aparecerem na abertura. */
 @media (min-width:980px) and (max-height:820px){
-  .gl .hero .w{padding-top:100px;padding-bottom:72px}
+  .gl .hero .w{padding-top:92px;padding-bottom:0}
   .gl .hero h1{font-size:clamp(44px,7.4vh,60px);margin-bottom:16px}
   .gl .hero .lead{font-size:18px}
   .gl .hero .acoes{margin-top:20px}
-  .gl .hero-cena img{width:min(100%,max(480px,calc((100vh - 180px)*1.494)));margin:0 auto}
-}
-/* No computador o convite fica no pé da primeira tela. */
-@media (min-width:980px) and (min-height:600px){
-  .gl .desce{position:absolute;left:50%;bottom:20px;transform:translateX(-50%)}
+  .gl .hero-cena img{width:min(100%,max(480px,calc((100vh - 260px)*1.494)));margin:0 auto}
 }
 @media (min-width:980px) and (max-aspect-ratio:1/1){
-  .gl .hero .w{min-height:77vh;min-height:77svh}
+  .gl .hero{min-height:77vh;min-height:77svh}
 }
 @media (min-width:980px) and (max-width:1279px){
   .gl .hora{font-size:78px}

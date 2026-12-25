@@ -7,6 +7,7 @@ import { AVISO_IPHONE, FASE } from '@/lib/oferta-landing';
 import AvisoIphone from './AvisoIphone';
 import Demo from './Demo';
 import { ESTILOS_LANDING } from './estilos';
+import Fitas from './Fitas';
 import Granachat from './Granachat';
 import Icone from './Icone';
 import { Granabo, LinkSecao, PASTA, Sanfona, Tela, irPara, sv } from './pecas';
@@ -71,8 +72,8 @@ function Mes() {
   );
 }
 
-/** Blocos claros grandes dentro das seções escuras que podem passar por trás do logo. */
-const CLAROS = '.oferta.an';
+/** Blocos claros dentro das seções escuras que podem passar por trás do logo. A fita é inclinada: vale a altura de cada item, e não a caixa inteira dela. */
+const CLAROS = '.oferta.an,.grana-fita--a li';
 
 /** Barra de vidro: brilho que segue o mouse e tom conforme o que passa por trás do logo. */
 function ligarVidro(pagina: HTMLElement, vidro: HTMLElement): () => void {
@@ -203,10 +204,9 @@ export default function LandingNova() {
             {ios
               ? <p className="fino">{sv(`No iPhone, o Grana. funciona pela web. ${HOJE ? 'Foto da nota e widgets ficam só no app de Android.' : 'Foto da nota, widgets e notificações do banco ficam só no app de Android.'}`)}{MOSTRAR_AVISO && <> <LinkSecao para="aviso">{sv('Me avisa quando sair no iPhone')}</LinkSecao></>}</p>
               : <p className="fino">{sv(HOJE ? 'Já dá pra assinar pela web. Em breve, o app também chega à Play Store.' : 'Grátis para começar, no Android. No computador, é só entrar com a mesma conta.')}</p>}
-            <LinkSecao para="reconhece" classe="desce">Role para conhecer<Icone nome="desce" /></LinkSecao>
           </div>
           <div className="hero-cena"><img src={`${PASTA}hero.webp`} srcSet={`${PASTA}hero-900.webp 900w, ${PASTA}hero.webp 1760w`} sizes="(min-width:980px) 60vw, 100vw" width={1760} height={1178} fetchPriority="high" alt="O Grana. aberto num celular e num notebook. No notebook, a tela inicial aparece com o Granachat aberto do lado direito" /></div>
-        </div></section>
+        </div><Fitas /></section>
 
         <section className="sec claro onde" id="reconhece" tabIndex={-1}><div className="w">
           <div className="onde-in">
