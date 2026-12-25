@@ -253,6 +253,10 @@ export const ESTILOS_LANDING = `
 .gl .valor{display:none;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:44px;line-height:1;letter-spacing:-.02em;margin-top:22px;white-space:nowrap}
 .gl .valor small{font-size:16px;letter-spacing:0;font-weight:300}
 .gl .oferta.an .valor{font-size:52px}
+/* O número encolhe só o que falta para o período caber na mesma linha, em qualquer largura de cartão. */
+.gl .valor{container-type:inline-size;column-gap:8px}
+.gl .valor>span{font-size:min(44px,calc(23.5cqw - 26.4px))}
+.gl .oferta.an .valor>span{font-size:min(52px,calc(24.7cqw - 17.6px))}
 .gl.com-preco .valor{display:flex}
 .gl .oferta>.conta{font-size:15px;margin-top:12px}
 .gl .med{list-style:none;display:grid;gap:15px;margin:24px 0 20px}
