@@ -71,8 +71,8 @@ function Mes() {
   );
 }
 
-/** O que é claro dentro das seções escuras e pode passar por trás do logo. */
-const CLAROS = '.btn:not(.vaz):not(.min),.oferta.an,.lado-b,.ap img,.janela img';
+/** Blocos claros grandes dentro das seções escuras que podem passar por trás do logo. */
+const CLAROS = '.oferta.an';
 
 /** Barra de vidro: brilho que segue o mouse e tom conforme o que passa por trás do logo. */
 function ligarVidro(pagina: HTMLElement, vidro: HTMLElement): () => void {

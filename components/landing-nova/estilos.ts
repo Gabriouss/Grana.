@@ -57,14 +57,14 @@ export const ESTILOS_LANDING = `
 .gl .fino{font-size:15px;color:var(--soft);margin-top:14px;max-width:34em}
 .gl .claro .fino{color:var(--petroleo-soft)}.gl .menta .fino{color:#0b3a45}
 .gl .topo{position:sticky;top:12px;z-index:30;height:0}
-/* Vidro claro por natureza: véu branco sobre a cor de trás. Em seção clara (.dia) o véu cresce e o logo passa ao escuro oficial.
+/* Vidro transparente sobre a cor de trás. Em seção clara ou menta (.dia) o véu fica leve e o logo passa ao escuro oficial.
    Só desfoque no filtro: somar saturação ou distorção faz o Chrome mostrar o texto de trás nítido junto das bordas. */
-.gl .vidro{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:1320px;height:60px;margin:0 auto;padding:0 8px 0 20px;border-radius:30px;border:1px solid rgba(255,255,255,.12);
-  background-color:rgba(200,244,233,.15);
-  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
-  box-shadow:0 8px 24px rgba(0,14,18,.12);transition:background-color .3s ease-out,border-color .3s ease-out}
-.gl .vidro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(220px 60px at var(--x,22%) 0,rgba(255,255,255,.06),transparent 72%);pointer-events:none}
-.gl .vidro.dia{background-color:rgba(250,255,253,.5);border-color:rgba(5,34,41,.08)}
+.gl .vidro{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 24px);max-width:1320px;height:60px;margin:0 auto;padding:0 8px 0 20px;border-radius:30px;border:1px solid rgba(255,255,255,.14);
+  background-color:rgba(4,24,30,.12);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 24px rgba(0,14,18,.12);transition:background-color .3s ease-out,border-color .3s ease-out,box-shadow .3s ease-out}
+.gl .vidro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(220px 60px at var(--x,22%) 0,rgba(255,255,255,.05),transparent 72%);pointer-events:none}
+.gl .vidro.dia{background-color:rgba(255,255,255,.16);border-color:rgba(5,34,41,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 8px 24px rgba(5,34,41,.08)}
 .gl .marca{position:relative;display:block;width:98px;flex:none}
 .gl .marca img{width:100%;transition:opacity .3s ease-out}
 .gl .marca .tinta{position:absolute;inset:0;opacity:0}
