@@ -209,9 +209,7 @@ export default function LandingNova() {
               : <p className="fino">{sv(HOJE ? 'Já dá pra assinar pela web. Em breve, o app também chega à Play Store.' : 'Grátis para começar, no Android. No computador, é só entrar com a mesma conta.')}</p>}
           </div>
           <div className="hero-cena"><img src={`${PASTA}hero.webp`} srcSet={`${PASTA}hero-900.webp 900w, ${PASTA}hero.webp 1760w`} sizes="(min-width:980px) 60vw, 100vw" width={1760} height={1178} fetchPriority="high" alt="O Grana. aberto num celular e num notebook. No notebook, a tela inicial aparece com o Granachat aberto do lado direito" /></div>
-        </div></section>
-
-        <Fitas />
+        </div><Fitas /></section>
 
         <section className="sec claro onde" id="reconhece" tabIndex={-1}><div className="w">
           <div className="onde-in">

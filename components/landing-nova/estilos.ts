@@ -83,24 +83,24 @@ export const ESTILOS_LANDING = `
 .gl .barra.on{display:flex}
 .gl .barra .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;border-radius:19px}
 /* A primeira tela enche a janela; em janela muito alta para em 1160px, sem nunca descer de 77%.
-   O corte (clip) segura o que passa da tela; hidden fica para navegador antigo. */
-.gl .hero{position:relative;display:flex;flex-direction:column;min-height:max(77vh,min(100vh - 40px,1160px));min-height:max(77svh,min(100svh - 40px,1160px));padding-bottom:calc(var(--sobe) + 30px);overflow:hidden;overflow:clip;background:
+   O corte (clip) segura as fitas, que são mais largas que a tela; hidden fica para navegador antigo. */
+.gl .hero{position:relative;display:flex;flex-direction:column;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px));overflow:hidden;overflow:clip;background:
   radial-gradient(ellipse 58% 62% at 70% 60%,rgba(38,158,140,.62),transparent 74%),
   radial-gradient(ellipse 60% 50% at 100% 0%,rgba(4,71,92,.9),transparent 72%),
   linear-gradient(180deg,#052229,#031a20)}
 .gl .hero .w{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:center;padding-top:104px;padding-bottom:8px}
-/* Fitas cruzadas em cima da divisa entre a abertura e a segunda dobra (pedidos do Gabriel, 25/12/2026). A margem
-   negativa é metade da altura delas: sobe + 12px de folga + meia fita (18px); a abertura e a seção seguinte reservam
-   esse espaço. As duas giram pelo mesmo ponto, a 40% da tela (45vw, porque a fita começa em -5vw), e ali fica o X.
-   O ângulo cresce em tela estreita para uma fita não cobrir a outra inteira. --sobe é 60vw (o lado mais longo) vezes
-   a tangente de --giro: mude os dois juntos. Sem gap entre os dois grupos da trilha, senão o laço dá um tranco.
-   84s = 28s por volta da lista, com três voltas em cada grupo. */
-.gl{--giro:8deg;--sobe:8.43vw}
-@media (min-width:560px){.gl{--giro:6deg;--sobe:6.31vw}}
-@media (min-width:760px){.gl{--giro:5deg;--sobe:5.25vw}}
-@media (min-width:980px){.gl{--giro:3.7deg;--sobe:3.88vw}}
-@media (min-width:1600px){.gl{--giro:3.3deg;--sobe:3.46vw}}
-.gl .grana-fitas{position:relative;z-index:3;display:grid;grid-template-columns:100%;overflow:hidden;margin:calc(-30px - var(--sobe)) 0;padding:calc(var(--sobe) + 12px) 0}
+/* Fitas cruzadas encostadas na base da abertura (pedidos do Gabriel, 25/12/2026). As duas giram pelo mesmo ponto, a
+   40% da tela (45vw, porque a fita começa em -5vw), e ali fica o X. O ângulo cresce em tela estreita para uma fita não
+   cobrir a outra inteira. --sobe é 60vw (o lado mais longo) vezes a tangente de --giro: mude os dois juntos.
+   --reserva é o espaço que o bloco ocupa além da fita: fixo, para mexer no ângulo sem mudar a altura da abertura.
+   Sem gap entre os dois grupos da trilha, senão o laço dá um tranco. 84s = 28s por volta da lista, com três voltas
+   em cada grupo. */
+.gl .grana-fitas{--giro:5deg;--sobe:5.25vw;--reserva:calc(17.64vw + 24px);position:relative;flex:none;display:grid;grid-template-columns:100%;overflow:hidden;padding:calc(var(--reserva) - var(--sobe)) 0 var(--sobe)}
+@media (min-width:560px){.gl .grana-fitas{--giro:3.5deg;--sobe:3.67vw;--reserva:calc(12.28vw + 24px)}}
+@media (min-width:760px){.gl .grana-fitas{--giro:2.8deg;--sobe:2.94vw;--reserva:calc(10.52vw + 24px)}}
+@media (min-width:980px){.gl .grana-fitas{--giro:2.2deg;--sobe:2.31vw;--reserva:calc(7.88vw + 24px)}}
+@media (min-width:1440px){.gl .grana-fitas{--giro:1.8deg;--sobe:1.89vw}}
+@media (min-width:1600px){.gl .grana-fitas{--giro:1.6deg;--sobe:1.68vw;--reserva:calc(7vw + 24px)}}
 .gl .grana-fita{grid-area:1/1;position:relative;width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform-origin:45vw 50%;transform:rotate(calc(var(--giro) * -1));background:var(--menta);color:var(--petroleo)}
 .gl .grana-fita--a{z-index:2;box-shadow:0 6px 18px rgba(0,10,14,.28)}
 .gl .grana-fita--b{z-index:1;transform:rotate(var(--giro));background:var(--abismo);color:var(--ink)}
@@ -110,7 +110,7 @@ export const ESTILOS_LANDING = `
 .gl .grana-fita__grupo li::after{content:"•";margin-left:2rem;opacity:.6}
 @keyframes grana-fita-rolar{to{transform:translateX(-50%)}}
 @media (hover:hover){.gl .grana-fita:hover .grana-fita__trilha{animation-play-state:paused}}
-.gl .onde{scroll-margin-top:calc(-70px - var(--sobe))}
+.gl .onde{scroll-margin-top:-60px}
 .gl .hero h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
 .gl .hero h1 span{color:var(--menta)}
 .gl .hero h1 .junto{color:inherit}
@@ -119,7 +119,6 @@ export const ESTILOS_LANDING = `
 .gl .claro{background:var(--claro);color:var(--petroleo)}
 .gl .claro .lead{color:var(--petroleo-soft)}
 .gl .sec{padding:76px 0}
-.gl .onde.sec{padding-top:calc(86px + var(--sobe))}
 .gl .onde h2 em{font-style:normal;color:#0d7d74;display:block}
 .gl .onde .lead{margin-top:20px}
 .gl .some li span:last-child{white-space:nowrap}
@@ -469,14 +468,13 @@ export const ESTILOS_LANDING = `
   .gl h2{font-size:52px;line-height:1.06}
   .gl .lead{font-size:20px}
   .gl .sec{padding:120px 0}
-  .gl .onde.sec{padding-top:calc(130px + var(--sobe))}
   .gl .topo{top:16px}
   .gl .vidro{width:calc(100% - 48px);height:68px;border-radius:34px;padding:0 11px 0 28px}
   .gl .marca{width:118px}
   .gl .grana-fita__grupo{gap:2.5rem;padding:.65rem 2.5rem .65rem 0;font-size:16px}
   .gl .grana-fita__grupo li::after{margin-left:2.5rem}
   .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:16px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
-  .gl .onde{scroll-margin-top:calc(-106px - var(--sobe))}
+  .gl .onde{scroll-margin-top:-96px}
   .gl .hero h1{font-size:60px;margin:0 0 22px}
   .gl .hero h1 .junto{white-space:nowrap}
   .gl .hero-cena{margin:0 -40px 0 -10px}
