@@ -89,13 +89,19 @@ export const ESTILOS_LANDING = `
   radial-gradient(ellipse 60% 50% at 100% 0%,rgba(4,71,92,.9),transparent 72%),
   linear-gradient(180deg,#052229,#031a20)}
 .gl .hero .w{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:center;padding-top:104px;padding-bottom:8px}
-/* Fitas cruzadas na passagem para a segunda dobra (pedido do Gabriel, 25/12/2026). A folga em vw acompanha a
-   inclinação: na borda da tela a fita de cima sobe 1,75vw, e a de baixo desce 1,31vw. Sem gap entre os dois grupos
-   da trilha, senão o laço dá um tranco. 84s = 28s por volta da lista, com três voltas em cada grupo. */
-.gl .grana-fitas{position:relative;flex:none;overflow:hidden;padding:calc(1.75vw + 12px) 0 calc(1.4vw + 12px)}
-.gl .grana-fita{position:relative;width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);background:var(--menta);color:var(--petroleo)}
+/* Fitas cruzadas na passagem para a segunda dobra (pedido do Gabriel, 25/12/2026). As duas ocupam a mesma célula
+   e giram pelo meio, então o X fica no centro da tela em qualquer largura. O ângulo cresce em tela estreita para uma
+   fita não cobrir a outra inteira. --sobe é metade da largura vezes a tangente de --giro: mude os dois juntos.
+   Sem gap entre os dois grupos da trilha, senão o laço dá um tranco. 84s = 28s por volta da lista, com três voltas
+   em cada grupo. */
+.gl .grana-fitas{--giro:10deg;--sobe:8.82vw;position:relative;flex:none;display:grid;grid-template-columns:100%;overflow:hidden;padding:calc(var(--sobe) + 12px) 0}
+@media (min-width:560px){.gl .grana-fitas{--giro:7deg;--sobe:6.14vw}}
+@media (min-width:760px){.gl .grana-fitas{--giro:6deg;--sobe:5.26vw}}
+@media (min-width:980px){.gl .grana-fitas{--giro:4.5deg;--sobe:3.94vw}}
+@media (min-width:1600px){.gl .grana-fitas{--giro:4deg;--sobe:3.5vw}}
+.gl .grana-fita{grid-area:1/1;position:relative;width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform:rotate(calc(var(--giro) * -1));background:var(--menta);color:var(--petroleo)}
 .gl .grana-fita--a{z-index:2;box-shadow:0 6px 18px rgba(0,10,14,.28)}
-.gl .grana-fita--b{z-index:1;margin-top:-6px;transform:rotate(1.5deg);background:var(--abismo);color:var(--ink)}
+.gl .grana-fita--b{z-index:1;transform:rotate(var(--giro));background:var(--abismo);color:var(--ink)}
 .gl .grana-fita__trilha{display:flex;width:max-content;animation:grana-fita-rolar 84s linear infinite;will-change:transform}
 .gl .grana-fita--b .grana-fita__trilha{animation-direction:reverse}
 .gl .grana-fita__grupo{display:flex;flex-shrink:0;gap:2rem;padding:.5rem 2rem .5rem 0;list-style:none;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
@@ -463,7 +469,6 @@ export const ESTILOS_LANDING = `
   .gl .topo{top:16px}
   .gl .vidro{width:calc(100% - 48px);height:68px;border-radius:34px;padding:0 11px 0 28px}
   .gl .marca{width:118px}
-  .gl .grana-fita--b{margin-top:-14px}
   .gl .grana-fita__grupo{gap:2.5rem;padding:.65rem 2.5rem .65rem 0;font-size:16px}
   .gl .grana-fita__grupo li::after{margin-left:2.5rem}
   .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:16px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
