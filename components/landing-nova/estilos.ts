@@ -91,8 +91,9 @@ export const ESTILOS_LANDING = `
    inclinação: na borda da tela a fita de cima sobe 1,75vw, e a de baixo desce 1,31vw. Sem gap entre os dois grupos
    da trilha, senão o laço dá um tranco. 84s = 28s por volta da lista, com três voltas em cada grupo. */
 .gl .grana-fitas{position:relative;flex:none;overflow:hidden;padding:calc(1.75vw + 12px) 0 calc(1.4vw + 12px)}
-.gl .grana-fita{width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);background:var(--menta);color:var(--petroleo)}
-.gl .grana-fita--b{margin-top:calc(1.5vw - .5rem);transform:rotate(1.5deg);background:var(--abismo);color:var(--ink)}
+.gl .grana-fita{position:relative;width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform:rotate(-2deg);background:var(--menta);color:var(--petroleo)}
+.gl .grana-fita--a{z-index:2;box-shadow:0 6px 18px rgba(0,10,14,.28)}
+.gl .grana-fita--b{z-index:1;margin-top:-6px;transform:rotate(1.5deg);background:var(--abismo);color:var(--ink)}
 .gl .grana-fita__trilha{display:flex;width:max-content;animation:grana-fita-rolar 84s linear infinite;will-change:transform}
 .gl .grana-fita--b .grana-fita__trilha{animation-direction:reverse}
 .gl .grana-fita__grupo{display:flex;flex-shrink:0;gap:2rem;padding:.5rem 2rem .5rem 0;list-style:none;font-size:14px;font-weight:400;line-height:1.4;letter-spacing:.04em;text-transform:uppercase}
@@ -460,6 +461,7 @@ export const ESTILOS_LANDING = `
   .gl .topo{top:16px}
   .gl .vidro{width:calc(100% - 48px);height:68px;border-radius:34px;padding:0 11px 0 28px}
   .gl .marca{width:118px}
+  .gl .grana-fita--b{margin-top:-14px}
   .gl .grana-fita__grupo{gap:2.5rem;padding:.65rem 2.5rem .65rem 0;font-size:16px}
   .gl .grana-fita__grupo li::after{margin-left:2.5rem}
   .gl .hero .w{max-width:1400px;padding-top:112px;padding-bottom:16px;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:34px;align-items:center}
