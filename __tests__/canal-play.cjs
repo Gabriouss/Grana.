@@ -168,11 +168,12 @@ function conferirRotas() {
   for (const documento of ['TERMOS_DE_SERVICO', 'EXCLUSAO_DE_DADOS']) {
     conferir('APK: documento e data preservados integralmente ' + documento, JSON.stringify(antes[documento]) === JSON.stringify(depois[documento]));
   }
-  // Política: a referência é o texto aprovado em 24/12/2026 (aviso do app de iPhone). A data é a do dia da publicação.
+  // Política: texto de 24/12/2026 (aviso do app de iPhone) com a correção de 25/12/2026 sobre Pixel e Clarity.
+  // A correção espera a revisão e o ok do Gabriel para publicar. A data é a do dia da publicação: ajuste se for outro.
   const { titulo, atualizadoEm, blocos } = depois.POLITICA_PRIVACIDADE;
   const digital = require('node:crypto').createHash('sha256').update(JSON.stringify([titulo, blocos])).digest('hex');
-  conferir('APK: Política igual ao texto aprovado', digital === '4ffcd778a72f9e55f043465a34110f88c6ee819fba6c11543e5755dcc1c63511', digital);
-  conferir('APK: data da Política', atualizadoEm === '24 de dezembro de 2026', atualizadoEm);
+  conferir('APK: Política igual ao texto aprovado', digital === '310325a1de34894d6254b3ce1b20d390ded451d2607286acc23414ffb760ae16', digital);
+  conferir('APK: data da Política', atualizadoEm === '25 de dezembro de 2026', atualizadoEm);
 }
 
 // 1. canal

@@ -85,7 +85,7 @@ export default function ConsentimentoMarketing() {
       limparIdsMeta(window, document);
       limparCookiesClarity(window, document);
     }
-    if (!escolherMarketing(valor)) { setErro('Não foi possível guardar sua escolha neste navegador. A publicidade continua bloqueada. Tente novamente.'); return; }
+    if (!escolherMarketing(valor)) { setErro('Não foi possível guardar sua escolha neste navegador. A medição fica desligada só até você recarregar a página. Tente novamente.'); return; }
     setErro(''); setAberto(false); setConfigurar(false);
     document.getElementById('preferencias-privacidade')?.focus({ preventScroll: true });
   }
@@ -99,7 +99,7 @@ export default function ConsentimentoMarketing() {
     configurar && h('div', { style: { marginBottom: 12 } },
       h('p', null, TEXTO),
       h('p', null, 'A medição publicitária da Meta vem ligada. Desmarque e salve para desligar. A navegação e a compra continuam disponíveis com ela desligada.'),
-      h('p', null, 'Necessários: sempre ativos para lembrar sua escolha. Sem acesso ao armazenamento, a publicidade fica bloqueada.'),
+      h('p', null, 'Necessários: sempre ativos para lembrar sua escolha. Sem acesso ao armazenamento do navegador, sua escolha não fica guardada e a medição volta ligada na próxima visita.'),
       h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 44 } }, h('input', { type: 'checkbox', checked: marketing, onChange: (e) => setMarketing(e.currentTarget.checked) }), 'Medição e publicidade da Meta'),
       h('button', { type: 'button', style: botao, onClick: () => salvar(marketing) }, 'Salvar minhas escolhas')),
     erro && h('p', { role: 'alert' }, erro)),
