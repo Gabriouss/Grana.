@@ -17,6 +17,9 @@ assert.match(oferta, new RegExp(`anual: '${ANUAL}'`), 'link do plano anual');
 assert.match(oferta, new RegExp(`semestral: '${SEMESTRAL}'`), 'link do plano semestral');
 assert.deepEqual(oferta.match(LINK), [MENSAL, ANUAL, SEMESTRAL], 'só os três links na oferta');
 
+// Regra permanente do autor: o R$ fica colado ao número.
+assert.match(ler('components/landing-nova/Planos.tsx'), /const reais = \(v: number\) => `R\$\$\{v\.toFixed\(2\)/, 'R$ colado ao número');
+
 const pasta = 'components/landing-nova';
 for (const nome of fs.readdirSync(path.join(raiz, pasta)).filter((n) => /\.tsx?$/.test(n))) {
   const fonte = ler(`${pasta}/${nome}`);

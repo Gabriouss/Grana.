@@ -46,8 +46,8 @@ const Medidas = ({ valores }: { valores: [string, number][] }) => (
   </ul>
 );
 
-/** O espaço que não quebra mantém o R$ junto do número. */
-const reais = (v: number) => `R$\u00a0${v.toFixed(2).replace('.', ',')}`;
+/** Regra permanente do autor: o R$ fica colado ao número, sem espaço. */
+const reais = (v: number) => `R$${v.toFixed(2).replace('.', ',')}`;
 
 function Valor({ plano, por }: { plano: PlanoWeb; por: string }) {
   const valor = VALORES[plano];
