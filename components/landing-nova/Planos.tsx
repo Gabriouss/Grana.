@@ -86,14 +86,8 @@ function LadoALado() {
     <Sanfona
       classe="lado"
       gatilho={(aberto) => (
-        <span className="lado-bar">
-          <span className="l-linha" aria-hidden="true" />
-          <span className="lado-b">
-            <span className="l-ico" aria-hidden="true"><Icone nome="tabela" /></span>
-            <span className="l-rot" key={aberto ? 'fe' : 'ab'}>{aberto ? rotuloFechar : rotuloAbrir}</span>
-            <span className="l-seta" aria-hidden="true"><Icone nome="desce" /></span>
-          </span>
-          <span className="l-linha l-linha-d" aria-hidden="true" />
+        <span className="lado-b">
+          <span className="l-rot" key={aberto ? 'fe' : 'ab'}>{aberto ? rotuloFechar : rotuloAbrir}</span>
         </span>
       )}
     >
