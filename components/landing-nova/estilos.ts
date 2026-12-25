@@ -83,26 +83,27 @@ export const ESTILOS_LANDING = `
 .gl .barra.on{display:flex}
 .gl .barra .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;border-radius:19px}
 /* A primeira tela enche a janela; em janela muito alta para em 1160px, sem nunca descer de 77%.
-   O corte (clip) segura as fitas, que são mais largas que a tela; hidden fica para navegador antigo. */
-.gl .hero{position:relative;display:flex;flex-direction:column;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px));overflow:hidden;overflow:clip;background:
+   Sem corte aqui: as fitas descem sobre a seção seguinte (z-index), e o bloco delas já corta as laterais. */
+.gl .hero{position:relative;z-index:1;display:flex;flex-direction:column;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px));background:
   radial-gradient(ellipse 58% 62% at 70% 60%,rgba(38,158,140,.62),transparent 74%),
   radial-gradient(ellipse 60% 50% at 100% 0%,rgba(4,71,92,.9),transparent 72%),
   linear-gradient(180deg,#052229,#031a20)}
 .gl .hero .w{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:center;padding-top:104px;padding-bottom:8px}
-/* Fitas cruzadas encostadas na base da abertura (pedidos do Gabriel, 25/12/2026). As duas giram pelo mesmo ponto, a
+/* Fitas cruzadas na base da abertura, invadindo --desce da segunda dobra (pedidos do Gabriel, 25/12/2026). As duas giram pelo mesmo ponto, a
    40% da tela (45vw, porque a fita começa em -5vw), e ali fica o X. O ângulo cresce em tela estreita para uma fita não
    cobrir a outra inteira. --sobe é 60vw (o lado mais longo) vezes a tangente de --giro: mude os dois juntos.
    --reserva é o espaço que o bloco ocupa além da fita: fixo, para mexer no ângulo sem mudar a altura da abertura.
+   Os 48px a mais embaixo, devolvidos na margem, são para a sombra se desfazer antes do corte.
    Sem gap entre os dois grupos da trilha, senão o laço dá um tranco. 84s = 28s por volta da lista, com três voltas
    em cada grupo. */
-.gl .grana-fitas{--giro:5deg;--sobe:5.25vw;--reserva:calc(17.64vw + 24px);position:relative;flex:none;display:grid;grid-template-columns:100%;overflow:hidden;padding:calc(var(--reserva) - var(--sobe)) 0 var(--sobe)}
+.gl .grana-fitas{--desce:20px;top:var(--desce);--giro:5deg;--sobe:5.25vw;--reserva:calc(17.64vw + 24px);position:relative;flex:none;display:grid;grid-template-columns:100%;overflow:hidden;margin-bottom:-48px;padding:calc(var(--reserva) - var(--sobe)) 0 calc(var(--sobe) + 48px);pointer-events:none}
 @media (min-width:560px){.gl .grana-fitas{--giro:3.5deg;--sobe:3.67vw;--reserva:calc(12.28vw + 24px)}}
 @media (min-width:760px){.gl .grana-fitas{--giro:2.8deg;--sobe:2.94vw;--reserva:calc(10.52vw + 24px)}}
-@media (min-width:980px){.gl .grana-fitas{--giro:2.2deg;--sobe:2.31vw;--reserva:calc(7.88vw + 24px)}}
+@media (min-width:980px){.gl .grana-fitas{--desce:26px;--giro:2.2deg;--sobe:2.31vw;--reserva:calc(7.88vw + 24px)}}
 @media (min-width:1440px){.gl .grana-fitas{--giro:1.8deg;--sobe:1.89vw}}
 @media (min-width:1600px){.gl .grana-fitas{--giro:1.6deg;--sobe:1.68vw;--reserva:calc(7vw + 24px)}}
-.gl .grana-fita{grid-area:1/1;position:relative;width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform-origin:45vw 50%;transform:rotate(calc(var(--giro) * -1));background:var(--menta);color:var(--petroleo)}
-.gl .grana-fita--a{z-index:2;box-shadow:0 6px 18px rgba(0,10,14,.28)}
+.gl .grana-fita{pointer-events:auto;grid-area:1/1;position:relative;width:110vw;margin-left:-5vw;overflow:hidden;white-space:nowrap;transform-origin:45vw 50%;transform:rotate(calc(var(--giro) * -1));background:var(--menta);color:var(--petroleo)}
+.gl .grana-fita--a{z-index:2;box-shadow:0 4px 12px rgba(0,26,32,.1),0 10px 30px rgba(0,26,32,.14)}
 .gl .grana-fita--b{z-index:1;transform:rotate(var(--giro));background:var(--abismo);color:var(--ink)}
 .gl .grana-fita__trilha{display:flex;width:max-content;animation:grana-fita-rolar 84s linear infinite;will-change:transform}
 .gl .grana-fita--b .grana-fita__trilha{animation-direction:reverse}
