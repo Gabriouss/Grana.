@@ -7,6 +7,8 @@
 export const ESTILOS_LANDING = `
 @font-face{font-family:"GL Machina";src:url("/telas/landing-nova/NeueMachina-Light.woff2") format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"GL Machina";src:url("/telas/landing-nova/NeueMachina-Regular.woff2") format("woff2");font-weight:400 700;font-display:swap}
+/* Exceção explícita do Gabriel (25/12/2026): Ultrabold vale somente para os valores dos planos. */
+@font-face{font-family:"GL Machina";src:url("/telas/landing-nova/NeueMachina-Ultrabold.woff2") format("woff2");font-weight:800;font-display:swap}
 .gl{
   color-scheme:dark;
   --paper:#052229;--raised:#0b2d35;--abismo:#04475c;--fundo:#02141a;
@@ -257,8 +259,8 @@ export const ESTILOS_LANDING = `
 .gl .oferta.an .valor{font-size:52px}
 /* O número encolhe só o que falta para o período caber na mesma linha, em qualquer largura de cartão. */
 .gl .valor{container-type:inline-size;column-gap:8px}
-.gl .valor>span{font-size:min(44px,calc(23.5cqw - 26.4px))}
-.gl .oferta.an .valor>span{font-size:min(52px,calc(24.7cqw - 17.6px))}
+.gl .valor>span{font-weight:800;font-size:min(42px,calc(19.2cqw - 22px))}
+.gl .oferta.an .valor>span{font-size:min(50px,calc(19.2cqw - 14.5px))}
 .gl.com-preco .valor{display:flex}
 .gl .oferta>.conta{font-size:15px;margin-top:12px}
 .gl .med{list-style:none;display:grid;gap:15px;margin:24px 0 20px}
