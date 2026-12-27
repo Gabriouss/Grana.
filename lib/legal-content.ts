@@ -115,7 +115,7 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
         'Resend, serviço de e-mail: envia os e-mails da sua conta (confirmação de cadastro, troca de senha e avisos sobre prazo e estado da assinatura) e recebe as mensagens que você manda para contato@granaponto.com.br e suporte@granaponto.com.br. Para isso, recebe o seu endereço de e-mail e o conteúdo dessas mensagens. Os avisos de assinatura informam o prazo de acesso e como renovar ou atualizar a cobrança, sem incluir seus lançamentos, saldos, cartões ou metas. Se você pediu o aviso do app de iPhone no site, a Resend também recebe o seu nome e o seu e-mail para enviar esse aviso e, se você aceitou, as novidades e ofertas.',
         'Google (Gmail), a caixa de e-mail em que o nosso atendimento lê e responde as suas mensagens. As mensagens que você manda para o atendimento, com os anexos, e as nossas respostas ficam guardadas nessa caixa.',
         'Google Play, se você assinar pelo app da Google Play: processa a compra, o pagamento, a renovação e o cancelamento com a sua conta Google. O Grana. não recebe nem armazena dados de cartão.',
-        'RevenueCat, serviço que confere as assinaturas da Google Play para o Grana.: recebe o código interno da sua conta no Grana., o histórico de compras de assinatura feitas no app (plano, recibo, datas e situação) e o país aproximado, obtido pelo endereço IP. Usamos esses dados para liberar o plano certo e para restaurar a sua compra. Não enviamos à RevenueCat seu nome, seu e-mail nem seus dados financeiros.',
+        'RevenueCat, serviço que confere as assinaturas da Google Play para o Grana.: recebe o código interno da sua conta no Grana., o histórico de compras de assinatura feitas no app (plano, recibo, datas e situação), o país aproximado, obtido pelo endereço IP, e dados técnicos do aparelho e do uso (marca e modelo, versão do sistema, idioma, versão do app e data do último uso). Usamos esses dados para liberar o plano certo e para restaurar a sua compra. Não enviamos à RevenueCat seu nome, seu e-mail nem seus dados financeiros.',
         ehCanalPlay()
           ? 'Assinaturas já vinculadas à conta: o prestador responsável pelo pagamento nos informa o e-mail usado na contratação e o estado da assinatura (ativa, atrasada, cancelada, reembolsada), só para liberar o acesso correspondente. O Grana. não recebe nem armazena dados de cartão.'
           : 'Cakto, se você assinar o Grana. como plano pago: o processamento do pagamento é feito inteiramente pela Cakto, que nos informa o e-mail usado na compra e o status da assinatura (ativa, atrasada, cancelada, reembolsada), só para liberar o acesso correspondente. O Grana. não recebe nem armazena dados de cartão.',
@@ -139,7 +139,7 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
     {
       tipo: 'paragrafo',
       texto:
-        `Há três exceções, e elas ficam registradas aqui por inteiro. A primeira: os feedbacks que você enviar pelo app continuam guardados depois da exclusão, com os campos de vínculo anonimizados. Apagamos o vínculo com a sua conta, a identificação do aparelho e qualquer imagem anexada; ficam o tipo, a nota, o texto e a data, que é o que nos ajuda a corrigir e melhorar o app. O texto que você escreveu é mantido como está. Se ele contiver dado pessoal, peça a remoção por ${EMAIL_CONTATO} e apagamos o comentário.`,
+        `Há quatro exceções, e elas ficam registradas aqui por inteiro. A primeira: os feedbacks que você enviar pelo app continuam guardados depois da exclusão, com os campos de vínculo anonimizados. Apagamos o vínculo com a sua conta, a identificação do aparelho e qualquer imagem anexada; ficam o tipo, a nota, o texto e a data, que é o que nos ajuda a corrigir e melhorar o app. O texto que você escreveu é mantido como está. Se ele contiver dado pessoal, peça a remoção por ${EMAIL_CONTATO} e apagamos o comentário.`,
     },
     {
       tipo: 'paragrafo',
@@ -154,6 +154,11 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
     {
       tipo: 'paragrafo',
       texto:
+        `A quarta: se você usa o app da Google Play, o cadastro da sua conta na RevenueCat (código interno da conta, histórico de compras, país aproximado e dados técnicos do aparelho e do uso) não é apagado automaticamente quando você exclui a conta. Para apagá-lo, peça por ${EMAIL_CONTATO}, a partir do e-mail cadastrado, antes de excluir a conta, e pedimos a exclusão à RevenueCat. Faça o pedido antes porque esse cadastro não tem o seu e-mail: depois que a conta é excluída, não conseguimos mais localizá-lo por ele.`,
+    },
+    {
+      tipo: 'paragrafo',
+      texto:
         'Ao enviar um feedback, você pode marcar uma autorização para que aquele comentário seja usado na divulgação do Grana., como site, redes sociais e anúncios, sem o seu nome. A escolha é feita comentário a comentário, a caixa nunca vem marcada, e deixá-la em branco não muda nada no envio.',
     },
     { tipo: 'subtitulo', texto: '6. Seus direitos (LGPD, art. 18)' },
@@ -164,7 +169,7 @@ export const POLITICA_PRIVACIDADE: DocumentoLegal = {
         'Confirmar a existência e acessar os dados que temos sobre você. Com acesso liberado, use Perfil → Baixar meus dados. Com a assinatura vencida, solicite uma cópia pela tela de assinatura, em Solicitar meus dados, ou por suporte@granaponto.com.br, sem precisar renovar;',
         'Corrigir dados incompletos, inexatos ou desatualizados (editando-os diretamente no app);',
         'Solicitar a exclusão de dados desnecessários ou excessivos;',
-        'Excluir sua conta e todos os dados associados, pelo próprio app ou pelo e-mail de contato acima;',
+        'Excluir sua conta e os dados associados a ela, pelo próprio app ou pelo e-mail de contato acima, com as exceções explicadas na seção 5;',
         'Solicitar informações sobre com quem seus dados são compartilhados;',
         'Retirar o seu consentimento para o aviso do app de iPhone ou para as novidades e ofertas, quando quiser, pelo link de saída do e-mail ou por contato@granaponto.com.br. Retirar o consentimento não afeta o que foi feito antes dele.',
       ],
@@ -264,11 +269,19 @@ export const TERMOS_DE_SERVICO: DocumentoLegal = {
 
 export const EXCLUSAO_DE_DADOS: DocumentoLegal = {
   titulo: 'Como excluir seus dados do Grana.',
-  atualizadoEm: '4 de outubro de 2026',
+  atualizadoEm: '27 de dezembro de 2026',
   blocos: [
     {
       tipo: 'paragrafo',
-      texto: 'Você pode excluir permanentemente sua conta e todos os dados associados a ela a qualquer momento, de duas formas.',
+      texto: 'Você pode excluir permanentemente sua conta e os dados associados a ela a qualquer momento, de duas formas. Alguns registros continuam guardados, e eles estão listados no fim desta página.',
+    },
+    { tipo: 'subtitulo', texto: 'Antes de excluir, se você usa o app da Google Play' },
+    {
+      tipo: 'lista',
+      itens: [
+        'Cancele a assinatura na Google Play. Excluir a conta do Grana. não cancela a assinatura feita na Google Play, e a cobrança continua até você cancelar por lá: abra Assinaturas na Google Play, selecione a do Grana. e toque em Cancelar assinatura;',
+        `Se quiser apagar também o seu cadastro na RevenueCat, serviço que confere as assinaturas da Google Play, peça por ${EMAIL_CONTATO}, a partir do e-mail cadastrado, antes de excluir a conta. Depois da exclusão, não conseguimos mais localizar esse cadastro pelo seu e-mail.`,
+      ],
     },
     { tipo: 'subtitulo', texto: 'Opção 1: direto no aplicativo (recomendado)' },
     {
@@ -299,9 +312,19 @@ export const EXCLUSAO_DE_DADOS: DocumentoLegal = {
         'Vínculo com sua assinatura, se houver; o registro da compra em si permanece com o parceiro de pagamento, fora do nosso controle.',
       ],
     },
+    { tipo: 'subtitulo', texto: 'O que continua guardado' },
+    {
+      tipo: 'lista',
+      itens: [
+        `Feedbacks que você tiver enviado pelo app, com os campos de vínculo anonimizados: sai o vínculo com a sua conta, sai a identificação do aparelho, sai qualquer imagem anexada, e ficam o tipo, a nota, o texto e a data. O texto é mantido como está; se ele contiver dado pessoal, escreva para ${EMAIL_CONTATO} e apagamos o comentário;`,
+        `E-mails trocados com o nosso atendimento. Para apagá-los, peça por ${EMAIL_CONTATO};`,
+        'Registros de pagamento da assinatura (valores, forma de pagamento, plano e datas), para cumprir obrigações fiscais e contábeis, sem o código do pedido nem o da assinatura, que são o que os liga a você;',
+        'Cadastro da sua conta na RevenueCat, se você usa o app da Google Play, a não ser que você peça para apagá-lo antes de excluir a conta.',
+      ],
+    },
     {
       tipo: 'paragrafo',
-      texto: `Não mantemos cópias de backup dos dados apagados. A única coisa que continua guardada são os feedbacks que você tiver enviado pelo app, com os campos de vínculo anonimizados: sai o vínculo com a sua conta, sai a identificação do aparelho, sai qualquer imagem anexada, e ficam o tipo, a nota, o texto e a data. O texto é mantido como está; se ele contiver dado pessoal, escreva para ${EMAIL_CONTATO} e apagamos o comentário. Mais detalhes sobre quais dados coletamos e por quê estão na nossa [Política de Privacidade](/privacidade).`,
+      texto: 'Não mantemos cópias de backup dos dados apagados. Mais detalhes sobre quais dados coletamos, por quê e por quanto tempo estão na nossa [Política de Privacidade](/privacidade).',
     },
   ],
 };

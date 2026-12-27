@@ -315,7 +315,7 @@ ok(linha.valor === 24.9 && linha.valor_bruto === 29.9, 'os valores continuam no 
 
   // ---- política e log ----
   const legal = fs.readFileSync(path.join(raiz, 'lib/legal-content.ts'), 'utf8');
-  ok(/Há três exceções/.test(legal) && /registros de pagamento da assinatura/.test(legal), 'a Política de Privacidade declara o livro como exceção na exclusão');
+  ok(/Há quatro exceções/.test(legal) && /registros de pagamento da assinatura/.test(legal), 'a Política de Privacidade declara o livro como exceção na exclusão');
   const webhook = fs.readFileSync(path.join(raiz, 'supabase/functions/cakto-webhook/index.ts'), 'utf8');
   ok(!/String\(e\)/.test(webhook), 'cakto-webhook não manda String(e) ao log');
 

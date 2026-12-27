@@ -165,7 +165,7 @@ function conferirRotas() {
   }
   const original = require('node:child_process').execFileSync('git', ['show', '5b842e41:lib/legal-content.ts'], { encoding: 'utf8' });
   const antes = carregar('lib/legal-content.ts', {}, {}, original), depois = carregar('lib/legal-content.ts', {});
-  for (const documento of ['TERMOS_DE_SERVICO', 'EXCLUSAO_DE_DADOS']) {
+  for (const documento of ['TERMOS_DE_SERVICO']) {
     conferir('APK: documento e data preservados integralmente ' + documento, JSON.stringify(antes[documento]) === JSON.stringify(depois[documento]));
   }
   // Política: texto de 24/12/2026 (aviso do app de iPhone) com a correção de 25/12/2026 sobre Pixel e Clarity.
@@ -173,8 +173,13 @@ function conferirRotas() {
   // Inclui os 4 ajustes da revisão do Auditor (25/12/2026). Publicar ainda depende do ok do Gabriel. A data é a do dia da publicação: ajuste se for outro.
   const { titulo, atualizadoEm, blocos } = depois.POLITICA_PRIVACIDADE;
   const digital = require('node:crypto').createHash('sha256').update(JSON.stringify([titulo, blocos])).digest('hex');
-  conferir('APK: Política igual ao texto aprovado', digital === '4dfecbabd7c85c76716ef295fae24bc535f9d6bb7d47d69ca5f92f1fed60ccd0', digital);
+  conferir('APK: Política igual ao texto aprovado', digital === '4f4e71f10b6fa707025e91e3d9a65a4d69ce2859753a9a6696e4e7f4b3cc169b', digital);
   conferir('APK: data da Política', atualizadoEm === '27 de dezembro de 2026', atualizadoEm);
+  // 27/12/2026: a página de exclusão passa a listar as mesmas quatro exceções da Política e o aviso de cancelamento na Google Play.
+  const exclusao = depois.EXCLUSAO_DE_DADOS;
+  const digitalExclusao = require('node:crypto').createHash('sha256').update(JSON.stringify([exclusao.titulo, exclusao.blocos])).digest('hex');
+  conferir('APK: Exclusão de dados igual ao texto aprovado', digitalExclusao === '0116928a7c43f71c4ad6cbc92c1165349d9a5eaf9d07e9dc5b3ab19f2a115cd9', digitalExclusao);
+  conferir('APK: data da Exclusão de dados', exclusao.atualizadoEm === '27 de dezembro de 2026', exclusao.atualizadoEm);
 }
 
 // 1. canal
