@@ -169,11 +169,12 @@ function conferirRotas() {
     conferir('APK: documento e data preservados integralmente ' + documento, JSON.stringify(antes[documento]) === JSON.stringify(depois[documento]));
   }
   // Política: texto de 24/12/2026 (aviso do app de iPhone) com a correção de 25/12/2026 sobre Pixel e Clarity.
+  // 27/12/2026: leitura de avisos dos bancos, Google Play e RevenueCat aparecem em todos os canais.
   // Inclui os 4 ajustes da revisão do Auditor (25/12/2026). Publicar ainda depende do ok do Gabriel. A data é a do dia da publicação: ajuste se for outro.
   const { titulo, atualizadoEm, blocos } = depois.POLITICA_PRIVACIDADE;
   const digital = require('node:crypto').createHash('sha256').update(JSON.stringify([titulo, blocos])).digest('hex');
-  conferir('APK: Política igual ao texto aprovado', digital === '846eb02a527e32a09bca971ccfcc3060032290e29b6f2244905de0118e0b3079', digital);
-  conferir('APK: data da Política', atualizadoEm === '25 de dezembro de 2026', atualizadoEm);
+  conferir('APK: Política igual ao texto aprovado', digital === '4dfecbabd7c85c76716ef295fae24bc535f9d6bb7d47d69ca5f92f1fed60ccd0', digital);
+  conferir('APK: data da Política', atualizadoEm === '27 de dezembro de 2026', atualizadoEm);
 }
 
 // 1. canal
