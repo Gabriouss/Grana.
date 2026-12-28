@@ -140,6 +140,28 @@ export const ESTILOS_LANDING = `
 .gl .jeito p{color:var(--soft);font-size:16px;line-height:1.5;margin-bottom:24px;min-height:4.5em}
 .gl .corta{position:relative;overflow:hidden;height:0;padding-top:164%}
 .gl .corta .cel{position:absolute;left:0;top:0;width:100%}
+/* No celular os três blocos nascem empilhados. Com JavaScript e movimento ligados, rolagem-jeitos.ts prende a dobra e a rolagem leva de lado. */
+.gl .passos{display:none}
+@media (max-width:759px){
+  .gl .jeitos{display:grid;grid-template-columns:minmax(0,1fr);gap:52px;overflow:visible}
+  .gl .jeito p{min-height:0}
+  .gl .jeito .corta{width:min(100%,290px);height:auto;padding-top:0;aspect-ratio:1/1.64;margin:0 auto}
+  .gl .anotar.guiada{overflow:visible;padding:0;height:calc(var(--palco) + var(--curso))}
+  .gl .guiada>.w{position:sticky;top:0;height:var(--palco);padding-top:92px;overflow:hidden;overflow:clip}
+  .gl .guiada .lead{margin-top:10px;font-size:17px;line-height:1.45}
+  .gl .guiada .passos{display:flex;gap:6px;margin-top:16px}
+  .gl .passos i{width:28px;height:4px;border-radius:4px;background:var(--menta);opacity:.24;transition:opacity .25s ease-out}
+  .gl .passos i.on{opacity:1}
+  .gl .guiada .jeitos{display:flex;gap:0;margin-top:20px;padding:0;will-change:transform}
+  .gl .guiada .jeito{flex:0 0 100%;padding:0 var(--gut)}
+  .gl .guiada .jeito p{min-height:var(--texto,0);margin-bottom:20px}
+  .gl .guiada .jeito .corta{width:var(--cel);aspect-ratio:auto;overflow:visible}
+  .gl .guiada .corta .cel{position:static}
+  .gl .guiada.lado .jeito{display:grid;grid-template-columns:minmax(0,1fr) var(--cel,150px);grid-template-rows:auto 1fr;column-gap:16px}
+  .gl .guiada.lado .jeito h3{flex-direction:column;align-items:flex-start;gap:8px;font-size:20px;padding-top:10px}
+  .gl .guiada.lado .jeito p{margin:0;grid-row:2;text-wrap:balance}
+  .gl .guiada.lado .jeito .corta{grid-column:2;grid-row:1/3;margin:0}
+}
 .gl .menta{background:var(--menta);color:var(--petroleo)}
 .gl .menta .lead{color:#0b3a45}
 .gl .banco{overflow:hidden;padding-bottom:0}
