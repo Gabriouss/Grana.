@@ -82,6 +82,12 @@ export const ESTILOS_LANDING = `
 .gl .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;gap:10px;padding:8px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),rgba(5,38,46,.62);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 36px rgba(0,14,18,.34)}
 .gl .barra.on{display:flex}
 .gl .barra .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;border-radius:19px}
+/* Botão de baixo em destaque: menta da marca, halo que respira e descansa. O halo é uma camada atrás do botão; o texto não se mexe. */
+.gl .barra{border-radius:99px;border-color:rgba(174,255,227,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px -10px rgba(3,30,36,.55)}
+.gl .barra .btn{position:relative;min-height:50px;border-radius:99px;font-size:17px;white-space:nowrap;background:linear-gradient(180deg,#c4ffeb,#7deaca);color:var(--petroleo);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 22px -8px rgba(31,169,141,.75)}
+.gl .barra .btn:hover{background:linear-gradient(180deg,#d6fff1,#93f0d4)}
+.gl .barra::before{content:"";position:absolute;inset:8px;z-index:-1;border-radius:99px;background:#46d9b4;opacity:0;pointer-events:none;animation:gl-respira 5s cubic-bezier(.42,0,.58,1) infinite}
+@keyframes gl-respira{0%{opacity:0;transform:scale(1)}12%{opacity:.9;transform:scale(1.012,1.12)}42%,100%{opacity:0;transform:scale(1.07,1.8)}}
 /* A primeira tela enche a janela; em janela muito alta para em 1160px, sem nunca descer de 77%.
    Sem corte aqui: as fitas descem sobre a seção seguinte (z-index), e o bloco delas já corta as laterais. */
 .gl .hero{position:relative;z-index:1;display:flex;flex-direction:column;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px));background:
