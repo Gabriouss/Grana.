@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { MENSAGEM_LANCAMENTO_TESTE } from '@/components/TesteInterativo';
-import { ROTA_TESTE } from '@/lib/modo-teste';
+import { ROTA_TESTE, ROTA_TESTE_CELULAR } from '@/lib/modo-teste';
 import { FASE } from '@/lib/oferta-landing';
 import Icone from './Icone';
 import { Avatar, LinkSecao, PASTA, sv } from './pecas';
@@ -44,6 +44,14 @@ function acompanhar(quadro: HTMLIFrameElement, aparelho: Aparelho, dizer: (t: st
     if (/Colar comprovante/.test(r)) dizer(DICAS[aparelho].colar);
     else if (/Reconhecer dados/.test(r)) {
       setTimeout(() => { if (/Salvar lançamento/.test(doc.body?.textContent ?? '')) dizer(DICAS.rec); }, 350);
+    } else if (/Fotografar a nota/.test(r) || (e.target as Element | null)?.closest?.('[data-testid="nota-de-exemplo"]')) {
+      // A leitura de exemplo leva um instante: espera a conferência abrir.
+      let vezes = 0;
+      const espera = janela.setInterval(() => {
+        const abriu = /Salvar lançamento/.test(doc.body?.textContent ?? '');
+        if (abriu) dizer(DICAS.rec);
+        if (abriu || ++vezes > 20) janela.clearInterval(espera);
+      }, 150);
     } else if (aparelho === 'pc' && /Novo lançamento/.test(r)) dizer(DICAS.menu);
   };
   const foco = (e: Event) => {
@@ -103,7 +111,7 @@ function AppVivo({ aparelho, caixa, dizer, aoCarregar, fechar }: PropsApp) {
   return (
     <iframe
       ref={quadro}
-      src={ROTA_TESTE}
+      src={aparelho === 'cel' ? ROTA_TESTE_CELULAR : ROTA_TESTE}
       title="Teste do aplicativo Grana."
       sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
       onLoad={() => {

@@ -78,7 +78,7 @@ import { aoPedirTopoDaInicio } from '@/lib/topo-da-inicio';
 import { useWallet } from '@/lib/wallet-context';
 import { DEMO_BILLS, DEMO_BUDGETS, DEMO_GOALS, DEMO_LIFETIME_XP, DEMO_TRANSACTIONS } from '@/lib/demo-data';
 import { guardarLancamentosDeExemplo, lancamentosDeExemplo } from '@/lib/lancamentos-teste';
-import { MODO_TESTE } from '@/lib/modo-teste';
+import { MODO_TESTE, SIMULACAO_CELULAR } from '@/lib/modo-teste';
 import type { Bill, Budget, Category, Goal, Transaction, TxType } from '@/lib/types';
 import PieChart, { type PieSlice } from '@/components/PieChart';
 import FlowChart, { ChartPeriod } from '@/components/FlowChart';
@@ -99,6 +99,7 @@ import { referenciaDosParametros, referenciaParaParametros, type ReferenciaDaFal
 import VoiceEntryButton from '@/components/VoiceEntryButton';
 import ImportarExtratoModal from '@/components/ImportarExtratoModal';
 import FotoNotaModal from '@/components/FotoNotaModal';
+import FotoNotaDaSimulacao from '@/components/FotoNotaDaSimulacao';
 import MonthlyWrappedModal from '@/components/MonthlyWrappedModal';
 import { carregarNotifPrefs, scheduleDailyHabitReminder, cancelDailyHabitReminder } from '@/lib/notifications';
 import { contextoDoLembrete } from '@/lib/contexto-lembrete';
@@ -172,8 +173,10 @@ function ComFoco({ children }: { children: (emFoco: boolean) => ReactElement }) 
 export default function InicioScreen() {
   const { ligado } = useFlags();
   /* Foto da nota só no celular (Gabriel, 14/12/2026: "Na web não é para ter
-     lançamento por foto da nota"). A flag `foto_nota` segue valendo no Android. */
-  const fotoNotaDisponivel = Platform.OS !== 'web' && ligado('foto_nota');
+     lançamento por foto da nota"). A flag `foto_nota` segue valendo no Android.
+     Exceção: o celular desenhado na landing, com nota de exemplo e sem câmera (Gabriel, 27/12/2026). */
+  const fotoNotaDisponivel = (Platform.OS !== 'web' || SIMULACAO_CELULAR) && ligado('foto_nota');
+  const JanelaDaFoto = SIMULACAO_CELULAR ? FotoNotaDaSimulacao : FotoNotaModal;
   /* Celular estreito (360 a 390): os rótulos dos atalhos 2x2 não cabem no tamanho de tela larga. */
   const { width: larguraJanela, fontScale: escalaFonte } = useWindowDimensions();
   /* Legenda da rosca em uma coluna quando a largura útil, descontada a escala
@@ -2515,10 +2518,10 @@ export default function InicioScreen() {
         carteira="Total"
       />
 
-      {/* Foto da nota: valor total lido no aparelho (OCR). Não monta na web. */}
+      {/* Foto da nota: valor total lido no aparelho (OCR). Na web, só na simulação de celular da landing. */}
       {fotoNotaDisponivel && (
         <EstadoIsolado de={janelas}>{({ foto }) => (
-        <FotoNotaModal
+        <JanelaDaFoto
           visible={foto}
           onClose={() => setFotoNotaOpen(false)}
           onSuccess={() => {

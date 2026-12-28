@@ -1,5 +1,5 @@
 import { usePrefersReducedTransparency } from '@/lib/motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { Alert } from '@/lib/alerta';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -12,6 +12,7 @@ import { extrairDetalhesDaNota } from '@/lib/nota-foto-parser';
 import { cartaoPadrao, montarLancamentoDaFoto } from '@/lib/foto-nota-lancamento';
 import { fetchCreditCards } from '@/lib/data';
 import type { CreditCard, PaymentMethod } from '@/lib/types';
+import type { PendingInput } from '@/lib/fila-pendente';
 import { salvarOuGuardarNoAparelho } from '@/lib/offline-cache';
 import { marcarLancamentosAlterados } from '@/lib/lancamentos-alterados';
 import { mensagemErro } from '@/lib/erros';
@@ -26,6 +27,15 @@ import { useModalAccessibility } from '@/lib/modal-accessibility';
 import { useReducedMotion } from '@/lib/motion';
 
 type Etapa = 'camera' | 'lendo' | 'confirmar';
+
+/** A simulação da landing troca a câmera, a leitura e a gravação por exemplos (FotoNotaDaSimulacao.tsx). */
+export type SimulacaoDaFoto = {
+  cena: ReactNode;
+  dica: string;
+  cartoes: CreditCard[];
+  ler: () => ReturnType<typeof fotografarELer>;
+  salvar: (lancamento: PendingInput) => void;
+};
 
 const AVISO_POR_MOTIVO = {
   ok: 'Valor lido da foto. Confira com o cupom antes de salvar.',
@@ -58,17 +68,19 @@ export default function FotoNotaModal({
   visible,
   onClose,
   onSuccess,
+  simulacao,
 }: {
   visible: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  simulacao?: SimulacaoDaFoto;
 }) {
   const modalRef = useRef<View>(null);
   const cameraRef = useRef<CameraView>(null);
   const reduzirMovimento = useReducedMotion();
   const { isDemoMode } = useDemo();
   const { activeWalletId, wallets } = useWallet();
-  const [permissao, pedirPermissao] = useCameraPermissions();
+  const [permissao, pedirPermissao] = useCameraPermissions(simulacao ? { get: false } : undefined);
 
   const selecao = usePrefersReducedTransparency() ? theme.seletorSolido : styles.chipAtivo;
   const [etapa, setEtapa] = useState<Etapa>('camera');
@@ -126,19 +138,19 @@ export default function FotoNotaModal({
   /* Carrega o leitor ao abrir a câmera, fora do prazo da foto: em
      desenvolvimento, o primeiro `import()` do módulo busca um pacote no Metro. */
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || simulacao) return;
     void prepararLeitura();
     /* Foto que sobrou de uma leitura interrompida (app fechado à força no meio)
        é apagada antes da próxima. É o que a Política de Privacidade promete. */
     void limparFotosEsquecidas();
-  }, [visible]);
+  }, [visible, simulacao]);
 
   /* Cartões para a compra no crédito, pela mesma leitura (com cache offline)
      que a tela Crédito usa. Um cartão só já vem escolhido. */
   useEffect(() => {
     if (!visible || etapa !== 'confirmar') return;
     let vivo = true;
-    fetchCreditCards()
+    (simulacao ? Promise.resolve(simulacao.cartoes) : fetchCreditCards())
       .then((lista) => {
         if (!vivo) return;
         setCartoes(lista);
@@ -148,10 +160,10 @@ export default function FotoNotaModal({
     return () => {
       vivo = false;
     };
-  }, [visible, etapa]);
+  }, [visible, etapa, simulacao]);
 
   async function fotografar() {
-    if (capturandoRef.current || !cameraPronta || !cameraRef.current) return;
+    if (capturandoRef.current || (!simulacao && (!cameraPronta || !cameraRef.current))) return;
     capturandoRef.current = true;
     hapticTap();
     setLanterna(false);
@@ -162,7 +174,7 @@ export default function FotoNotaModal({
       /* Foto, leitura e exclusão da foto num prazo só, do toque até aqui
          (`fotografarELer`). Até 26/09/2026 o prazo cobria só o reconhecimento,
          e a tela passou quase um minuto em "Lendo a nota..." (N2). */
-      const leitura = await fotografarELer(() => camera.takePictureAsync({ quality: 0.8 }));
+      const leitura = simulacao ? await simulacao.ler() : await fotografarELer(() => camera!.takePictureAsync({ quality: 0.8 }));
       if (sessao !== sessaoRef.current) return; // fechada durante a leitura
       if (leitura.ok) {
         const { valorTotal, motivo } = leitura.total;
@@ -203,7 +215,7 @@ export default function FotoNotaModal({
       Alert.alert('Valor inválido', 'Informe o valor total da nota em R$.');
       return;
     }
-    if (isDemoMode) {
+    if (isDemoMode && !simulacao) {
       Alert.alert(
         'Modo de exemplo ativo',
         'Desative "Dados de exemplo" no Perfil para salvar notas fotografadas na sua conta.'
@@ -240,8 +252,9 @@ export default function FotoNotaModal({
     savingRef.current = true;
     setSaving(true);
     try {
-      const { guardado } = await salvarOuGuardarNoAparelho({ ...lancamento.input, ...(v.recurring ? { recurring: true } : null) });
-      if (guardado) {
+      const gravar = { ...lancamento.input, ...(v.recurring ? { recurring: true } : null) };
+      if (simulacao) simulacao.salvar(gravar);
+      else if ((await salvarOuGuardarNoAparelho(gravar)).guardado) {
         marcarLancamentosAlterados();
         Alert.alert('Salvo no aparelho', 'Sem conexão. A nota será sincronizada ao abrir o Grana. com conexão.');
       }
@@ -260,7 +273,8 @@ export default function FotoNotaModal({
   /* ---- etapas 1 e 2: câmera e leitura ---- */
 
   if (visible && etapa !== 'confirmar') {
-    const semPermissao = !permissao?.granted;
+    const semPermissao = !simulacao && !permissao?.granted;
+    const pronta = !!simulacao || cameraPronta;
 
     return (
       <AppModal visible={visible} animationType={reduzirMovimento ? 'none' : 'slide'} onRequestClose={fechar}>
@@ -275,13 +289,23 @@ export default function FotoNotaModal({
             />
           ) : (
             <>
-              <CameraView
+              {/* Na página, a barra fixa pode cobrir o obturador: tocar na própria nota vale igual. */}
+              {simulacao ? <AppPressable
+                onPress={fotografar}
+                disabled={etapa === 'lendo'}
+                style={StyleSheet.absoluteFill}
+                testID="nota-de-exemplo"
+                accessible={false}
+                focusable={false}
+              >
+                {simulacao.cena}
+              </AppPressable> : <CameraView
                 ref={cameraRef}
                 style={StyleSheet.absoluteFill}
                 facing="back"
                 enableTorch={lanterna}
                 onCameraReady={() => setCameraPronta(true)}
-              />
+              />}
 
               <View style={[styles.overlayTopo, { top: insets.top + spacing.md }]}>
                 <AppPressable
@@ -293,7 +317,7 @@ export default function FotoNotaModal({
                 >
                   <Ionicons name="close" size={22} color={theme.ink} />
                 </AppPressable>
-                <AppPressable
+                {!simulacao && <AppPressable
                   onPress={() => setLanterna((v) => !v)}
                   hitSlop={12}
                   style={[styles.botaoRedondo, lanterna && styles.botaoRedondoAtivo]}
@@ -302,7 +326,7 @@ export default function FotoNotaModal({
                   accessibilityState={{ checked: lanterna }}
                 >
                   <Ionicons name={lanterna ? 'flashlight' : 'flashlight-outline'} size={20} color={lanterna ? theme.paper : theme.ink} />
-                </AppPressable>
+                </AppPressable>}
               </View>
 
               <View style={[styles.overlayBase, { bottom: insets.bottom + spacing.xl, pointerEvents: 'box-none' }]}>
@@ -313,16 +337,16 @@ export default function FotoNotaModal({
                 <View style={styles.pilula} accessibilityLiveRegion="polite">
                   {etapa === 'lendo' && <ActivityIndicator color={theme.ink} size="small" />}
                   <Text style={styles.dica}>
-                    {etapa === 'lendo' ? 'Lendo a nota...' : 'Enquadre o cupom inteiro, com o valor total visível'}
+                    {etapa === 'lendo' ? 'Lendo a nota...' : simulacao?.dica ?? 'Enquadre o cupom inteiro, com o valor total visível'}
                   </Text>
                 </View>
                 <AppPressable
                   onPress={fotografar}
-                  disabled={!cameraPronta || etapa === 'lendo'}
-                  style={[styles.obturador, (!cameraPronta || etapa === 'lendo') && styles.obturadorDesligado]}
+                  disabled={!pronta || etapa === 'lendo'}
+                  style={[styles.obturador, (!pronta || etapa === 'lendo') && styles.obturadorDesligado]}
                   accessibilityRole="button"
                   accessibilityLabel="Fotografar a nota"
-                  accessibilityState={{ disabled: !cameraPronta || etapa === 'lendo', busy: etapa === 'lendo' }}
+                  accessibilityState={{ disabled: !pronta || etapa === 'lendo', busy: etapa === 'lendo' }}
                 >
                   <View style={styles.obturadorMiolo} />
                 </AppPressable>

@@ -13,9 +13,9 @@ const transpilar = (arq) => ts.transpileModule(fs.readFileSync(arq, 'utf8'), {
 
 const DEMO = [{ id: 'd1', type: 'out', description: 'Supermercado', amount: 100, category: 'Alimentação', color: '#f00', occurred_on: new Date().toISOString().slice(0, 10), recurring: false, parent_id: null }];
 
-function carregar({ os = 'web', caminho = '/', nome = '', pai = null } = {}) {
+function carregar({ os = 'web', caminho = '/', busca = '', nome = '', pai = null } = {}) {
   const avisos = [];
-  const janela = { location: { pathname: caminho, origin: 'http://x' }, name: nome };
+  const janela = { location: { pathname: caminho, search: busca, origin: 'http://x' }, name: nome };
   janela.parent = pai ? { postMessage: (m, o) => avisos.push([m, o]) } : janela;
   const modulos = {};
   const req = (nome) => {
@@ -46,6 +46,17 @@ eq(entrada.janela.name, 'grana-modo-teste', 'a marca fica no nome da janela');
 eq(carregar({ caminho: '/', nome: 'grana-modo-teste' }).modo.MODO_TESTE, true, 'recarregar o teste (já em /) continua teste');
 entrada.modo.sairDoModoTeste();
 eq(entrada.janela.name, '', 'sair limpa a marca');
+
+// 1b. Só a simulação de celular da landing se identifica (é onde "Fotografar nota" aparece na web)
+eq(entrada.modo.SIMULACAO_CELULAR, false, 'a simulação de computador não é a de celular');
+eq(carregar({ caminho: '/' }).modo.SIMULACAO_CELULAR, false, 'app web comum não é simulação');
+eq(carregar({ caminho: '/', busca: '?aparelho=cel' }).modo.SIMULACAO_CELULAR, false, 'a query fora de /experimentar não liga nada');
+eq(carregar({ os: 'android', caminho: '/experimentar', busca: '?aparelho=cel' }).modo.SIMULACAO_CELULAR, false, 'nativo nunca é simulação');
+const celular = carregar({ caminho: '/experimentar', busca: '?aparelho=cel' });
+eq([celular.modo.MODO_TESTE, celular.modo.SIMULACAO_CELULAR], [true, true], 'o celular da landing é teste e simulação de celular');
+eq(carregar({ caminho: '/', nome: celular.janela.name }).modo.SIMULACAO_CELULAR, true, 'recarregar dentro do celular continua simulação de celular');
+celular.modo.sairDoModoTeste();
+eq(celular.janela.name, '', 'sair também limpa a marca do celular');
 
 // 2. Fora do teste nada é guardado e a lista é a fixa
 const comum = carregar({ caminho: '/' });

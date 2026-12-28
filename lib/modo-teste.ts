@@ -16,21 +16,28 @@ import type { Session } from '@supabase/supabase-js';
  */
 export const NOME_JANELA_TESTE = 'grana-modo-teste';
 export const ROTA_TESTE = '/experimentar';
+/* A simulação de celular da landing se anuncia no endereço e guarda isso no nome
+   da janela, porque `/experimentar` redireciona e a query some. A de computador
+   usa a mesma rota sem a query e continua com o nome de sempre. */
+export const ROTA_TESTE_CELULAR = `${ROTA_TESTE}?aparelho=cel`;
+const NOME_JANELA_CELULAR = `${NOME_JANELA_TESTE}:cel`;
 
 function detectar(): boolean {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
   if (window.location.pathname.startsWith(ROTA_TESTE)) {
-    window.name = NOME_JANELA_TESTE;
+    window.name = /[?&]aparelho=cel(&|$)/.test(window.location.search) ? NOME_JANELA_CELULAR : NOME_JANELA_TESTE;
     return true;
   }
-  return window.name === NOME_JANELA_TESTE;
+  return window.name === NOME_JANELA_TESTE || window.name === NOME_JANELA_CELULAR;
 }
 
 export const MODO_TESTE = detectar();
+/** Só o celular desenhado na landing: é onde "Fotografar nota" aparece na web. */
+export const SIMULACAO_CELULAR = MODO_TESTE && window.name === NOME_JANELA_CELULAR;
 
 /** Sair do teste (botão "Assinar" ou "Voltar"): a janela deixa de ser de teste. */
 export function sairDoModoTeste() {
-  if (typeof window !== 'undefined' && window.name === NOME_JANELA_TESTE) window.name = '';
+  if (typeof window !== 'undefined' && (window.name === NOME_JANELA_TESTE || window.name === NOME_JANELA_CELULAR)) window.name = '';
 }
 
 /* Sessão fictícia: as telas leem `session.user.id`, mas no modo teste nenhuma
