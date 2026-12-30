@@ -79,15 +79,24 @@ export const ESTILOS_LANDING = `
 .gl .topo-b{display:flex;gap:8px}
 .gl .topo .btn{white-space:nowrap;min-height:44px;padding:8px 18px;font-size:15px;border-radius:22px}
 .gl .topo .btn.vaz{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.08)}
-.gl .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;gap:10px;padding:8px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),rgba(5,38,46,.62);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 36px rgba(0,14,18,.34)}
+/* A barra acompanha a área que rola, para um arrasto no botão também rolar a página.
+   A margem desconta o botão e a folga do pulso, sem aumentar a altura do rodapé. */
+.gl .barra{--altura-btn:50px;position:sticky;bottom:calc(21px + env(safe-area-inset-bottom,0px));z-index:20;display:none;margin:calc(-21px - var(--altura-btn)) 21px 0}
 .gl .barra.on{display:flex}
-.gl .barra .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;border-radius:19px}
-/* Botão de baixo em destaque: menta da marca, halo que respira e descansa. O halo é uma camada atrás do botão; o texto não se mexe. */
-.gl .barra{border-radius:99px;border-color:rgba(174,255,227,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px -10px rgba(3,30,36,.55)}
-.gl .barra .btn{position:relative;min-height:50px;border-radius:99px;font-size:17px;white-space:nowrap;background:linear-gradient(180deg,#c4ffeb,#7deaca);color:var(--petroleo);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 22px -8px rgba(31,169,141,.75)}
+.gl .barra .btn{position:relative;flex:1;min-height:var(--altura-btn);padding:8px 10px;border-radius:99px;font-size:17px;white-space:nowrap;background:linear-gradient(180deg,#c4ffeb,#7deaca);color:var(--petroleo)}
 .gl .barra .btn:hover{background:linear-gradient(180deg,#d6fff1,#93f0d4)}
-.gl .barra::before{content:"";position:absolute;inset:8px;z-index:-1;border-radius:99px;background:#46d9b4;opacity:0;pointer-events:none;animation:gl-respira 5s cubic-bezier(.42,0,.58,1) infinite}
-@keyframes gl-respira{0%{opacity:0;transform:scale(1)}12%{opacity:.9;transform:scale(1.012,1.12)}42%,100%{opacity:0;transform:scale(1.07,1.8)}}
+.gl .barra::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:99px;background:#46d9b4;opacity:0;pointer-events:none;animation:gl-respira 5s cubic-bezier(.42,0,.58,1) infinite}
+@media (max-width:759px){
+  .gl .barra .btn:focus-visible{box-shadow:0 0 0 3px var(--petroleo)}
+}
+@media (min-width:760px){
+  .gl .barra{position:fixed;left:0;right:0;bottom:0;gap:10px;padding:8px;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));border-radius:99px;border:1px solid rgba(174,255,227,.42);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),rgba(5,38,46,.62);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px -10px rgba(3,30,36,.55)}
+  .gl .barra .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 22px -8px rgba(31,169,141,.75)}
+  .gl .barra::before{inset:8px}
+}
+/* Em telas largas de celular, o fim do pulso precisa caber nos 21px de cada lado. */
+@media (min-width:640px) and (max-width:759px){.gl .barra{--pulso-x:1.055}}
+@keyframes gl-respira{0%{opacity:0;transform:scale(1)}12%{opacity:.9;transform:scale(1.012,1.12)}42%,100%{opacity:0;transform:scale(var(--pulso-x,1.07),1.8)}}
 /* A primeira tela enche a janela; em janela muito alta para em 1160px, sem nunca descer de 77%.
    Sem corte aqui: as fitas descem sobre a seção seguinte (z-index), e o bloco delas já corta as laterais. */
 .gl .hero{position:relative;z-index:1;display:flex;flex-direction:column;min-height:max(77vh,min(100vh,1160px));min-height:max(77svh,min(100svh,1160px));background:
@@ -138,35 +147,13 @@ export const ESTILOS_LANDING = `
 .gl .cel{filter:drop-shadow(0 26px 44px rgba(0,10,14,.34))}
 .gl .anotar{background:linear-gradient(180deg,#052229,#07343f);overflow:hidden;padding-bottom:0}
 .gl .anotar .lead{margin-top:16px}
-.gl .jeitos{margin:40px calc(var(--gut)*-1) 0;padding:0 var(--gut);display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--gut);scrollbar-width:none}
-.gl .jeitos::-webkit-scrollbar{display:none}
-.gl .jeito{flex:0 0 min(76vw,290px);scroll-snap-align:start}
+.gl .jeitos{display:grid;grid-template-columns:minmax(0,1fr);gap:52px;margin-top:40px}
 .gl .jeito h3{display:flex;align-items:center;gap:10px;font-size:24px;line-height:1.2;margin-bottom:8px}
 .gl .jeito h3 .ic{color:var(--menta)}
-.gl .jeito p{color:var(--soft);font-size:16px;line-height:1.5;margin-bottom:24px;min-height:4.5em}
-.gl .corta{position:relative;overflow:hidden;height:0;padding-top:164%}
-.gl .corta .cel{position:absolute;left:0;top:0;width:100%}
-/* No celular os três blocos nascem empilhados. Com JavaScript e movimento ligados, rolagem-jeitos.ts prende a dobra e a rolagem leva de lado. */
-.gl .passos{display:none}
+.gl .jeito p{color:var(--soft);font-size:16px;line-height:1.5;margin-bottom:24px}
 @media (max-width:759px){
-  .gl .jeitos{display:grid;grid-template-columns:minmax(0,1fr);gap:52px;overflow:visible}
-  .gl .jeito p{min-height:0}
-  .gl .jeito .corta{width:min(100%,290px);height:auto;padding-top:0;aspect-ratio:1/1.64;margin:0 auto}
-  .gl .anotar.guiada{overflow:visible;padding:0;height:calc(var(--palco) + var(--curso))}
-  .gl .guiada>.w{position:sticky;top:0;height:var(--palco);padding-top:92px;overflow:hidden;overflow:clip}
-  .gl .guiada .lead{margin-top:10px;font-size:17px;line-height:1.45}
-  .gl .guiada .passos{display:flex;gap:6px;margin-top:16px}
-  .gl .passos i{width:28px;height:4px;border-radius:4px;background:var(--menta);opacity:.24;transition:opacity .25s ease-out}
-  .gl .passos i.on{opacity:1}
-  .gl .guiada .jeitos{display:flex;gap:0;margin-top:20px;padding:0;will-change:transform}
-  .gl .guiada .jeito{flex:0 0 100%;padding:0 var(--gut)}
-  .gl .guiada .jeito p{min-height:var(--texto,0);margin-bottom:20px}
-  .gl .guiada .jeito .corta{width:var(--cel);aspect-ratio:auto;overflow:visible}
-  .gl .guiada .corta .cel{position:static}
-  .gl .guiada.lado .jeito{display:grid;grid-template-columns:minmax(0,1fr) var(--cel,150px);grid-template-rows:auto 1fr;column-gap:16px}
-  .gl .guiada.lado .jeito h3{flex-direction:column;align-items:flex-start;gap:8px;font-size:20px;padding-top:10px}
-  .gl .guiada.lado .jeito p{margin:0;grid-row:2;text-wrap:balance}
-  .gl .guiada.lado .jeito .corta{grid-column:2;grid-row:1/3;margin:0}
+  .gl .anotar{padding-bottom:52px}
+  .gl .jeito .cel{width:240px;margin:0 auto}
 }
 .gl .menta{background:var(--menta);color:var(--petroleo)}
 .gl .menta .lead{color:#0b3a45}
@@ -198,6 +185,8 @@ export const ESTILOS_LANDING = `
 .gl .chat-c{display:flex;align-items:center;gap:10px;margin:0 20px;padding:12px 0;border-bottom:1px solid rgba(174,255,227,.2);font-size:19px;font-weight:400}
 .gl .chat-c img{width:42px;height:42px;margin:-1px}
 .gl .falas{flex:1;overflow-y:auto;padding:18px 20px 8px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:rgba(174,255,227,.25) transparent}
+/* Evita que o fim do histórico retenha o primeiro arrasto quando a última linha termina em fração de pixel. */
+@media (max-width:759px){.gl .falas{overflow-x:hidden;contain:paint}}
 .gl .vazio{margin:auto 0;text-align:center}
 .gl .vazio>*{margin-bottom:10px}
 .gl .vazio img{width:109px;margin:2px auto 5px}
@@ -472,8 +461,10 @@ export const ESTILOS_LANDING = `
   .gl .dois{grid-template-columns:1fr 1fr;gap:40px}
 }
 @media (min-width:760px){
-  .gl .jeitos{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;overflow:visible}
+  .gl .jeitos{grid-template-columns:repeat(3,1fr);gap:28px}
   .gl .jeito p{min-height:6em}
+  .gl .corta{position:relative;overflow:hidden;height:0;padding-top:164%}
+  .gl .corta .cel{position:absolute;left:0;top:0;width:100%}
   .gl .planos th:first-child{width:31%}
   .gl .gratis-f{grid-template-columns:1fr auto;align-items:center;gap:30px;padding:28px 34px}
   .gl .gratis-f .btn{width:auto;padding:12px 32px}

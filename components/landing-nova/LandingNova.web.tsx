@@ -12,7 +12,6 @@ import Granachat from './Granachat';
 import Icone from './Icone';
 import { Granabo, LinkSecao, PASTA, Sanfona, Tela, irPara, sv } from './pecas';
 import Planos from './Planos';
-import { ligarJeitos } from './rolagem-jeitos';
 
 const HOJE = FASE === 'hoje';
 /** No servidor local a dobra aparece para conferência; sem a função no ar, o envio avisa que não guardou. */
@@ -158,7 +157,7 @@ export default function LandingNova() {
     if (destino) requestAnimationFrame(() => irPara(destino));
     const p = pagina.current, v = vidro.current;
     if (!p || !v) return;
-    const largar = [ligarVidro(p, v), ligarCenas(p), ligarJeitos(p)];
+    const largar = [ligarVidro(p, v), ligarCenas(p)];
     return () => largar.forEach((f) => f());
   }, []);
 
@@ -233,7 +232,6 @@ export default function LandingNova() {
         <section className="sec anotar"><div className="w">
           <h2>{sv('Do jeito que for mais fácil na hora.')}</h2>
           <p className="lead">{sv('Três jeitos de anotar, e em todos você pode conferir e ajustar.')}</p>
-          <div className="passos" aria-hidden="true"><i className="on" /><i /><i /></div>
           <div className="jeitos">
             <div className="jeito"><h3><Icone nome="voz" />Falando</h3><p>{sv('“Pão na padaria, três e cinquenta e sete.” Pelo app ou pelo widget, sem sair da tela inicial.')}</p><div className="corta"><Tela arquivo="cel-voz.webp" alt="Tela inicial de um Android com os widgets do Grana., enquanto o gasto falado é lançado" /></div></div>
             <div className="jeito"><h3><Icone nome="foto" />Fotografando</h3><p>{sv('Uma foto da nota, e o valor já vem preenchido.')}</p><div className="corta"><Tela arquivo="cel-nota.webp" alt={`Celular fotografando um cupom de mercado de${NB}${reais('69,00')}`} /></div></div>
