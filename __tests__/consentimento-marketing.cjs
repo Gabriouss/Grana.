@@ -55,6 +55,45 @@ check(pixel.paginaPublicaLimpa({...clean,hash:'#precos'},''),true,'botão que ro
 check(pixel.paginaPublicaLimpa({...clean,hash:'#access_token=abc'},''),false);
 check(pixel.paginaPublicaLimpa(clean,'https://outro.test/conta?email=fixture'),false);
 
+// As tags leem a URL inteira. Só o formato da campanha e o campo de ID têm exceções.
+const nome = encodeURIComponent('Grana. Janeiro 2027 1.3.1');
+const idMeta = '120234567890123456'; // sintético
+const anuncio = '?utm_source=meta&utm_medium=pago&utm_campaign=' + nome + '&utm_id=' + idMeta + '&fbclid=' + fbclidLongo;
+for (const search of ['?utm_campaign=' + nome, '?utm_campaign=' + nome.replaceAll('%20', '+'),
+  '?utm_id=campanha_teste', '?utm_id=' + idMeta, anuncio]) {
+  check(pixel.paginaPublicaLimpa({...clean,search}, 'https://l.instagram.com/'), true, search);
+  check(pixel.paginaPublicaLimpa({...clean,search,hash:'#precos'}, ''), true);
+}
+for (const search of [
+  '?utm_source=meta&utm_source=outra', '?utm_source=meta&%75tm_source=meta', '?utm_id=campanha_teste&utm_id=' + idMeta,
+  anuncio + '&token=fixture', anuncio + '&utm_content=pessoa%40exemplo.test', anuncio + '&outra=1',
+  '?utm_id=', '?utm_id=pessoa_ficticia', '?utm_id=123456789012345678', '?utm_id=12023456789012345',
+  '?utm_id=campanha_pessoaficticia', '?utm_id=campanha_tokenABC', '?utm_id=campanha_teste2',
+  '?utm_id=1202345678901234567', '?utm_id=12345678909', '?utm_id=11-99999-0000', '?utm_id=tel_11999990000',
+  '?utm_campaign=' + idMeta, '?fbclid=' + idMeta, '?utm_term=' + nome, '?utm_campaign=Pessoa+Ficticia',
+  '?utm_campaign=Grana.+Pessoa+2027+1.3.1', '?utm_campaign=' + nome + '+extra', '?utm_campaign=%7B%7Bcampaign.name%7D%7D',
+  '?utm_campaign=123.456.789-09', '?utm_content=123_456_789-09', '?utm_term=11%2D99999%2D0000',
+  '?utm_campaign=tel_11999990000', '?fbclid=11-99999-0000', '?utm_medium=access_token_abc123',
+  '?utm_content=api_key_exemplo', '?utm_source=api%2Dkey%2Dexemplo', '?utm_term=refresh_token_exemplo',
+  '?utm_content=pessoa%2540exemplo.test', '?utm_term=https%3A%2F%2Fexemplo.test%2F%3Ftoken%3Dx',
+  '?utm_id=https%253A%252F%252Fexemplo.test', '?utm_campaign=' + nome + '%0A', '?fbclid=' + 'a'.repeat(513)
+]) check(pixel.paginaPublicaLimpa({...clean,search}, ''), false, search);
+for (const origem of ['https://origem.test/?token=x', 'https://origem.test/#conta', 'https://perfil@origem.test/',
+  'https://origem.test/privado/..', 'javascript:/', 'file:///', 'invalido']) {
+  check(pixel.paginaPublicaLimpa({...clean,search:anuncio}, origem), false, origem);
+}
+check(pixel.paginaPublicaLimpa(new URL('https://perfil@landing.test/' + anuncio), ''), false);
+check(pixel.paginaPublicaLimpa({...clean,search:anuncio,pathname:'/app'}, ''), false);
+check(pixel.paginaPublicaLimpa({...clean,search:anuncio,hash:'#access_token=x'}, ''), false);
+// O aceite não transforma os formatos novos em parâmetros do checkout ou do aviso de iPhone.
+const oferta = 'https://pay.cakto.com.br/oferta?coupon=teste';
+check(consent.atribuirCampanha(oferta, anuncio, true), oferta + '&utm_source=meta&utm_medium=pago&fbclid=' + fbclidLongo);
+check(consent.atribuirCampanha(oferta + '&utm_id=velho&fbclid=velho', anuncio, false), oferta);
+check(consent.atribuirCampanha(oferta, '?utm_source=meta&%75tm_source=outra&utm_term=11-99999-0000&utm_content=access_token_abc123', true), oferta);
+check(consent.atribuirCampanha(oferta, '?utm_source=meta&utm_content=api_key_exemplo&utm_id=campanha_teste', true), oferta + '&utm_source=meta');
+check(consent.valorDeCampanhaValido(decodeURIComponent(nome)), false);
+check(consent.CHAVES_CAMPANHA.includes('utm_id'), false);
+
 let accepted=false, publicPage=true, ready=true, calls=[];
 const transport = { iniciar: id=>calls.push(['start',id]), pronto:()=>ready, enviar:(id,event,data,eid)=>calls.push(['send',id,event,data,eid]), parar:()=>calls.push(['stop']) };
 const create=(config={id:'123456789',liberado:true})=>pixel.criarPixel(config,()=>accepted,()=>publicPage,transport,()=>`evento-${calls.length}`);

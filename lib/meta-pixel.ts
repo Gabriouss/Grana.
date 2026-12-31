@@ -53,15 +53,34 @@ export function limparIdsMeta(win: Window, doc: Document) {
 const SECOES_DA_LANDING = ['#produto', '#precos', '#faq', '#beneficios', '#garantia', '#granachat', '#habitos', '#no-bolso',
   '#objecoes', '#painel-web', '#registro-rapido', '#teste', '#conteudo-principal', '#preferencias-privacidade'];
 
-/** Meta lê URL/referrer por conta própria: falha fechado com URL suja. Parâmetro de anúncio
- *  (utm, fbclid, gclid) passa, desde que todo o resto da query também seja de campanha. */
-export function paginaPublicaLimpa(location: Pick<Location, 'pathname' | 'search' | 'hash'>, referrer: string): boolean {
-  if (location.pathname !== '/' || (location.hash && !SECOES_DA_LANDING.includes(location.hash))) return false;
-  for (const [chave, valor] of new URLSearchParams(location.search)) {
-    if (!CHAVES_CAMPANHA.includes(chave) || !valorDeCampanhaValido(valor)) return false;
+// Só para a medição na raiz. Não ampliar os códigos repassados ao checkout ou ao aviso de iPhone.
+const NOME_CAMPANHA = /^Grana\. (?:Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro) 20\d{2} \d{1,2}\.\d{1,2}\.\d{1,2}$/;
+function parametroDeMedicaoValido(chave: string, valor: string): boolean {
+  if (chave === 'utm_campaign' && NOME_CAMPANHA.test(valor)) return true;
+  if (chave === 'utm_id') {
+    // Só o código de teste conhecido e o formato observado na Meta. O prefixo não comprova a origem.
+    return valor === 'campanha_teste' || /^120\d{15}$/.test(valor);
   }
-  if (!referrer) return true;
-  try { const url = new URL(referrer); return url.pathname === '/' && !url.search && !url.hash && !url.username && !url.password; } catch { return false; }
+  return CHAVES_CAMPANHA.includes(chave) && valorDeCampanhaValido(valor);
+}
+
+/** Clarity e Pixel leem a URL inteira e o referrer. Um campo inválido ou repetido bloqueia os dois. */
+export function paginaPublicaLimpa(location: Pick<Location, 'pathname' | 'search' | 'hash'> & { href?: string }, referrer: string): boolean {
+  if (location.pathname !== '/' || (location.hash && !SECOES_DA_LANDING.includes(location.hash))) return false;
+  const vistas = new Set<string>();
+  for (const [chave, valor] of new URLSearchParams(location.search)) {
+    if (vistas.has(chave) || !parametroDeMedicaoValido(chave, valor)) return false;
+    vistas.add(chave);
+  }
+  try {
+    if (location.href) {
+      const atual = new URL(location.href);
+      if (atual.username || atual.password || !/^https?:$/.test(atual.protocol)) return false;
+    }
+    if (!referrer) return true;
+    const url = new URL(referrer);
+    return /^https?:$/.test(url.protocol) && (referrer === url.origin || referrer === url.origin + '/');
+  } catch { return false; }
 }
 
 export function transportePixelWeb(win: Window, doc: Document, aoPronto: () => void = () => {}): Transporte {

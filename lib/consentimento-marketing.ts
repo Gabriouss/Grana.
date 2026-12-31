@@ -52,9 +52,11 @@ export function abrirPreferenciasMarketing() {
 
 export const CHAVES_CAMPANHA = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
 
-/** Não aceitar endereço, texto livre, e-mail, JSON ou telefone/CPF numérico. O `fbclid` atual passa de 100 caracteres. */
+/** Códigos que também podem sair para outros destinos. Hífen e sublinhado não disfarçam telefone ou CPF. */
 export function valorDeCampanhaValido(valor: string | null): boolean {
-  return !!valor && valor.length <= 512 && /^[a-zA-Z0-9_-]+$/.test(valor) && !/^\d{8,}$/.test(valor);
+  return !!valor && valor.length <= 512 && /^[a-zA-Z0-9_-]+$/.test(valor)
+    && !/\d{8}/.test(valor.replace(/[-_]/g, ''))
+    && !/(?:^|[-_])(?:token|bearer|secret|senha|password|api[-_]?key|accesstoken|refreshtoken)(?:[-_]|$)/i.test(valor);
 }
 
 /** Nada de copiar query livre. Só códigos de campanha, e somente após aceite. */
@@ -62,12 +64,13 @@ export function atribuirCampanha(destino: string, origem: string, permitido: boo
   const chaves = CHAVES_CAMPANHA;
   try {
     const url = new URL(destino, 'https://landing.invalid');
+    url.searchParams.delete('utm_id');
     for (const chave of chaves) url.searchParams.delete(chave);
     if (permitido) {
       const entrada = new URLSearchParams(origem);
       for (const chave of chaves) {
-        const valor = entrada.get(chave);
-        if (valorDeCampanhaValido(valor)) url.searchParams.set(chave, valor!);
+        const valores = entrada.getAll(chave);
+        if (valores.length === 1 && valorDeCampanhaValido(valores[0])) url.searchParams.set(chave, valores[0]);
       }
     }
     return /^https?:\/\//.test(destino) ? url.toString() : `${url.pathname}${url.search}${url.hash}`;
