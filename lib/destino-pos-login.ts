@@ -22,7 +22,7 @@ const CHAVE = 'grana:destino-pos-login';
 
 /** Rotas que só existem com sessão aberta. Espelha `Stack.Protected` no
  *  app/_layout.tsx: se uma tela entrar ou sair de lá, entra ou sai daqui. */
-const ROTAS_PROTEGIDAS = ['/lancamentos', '/credito', '/contas', '/desafios', '/graficos', '/perfil'];
+const ROTAS_PROTEGIDAS = ['/inicio', '/lancamentos', '/credito', '/contas', '/desafios', '/graficos', '/perfil'];
 
 function armazenamento(): Storage | null {
   try {

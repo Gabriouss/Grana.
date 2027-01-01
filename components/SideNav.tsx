@@ -6,6 +6,7 @@ import { useBreakpoint } from '@/lib/breakpoints';
 import { ALTURA_FAIXA_TOPO, LARGURA_BARRA, RESPIRO_MOLDURA } from '@/lib/painel-lateral';
 import { useSession } from '@/lib/auth-context';
 import { partesDaSaudacao } from '@/lib/format';
+import { ROTA_INICIO } from '@/lib/rota-inicio';
 import SuperficieVidro from './SuperficieVidro';
 import AuroraCalma from './AuroraCalma';
 import BrandLogotype from './BrandLogotype';
@@ -13,6 +14,9 @@ import AppPressable from './AppPressable';
 import Granabo3D from './Granabo3D';
 import IconeGrana, { type NomeIconeGrana } from './IconeGrana';
 import { TEMPO, UI_OUT, UI_OUT_CSS, useReducedMotion } from '@/lib/motion';
+
+/* Endereço dos links da Início. Só a web usa `href`. */
+const ENDERECO_INICIO = Platform.OS === 'web' ? ROTA_INICIO : '/';
 
 export type ItemNav = {
   /** Nome da rota no expo-router (o mesmo usado em <Tabs.Screen name=...>). */
@@ -131,7 +135,7 @@ function BarraWeb({ itens, rotaAtiva, onNavegar, onMarca, rodape }: SideNavProps
       <AuroraCalma daJanela={0} />
       <View style={[styles.faixa, { height: ALTURA_FAIXA_TOPO + insets.top, paddingTop: insets.top }]}>
         <AppPressable
-          href="/"
+          href={ENDERECO_INICIO}
           accessibilityRole="link"
           accessibilityLabel="Grana, ir para a Início"
           scaleOnPress={false}
@@ -256,7 +260,7 @@ function ItemBarra({
       /* Com o rótulo escondido (trilho de 76px) o botão fica só com o ícone,
          e um botão só de ícone sem nome é invisível para leitor de tela. */
       accessibilityLabel={mostrarRotulo && saudacao ? `${saudacao.periodo} ${saudacao.nome}, ${item.rotulo}` : item.rotulo}
-      href={item.rota === 'assistente' ? undefined : item.rota === 'index' ? '/' : `/${item.rota}`}
+      href={item.rota === 'assistente' ? undefined : item.rota === 'index' ? ENDERECO_INICIO : `/${item.rota}`}
       scaleOnPress={false}
       style={({ hovered }) => [
         styles.item,

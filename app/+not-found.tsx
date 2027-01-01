@@ -1,13 +1,26 @@
-import { useRouter } from 'expo-router';
+import { Redirect, usePathname, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import AppPressable from '@/components/AppPressable';
 import { useDestinoDaSessao } from '@/lib/destino-da-sessao';
 import { fonts, lh, radius, spacing, theme, type, tracking } from '@/lib/theme';
 
+function ehInicioComAcento(caminho: string): boolean {
+  try {
+    return /^\/in[ií]cio\/?$/i.test(decodeURIComponent(caminho).normalize('NFC'));
+  } catch {
+    return false;
+  }
+}
+
 export default function NotFound() {
   const router = useRouter();
   const destino = useDestinoDaSessao();
+  const pathname = usePathname();
+
+  /* `/início`, com acento, é como muita gente digita. O servidor já redireciona;
+     aqui fica a garantia para a grafia que ele não reconhecer. */
+  if (Platform.OS === 'web' && ehInicioComAcento(pathname)) return <Redirect href="/inicio" />;
 
   return (
     <SafeAreaView style={styles.safeArea}>

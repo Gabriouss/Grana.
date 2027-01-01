@@ -150,7 +150,7 @@ const alvo = { id: 'meta' };
 const contexto = {
   params: { acao: 'deposit-goal', goalId: alvo.id },
   inicioEmFoco: true, carregandoFontesLivre: true, goals: [],
-  ligado: () => true, router: { replace() {} },
+  ligado: () => true, router: { replace() {} }, ROTA_INICIO: '/inicio',
   setWidgetGoalId(id) { contexto.widgetGoalId = id; },
   /* 21/12/2026: a janela de depósito passou a guardar o próprio estado; a
      Início só a abre por `abrirDeposito`. */

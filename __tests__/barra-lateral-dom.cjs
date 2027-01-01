@@ -62,7 +62,7 @@ createRoot(document.getElementById('raiz')).render(<App />);`, {
       await page.setViewportSize({ width: largura, height: 900 }); await page.waitForTimeout(150);
       const m = await page.evaluate(() => {
         const c = s => { const b = document.querySelector(s)?.getBoundingClientRect(); return b && { x: b.left, topo: b.top, base: b.bottom, fim: b.right }; };
-        return { barra: c('#barra-lateral'), bloco: c('[data-testid=bloco]'), painel: c('[data-testid=painel]'), logo: c('a[href="/"]'), rola: document.documentElement.scrollWidth - innerWidth };
+        return { barra: c('#barra-lateral'), bloco: c('[data-testid=bloco]'), painel: c('[data-testid=painel]'), logo: c('a[href="/inicio"]'), rola: document.documentElement.scrollWidth - innerWidth };
       });
       assert.equal(m.barra.topo, 85, `${largura}: topo da barra 16 px abaixo da faixa`);
       assert.equal(m.barra.base, 884, `${largura}: base da barra a 16 px da janela`);
@@ -83,7 +83,7 @@ createRoot(document.getElementById('raiz')).render(<App />);`, {
     await page.locator('[data-mes="9"]').waitFor({ state: 'detached' });
 
     // Logo: endereço de verdade, clique sem recarregar, Ctrl fica com o navegador.
-    assert.equal(await logo.evaluate(e => e.tagName + e.getAttribute('href')), 'A/');
+    assert.equal(await logo.evaluate(e => e.tagName + e.getAttribute('href')), 'A/inicio');
     const livre = await logo.evaluate(e => e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })));
     assert.deepEqual([livre, await page.evaluate(() => window.marca ?? 0)], [true, 0], 'Ctrl clique abre outra aba, sem navegar aqui');
     await logo.click();

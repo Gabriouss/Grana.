@@ -50,6 +50,7 @@ function montar(arquivo, { session = SESSAO, emRecuperacao = false, estado = LIV
     '@/components/BrandLogotype': { __esModule: true, default: 'Marca' },
     '@/components/TextoComLinks': { __esModule: true, default: 'Texto' },
     '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Icone' },
+    '@/lib/rota-inicio': { ROTA_INICIO: '/inicio' },
     get '@/lib/destino-da-sessao'() { return carregar('lib/destino-da-sessao.ts'); },
   };
   function carregar(nome) {

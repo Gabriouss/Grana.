@@ -254,3 +254,4 @@ node __tests__/seletor-segmentado-dom.cjs
 node __tests__/barra-lateral-dom.cjs
 node __tests__/granabo-parado-dom.cjs
 node __tests__/leads-aviso-iphone.cjs
+node __tests__/inicio-endereco-proprio.cjs

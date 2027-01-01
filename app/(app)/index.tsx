@@ -18,7 +18,7 @@ import { fetchDiasDeAtividade } from '@/lib/data';
 import { movimentarCofrinhoLocal, type OrigemCofrinho } from '@/lib/cofrinho-origem';
 import { boletoAtrasado, boletosDaSemana } from '../../lib/boletos-da-semana';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
-import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Platform,
@@ -48,6 +48,7 @@ import AtalhoDeAvisos from '@/components/AtalhoDeAvisos';
 import { versaoDosLancamentos } from '@/lib/lancamentos-alterados';
 import { Alert } from '@/lib/alerta';
 import { mensagemErro } from '@/lib/erros';
+import { ROTA_INICIO } from '@/lib/rota-inicio';
 import SafeAreaView from '@/components/SafeAreaViewComFaixa';
 import { useTabBarInset } from '@/lib/tab-bar';
 import { supabase } from '@/lib/supabase';
@@ -170,7 +171,16 @@ function ComFoco({ children }: { children: (emFoco: boolean) => ReactElement }) 
   return children(useIsFocused());
 }
 
-export default function InicioScreen() {
+/* Na web `/` é da landing e a Início mora em `/inicio` (lib/rota-inicio.ts):
+   quem chega aqui com a sessão aberta segue para lá, com os parâmetros. */
+export default function RotaRaizDoApp() {
+  const params = useLocalSearchParams<Record<string, string>>();
+  if (Platform.OS !== 'web') return <InicioScreen />;
+  const busca = new URLSearchParams(params).toString();
+  return <Redirect href={(busca ? `${ROTA_INICIO}?${busca}` : ROTA_INICIO) as never} />;
+}
+
+export function InicioScreen() {
   const { ligado } = useFlags();
   /* Foto da nota só no celular (Gabriel, 14/12/2026: "Na web não é para ter
      lançamento por foto da nota"). A flag `foto_nota` segue valendo no Android.
@@ -747,7 +757,7 @@ export default function InicioScreen() {
     setFalaGuardadaDaRevisao(params.falaGuardada);
     setReferenciaDaVoz(referenciaDosParametros(params, todayISO()));
     setPasteModalOpen(true);
-    router.replace('/(app)/');
+    router.replace(ROTA_INICIO);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.colarTexto]);
 
@@ -767,7 +777,7 @@ export default function InicioScreen() {
     // 'safe-to-spend' e 'goals' já cumpriram o papel ao trazer a pessoa para
     // a Home, onde os blocos correspondentes vivem.
 
-    router.replace('/(app)/');
+    router.replace(ROTA_INICIO);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.acao, params.amount, params.desc, params.type, params.category, params.goalId]);
 

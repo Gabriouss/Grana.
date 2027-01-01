@@ -93,7 +93,10 @@ function rotaDoArquivo(caminho) {
 // Rota privada: sem canonical, sem og/twitter e com noindex já no HTML
 // estático, antes de o JavaScript rodar (o X-Robots-Tag do vercel.json cobre
 // o cabeçalho; este cobre quem lê só o HTML).
+const PAGINA_INICIO = { title: 'Início | Grana.', description: 'Área de quem já entrou.' };
 const ROTAS_PRIVADAS = {
+  '/inicio': PAGINA_INICIO,
+  '//inicio': PAGINA_INICIO, // a cópia de dist/(app)/inicio.html
   '/admin': { title: 'Painel administrativo | Grana.', description: 'Área restrita.' },
 };
 

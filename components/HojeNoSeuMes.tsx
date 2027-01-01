@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AppPressable from './AppPressable';
 import { isoLocal } from '@/lib/format';
+import { ROTA_INICIO } from '@/lib/rota-inicio';
 import { semViuva } from '@/lib/sem-viuva';
 import { fonts, spacing, theme, radius, type, lh, touchTarget, card, tracking } from '@/lib/theme';
 import type { Bill, CreditCard, Goal, Transaction } from '@/lib/types';
@@ -30,7 +31,7 @@ export default function HojeNoSeuMes({ bills, cards, goals, tx }: {
   const acoes: { texto: string; abrir: () => void }[] = [];
   if (contas.length) acoes.push({ texto: `${contas.length} ${contas.length === 1 ? 'conta vence' : 'contas vencem'} esta semana`, abrir: () => router.push('/(app)/contas') });
   if (fechamento) acoes.push({ texto: `A fatura de ${fechamento.name} fecha nos próximos 7 dias`, abrir: () => router.push('/(app)/credito') });
-  if (meta) acoes.push({ texto: `A meta ${meta.title} tem prazo nos próximos 7 dias`, abrir: () => router.push({ pathname: '/(app)', params: { acao: 'deposit-goal', goalId: meta.id } }) });
+  if (meta) acoes.push({ texto: `A meta ${meta.title} tem prazo nos próximos 7 dias`, abrir: () => router.push({ pathname: ROTA_INICIO, params: { acao: 'deposit-goal', goalId: meta.id } }) });
   if (semCategoria) acoes.push({ texto: `${semCategoria} ${semCategoria === 1 ? 'lançamento recente sem categoria' : 'lançamentos recentes sem categoria'}`, abrir: () => router.push('/(app)/lancamentos') });
   if (!acoes.length) return null;
   return <View style={s.bloco}>

@@ -25,6 +25,7 @@ function layoutEnv(options={}){
   };
   for(const name of ['WebPhoneFrame','AppLockGate','AppPressable','AlertaHost','UpdateBanner','NovidadesModal','AvisoFlagModal','ConviteAppAndroid','RespostaVozWidget','VozesSalvasLocalmente','SincronizadorWidgetsHome'])mocks['@/components/'+name]=name;
   const a=ambiente(mocks);mocks['@/lib/entitlement-cache']=a.load('lib/entitlement-cache.ts');
+  mocks['@/lib/rota-inicio']=a.load('lib/rota-inicio.ts');
   // O cache importado só fornece a guarda pura neste ambiente.
   return {...a,c,mod:a.load('app/_layout.tsx'),receipt:n=>typeof n.type==='function'?a.mount(n.type,n.props).render():n};
 }

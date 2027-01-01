@@ -1,5 +1,6 @@
 import { useSession } from '@/lib/auth-context';
 import { useEntitlement } from '@/lib/entitlement-context';
+import { ROTA_INICIO } from '@/lib/rota-inicio';
 
 /**
  * Para onde mandar quem já entrou, seguindo as guardas de app/_layout.tsx.
@@ -17,5 +18,5 @@ export function useDestinoDaSessao() {
   if (!session) return null;
   if (emRecuperacao) return '/nova-senha' as const;
   if (!estado) return null;
-  return estado.allowed ? '/(app)' as const : '/assinar' as const;
+  return estado.allowed ? ROTA_INICIO : '/assinar' as const;
 }

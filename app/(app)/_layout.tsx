@@ -14,6 +14,7 @@ import { useKeyboardHeight } from '@/lib/teclado';
 import { useBreakpoint } from '@/lib/breakpoints';
 import { ALTURA_FAIXA_TOPO, larguraDoPainel, PainelLateral, RESPIRO_MOLDURA } from '@/lib/painel-lateral';
 import { pedirTopoDaInicio } from '@/lib/topo-da-inicio';
+import { ABA_INICIO, nomeDaAba, ROTA_INICIO } from '@/lib/rota-inicio';
 import { WalletProvider } from '@/lib/wallet-context';
 import AppPressable from '@/components/AppPressable';
 import Granabo3D from '@/components/Granabo3D';
@@ -50,6 +51,10 @@ const ICONS: Record<string, NomeIconeGrana> = {
   graficos: 'grafico',
   desafios: 'trofeu',
 };
+
+/* `index` e `inicio` são a mesma tela: só a que vale nesta plataforma vira aba. */
+const ROTA_SEM_ABA = ABA_INICIO === 'index' ? 'inicio' : 'index';
+const ehAbaDaBarra = (rota: string) => rota !== ROTA_SEM_ABA && !!ICONS[nomeDaAba(rota)];
 
 /* Preenchimento do ícone ativo, igual ao da prévia 2.2.1 aprovada: o traço
    fica menta cheio e o miolo ganha um véu menta. É a segunda pista do estado
@@ -144,7 +149,7 @@ function FloatingTabBar({ state, descriptors, navigation, alvosDoBlur, sinalDoCh
             Granachat por cima da tela atual. Fica sobre a barra, fora da divisão
             dos seis destinos, para preservar o contexto e os alvos de toque. */}
         {state.routes
-          .filter((route) => ICONS[route.name])
+          .filter((route) => ehAbaDaBarra(route.name))
           .flatMap((route, posicao) => {
             const index = state.routes.indexOf(route);
             const { options } = descriptors[route.key];
@@ -172,7 +177,7 @@ function FloatingTabBar({ state, descriptors, navigation, alvosDoBlur, sinalDoCh
               destaque,
               <TabButton
                 key={route.key}
-                icone={ICONS[route.name]}
+                icone={ICONS[nomeDaAba(route.name)]}
                 focused={focused}
                 label={label}
                 onPress={onPress}
@@ -389,7 +394,7 @@ function useAtalhosDeepLink() {
         router.push('/(app)/contas');
         return;
       }
-      router.push({ pathname: '/(app)/', params: acaoParaParams(acao) });
+      router.push({ pathname: ROTA_INICIO, params: acaoParaParams(acao) });
     }
 
     if (Platform.OS === 'web') {
@@ -522,7 +527,7 @@ function AbasEmJavaScript() {
   const screenLayout = useCallback<NonNullable<ComponentProps<typeof Tabs>['screenLayout']>>(({ children, route }) => (
     <ReservaDaBarra.Provider value={reservaDaBarra}>
       <TabBlurTarget routeKey={route.key} register={register}>
-        <CenaAnimada indice={ORDEM_ABAS.indexOf(route.name)}>{children}</CenaAnimada>
+        <CenaAnimada indice={ORDEM_ABAS.indexOf(nomeDaAba(route.name))}>{children}</CenaAnimada>
       </TabBlurTarget>
     </ReservaDaBarra.Provider>
   ), [reservaDaBarra, register]);
@@ -531,13 +536,13 @@ function AbasEmJavaScript() {
       <SideNav
         itens={Platform.OS === 'web' ? ITENS_LATERAIS.filter(item => item.rota !== 'assistente') : ITENS_LATERAIS}
         rodape={RODAPE_LATERAL}
-        rotaAtiva={props.state.routes[props.state.index]?.name ?? 'index'}
+        rotaAtiva={nomeDaAba(props.state.routes[props.state.index]?.name ?? 'index')}
         assistenteAtivo={assistenteNaLateral}
-        onMarca={() => (props.state.routes[props.state.index]?.name === 'index' ? pedirTopoDaInicio() : props.navigation.navigate('index' as never))}
+        onMarca={() => (props.state.routes[props.state.index]?.name === ABA_INICIO ? pedirTopoDaInicio() : props.navigation.navigate(ABA_INICIO as never))}
         onNavegar={(rota) =>
           rota === 'assistente'
             ? alternarChat()
-            : props.navigation.navigate(rota as never)
+            : props.navigation.navigate((rota === 'index' ? ABA_INICIO : rota) as never)
         }
       />
     ) : (
@@ -574,7 +579,7 @@ function AbasEmJavaScript() {
       {/* A ordem aqui é a ordem da barra: `state.routes` sai na sequência
           em que as seis telas principais são declaradas. O Granabô é
           inserido entre a terceira e a quarta, no centro visual. */}
-      <Tabs.Screen name="index" options={{ title: 'Início' }} />
+      <Tabs.Screen name={ABA_INICIO} options={{ title: 'Início' }} />
       <Tabs.Screen name="lancamentos" options={{ title: 'Débito e Pix' }} />
       <Tabs.Screen name="credito" options={{ title: 'Crédito' }} />
       <Tabs.Screen name="contas" options={{ title: 'Boletos' }} />
@@ -583,6 +588,7 @@ function AbasEmJavaScript() {
       {/* href: null tira da barra inferior. Perfil continua acessível pelo
           avatar do cabeçalho da Início e pela lateral do desktop. */}
       <Tabs.Screen name="perfil" options={{ href: null }} />
+      <Tabs.Screen name={ROTA_SEM_ABA} options={{ href: null }} />
     </Tabs>
   ), [screenLayout, tabBar, screenOptions]);
 

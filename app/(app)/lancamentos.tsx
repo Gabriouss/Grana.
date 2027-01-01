@@ -9,6 +9,7 @@ import { linhasDaCategoria } from '@/lib/categorias-cliente';
 import CategoriasContexto from '@/components/CategoriasContexto';
 import { type Ref, useImperativeHandle, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { depoisDoQuadro } from '@/lib/depois-do-quadro';
+import { ROTA_INICIO } from '@/lib/rota-inicio';
 import { manterSeIgual } from '@/lib/mesmo-valor';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAberturaPorParametro } from '@/lib/abertura-por-parametro';
@@ -557,7 +558,7 @@ export default function LancamentosScreen() {
       setModalOpen(false);
       if (!editingTxId && voltarAoInicioDepoisDeSalvar.current) {
         voltarAoInicioDepoisDeSalvar.current = false;
-        router.replace('/(app)/');
+        router.replace(ROTA_INICIO);
       }
       return;
     }
@@ -617,7 +618,7 @@ export default function LancamentosScreen() {
       setModalOpen(false);
       if (!editingTxId && voltarAoInicioDepoisDeSalvar.current) {
         voltarAoInicioDepoisDeSalvar.current = false;
-        router.replace('/(app)/');
+        router.replace(ROTA_INICIO);
       } else {
         load();
       }

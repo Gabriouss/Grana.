@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { Redirect } from 'expo-router';
+import { ROTA_INICIO } from '@/lib/rota-inicio';
 
 /**
  * Porta de entrada do teste interativo da landing (lib/modo-teste.ts). Abrir esta
@@ -11,6 +12,5 @@ import { Redirect } from 'expo-router';
  */
 export default function Experimentar() {
   if (Platform.OS !== 'web') return <Redirect href="/sign-in" />;
-  // A landing (`/`) fica fechada pela guarda com a sessão de teste; o grupo é nomeado.
-  return <Redirect href="/(app)" />;
+  return <Redirect href={ROTA_INICIO} />;
 }

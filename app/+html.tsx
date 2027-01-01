@@ -23,6 +23,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
         <meta name="theme-color" content="#052229" />
         <meta name="color-scheme" content="dark" />
+        {/* Nome que o iPhone sugere ao salvar na Tela de Início. */}
+        <meta name="apple-mobile-web-app-title" content="Grana." />
 
         <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=grana-gradiente-20260830" />
         {/* Fallback pros poucos navegadores sem suporte a favicon em SVG. */}
@@ -57,7 +59,8 @@ export default function Root({ children }: PropsWithChildren) {
             layout de celular trocar pelo de computador). Para elas a raiz
             nasce escondida, e `RootNavigator` (app/_layout.tsx) a mostra
             quando a sessão resolve. O prazo de 10 s é a saída se o JavaScript
-            nunca chegar. Só roda em `/`, e qualquer erro (armazenamento
+            nunca chegar. Quem abre `/` pelo ícone da tela de início, como app web,
+            sai daqui para `/inicio` sem ver a landing. Só roda em `/`, e qualquer erro (armazenamento
             bloqueado) deixa a página como está.
 
             ATENÇÃO: a CSP do `vercel.json` libera este script pelo hash do
@@ -73,9 +76,11 @@ export default function Root({ children }: PropsWithChildren) {
 }
 
 const SCRIPT_ESPERA =
-  "(function(){try{var p=location.pathname;if(p!=='/'&&p!=='/index')return;var e=innerWidth>=768;" +
+  "(function(){try{var p=location.pathname;if(p!=='/'&&p!=='/index')return;var d=document.documentElement;" +
+  "if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches){d.setAttribute('data-grana-espera','');" +
+  "location.replace('/inicio'+location.search+location.hash);return}var e=innerWidth>=768;" +
   "if(!e){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k)){e=true;break}}}" +
-  "if(!e)return;var d=document.documentElement;d.setAttribute('data-grana-espera','');" +
+  "if(!e)return;d.setAttribute('data-grana-espera','');" +
   "setTimeout(function(){d.removeAttribute('data-grana-espera')},10000)}catch(_){}})();";
 
 const CSS_GLOBAL = `

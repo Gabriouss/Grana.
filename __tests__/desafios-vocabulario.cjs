@@ -88,6 +88,7 @@ function load(file) {
       if (id.includes('FaixaOffline')) return { __esModule: true, default: 'FaixaOffline', useRecarregarAoChegarDadoNovo: () => {} };
       if (/HojeNoSeuMes|DesafiosCalendario|DesafiosPadraoGastos|MonthSelector/.test(id)) return load('components/' + id.split('/').at(-1) + '.tsx');
       if (id.startsWith('@/components/')) return { __esModule: true, default: id.split('/').at(-1) };
+      if (id === '@/lib/rota-inicio') return { ROTA_INICIO: '/(app)/' };
       if (id.startsWith('@/lib/')) return carregar('lib/' + id.split('/').at(-1) + '.ts');
       throw new Error('import não simulado: ' + id);
     },
@@ -151,7 +152,7 @@ async function main() {
   const buttons = nodes(tree).filter(n => n.type === 'AppPressable');
   ok(buttons.length === 3, 'até três ações');
   buttons.forEach(b => b.props.onPress());
-  assert.deepEqual(JSON.parse(JSON.stringify(routes)), ['/(app)/contas', '/(app)/credito', { pathname: '/(app)', params: { acao: 'deposit-goal', goalId: 'meta-1' } }]); checks++;
+  assert.deepEqual(JSON.parse(JSON.stringify(routes)), ['/(app)/contas', '/(app)/credito', { pathname: '/(app)/', params: { acao: 'deposit-goal', goalId: 'meta-1' } }]); checks++;
   nodes(Hoje({ ...empty, tx: [{ category: '' }] })).find(n => n.type === 'AppPressable').props.onPress();
   ok(routes.at(-1) === '/(app)/lancamentos', 'sem categoria leva a Lançamentos');
   ok(Hoje({ ...empty, bills: [{ status: 'paid', due_date: iso }], goals: [{ deadline: iso, current_amount: 100, target_amount: 100 }] }) === null, 'sem convite para conta paga ou meta concluída');

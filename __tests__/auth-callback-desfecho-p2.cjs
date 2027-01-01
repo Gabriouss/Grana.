@@ -56,6 +56,7 @@ function runtime(options = {}) {
     'expo-router': { useRouter: () => router },
     '@/lib/auth-context': { useSession: () => sessionState },
     '@/lib/entitlement-context': { useEntitlement: () => acesso },
+    '@/lib/rota-inicio': { ROTA_INICIO: '/(app)/' },
     get '@/lib/destino-da-sessao'() { return compile('lib/destino-da-sessao.ts', mocks); },
     '@/components/AppPressable': { __esModule: true, default: 'Button' },
     '@/lib/theme': { tracking: {}, fonts: {}, theme: {}, spacing: {}, type: {} },

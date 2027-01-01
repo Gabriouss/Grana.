@@ -38,6 +38,7 @@ function cenario({dono='A',fila=[],enviar}={}){
   for(const n of ['WebPhoneFrame','AppLockGate','AppPressable','AlertaHost','UpdateBanner','NovidadesModal','AvisoFlagModal','ConviteAppAndroid','RespostaVozWidget','VozesSalvasLocalmente','SincronizadorWidgetsHome'])mocks['@/components/'+n]=n;
   const a=ambiente(mocks);
   mocks['@/lib/entitlement-cache']=a.load('lib/entitlement-cache.ts');
+  mocks['@/lib/rota-inicio']=a.load('lib/rota-inicio.ts');
   mocks['@/lib/offline-cache']=a.load('lib/offline-cache.ts');
   const filaNoDisco=()=>JSON.parse(disco.get('grana:queue:transactions-pendentes')??'[]');
   const primeiroPlano=async()=>{for(const f of [...estado.ouvintes])f('active');await flush();};

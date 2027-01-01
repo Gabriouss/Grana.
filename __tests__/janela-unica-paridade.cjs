@@ -38,7 +38,7 @@ async function entrada(source, text, ref, saved) {
     referenciaDaFalaGuardada: async () => ref, todayISO: () => '2026-09-30',
     setVoiceText: (v) => { state.initialText = v; }, setReferenciaDaVoz: (v) => { state.referenciaDaVoz = v; },
     setFalaGuardadaDaRevisao: (v) => { state.falaGuardada = v; }, setPasteModalOpen: (v) => { state.open = v; },
-    text, ref, saved,
+    text, ref, saved, ROTA_INICIO: '/inicio',
   };
   if (source === 'app') vm.runInNewContext(compile(`const callback = ${appCallback}; callback(text, ref);`), ctx);
   else {

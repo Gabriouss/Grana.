@@ -1,6 +1,7 @@
 import { fetchDiasDeAtividade } from '@/lib/data';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Stack, usePathname, useRouter, type ErrorBoundaryProps } from 'expo-router';
+import { chegouEmEntrar, marcarSessaoAberta } from '@/lib/rota-inicio';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -387,10 +388,23 @@ export function RootNavigator() {
     };
   }, [session?.user.id, estadoAcesso?.allowed, isLoading, emRecuperacao]);
 
+  /* Quem saiu da conta não pediu a tela em que estava: o próximo login começa
+     na Início. Só guarda destino quem abriu o endereço já sem sessão. */
+  const teveSessao = useRef(false);
+  useEffect(() => { if (session) { teveSessao.current = true; marcarSessaoAberta(); } }, [session]);
+  /* O endereço passa por Entrar e volta a `/` enquanto as telas trocam; só vale
+     como chegada depois de parar ali. */
+  useEffect(() => {
+    if (session || pathname !== '/sign-in') return;
+    const parou = setTimeout(chegouEmEntrar, 500);
+    return () => clearTimeout(parou);
+  }, [session, pathname]);
+
   /* Link protegido aberto sem sessão vai para o login, não para a página de
      marketing. Sem isto o expo-router caía na landing e o destino sumia. */
   useEffect(() => {
     if (isLoading || session || Platform.OS !== 'web') return;
+    if (teveSessao.current) return;
     if (!capturarDestinoProtegido()) return;
     router.replace('/sign-in');
   }, [isLoading, session, router]);

@@ -6,7 +6,8 @@
       "source": "/downloads/grana-latest.apk",
       "destination": "https://github.com/Gabriouss/Grana./releases/latest/download/grana.apk",
       "permanent": false
-    }
+    },
+    { "source": "/in%C3%ADcio", "destination": "/inicio", "permanent": false }
   ],
   "cleanUrls": true,
   "headers": [
@@ -15,7 +16,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://connect.facebook.net https://www.clarity.ms https://*.clarity.ms 'sha256-mqGK5phPIG/JKApgBNLdJhqta1osQcyIpAc92iLdJBE=' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' 'sha256-lvkFHV9STtzpzKrPp/JESCa49ot2fpyMuEPse+NaDqg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.facebook.com https://www.clarity.ms https://*.clarity.ms https://c.bing.com https://cjnuzfbvfuauvlzfoutv.supabase.co; font-src 'self' data:; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://www.clarity.ms https://*.clarity.ms https://c.bing.com https://cjnuzfbvfuauvlzfoutv.supabase.co wss://cjnuzfbvfuauvlzfoutv.supabase.co https://api.pwnedpasswords.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://connect.facebook.net https://www.clarity.ms https://*.clarity.ms 'sha256-mqGK5phPIG/JKApgBNLdJhqta1osQcyIpAc92iLdJBE=' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' 'sha256-G9Z5cICIS8CPBJ5p0ELNgEnayGaDxSnDARkinjcSwKM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.facebook.com https://www.clarity.ms https://*.clarity.ms https://c.bing.com https://cjnuzfbvfuauvlzfoutv.supabase.co; font-src 'self' data:; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://www.clarity.ms https://*.clarity.ms https://c.bing.com https://cjnuzfbvfuauvlzfoutv.supabase.co wss://cjnuzfbvfuauvlzfoutv.supabase.co https://api.pwnedpasswords.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
@@ -32,7 +33,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-mqGK5phPIG/JKApgBNLdJhqta1osQcyIpAc92iLdJBE=' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' 'sha256-lvkFHV9STtzpzKrPp/JESCa49ot2fpyMuEPse+NaDqg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cjnuzfbvfuauvlzfoutv.supabase.co; font-src 'self' data:; connect-src 'self' https://cjnuzfbvfuauvlzfoutv.supabase.co wss://cjnuzfbvfuauvlzfoutv.supabase.co https://api.pwnedpasswords.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-mqGK5phPIG/JKApgBNLdJhqta1osQcyIpAc92iLdJBE=' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' 'sha256-G9Z5cICIS8CPBJ5p0ELNgEnayGaDxSnDARkinjcSwKM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cjnuzfbvfuauvlzfoutv.supabase.co; font-src 'self' data:; connect-src 'self' https://cjnuzfbvfuauvlzfoutv.supabase.co wss://cjnuzfbvfuauvlzfoutv.supabase.co https://api.pwnedpasswords.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; upgrade-insecure-requests"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
@@ -59,6 +60,10 @@
     {
       "source": "/.well-known/assetlinks.json",
       "headers": [{ "key": "Content-Type", "value": "application/json" }]
+    },
+    {
+      "source": "/inicio",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
       "source": "/admin(.*)",

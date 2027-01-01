@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Platform, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { useMidia } from '@/lib/janela-hidratavel';
-import { Redirect } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import Head from 'expo-router/head';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme, spacing, radius, fonts as uiFonts, type, lh, sombraCard, sombras, brand } from '@/lib/theme-landing';
+import { abertoComoApp, saindoDaConta } from '@/lib/rota-inicio';
+import { ehRotaProtegida } from '@/lib/destino-pos-login';
 import { CORTES, colunaConteudo, useBreakpoint } from '@/lib/breakpoints';
 import AppPressable, { RespostaDaLandingContexto } from '@/components/AppPressable';
 import BrandLogotype from '@/components/BrandLogotype';
@@ -50,10 +52,29 @@ const fonts = { regular: uiFonts.brandRegular, light: uiFonts.brandLight };
  * torna esse comportamento explícito, sem mudar nada do que já acontecia.
  */
 export default function LandingPage() {
+  /* Três chegadas vão direto para Entrar, sem a página de vendas piscar antes:
+     pelo ícone da tela de início, a de quem acabou de sair da conta, e a de quem
+     pediu uma tela interna sem sessão (o roteador cai aqui com o endereço pedido
+     ainda na barra). */
+  const [vaiParaEntrar] = useState(() => abertoComoApp() || saindoDaConta()
+    || (Platform.OS === 'web' && typeof window !== 'undefined' && ehRotaProtegida(window.location.pathname)));
   if (Platform.OS !== 'web') {
     return <Redirect href="/sign-in" />;
   }
+  if (vaiParaEntrar) return <IrParaEntrar />;
   return <LandingNova />;
+}
+
+/* Espera o quadro seguinte para navegar. Ao sair da conta o navegador ainda está
+   trocando o grupo de telas; navegar dentro dessa mesma passada o fazia
+   recomeçar daqui, sem fim (e o `Redirect` navega exatamente nela). */
+function IrParaEntrar() {
+  const router = useRouter();
+  useEffect(() => {
+    const depois = setTimeout(() => router.replace('/sign-in'), 0);
+    return () => clearTimeout(depois);
+  }, [router]);
+  return null;
 }
 
 /**
