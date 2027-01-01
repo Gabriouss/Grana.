@@ -29,6 +29,450 @@ _Revisado em 21/12/2026: saíram o fluxo de dois times e o workspace do Maestri,
 
 Em 31/10, a descrição da motion-supremo foi encurtada nas duas cópias (`4a052cdf`); ambas passaram no validador e permanecem idênticas.
 
+# 2027-01-01 - M1 - Pix e Exportar no Android, oferta na assinatura, avisos do iPhone e permissões do servidor: integração no clone (registro feito antes da publicação)
+
+- **Android:** Pix e Exportar fecham sem travar o Perfil. Testado no emulador Android 14 (Pixel_8), não em aparelho físico.
+- **Assinatura pela Cakto:** a oferta escolhida passa a ser identificada na assinatura (`subscriptions.plan`).
+- **Aviso do iPhone:** banco de contatos do aviso (`registrar-lead`) integrado no clone.
+- **Servidor:** permissões de webhook, voz e banco reforçadas. A migração `20261228150000_seguranca_permissoes_whatsapp.sql` foi aplicada no Supabase em 01/01.
+- **Integração:** clone de integração a partir de `34d98fd7`, com cinco commits locais: `b00135a8`, `bcf7aced`, `80a83fc2`, `986a9d18` e `15c3a7c0`. Registro feito antes da publicação; o resultado entra em complemento próprio.
+- **Alerta do Git (segue valendo):** não fazer pull, merge nem rebase em `E:\Grana\codigo` sem plano aprovado pelo Gabriel.
+
+
+# 2027-01-01 - M1 - Revisão de segurança e alerta do Git
+
+- **Segurança:** a revisão de segurança foi feita em 01/01/2027, só leitura, com Auditor e Back-end. O detalhe e o plano de ação estão no vault, fora deste repositório.
+- **Git:** não fazer pull, merge nem rebase em `E:\Grana\codigo` sem plano aprovado pelo Gabriel. As duas histórias divergem e a junção direta não é segura.
+- Correção: desde esta revisão houve commits locais no clone de integração e uma escrita no Supabase (migração de permissões, aplicada em 01/01). Até este registro, sem push, build ou gasto. Registro de sessão: `00 - Sessões/2027-01-01 - M1 - Revisão de segurança, alerta do Git e integrações`.
+
+# 2026-12-31 - M1 - Publicação da correção de medição da landing
+
+- Gabriel autorizou a publicação da correção `34d98fd7`. Segundo o recibo da Landing, a Vercel ficou pronta às 22h20min51s de Brasília e a CI passou. A Gerência conferiu HTTP 200 e a identidade do SHA-256 do JavaScript servido com o testado.
+- Foram relatados 94 testes com o código servido e envios interceptados. Com parâmetros válidos e consentimento, houve uma visualização por tag e carregamento, sem repetição ao navegar para os planos. Recebimento nos painéis, atribuição, checkout e aparelho físico não foram confirmados. Custo R$ 0,00.
+- Fonte: `E:\Grana\temporarios\Marketing\2026-12-30-clarity-pixel-landing\relatorio-landing-publicacao-clarity.md`.
+
+# 2026-12-30 - M1 - Landing móvel: rolagem e botão de planos, entrega local
+
+- **Pedidos de Gabriel (29/12):** remover a rolagem horizontal que prendia visitantes no celular e retirar a moldura do botão de conferir planos, preservando o pulso.
+- **Causa e entrega:** a seção fixada convertia o gesto vertical em troca lateral; a moldura vinha da barra em torno do botão. No clone isolado da rodada, o commit local `67742c4a` deixa os três exemplos em uma coluna até 759 px e em três colunas a partir de 760 px, com gesto vertical livre e botão sem moldura, mantendo o pulso. As listas laterais internas da demonstração continuam disponíveis após ativação.
+- **Verificação relatada pela Landing:** 216 gestos simulados avançaram na direção esperada; tipos e suítes passaram. Em retorno forçado ao topo por código, o primeiro gesto às vezes não movia a página no simulador. Não houve teste em aparelho físico; os testes do site não foram repetidos pelo Documentador.
+- **Estado na data do recibo:** entrega apenas no clone `E:\Grana\temporarios\App e produto\2026-12-29-landing-remover-rolagem-horizontal\repo`, sem push ou publicação. O recibo precede qualquer publicação; esta documentação não verificou o estado atual do site.
+- **Fonte:** `relatorio-landing-sem-rolagem-horizontal.md`, na pasta da rodada.
+- **Publicação confirmada em 30/12:** Gabriel autorizou “Autorizar envio e publicação”. Segundo o recibo da Landing, o commit `67742c4a` chegou à main e a Vercel ficou pronta às 21h25min31s de Brasília; site em https://www.granaponto.com.br/. CI aprovada. Em três tamanhos simulados, 51 gestos passaram; botão e grade desktop foram conferidos. Uma limitação temporária na conexão de teste foi resolvida na repetição. Sem teste em aparelho físico ou checkout; custo R$ 0,00. Esta publicação não trata da medição de tráfego. Fonte: `relatorio-landing-publicacao.md`, na pasta da rodada.
+
+
+# 2026-12-29 - M1 - Rodada de marketing de 28/12 conferida no Drive
+
+- A Gerência conferiu os cinco relatórios e a revisão 4 da base de marketing. O levantamento soma 104 arquivos: Social Media 28, Designer 42, Landing 16, Editor 7 e Tráfego 11. Incluem prévias e referências, portanto não representam 104 peças aprovadas para publicação.
+- Granabô e Mês inteiro tinham agendamento anterior segundo Social Media. Não houve agendamento novo na rodada. Academia e Anotar tudo durava 3 dias aguardam Gabriel antes do uso em Tráfego; as legendas ocupam parte dos 35% inferiores.
+- Pendentes os recibos dos complementos: Comprovante Pix v5, integridade e montagem de O Caso da Fatura e aceite dos cards Gráficos e Falou tá lançado. Aceite da arte não equivale a autorização de postagem. Os despachos não comprovam conclusão.
+- Segundo a Gerência, não houve veiculação, gasto, limpeza ou alteração de acesso na rodada. Fontes: relatórios da pasta E:\Grana\temporarios\Marketing\2026-12-28-atualizacao-marketing-drive. A documentação não conferiu diretamente o Drive.
+- **Complemento Comprovante Pix v5 (29/12, `relatorio-trafego-pix.md`):** vídeo pago (`P1-v5-final.mp4`, aprovado no recibo de 26/12 do Editor) copiado uma vez para Tráfego como `comprovante-pix-reel-1080x1920.mp4` (1080 × 1920, 39,4 s, 41.786.546 bytes, SHA-256 conferido contra a origem), adicional aos 104 arquivos iniciais, com recado registrado em Recados. Capa sem aprovação individual comprovada e adaptação orgânica pendente. Nada veiculado e custo R$ 0; seguem pendentes os recibos de O Caso da Fatura e dos cards Gráficos e Falou tá lançado.
+
+
+# 2026-12-28 - M1 - Cortesia vitalícia liberada em conta indicada pelo Gabriel (sem teste em aparelho)
+
+- **Pedido do Gabriel (28/12/2026):** solicitação de liberar cortesia para uma conta já cadastrada (e-mail pessoal e UUID omitidos deste repositório público conforme regra 11; referência completa no recibo interno da rodada de 28/12).
+- **Situação encontrada:** a conta já existia no cadastro, criada em 29/12/2026 (UTC), sem nenhuma assinatura. Não havia defeito de código.
+- **Ação no Supabase (custo R$ 0,00):** chamada à função `public.conceder_acesso_cortesia` com motivo `"liberada pelo Gabriel"` e sem prazo. Linha criada em `public.subscriptions` com `provider='interno'`, `plan='cortesia'`, `status='active'`, `access_until=2099-12-31` e `provider_order_id` no padrão interno de cortesia, já vinculada à conta. Nenhum arquivo de código foi alterado.
+- **Descartado e por quê:** inserção manual na tabela `public.subscriptions`, porque a função oficial faz a validação padrão e evita contar como venda.
+- **Ocorrência no caminho:** uma tentativa anterior foi interrompida no meio e não gravou nada. Consulta somente leitura antes da nova escrita confirmou zero assinatura para a conta, sem duplicidade.
+- **Verificação e lacuna:** a liberação foi conferida por leitura da linha criada no banco logo após a chamada. O login da pessoa no app não foi testado em aparelho.
+- **Status:** zero alteração de código em `E:\Grana\codigo` além deste registro; zero commit, push ou build.
+
+# 2026-12-28 - M1 - Dez repositórios de vídeo do Instagram integrados nas skills
+
+- **Pedido do Gabriel (28/12/2026):** localizar os repositórios citados em uma publicação do Instagram (link no registro interno), trazê-los ao projeto e integrá-los às skills de edição de vídeo.
+- **Os 10 repositórios em `E:\motion-tools\` (Back-end Grana, 28/12):** preservados os 2 já existentes (`lemo-opuscar` em `439b98a`, código MIT e docs CC BY-NC 4.0 com permissão comercial para filmes próprios sem redistribuir docs, 6 vozes demo excluídas; `video-shotcraft` em `16e66b0`, Apache-2.0 sobre Remotion 4.x sujeita à Remotion License, mantido sem aplicar os +16 commits do upstream para preservar `template\src\vertical-test\`) e clonados em modo raso os 8 novos da publicação `@leadgenman`: `hyperframes` (`e3234d1`, Apache-2.0, CLI `npx` `0.10.80`), `OpenMontage` (`cdf36a0`, AGPL-3.0, isolado para consulta e produção local de vídeo, proibido copiar código para o app/site), `video-use` (`43cfc56`, MIT), `brag` (`51a7c5a`, MIT, `brag` e `brag-slim`), `autoclip` (`c70457b`, MIT), `openmotion` (`9f0202d`, Apache-2.0, somente leitura offline de `MOTION.md` e `MOTION_DESIGN.md`), `rea-video` (`f0de8e6`, Apache-2.0) e `ffmpeg-skill` (`460e629`, MIT, CLI `npx`).
+- **Ambientes leves (Python 3.12) e módulos sob demanda:** criadas 3 venvs em `E:\motion-tools\venvs\`: `rea-video` (com OCR headless, resolvido conflito `opencv-python` x `opencv-python-headless`), `video-use` (`helpers` validados sem Scribe) e `autoclip` (`1.8.3`, Python puro sem PyTorch). Módulos pesados (`OpenMontage`, `sherpa-onnx`, `ffmpeg-skill setup speech`, `whisper-cpp` e `manim`) ficaram sob demanda para não competir com a renderização ativa do Editor de Vídeo Grana.
+- **Guia técnico e sincronização de `motion-supremo`:** criado `C:\Users\user\OpenBot\Shared\Grana\skills\motion-supremo\referencias\grana\ferramentas-video-repos.md` (SHA-256 `949AB5B20936311C`) e atualizada `motion-supremo/SKILL.md` (seção `1.7` e tabela da seção `8`, SHA-256 `3608D17650D89F6A`), sincronizada com SHA-256 idêntico nas 7 cópias (Shared, `.claude` e `.agents` do Editor de Vídeo Grana, `.claude` e `.agents` da Gerência e `.claude` e `.agents` do usuário).
+- **7 skills consolidadas do Editor de Vídeo Grana (paridade `.claude` e `.agents`):** corrigido erro de parse YAML (aspas duplas em `description:` com `: `) em 4 skills (`edicao-e-acabamento-de-video`, `regras-de-movimento`, `formatos-de-reels` e `som-e-trilha`) e integrados os 10 repositórios nas 7 skills (`edicao-e-acabamento-de-video` `F8D2D416EAF1EBD9`, `metodo-de-reels` `D93405C2B458F19B`, `regras-de-movimento` `9342EC128E278394`, `filme-em-codigo-por-estilo` `D66939810EE4F11D`, `video-e-imagem-por-ia` `64F9CC739BBF51A4`, `formatos-de-reels` `23D288243529981E` e `som-e-trilha` `39C80913FFEFA91D`), validadas em parser YAML real (214 arquivos `SKILL.md`).
+- **Skill local do OpenBot (Gerência, após o recibo do Back-end):** `Reels de ferramentas do Grana` publicada na revisão 5, atualizando o item `4.5` com a caixa completa em `E:\motion-tools` e ponteiro para `referencias/grana/ferramentas-video-repos.md` da `motion-supremo` (preservando o texto da revisão 4), e instalada na revisão 5 no Editor de Vídeo Grana.
+- **Prevalência e travas aplicadas:** regras do Grana prevalecem sobre padrões externos (`1080x1920` a `60 q/s`, área segura `1080x1440`, `Neue Machina`, legenda em menta, zero travessão e sem palavra viúva). Gate 5 (custo R$ 0,00: bloqueados `video-use` `transcribe.py`/`transcribe_batch.py`, provedores pagos do `OpenMontage`, LLMs pagos do `autoclip` e `--vlm`/`remake-run` do `rea-video`), Gate 6 (nenhum `.env` com credenciais em `E:\motion-tools\`) e Gate 7 (`openmotion` só offline sem OAuth/Cloud MCP, `hyperframes` sem `share`/`publish`/`cloud`/`lambda`/`cloudrun`/`auth`/`reverse`, e proibido `autoclip publish`).
+- **Não verificado e não executado nesta etapa:** sem renderização ponta a ponta de MP4 real usando as novas CLIs (para não afetar CPU/RAM da renderização em curso do Editor de Vídeo); `OpenMontage`, `openmotion`, `brag`, doutrinas do `hyperframes` e `video.mjs` do `lemo-opuscar` conferidos por leitura offline.
+- **Status:** zero alteração em `E:\Grana\codigo` além deste registro; zero commit, push, build, gasto ou escrita no Supabase. Fontes: `relatorio-backend-repos-video.md` e `ordem-documentador-repos-video.md` em `E:\Grana\temporarios\Ferramentas\2026-12-28-repos-video-instagram\` e `ferramentas-video-repos.md`.
+
+# 2026-12-27 - M1 - Preparo local da Play 1.10.15: testes locais, geração suspensa
+
+- **Pedido (Gerência, ordem `ordem-documentador-play-1.10.15.md`, rodada de 26/12):** registrar a etapa local da Play 1.10.15, separando resultados locais das permissões finais e do teste no emulador, que dependem do pacote. Gabriel pediu "termina os testes". Sem push, build nem geração.
+- **Preparo local (ramo `play-store`, sem push):** ponto de partida `616a3362`, que substitui `5d627a3e` para a geração. Commits locais: `5d627a3e` (só `app.json` de 1.10.14 para 1.10.15; não usar isolado), `c34e5ad7` (teste exige a versão 1.10.15), `c64a003f` (teste do botão de exportação) e `616a3362` (`lib/legal-content.ts`: política e exclusão). Clone limpo: `E:\Grana\temporarios\Testes e QA\2026-12-27-play-teste-limpo\repo`, código `616a3362`.
+- **Correção da exclusão (em `616a3362`):** a Play dizia que a exclusão apagava também o cadastro na RevenueCat, o que ainda não era verdade. A política passa a ter quatro exceções e a página orienta pedir a remoção antes de excluir a conta. Sem novo aceite no código: a página só exibe a data de revisão (27/12/2026).
+- **Resultados locais comprovados (código e testes, não o pacote):** suíte 259/259 (uma repetição de `publicar-apk-dados`, depois de 258/259 numa primeira passagem pelo PowerShell sem o Bash do Git); `tsc` sem erro; canal da Play e rotas 138/138; cobrança e privacidade 100/100; marketing 118/118; feedback 23/23; exportação com 13 e 55 verificações extras; leitor, voz, notificações e sobra passaram; nota de release validada. Compilados os módulos Kotlin/Java `grana-avisos` e `grana-voice-widget`, as tarefas de integração do React Native e o manifesto de desenvolvimento. O aplicativo completo não foi compilado.
+- **Varredura de segredos:** 24 valores comparados, 70 commits e 597 arquivos selecionados para o EAS, sem achados. Duas referências ao nome da variável `E2E_TEST_EMAIL` ficam fora do filtro do EAS; o valor não foi reproduzido.
+- **Permissões (preliminar, não final):** a conferência dos manifestos de desenvolvimento e de distribuição está no registro interno. Não prova as permissões do pacote final.
+- **Não provado (depende do `.aab` gerado):** arquivo, código de versão, SHA-256, assinatura e permissões extraídas; instalação e conta de teste no Pixel_8; leitor com e sem aceite; confirmação de lançamento; notificações negadas; widget com o app fechado; sobra do mês; textos de política e exclusão no app instalado; planos.
+- **Geração suspensa:** às 13h54 de Brasília, a consulta de leitura ao EAS mostrou zero gerações da 1.10.15 e uma tentativa da 1.11.1 com erro (código 39). A Expo acompanhava falhas de download no Android. A geração espera o encerramento desse incidente, sem nova preparação. A 1.11.1 segue em `1032f9ae`, separada.
+- **Destino:** teste interno, feito por Gabriel no Play Console, só depois da conferência do pacote e dos testes. Produção na Play suspensa até configurar pagamentos e assinaturas. Termos de Serviço inalterados.
+- **Status:** nada gerado, enviado, publicado, pago ou escrito no Supabase por esta etapa. Clones da rodada e `E:\Grana\codigo` não foram alterados por ela; alterações alheias do `context.md` preservadas.
+- **Complemento das 18h43 (Gerência):** a conferência do manifesto de distribuição da 1.10.15 (`616a3362`) está no registro interno. Continuam pendentes o pacote assinado e o teste no emulador. Nenhuma geração, envio ou alteração de produto nesta etapa.
+- **Textos de privacidade:** revisão em andamento. Detalhe no registro interno.
+- **Recibo deste registro:** `E:\Grana\temporarios\App e produto\2026-12-26-correcoes-1.11.0\relatorio-documentador-play-1.10.15.md`.
+
+# 2026-12-27 - M1 - Política do site e exclusão de dados: publicação autorizada, resultado pendente
+
+- **Pedido (Gerência, ordem de 27/12, `ordem-documentador.md`):** registrar o que faltava sobre o preparo local `af6f1d46` e `cf56bd91`, a autorização e a necessidade de pedir a exclusão na RevenueCat antes de apagar a conta. Sem dar produção nem CI como confirmadas.
+- **Autorização (Gabriel, 27/12):** respondeu literalmente "Publicar" ao cartão "Publicar a política nova no site?". Ok único para um push dos dois commits na `main`, para a publicação automática pela Vercel, só nas páginas /privacidade e /exclusao-de-dados, sem nova redação. Não cobre outros commits, preços, página de vendas, painel admin, app, Play, EAS, APK, funções, dados do Supabase nem gastos. Fonte: `ordem-landing-publicacao.md` na pasta `E:\Grana\temporarios\App e produto\2026-12-27-politica-site-play\`.
+- **Preparo local (sem push):**
+  - `af6f1d46` (`af6f1d460a6905a9a2904fe0fc602a5c48e29fc7`): política alinhada com o app da Play. Item dos avisos bancários fixo, itens Google Play e RevenueCat, data nova, teste `canal-play` atualizado. Base `ebc5e4aa` (origin/main).
+  - `cf56bd91` (`cf56bd9150c90aac234058130474f71a18bcf500`): quarta exceção (RevenueCat, para quem usa a Play), seção 6 remetendo às exceções, página de exclusão reescrita com data 27/12/2026, passo de cancelar a assinatura na Google Play antes de excluir e pedido de exclusão na RevenueCat antes da conta.
+  - Clone de publicação: `E:\Grana\temporarios\App e produto\2026-12-27-politica-site-play\repo`. Nada disso está em `E:\Grana\codigo`.
+- **Testes (recibo da Landing, não repetidos pelo Documentador):** `canal-play` 78/78, `cobranca-eventos-lgpd` 100, `feedback-consentimento` 24/24, `cartao-cor-e-espacamento` 63, varredura de segredos sem achado, tipos sem erro. `assinatura-dados-bloqueados` falha desde `ebc5e4aa`: falha antiga, fora da lista da CI.
+- **RevenueCat antes de apagar a conta (obrigatório, não testado):** o cadastro de quem usa a Play não é apagado com a conta, e depois dela não dá para achá-lo pelo e-mail. Quem atende o pedido precisa localizar o código interno da conta e apagar o cadastro na RevenueCat antes de apagar a conta, também no pedido por e-mail. Inferência, não confirmada: abrir a tela de planos ou renovar a assinatura pode recriar o cadastro.
+- **Pendências abertas (fora de `af6f1d46` e `cf56bd91`, segundo o recibo):** termos do site (só falam da Cakto, sem assinatura e cancelamento pela Google Play); terceira exceção (registros de pagamento em geral, enquanto a Play restringe a quem assinou fora dela); textos da política diferentes dentro do app da Play; finalidade da leitura de avisos ausente na seção 3, no site e no app. Dentro do app da Play, a cópia dizia que a exclusão apaga o cadastro na RevenueCat, frase falsa enquanto a função não existir. Corrigida só no clone local da Play, commit `616a3362` (quarta exceção e cancelamento em `lib/legal-content.ts`, linhas 148, 282, 283 e 324), conferida pela Gerência; não entregue à Play, e não é teste real da exclusão. O alerta do antigo `5d627a3e` é histórico. A página de exclusão também não cita o aviso do app de iPhone, que não é apagado com a conta.
+- **Atualização (27/12, 13h46 de Brasília): produção confirmada.** Gabriel autorizou "Publicar"; a Gerência confirmou que os commits `af6f1d46` e `cf56bd91` estão na `main` remota, até `cf56bd91`. As páginas /privacidade e /exclusao-de-dados estão publicadas e acessíveis sem login, com a data de 27/12/2026, em tela larga (2560 px) e estreita (390 px), sem rolagem horizontal. A Landing e a Gerência conferiram os redirecionamentos a partir do domínio sem www. O Documentador conferiu agora, sem login, HTTP 200 nas duas URLs.
+- **CI concluída (27/12, 13h54 de Brasília), registro separado da produção:** execução 52139272128 do GitHub, dois jobs (`test` e `segredos`) aprovados no commit `cf56bd91`, mesma versão publicada. Varredura de segredos sem achado. Conferido pela Gerência no recibo `relatorio-landing-publicacao.md` e na execução. Antes, às 13h46, só o teste de segredos estava aprovado e as demais suítes em andamento; esse estado foi substituído.
+- **Limites que continuam:** abrir a página não testa uma exclusão nem cancela assinatura. Sem teste: exclusão na RevenueCat antes da conta e cancelamento pela Google Play no aparelho. Pendências de termos, textos do app da Play e finalidade dos avisos seguem abertas.
+- **Minuta de textos (27/12, 19h05):** nada aplicado ao produto. Detalhe no registro interno.
+- **Exclusão de conta (Back-end, 27/12, 19h16):** conferência sem alteração em produção. Detalhe no registro interno.
+- **Correção local do E3 (Back-end, 27/12, 19h33), pronta e testada só localmente:** a exclusão de conta anota o pedido de remoção na RevenueCat na mesma transação que apaga o login, e a rotina só tira o caso da fila depois que a RevenueCat confirma que o cadastro não existe mais. Fontes: `relatorio-backend-e3-local.md` e `pedido-supabase-exclusao-revenuecat.md`, com o diff `e3-local.diff`, na pasta do site. Nada aplicado em produção, sem commit, sem push e sem chamada à RevenueCat real. Não alcança contas apagadas antes da ativação, não cancela assinatura na Google Play e não impede o cadastro de voltar por renovação ou restauração de compra.
+- **Auditoria do E3 (Auditor, 27/12, 19h33):** liberar com ajustes, sem achado grave. Os ajustes são no texto do pedido e estão com o Back-end. A ativação aguarda ok do Gabriel, ainda não pedido.
+- **Cópias locais de segurança (Gerência, 27/12, 19h33):** feitas e conferidas com `git bundle verify`, sem envio ao GitHub. A 1.11.1 está em `E:\Grana\temporarios\Backups\2026-12-27-codigo-local\`; a 1.10.15, a `main` local e as alterações não commitadas, em `C:\Users\user\OpenBot\Shared\Grana\backups\2026-12-27-codigo-local\`. São pacotes só com o que falta no GitHub: para restaurar, é preciso também o repositório do GitHub.
+- **Pendência de envio:** 35 commits da 1.11.1 e 70 da Play seguem fora do GitHub; o push aguarda ok do Gabriel.
+- **Ativação do E3 em produção (Back-end, 27/12, 21h30 de Brasília), confirmada com contas descartáveis:** A1 a A6 estão no ar. Gabriel respondeu "Ativar com teste" e pediu uso da API. A exclusão de conta passou a registrar o pedido de remoção na RevenueCat na mesma operação; um agendamento no banco, a cada 15 minutos, faz o pedido e só fecha o caso quando a RevenueCat confirma que o cadastro não existe. Gatilho ativo desde 20h30 e agendamento desde 21h06. Teste real: a agenda pediu a remoção às 21h15 e confirmou às 21h30, com fila vazia, sem alertas, nenhuma conta descartável restante e zero contas reais tratadas. Fontes: `relatorio-backend-e3-ativacao.md` e os registros `ativacao-*.log` em `e3-local\logs`, na pasta do site. Este complemento supera, neste registro, o "aguarda ok do Gabriel" de 19h33 e o "não testado em produção" de 19h16.
+- **Limites depois da ativação:** não alcançam contas apagadas antes das 20h30 nem cancelam a assinatura na Google Play. Detalhe no registro interno.
+- **Lacunas de operação:** não há rotina diária da Gerência para olhar a fila; a consulta de saúde foi feita uma vez, às 21h30. Os ajustes J1 a J5 da auditoria não aparecem confirmados no recibo do Back-end. O código em produção vem da correção local (`616a3362`), que ainda não está no GitHub; o envio aguarda ok do Gabriel. A ativação não tem resultado de CI registrado.
+- **Diferença para revisão futura, sem mudar textos:** o site (`/exclusao-de-dados`) ainda orienta pedir a exclusão na RevenueCat antes de apagar a conta; a automação faz esse pedido sem a pessoa. A diferença fica para revisão; nenhum texto do site ou do app foi alterado.
+- **Relatório deste registro:** `E:\Grana\temporarios\App e produto\2026-12-27-politica-site-play\relatorio-documentador-politica-site.md`.
+- **Status:** nada enviado, publicado, compilado, pago ou escrito no Supabase por este registro. Nenhum arquivo do clone, do app ou de `lib/legal-content.ts` foi alterado. Sem segredo, `.env`, identificador de deploy ou print no registro.
+
+# 2026-12-27 - M1 - Frente comercial do site: preparo local
+
+- **Resumo:** preparo local. Detalhe no registro interno.
+- **Status:** nada publicado, pago ou escrito no Supabase por este registro. Detalhe no registro interno.
+
+# 2026-12-27 - M1 - Widget Livre para gastar vira o dia sozinho: correção e testes locais, sem entrega
+
+- **Pedido (Gerência, ordem 4 de 27/12):** registrar a correção do widget Livre para gastar e os testes locais, com base no recibo do Front-end (`C:\Users\user\OpenBot\Shared\Grana\recibos\recibo-2026-12-27-widget-vira-o-dia-frontend.md`) e no adendo `ordem-4-widget-vira-o-dia.md` (`E:\Grana\temporarios\App e produto\2026-12-26-correcoes-1.11.0\`). Pedido literal do Gabriel: o widget precisa atualizar sozinho quando o dia virar, com o app aberto ou fechado.
+- **Causa (conferida pela Gerência no código, leitura de `0a83c06d` e `fb7a5f62`):**
+  - Livre, Compromisso e Cofrinho dependiam de `DATE_CHANGED`, aviso que o Android 8 ou superior não entrega com o app fechado.
+  - `updatePeriodMillis="0"` em `res/xml/grana_livre_widget_info.xml`: não havia outro despertador no módulo.
+  - O snapshot acabava no último dia do mês. No teste, 31/12 gerou 1 linha em vez de 32.
+  - O atraso de Contas do mês ficava congelado no snapshot.
+  - Suspeita S1 deste arquivo: no emulador isolado, a virada passou a acontecer com o app fechado. Não há prova em aparelho real.
+- **Correção (Front-end, commits locais, sem push):**
+
+| Assunto | main | play-store |
+|---|---|---|
+| Próximo mês, total e sem saldo por dia | `68616fb8` | `b0331a0e` |
+| Negativo sem legenda | `a61ab581` | `7fc3261a` |
+| Descrição do teste do card | `004efaa7` | `dce45aa5` |
+| Atrasos em Contas do mês | `43567345` | `49e9f3f6` |
+| Alarme, ciclo e cobertura | `8b17773e` | `90552b0b` |
+
+- **Como funciona agora:**
+  - `ViradaWidget` agenda um alarme inexato para 00h00min01s locais e manda atualizar Livre, Contas e Cofrinho em todas as instâncias.
+  - Reagenda após o ciclo do widget, reinício, atualização do app, troca de hora ou fuso. Ao remover o último widget, cancela.
+  - Atualização periódica de 30 minutos como reserva. Sem permissão de alarme exato, por causa da Play.
+  - O snapshot leva os dias até o fim do mês seguinte, calculados por `calcularSafeToSpend` (núcleo TypeScript; Kotlin não calcula nada). Sobra nova começa em zero.
+  - Saldo negativo no widget mostra só o valor, por exemplo "− R$28,25", sem frase. Em modo privado, "••••". O card do app (`components/SafeToSpendCard.tsx`) não mudou.
+  - Atrasos de Contas do mês são recalculados pela data e pelo estado de pagamento.
+  - Fora desta correção: widget de voz, controle de planos e qualquer cálculo financeiro em Kotlin.
+- **Testes locais (não são de aparelho real):**
+  - Main `8b17773e`: 465/465 em 439 s. Play `90552b0b`: 472/472 em 352 s. Ambas com `tsc`, zero instáveis e `git diff --check` limpo, segundo o recibo.
+  - Viradas no emulador Pixel_8 (Android 14), em modo avião, com dados fictícios. Usou o módulo Android real da main, com um host de teste no lugar do launcher. Não é o APK integrado.
+    - 08 para 09/12: disparo às 00h01min31,670s. −R$28,25 virou R$20,52 livre hoje; total R$472,00; 23 dias. Modo privado: "••••".
+    - 31/12 para 01/01, após reinício: disparo às 00h01min30,105s. R$472,00 e 1 dia viraram R$10,00 livre hoje; total R$310,00; 31 dias.
+    - Tempo até a atualização: cerca de 1 min 30 s depois da meia-noite. Não há garantia de pontualidade, porque o Android pode atrasar alarme inexato.
+    - Alarme seguinte confirmado para 10/12 e 02/01. Cancelamento confirmado ao remover as duas instâncias.
+    - Reinício e troca de fuso foram exercitados juntos, sem isolar qual dos dois rearmou o alarme.
+- **Limites que valem para o usuário:**
+  - Cobertura offline: o widget mostra dados até o fim do mês seguinte à última sincronização.
+  - Snapshot gravado pela versão antiga só ganha as linhas futuras depois de nova sincronização, o que exige atualizar o app.
+  - Recorrências que o app cria só na abertura (em Lançamentos e Crédito, fora da Início) não entram no widget antes de o app abrir. O recibo não compara a Início com o widget em 01/01.
+  - NumberFormat: no Pixel, o `R$` e o número saem separados por espaço não separável. O Front-end compactou só a linha principal do Livre; total e demais widgets mantêm o formato original.
+- **Não verificado e pendente:**
+  - Nenhum teste no celular real. Também não testados: atualização por cima de versão antiga, plano sem widget, Contas do mês, versão Play, economia extrema e APK final com launcher real.
+  - Falta repetir as viradas no APK integrado 1.11.1 (ordem 3, Etapa 1): app fechado, tela inicial normal, após atualizar por cima da versão anterior. Conferir também a primeira sincronização, modo privado, negativo sem frase, preservação dos dados e testes de voz.
+  - Conferência da Gerência marcada para 28/12 às 9h.
+  - Os hashes foram conferidos pela Gerência. Este PC não tem os clones `atualizacao-publica` e `play-store`: `E:\Grana\codigo` está em `main` (`fd95f060`), sem os commits listados.
+  - Nesta ordem não houve geração, commit, push, publicação, gasto nem escrita no Supabase. Os commits são locais do Front-end.
+- **Estado:** registro, não publicação. Esta entrada não libera APK nem entrega, e o widget não foi testado no celular real.
+- **Fontes:** recibo do Front-end e adendo da Gerência, citados acima; relatório do Documentador na pasta da ordem.
+
+# 2026-12-27 - M1 - Confiança nos avisos bancários: correções locais e prova no emulador, sem publicação
+
+- **Resumo:** revisão do leitor de avisos bancários feita em 27/12. Detalhe no registro interno.
+- **Decisão de produto (Conselho, 28/12, unanimidade 3 de 3):** a primeira ativação começa sem bancos marcados. A pessoa escolhe ao menos um antes do aceite e do acesso ao sistema. A leitura é opcional. A delimitação do catálogo segue em aberto.
+- **Correções locais na `play-store`:** commits `f9c52b96`, `ef1225c2`, `44c7a194`, `7cdd90cc` e `730fc4f0`, sem push, build ou publicação.
+- **Prova no emulador (Pixel_8, Android 14, avisos fictícios):** os casos da prova passaram na versão `730fc4f0`; o caso de aceite passou só na janela de aceite. Não testado em celular físico nem no app completo.
+- **Pendente:** texto da política de privacidade (aguarda decisão do Gabriel), celular físico, app completo e divulgação suspensa. Detalhe no registro interno.
+
+# 2026-12-27 - M1 - Roteiro "Uma amiga indica, a outra quer entender" (rascunho, sem gravação)
+
+- **Pedido:** vídeo com duas personagens fictícias conversando; uma indica o Grana, a outra desconfia e, no fim, quer conhecer. Pelo menos 50 segundos. Topo de funil, com outros níveis de consciência previstos para outros vídeos.
+- **Entregue (rascunho):** roteiro do Social Media em `E:\Grana\marketing\Projetos\Indicacao entre amigas\roteiro-indicacao-entre-amigas.md` e relatório de seis respostas em `E:\Grana\temporarios\Marketing\2026-12-27-indicacao-duas-personagens\relatorio-social-media-indicacao.md`.
+- **Estimativa, sem leitura cronometrada:** 222 palavras, cerca de 90 s com as pausas marcadas. Sem nenhuma pausa e no ritmo das narrações já gravadas, daria cerca de 69 s, ainda acima do mínimo.
+- **Código:** as duas frases de lançamento por voz passaram pelo interpretador do app, sem aparelho. Biometria, ocultar valores e leitor de avisos foram só lidos no código. Nada testado no aparelho. Conferência de duplicatas feita por listagem, porque o script contou zero arquivos.
+- **Pendências:** aprovação do Gabriel; provas em aparelho listadas no relatório; custo de produção ainda não calculado. Nada foi produzido, publicado, agendado ou gasto. Não marcado como aprovado.
+- **Divergência de versão:** o cabeçalho do roteiro atribui a leitura do código 1.10.13 a `main` e a `play-store`; o relatório diz `main` em 1.10.12 e `play-store` em 1.10.13. Vale conferir antes de citar a versão.
+
+# 2026-12-26 - M1 - Um arquivo por peça no marketing: duplicatas na Lixeira, publicação movida e triagem dos PSDs (sem commit, sem push)
+
+- **Pedido da Gerência:** registrar a rodada "Um arquivo por peça" (regra 1c de `C:\Users\user\OpenBot\Shared\Grana\REGRAS-GRANA.md`). Ordem do Gabriel: trabalhar só com um arquivo por peça; ao publicar, o final sai de `Para publicar` e vai para `Publicado`.
+- **Causa:** `E:\Grana\marketing` com 7,3 GB, com v2, v3, v4 e PSDs repetidos, e peças no ar ainda em `Para publicar`. Nenhuma regra dizia quem move, quando limpar e quantos arquivos cabem por peça.
+- **Regra 1c (vale para o time de Marketing):** peça em produção tem 1 editável e 1 prévia em `Projetos\<peça>\`; aprovada, 1 arquivo final em `Para publicar`; publicada, o mesmo arquivo movido para `Publicado`. Ajuste salva por cima, sem `v2`, `final`, `cópia` ou `backup` no nome. Limpeza só pela Lixeira do Windows e só do que o próprio agente criou. Conferência antes de entregar: `Shared\Grana\ferramentas\conferir-duplicatas.py` (só lê).
+- **Publicado e movido (Social Media, 25/12, confirmado pelo link da Meta):** Reel "Anúncio Muse" (vídeo, capa e legenda) e card "Foto da nota" (imagem e legenda), movidos sem cópia nem sobrescrita. Hashes SHA-256 conferidos antes e depois estão no recibo do Social Media. `INDICE.md` e `Social Media\Calendario\calendario-2027-01.md` atualizados e relidos. Nada apagado.
+- **Lixeira do Windows, com ok do Gabriel em dois cartões: 17 itens, 864.007.933 bytes (864 MB em base decimal):**
+  - 15 sobras de Social Media, 577.182.623 bytes, listadas em `Social Media\Relatorios\limpeza-proposta-2026-12-26.md`.
+  - `Arquivo\Editaveis\Grana-capas-reels-O2-futebol.psd`, 225.320.068 bytes: só tem de próprio o "futebol do Caio", trocado por "academia" a pedido do Gabriel.
+  - `Para publicar\Feed\Card unico\Criativos 2026-12-13\psd\Grana-feed-06-granabo-4x5-v2.psd`, 61.505.242 bytes: layout antigo do card, com prancheta 04 antiga.
+- **Mantido, com motivo:** backup `antes-academia-mae.psd` (224 MB), até a P1 nova ser salva e aprovada, porque guarda os textos editáveis da P1 aprovada; `Grana-feed-2026-12-13.psd` (792 MB), com a arte do card Granabô agendado para 04/02; `Grana-capas-reels.psd`, editável principal, aberto com mudanças não salvas; O2 v8 e P1 v5, em trabalho com o Editor.
+- **Rotinas conferidas (Social Media):** Boletos (28/12, 9h), Mês inteiro (30/12, 9h) e Granabô (04/02, 9h) com rotina ativa e cards, legendas e `publicar-card.ps1` na fila. A rotina do card Foto da nota consta como concluída e inativa. O script do Muse é de uso único e tem registro que impede novo envio. Uma credencial de leitura da Meta deu erro para a conta e outra respondeu; nenhum valor foi registrado.
+- **Divergências registradas:**
+  - A triagem do Designer soma em base binária (273,6 MB para os dois PSDs, que são 286.825.310 bytes); o consolidado usa base decimal (864 MB no total). Vale o consolidado, registrado em bytes.
+  - A proposta e o recibo do Social Media dizem 0 MB na Lixeira porque foram escritos antes do ok. Vale o consolidado (17 itens).
+  - O Designer diz que o PNG agendado do Granabô (04/02) vem da composição do PSD principal, não do v2 que foi para a Lixeira; mas o PNG não sai idêntico ao PSD (tom um pouco diferente, causa não apurada).
+- **Não verificado:** dois Reels de 17/12 ("Pra onde foi o dinheiro do mês" e "Conheça o Granabô") não apareceram na consulta à Meta, motivo desconhecido; visualização no app do Instagram e capa no celular; restauração a partir da Lixeira (só a presença dos 17 itens foi conferida); tamanho de `temporarios\Marketing` é parcial (3,02 GB lidos até o corte); `Arquivo` e `temporarios\Marketing` sem triagem; mudanças não salvas do Gabriel no PSD aberto e `Base foto P1 lancamento.psb` aberto e não salvo na pasta temporária do Windows; diferença leve de pixel em seis pranchetas da O2 (camadas iguais, causa não apurada). Uso da regra pelos agentes só se prova nas próximas entregas.
+- **Status:** nada commitado, enviado, publicado, apagado em definitivo ou escrito no Supabase. Registro feito a partir dos recibos; os arquivos em disco não foram reconferidos nesta rodada.
+- **Fontes:** `recibo-2026-12-26-um-arquivo-por-peca.md` (consolidado, prevalece), `recibo-2026-12-26-um-arquivo-por-peca-social-media-grana.md` e `recibo-2026-12-26-triagem-psd-designer-grana.md`.
+
+# 2026-12-26 - M1 - Voz com "Dados de exemplo" corrigida nas duas versões, testes e APK 1.11.1 só para fora da Play (local, sem push, sem build)
+
+- **Pedido da Gerência:** registrar a rodada de 26/12 (recibos da Etapa 0, Etapa 0b e ordem 3). Decisão do Gabriel: "Atualiza só o app dos usuários fora da Playstore por enquanto". Depois, na Play, ele autorizou só a correção de código: "entendi, pode corrigir na da Play Store também".
+- **Defeito, corrigido no código das duas versões (sem prova em aparelho):** com "Dados de exemplo" ligado, a voz do app e do widget podia gravar na conta real. O botão (`components/VoiceEntryButton.tsx`) não consultava o modo, e o widget não sabia que ele existia.
+- **Etapa 0 (correção da voz e dos testes):** `setPedido` acrescentado ao ambiente simulado de `voz-auditoria-rodada2.cjs` e `voz-auditoria-diversa.cjs`, sem afrouxar checagem. O botão bloqueia antes de gravar e confere de novo antes de `executarTarefa`. Teste novo: `__tests__/voz-modo-exemplo.cjs`, incluído em `scripts/test-ci.lista`.
+- **Etapa 0b, regra nova (opção B, Regra 13, aprovada pela Gerência):** com o modo ligado, o widget recusa fala nova antes de transcrever. O áudio só é apagado depois que o aviso é publicado ou guardado. Se a notificação e o canal de voz falharem, o aviso fica para a próxima abertura do app. Uma marca local por fala impede a transcrição depois de reinício. Falas que já estavam na fila antes de ligar o modo seguem normais. O modo fica na memória do app durante a sessão; processo novo começa desligado. Nenhum código nativo alterado.
+- **Commits (só locais, sem push):**
+
+| Alteração | main (`atualizacao-publica`) | play-store |
+|---|---|---|
+| Ambiente simulado com `setPedido` | `9715081b` | `e8e3d7e5` |
+| Botão e teste novo | `c7a86f2c` | `ab058a49` |
+| Widget e aviso na abertura | `7e7552b6` | `a4327fe0` |
+| Recusa após reinício e canal bloqueado | `227068b2` | `4151ab9b` |
+| Consulta a arquivo nos três testes | `0a83c06d` | `fb7a5f62` |
+
+- **Parte A, Play (quatro sintomas da 1.11.0):** cherry-pick de `36e5f3cd`, `e1014ad3`, `1952fcf7`, `826c99dc` e `9c0b9974`, com o hash de origem citado. Único conflito em `scripts/test-ci.lista` (`a29bd0e7`), resolvido mantendo as linhas da Play. Os 9 arquivos sem commit de outro trabalho na Play seguem com a mesma impressão do diff (`66d68af99ac2…1572eba997`).
+- **Testes:**
+  - Main: bateria completa em `0a83c06d`, 465 de 465, com `tsc`, em 317 s.
+  - Play: 472 comandos distintos aprovados no consolidado (411 da rodada completa em `a4327fe0` e 61 repetidos em `fb7a5f62`). Não foi uma única bateria de 472 de 472. A rodada completa deu 471 de 472; a falha era do ambiente (Bash fora do PATH), e `publicar-apk-dados.cjs` passou depois, com o Git Bash encontrado.
+- **O que deu errado no caminho:** a primeira rodada da bateria da Etapa 0 deu 438 de 465 por erro do agente (não informou onde estava o Playwright); repetida, deu 465 de 465. Na 0b, a main deu 462 de 464 porque três simuladores de voz não tinham `getInfoAsync`; foram completados sem mudar as verificações. Na ordem 2, o emulador fechou sozinho ao receber áudio pelo widget com o app fechado; causa não encontrada.
+- **Etapa 1, no aparelho (ainda não feita):** provar a recusa com o app vivo; aviso na abertura com canal bloqueado; gravação normal com o modo desligado e com o app fechado; débito e entrada pelo widget. Sem a prova da recusa, a entrega fica bloqueada. Falha simultânea de todos os meios de armazenamento do aparelho não foi validada.
+- **Ordem 3, APK 1.11.1 (decisões da Gerência, valem sobre o texto da ordem):**
+  - Um APK só, versão pública 1.11.1, aceitando o número que `build:preparar` gera. Perfil `development`. O comando `preview` impresso pelo script fica descartado, porque anuncia aos usuários.
+  - Cota: o teto semanal conta pela mudança de versão. Simulação para 28/12: 0 de 3 usados. Conferir na segunda antes de gerar.
+  - A etiqueta v1.11.0 no GitHub segue apontando para código antigo, até um push que não foi autorizado. Aceito por ora.
+  - Build só na segunda, 28/12, com ok do Gabriel. Entrega só se todos os testes da Etapa 1 passarem. `publicar_app_release` só na Etapa 2, após liberação.
+- **Status:** nada foi enviado ao GitHub, publicado, gerado, empacotado, gasto ou escrito no Supabase nesta rodada. A Play segue parada; nela só a correção de código foi autorizada.
+- **Testado no aparelho:** nada nesta rodada. Passou em `tsc` e na bateria automática.
+- **Não verificado:** widget com o app fechado; débito e entrada pelo widget; transcrição pelo serviço real; gravação real no servidor; tela de planos com conta sem cortesia; aparelho físico; entrega de notificação remota.
+- **Fontes:** `recibo-2026-12-26-etapa-0-voz-exemplo-frontend.md` (a parte de cima, Etapa 0b, vale sobre o histórico), `recibo-2026-12-26-correcoes-play-e-testes-frontend.md` e `ordem-3-publicar-1.11.0-fora-da-play.md`.
+
+# 2026-12-26 - M1 - APK isolado 1.11.0 (38) gerado, local e sem publicação
+
+- **Gerado (registrado pela Gerência, recibo `recibo-2026-12-26-apk-isolado-1.11.0-frontend.md`):** APK de teste 1.11.0 (código 38), gerado no EAS em 26/12, das 08h04 às 08h18 (Brasília), custo R$ 0. Origem: commit local `3d266e2f` no clone `atualizacao-publica`, sem push. Perfil `development` interno, que não dispara o aviso de atualização.
+- **Conferido no binário (inspeção estática, não comprova execução):** mesma assinatura do APK público, sem leitor de notificações, cinco provedores de widget e as três ofertas Cakto (Mensal, Semestral e Anual).
+- **Público e anúncio:** seguem em 1.10.12. Nada foi publicado nem anunciado.
+- **Cota:** preparos da semana de 21 a 27/12 em 3 de 3, sem vaga na semana. EAS Android em 4 de 15 no mês.
+- **Correção de estado:** o Back-end confirmou em 26/12 que o app da Play Store não recebe aviso de atualização do APK por nenhum canal existente (complemento de 26/12 em `recibo-2026-12-25-cakto-pronta-back-end.md`). Não houve teste em aparelho.
+- **Teste no emulador Pixel 8 (26/12, Gerência, só no emulador):** atualização por cima da 1.10.12 preservou metas, cartões e faturas; 5 widgets; 1 pergunta ao Granabô; abertura sem internet; atalhos de entrada, débito/Pix, crédito e boleto abrem o formulário certo quando nenhum formulário está aberto. Os 3 links de pagamento da Cakto respondem HTTP 200; o preço dentro do checkout não foi conferido.
+- **Defeitos abertos, não corrigidos:** (1) o atalho Débito/Pix do widget mantém "Nova entrada" se o formulário já estava aberto, reproduzido 3 vezes, e o gasto pode ser salvo como entrada; (2) ao trocar Saída e Entrada, o nome do botão não selecionado some. Causas não confirmadas.
+- **Status:** APK 1.11.0 (38) não aprovado para distribuição. A decisão é do Gabriel.
+- **Pendente, não feito:** decidir sobre os defeitos; aparelho físico; tela de planos no app; compra real de R$ 9,90 no Mensal, com reembolso; fala real; Play Protect. Correção exige novo build, cota a partir de 28/12 e ok do Gabriel.
+
+# 2026-12-25 - M1 - Triagem da guarda 8A para APK isolado
+
+**Correção da triagem 8A, Auditor:** a reprovação da chamada manual é diagnóstico histórico, sem acionamento automático encontrado no fluxo versionado. A conclusão anterior de bloqueio pela guarda foi superada. Das 165 ocorrências na árvore, 85 são testes, 73 nomes de funções comuns ou condicionais do app e 7 migrações e configuração. O sininho atende à revisão de voz. A triagem não encontrou impedimento novo de código ao preparo de APK isolado no candidato `6f9c947a`.
+
+A versão local permanece 1.10.12 até preparo autorizado. Gerar exige autorização específica do Gabriel; o binário real precisa ser testado antes de eventual liberação. O parecer não autoriza push, publicação, anúncio ou gasto. Nenhuma dessas ações foi realizada nesta documentação.
+
+# 2026-12-25 - M1 - Fechamento local e guarda de separação
+
+Fechamento do Front-end em `6f9c947a`, apenas local e sem publicação: os botões Anual, Renovar e Já paguei foram corrigidos; em navegador local, 42 de 42 rótulos ficaram em uma linha. No último commit passaram `tsc` e nove testes, com varredura de segredos sem achados. A suíte inteira não foi repetida nesse commit. Ao longo da rodada, 420 dos 440 comandos originais foram comprovados; os 20 restantes, todos do admin, não foram reexecutados. Esta contagem corrige a anterior de 17.
+
+A guarda de separação do app geral reprovou nos dois modos: 165 ocorrências na árvore e 278 no intervalo, contagens que não se somam. Das 165 na árvore, uma é nova e está em teste; impacto sob análise do Auditor e da Gerência. Isso não prova retorno do leitor nem 165 falhas de produto. A publicação do candidato está bloqueada pela guarda. Sem preparo de versão, APK novo, build, push, publicação ou prova em Android.
+
+# 2026-12-25 - M1 - Complemento da revisão do APK público
+
+**Complemento após auditoria:** o Auditor confirmou que o aviso pode ser registrado antes de o APK novo estar validado e disponível no endereço público; o Gerente conferiu a ordem no código e o precedente da 1.10.12. O fluxo automático é desaconselhado. Alternativa proposta, ainda sem autorização nem execução: testar o APK sem anúncio, confirmar que o arquivo público é idêntico ao aprovado e só depois registrar o aviso, com as autorizações necessárias. O APK antigo de teste 1.10.13 contém leitor de notificações e foi excluído como prova do candidato.
+
+O Front-end retornou com alterações locais até `ab58aacb`, ainda em revisão e sem publicação. Links e preenchimento de e-mail dos três planos foram testados localmente, sem compra; a nota de atualização foi validada. Rótulo Semestral resolvido; Anual quebra em 320 px, com correção e filtro de release em andamento. Há dois preparos registrados na semana de 21 a 27/12, de um limite de três; saldo mensal real não confirmado. Não houve build nem publicação nesta documentação.
+
+# 2026-12-25 - M1 - Candidato local do APK público e conferência da Cakto
+
+- **Candidato em revisão:** `main` local `2e9927d4`, sobre `ebc5e4aa`, não publicado, sem versão nova e sem autorização de build. Versão atual 1.10.12. Rótulo Semestral e validações finais em andamento. Play Store e APK público seguem canais separados, sem merge entre branches.
+- **Front-end relata:** visual novo, Granabô, widgets e Cakto nos três planos; leitura de notificações, compras Play e RevenueCat fora do candidato.
+- **Servidor, segundo o Back-end:** `cakto-webhook` v21 e três ofertas em produção, `planos_na_conta` desligado. Vínculo automático exige o mesmo e-mail confirmado na conta e na compra. Agendamento dos e-mails de vencimento e atraso está desligado.
+- **Risco:** um build Android elegível pode acionar publicação e aviso automáticos antes da conferência do APK, segundo análise do Back-end. A cadeia não foi testada em aparelho nesta rodada. Build exige autorização específica.
+- **Provas e lacunas:** `tsc` e testes selecionados relatados como aprovados, mas 17 testes administrativos não foram reexecutados. Servidor conferido não prova compra após v21. Compra Semestral ou Anual, renovações e outros eventos reais seguem sem prova ao vivo. Candidato, instalação, checkout e banner não foram testados em aparelho. Nota: `00 - Sessões/2026-12-25 - M1 - Candidato local do APK público e conferência da Cakto`.
+
+# 2026-12-25 - M1 - Semestral na Cakto no ar, planos reconhecidos no servidor, landing publicada, fitas e capas
+
+- **No ar (verificado):** oferta Semestral `okspr8o` na Cakto, R$ 54,90 total (R$ 53,91 mais taxa de R$ 0,99), 180 dias. Uma única edição pela API, com releitura e checkout conferidos.
+- **No ar (verificado):** `cakto-webhook` versão 21, com `verify_jwt` desligado, desde 25/12 às 14h41 (Brasília). Tabela `planos_produtos_cakto` com `esgddv2` (mensal), `okspr8o` (semestral) e `323b2rs` (anual). Os 5 arquivos da função batem com o commit `fd95f060` (main) e `fe8e6850` (play-store). A classificação por plano segue inerte: `planos_na_conta` e `cakto_planos_desde` desligados. Nenhum evento real da Cakto passou pela v21 ainda.
+- **Landing publicada em 25/12 (verificado no git de `origin/main`, ponta `ebc5e4aa`):** `dd4eb109` às 19h21 e `ebc5e4aa` às 19h28 (Brasília), com ok do Gabriel. Entrou: fitas, comparação de planos, plano Semestral com link (`9c457402`), preços em Neue Machina Ultrabold, grátis discreto, ícone com G em gradiente, título sem o "O" sozinho no computador, textos da Política (`f66d2360`, `1123a587`) e correção da rolagem sobre o Granachat (`ebc5e4aa`).
+- **Política de Privacidade:** no ar com os quatro ajustes de texto do Auditor. O texto descreve Pixel e Clarity ligados por padrão. O parecer do Auditor é opinião, não parecer jurídico. Mudança de comportamento do Pixel e do Clarity segue sem decisão do Gabriel.
+- **Em aberto na landing:** aviso de Aceitar e Recusar na primeira visita (Gabriel escolheu "Decidir depois"); teste em celular real, Safari e Firefox; falha antiga do teste `assinatura-dados-bloqueados`, não conferida; `landing-planos-web` sem rodar contra a `dist/` nova.
+- **Capas dos 10 Reels:** prontas, aguardando ok do Gabriel. Nada publicado nem agendado.
+- **Fitas:** no ar desde 25/12, substituem o convite "Role para conhecer" publicado em 24/12. Versão final: cruzamento a 40% da largura, menos inclinadas, entrando na segunda dobra. O cruzamento a 50% (`edff0c99`) foi substituído a pedido do Gabriel.
+- Detalhes, verificações e pendências: nota de sessão `00 - Sessões/2026-12-25 - M1 - Semestral na Cakto, planos reconhecidos no servidor e landing publicada` no vault.
+
+# 2026-12-24 - M1 - Ajustes aprovados da landing publicados em https://www.granaponto.com.br (main 4e085e02, 10 commits sobre 70c37d9f; CI verde, custo R$ 0)
+
+- Publicado na `main` com autorização do Gabriel (`HEAD 4e085e02`, 10 commits congelados sobre `70c37d9f`, que segue como ponto de volta): primeira tela inteira (>= 77% da altura visível) com convite "Role para conhecer"; barra do topo transparente v3 (sem ativar modo claro sobre a demonstração escura do app) com logo oficial branco/escuro conforme o fundo; tela de bloqueio 20:30 corrigida (`.noite`, margens 14 px no celular e 30 px no computador, fonte Roboto e Granabô sem sobreposição); quatro Granabôs novos em alta nitidez (`granabo-loop-512`, `granabo-tres-quartos-512`, `granabo-frente-328`, `granabo-feliz-768`, cerca de 4,93 MB animados sob demanda e 51,1 KB parados); palavras viúvas zeradas em toda a página (71 larguras de 320 a 2560 px) e "Play Store" indivisível; Granabô do plano Anual centralizado com respiro abaixo do bloco Play Store; tabela de comparação e dúvidas animadas (`Sanfona`), base visível sob o Granabô final e barra de comparação redesenhada em vidro escuro com linhas laterais, selo menta e seta giratória 180°.
+- Conferência antes do push e no ar: `npx tsc --noEmit` (0 erros), `sem-viuva` (16/16), `canal-play` (77/77), `exemplo-landing` (42/42), `npm run test:avisos`, export web (29 rotas estáticas), `landing-planos-web`, `varrer-segredos.cjs` (0 segredos), CI do GitHub `51694432706` verde (`segredos` e `test`), deploy Vercel em produção pronto e leitura em Chromium simulado (390, 1440 e 1863 px + movimento reduzido) com HTTP 200 nos links de checkout Cakto e nas rotas `/sign-in`, `/termos` e `/privacidade`.
+- Sem prova / não testado: iPhone e Android reais (inclusive carregamento em rede móvel), Safari, Firefox, envio real do formulário do iPhone (sem autorização de escrita no Supabase), compra real no checkout Cakto e recebimento de eventos pela Meta e pelo Clarity.
+- Deixados fora desta publicação (não executados): parallax sutil (Gabriel decidiu congelar e publicar antes), escurecer o ponto menta do logo escuro na barra clara (mantida a arte oficial) e envio de teste do formulário do iPhone.
+- Nota: `00 - Sessões\2026-12-24 - M1 - Ajustes da landing no ar (primeira tela, barra, Granabôs e comparação)`.
+
+# 2026-12-24 - M1 - Landing no ar (main 70c37d9f, no ar desde 19h42) e base dos planos aplicada no Supabase de produção com tudo desligado; assuntos dos e-mails em b0e86ea9 (play-store, local, sem push, função não publicada)
+
+- Landing: commit `70c37d9f` na `main`, sobre `709066a5`, 44 arquivos, push às 19h39; conteúdo novo visto no ar às 19h42. Volta possível à `709066a5`, não usada. Gasto R$ 0. Não provado: iPhone e Android reais, envio real do formulário de aviso do iPhone (não feito, grava linha no banco), `/assinar` com conta, compra real, recebimento por Meta e Clarity (bloqueado no teste). Pendente, em andamento e não feito: primeira tela, convite para rolar, barra mais sutil e Granabôs mais nítidos. Prévia local: `AvisoIphone.tsx` ainda com evento Lead, na pasta com mudanças abertas de outros.
+- Planos: base aplicada no banco de produção em 24/12 com ok do Gabriel, um arquivo por vez, dentro de bloco com md5 e transação única; sem `db push`; histórico de migrações segue vazio. Ordem: arquivo de assinatura e direitos (23/12), inserção só do revisor do Google no Anual, arquivo de limites (23/12), arquivo dos planos ligados à conta (24/12). Tudo desligado: `planos_na_conta` e adesão em falso, sem datas, catálogo da Cakto vazio. Entraram 11 tabelas `play_*` e 4 de planos, acesso só do servidor. Sem erro novo nos logs desde 22h45 (UTC). Não provado: voz, Granabô, cadastro e exclusão no app e no widget; revisor vendo o Anual no app; e-mail novo de verdade (função não publicada).
+- E-mails dos planos: assuntos aprovados "Sua assinatura venceu" e "Seu plano foi interrompido"; commit local `b0e86ea9` no `play-store`, sem push. Produção segue com o texto antigo; o novo só sai com a chave ligada.
+- Pendências: widget do Mensal pelo site (Front-end, decisão aberta); checagem da política da Google Play sobre busca por e-mail (Auditor); corpo dos e-mails ainda não enviado; nomes reais da Cakto e link semestral; e-mail de cancelamento que manda "renovar"; `670b569d` não revertido.
+- Nota: `00 - Sessões\2026-12-24 - M1 - Landing no ar e base dos planos aplicada no servidor (desligada)`.
+
+# 2026-12-24 - M1 - Landing nova pronta e não publicada; planos ligados à conta em commits locais no play-store até a0402db0 (sem push; nada aplicado no Supabase). Superado pelo bloco acima
+
+- Landing nova: montada no clone `publicar-landing`, sobre a `main` em `709066a5`; 44 arquivos, nada commitado, nada publicado. Pronta, espera o ok do Gabriel. Pendências do Gabriel: texto de referência do teste do canal Play, evento Lead e Política, e três arquivos fora da lista autorizada (`ConsentimentoMarketing.tsx`, `scripts/inject-og-meta.js`, `vercel.json`). Testes: 249 de 250 (a falha é o teste do canal Play). Ainda não feito antes da Play: URL da Play, limites no servidor, venda semestral, avisos, termos (precisa de ok e revisão jurídica), fase `play`.
+- Planos: commits locais no `play-store` (`8b373385` a `fa2145fe`, e `a0402db0` acima dele, que troca uma frase do e-mail de duas assinaturas). Nada aplicado no Supabase; a chave `planos_na_conta` nasce desligada. O pedido prevê três migrações, aplicadas uma a uma, aguardando o ok do Gabriel. Auditor: segunda revisão aprovou pedir o ok; B4 aberto por decisão; B7 não verificado.
+- Pendências: widget para compra Mensal feita no site (Front-end); checagem da política da Google Play sobre a busca por e-mail (Auditor); conferência do `a0402db0` (Back-end); textos dos e-mails não aprovados.
+- Nota: `00 - Sessões\2026-12-24 - M1 - Landing nova e planos ligados à conta (sem publicar, sem push)`.
+
+# 2026-12-24 - M1 - Planos ligados à conta, etapa 1 em andamento (commit local 8b373385 no play-store, sem push; nada aplicado no Supabase)
+
+- Decisões do Gabriel (24/12): testadores com cortesia criadas até 09/11/2026, dia incluído (horário de Brasília), ficam com o Anual vitalício e os limites do Anual; cortesia dada em conta criada depois dessa data usa os limites do Anual enquanto durar; compra pelo site não tem 7 dias de teste (o teste fica só na Google Play).
+- Política de Privacidade: ajuste final aprovado (contatos apagados em até 3 dias; endereço guardado pelo provedor por tempo limitado). Ainda não publicada; vai junto com o formulário e a landing. Corrige o aviso anterior, que dizia pendente.
+- Etapa 1: código e testes prontos localmente (90 verificações em banco de teste; 250 de 251 comandos da lista, a falha é do Playwright neste clone). Sem push, sem aplicação no banco, sem publicação. Recibo parcial: o Back-end atualiza e depois vem a revisão do Auditor, por isso segue em andamento.
+- Abertos: oferta de teste de 7 dias para testador Anual; nomes reais da Cakto e link do semestral; e-mail de cancelamento ainda manda "renovar"; migrações de 23/12 não estão em produção; envio de e-mail e telas do app não feitos; o commit 670b569d (retirada da Cakto) no play-store tira a venda pelo site do app e não foi revertido.
+- Nota: `00 - Sessões\2026-12-24 - M1 - Planos ligados à conta, etapa 1 em andamento (sem push)`.
+
+# 2026-12-24 - M1 - Banco de contatos do aviso do iPhone aplicado em produção (commit local dd26442f na main, sem push; formulário ainda fora do site)
+
+- Aplicado com ok do Gabriel: banco de contatos, função `registrar-lead` no ar, limites de 30 por hora e 100 por dia por rede e teto global de 1000 por dia. As outras 21 funções não mudaram. Testes em produção ok; cadastro de teste apagado.
+- Commit local `dd26442f` na `main`, sem push. No recibo, a `main` estava 18 commits à frente e 7 atrás de `origin/main`; nada foi puxado nem enviado.
+- Política aprovada, não publicada: falta o ajuste do Gabriel no trecho do endereço de rede. O prazo "até 2 dias" para apagar contatos precisa de revisão (volta ao Gerente).
+- Pendências: nenhum e-mail de novidades antes de confirmação e link de descadastro; gravar a data de lançamento do app de iPhone no banco (senão a regra dos 90 dias não funciona); nunca publicar todas as funções de uma vez.
+- Nota: `00 - Sessões\2026-12-24 - M1 - Banco de contatos do aviso do iPhone em produção`.
+
+# 2026-12-24 - M1 - Faturas e pendências de main publicadas em 709066a5 (origin/main); Cakto volta ao site por decisão do Gabriel; retirada da Cakto fica só local (83a899c5 e 670b569d, não publicados)
+
+- Publicado com ok do Gabriel: `709066a5` em `origin/main` (compras recentes na "Faturas de crédito"; traz as pendências de 23/12 da `main`: `7d0c1978`, `81a5e72d`, `670fa17a`, `1605a2a7`, `588140e3`, e `2012caab`). Os hashes em `origin/main` são outros, reescritos ao enviar, com o mesmo assunto. Antes, 250 testes conferidos (4 falhas só na cópia de conferência, aprovadas fora dela); Vercel com sucesso; CI do GitHub em andamento no aviso.
+- `820625f5` passou no CI (antes estava rodando). Nada testado em produção.
+- Cakto: o Gabriel reverteu a retirada, e a Cakto fica no site e na landing. O site não tem a retirada: `83a899c5` (`main`) não está em `origin/main` e não há commit de reversão. Os commits `83a899c5` (`main`) e `670b569d` (`play-store`) e a landing sem commit continuam locais, à espera de decisão.
+- Pendente local, `play-store` (aguardando ok): df8e7763, a85eaf8b, 58b5402f, 6181e6a3, e76a338a. `play-store` sem push.
+- Nota: `00 - Sessões\2026-12-24 - M1 - Faturas e pendências no ar; Cakto segue no site`.
+
+# 2026-12-24 - M1 - Granabô publicado (55e68f55 e 820625f5 em origin/main); pendências locais: 2012caab e 10 commits de 23/12 (main e play-store), aguardando ok
+
+- Publicado com ok do Gabriel: `55e68f55` (Granabô parado na home e emenda na web; CI com sucesso) e `820625f5` em `origin/main` (animação contínua do Granabô no Granachat; mesmo conteúdo do commit local `30871755`; deploy da Vercel com sucesso; CI ainda rodava no aviso). Envio por hash, trava de push intacta. Não testado em produção; `play-store` não recebeu.
+- Só local, aguardando ok: `2012caab` (`main`, compras recentes no bloco "Faturas de crédito"); `main` 7d0c1978, 81a5e72d, 670fa17a, 1605a2a7, 588140e3; `play-store` df8e7763, a85eaf8b, 58b5402f, 6181e6a3, e76a338a.
+- Recibos: `C:\Users\user\OpenBot\Shared\Grana\recibos\recibo-2026-12-24-granabo-animacao-chat.md` e `recibo-2026-12-24-faturas-compras-home.md`. Nota: `00 - Sessões\2026-12-24 - M1 - Granabô publicado e pendências locais`.
+- A retirada da Cakto segue só local (entrada abaixo).
+
+# 2026-12-24 - M1 - Retirada da Cakto: landing, app e servidor, tudo local (main 83a899c5 e play-store 670b569d; landing sem commit; nada publicado)
+
+- Ordem do Gabriel (`ecc63910`): tirar tudo que é da Cakto no Grana. Recibos da rodada: `C:\Users\user\OpenBot\Shared\Grana\recibos\recibo-2026-12-24-retirar-cakto-{landing,frontend,backend}.md`.
+- Landing: sem link, botão nem texto de pagamento nas duas branches; o card mostra "Assinaturas em breve no Android". Sem commit: `app/index.tsx` e componentes modificados. Na `main`, o arquivo também leva os ajustes A1 a A6 suspensos pelo Gabriel, então commitar o arquivo inteiro levaria os dois juntos.
+- Front-end: commits `83a899c5` (`main`) e `670b569d` (`play-store`), conferidos no git. A tela de assinatura não tem preço nem compra; quem já assina continua entrando. Na `play-store`, `test:avisos` reprova desde antes (versão esperada 1.10.13, app em 1.10.14).
+- Back-end: nada alterado no servidor. Assinantes Cakto com acesso: 0 (2 canceladas, acesso terminou em 22/11/2026). Cortesias: 11, sem relação com a Cakto. A função `cakto-webhook` segue no ar; apagá-la depende de ok do Gabriel. Pedido e ordem em `E:\Grana\temporarios\App e produto\2026-12-24-retirar-cakto\pedido-supabase-retirar-cakto.md`.
+- Pendente: o Gabriel desliga produto e webhook no painel da Cakto e decide o texto de reembolso e de preço da landing; o e-mail de vencimento ainda manda renovar em `/assinar`; as variáveis de checkout saem na Vercel e no EAS na publicação; `AGENTS.md`, `CLAUDE.md`, `PRODUCT.md` e 26 notas `perene` do vault ainda citam a Cakto (não corrigidos).
+- Não verificado: aparelho, site publicado e painel da Cakto.
+- Correção: o commit `347368ed` ("Seu plano") agora está confirmado na branch `play-store` do clone de testes `E:\Grana\temporarios\Testes e QA\2026-10-30-teste-avisos\repo`. A entrada anterior dizia que não havia como conferir, o que vale só para `E:\Grana\codigo`.
+
+# 2026-12-24 - M1 - "Seu plano" no Perfil para clientes fora da Play (347368ed na play-store, sem push e sem build, não visto no aparelho)
+
+- A linha "Seu plano" no Perfil passa a aparecer também para quem assinou pelo site ou pelo APK de fora da Play. Ela lê a própria linha em `subscriptions`, e a validade segue a conta do banco (carência com pagamento pendente e 72 h de tolerância na renovação da Cakto). Arquivos: `lib/plano-fora-da-play.ts`, `app/(app)/perfil.tsx`, `__tests__/plano-fora-da-play.cjs` e `scripts/test-ci.lista`.
+- Commit `347368ed` relatado pelo Front-end na `play-store`. Este clone não tem essa branch, então o commit não foi conferido aqui.
+- Pendente no servidor: o webhook da Cakto grava só o nome do produto ("Grana."), então a tela mostra "Ativo" sem dizer mensal ou anual. Para mostrar o período, precisa gravar a oferta ou o `recurrence_period`, ou gravar o período no campo `plan`.
+- Testes: o teste novo e a checagem de tipos passam. Cinco falhas (`assinar-vencida`, `assinatura-dados-bloqueados`, `desafios-painel-lote`, `exportacao-cancelada`, `fila-retomada-global`) já existiam antes do commit e não estão na CI.
+- Levar para a main: vale, mas não é cherry-pick limpo; a linha do Perfil precisa ser adaptada, porque a main não tem `RotuloQueEmpilha`.
+- Não verificado: aparelho, fonte grande, leitor de tela, modo avião e tela renderizada.
+- Registro completo na nota de sessão de 24/12: `00 - Sessões\2026-12-24 - M1 - Seu plano no Perfil para clientes fora da Play`.
+
+# 2026-12-23 - M1 - Web publicada: P1 a P19 e dois acertos na main, no ar em 82ac3348; CI do GitHub vermelho (aberto)
+
+- Pacotes P1 a P19 da web foram para a `main` por cherry-pick, mais dois acertos finais: `736f00d5` (sair numa aba tira as outras abas da mesma conta) e `82ac3348` (botões da landing voltam à resposta de antes).
+- Publicado em 23/12/2026, com ok explícito do Gabriel ("Publicar"), que valia para um único push. Ponta da `main`: `82ac3348`. Versão anterior, para voltar se preciso: `5b842e41`. Deploy da Vercel com sucesso às 15:59 (horário de Brasília); site conferido em 390 e 1440 px.
+- Auditor final em `82ac3348`: tipos sem erro, `test:ci` 243 de 243 neste PC, export e varredura de segredos limpos, sem bloqueio. RA1, RA4 e RA5 seguem abertos.
+- **ABERTO: CI do GitHub vermelho nesse commit.** O job `test` parou em 161 de 243 em `npm run test:avisos`: o teste lê as bibliotecas do Kotlin em `~/.gradle/caches`, pasta que não existe no servidor do GitHub. Não é defeito do site. Os passos seguintes (testes de marketing e verificação das Edge Functions) não rodaram lá. O workflow Android nativo e o job de segredos passaram. O conserto está em preparo pelo Front-end e o push depende de novo ok do Gabriel.
+- Decisões do Gabriel: landing mantém os tamanhos de texto de hoje, com três detalhes liberados para devolver o visual de antes (seletor Anual/Mensal, quebra de duas frases e espaço entre letras do endereço); voz corrigida na web; trabalhar sem perguntar cada detalhe, usando a opção recomendada, exceto publicação, build, gasto e servidor.
+- Decisão da Gerência: limpeza das anotações internas do histórico cancelada. O mesmo tipo de dado já é público, e reescrever 610 commits traria mais risco.
+- Diferenças aceitas: entrar numa aba não faz a outra entrar sem recarregar; com link de recuperação aberto na aba 2, recarregar a aba 1 antes de salvar mostra "Crie uma senha nova"; com o olho fechado, valores em janelas abertas e no Granabô seguem visíveis, igual à play-store; na web, o Pix fica escondido na Início do celular.
+- Sem prova: conta real, compra, voz real na Groq, Safari e iOS, Firefox, Android em aparelho, painel admin aberto, envio de formulários, Facebook e Clarity carregando.
+- Pendências: R5 (`lib/assistente.ts:224`, resposta sem JSON), R6 (pagamento de crédito mudo ao trocar de conta), R7 (diário corrompido trava a fila), S1 (pop-up do PDF no Safari); mensagens da exclusão de conta e da ativação sem rede; landing: a FAQ do Livre (`app/index.tsx:711`) diz que faturas de cartão não pagas descontam o Livre, e o app não faz isso (`supabase/functions/_shared/livre-para-gastar.ts:89`); aguarda liberação do Gabriel, landing travada; RA4 (funções do git podem diferir das publicadas: não publicar função a partir da `main` sem conferir); os mesmos defeitos de PDF, callback, botões e voz `file://` na play-store; 3 worktrees em `.claude/worktrees/` (`ecstatic-lumiere-380873`, `nifty-fermi-5e8adc`, `sweet-cannon-fce6dd`), todos em `5b842e41`, sem mudança solta segundo a Gerência; não removidos.
+- Google Search Console: site verificado pelo método de arquivo HTML em 23/12/2026. Três peças que não podem ser apagadas: o arquivo de verificação (commit `1638c31b`); a exceção desse arquivo em `scripts/inject-og-meta.js` (commit `844da1be`), sem a qual a montagem reprova o arquivo; e a regra de rota no projeto `grana` da Vercel, fora do repositório, que entrega o arquivo sem a extensão. Motivo: `cleanUrls` no `vercel.json` responde 308 em todo `.html`, e o Google não segue redirecionamento nesse arquivo. Publicação de `1638c31b` falhou por causa da exceção; o site ficou na versão anterior até `844da1be`. CI do GitHub de `1638c31b` e `844da1be` ainda rodava no momento do registro.
+- Registro completo, com as divergências entre a ordem e os recibos, na nota de sessão de 23/12/2026.
+
+# 2026-12-22 - M1 - Fechamento pré-build da play-store: Parte B e v63 do Granabô em produção, 12 commits locais sem push (b253d4b6 a e91bab29)
+
+- Supabase de produção, com ok explícito do Gabriel: a Parte B foi aplicada uma vez. `deposit_to_goal(uuid, numeric, text)` ganhou a chave diária `month_reserves['YYYY-MM-DD']` e o piso `greatest(0, ...)` no resgate. A sobrecarga de 2 argumentos não mudou e delega para a de 3. Backup e rollback na pasta de backend da rodada.
+- `assistente-financeiro` v63 publicada uma vez (ACTIVE, `verify_jwt` true), a partir do commit `63c09abf`. A v62 ficou como backup. Sonda sem JWT: 401. `processar-lancamento-voz` segue na v28.
+- Carteira ativa na v63: `carteira_id` enviado pelo cliente (omitido equivale a Total), dono conferido no servidor, leitura paginada, sobra só em Total e Principal e memória por carteira.
+- Commits locais na `play-store`, sem push: `HEAD` `e91bab29`, árvore limpa, todos ancestrais do `HEAD`.
+- Auditor: rodada 1 REPROVADO (F1 a F4); corrigido em `63c09abf`; Revisão 1 APROVADO COM RESSALVAS para o deploy e para a build `development`. Voz sem regressão.
+- `test:ci`: primeira rodada 231 ok, 1 pulado, 3 falhas (2 de ambiente, 1 real). Decisão da Gerência: carteira inexistente responde 400 `corpo_invalido`; teste ajustado em `e91bab29`. Placar final: 233 ok e 1 pulado (`test:admin`).
+- Pendente: cherry-pick na `main` de `1e1de71d`, `daa7b273`, `63c09abf` e `d4add615` (a `main` ainda não os tem); R$ separado em quatro arquivos de `lib`; teste ao vivo do Granabô v63; `assistant_messages` sem carteira.
+- Não verificado: resposta real do Granabô v63 com usuário autenticado; logs de produção da v63; nada testado no aparelho.
+- Registro completo na nota de sessão de 21/12 (seção de 22/12).
+
+# 2026-12-22 - M1 - Carregamento do Livre para gastar: último Livre completo fica na tela e no aparelho, esqueleto no formato do cartão (fa291630, 534cbafc)
+
+- Entrega concluída do Front-end, na branch `play-store`, em dois commits locais. Sem push e sem build. `534cbafc` é o `HEAD` da `play-store`, com `fa291630` como ancestral.
+- O Livre depende só de lançamentos, cofrinhos e sobra do mês; pagamentos de fatura e XP carregam à parte. Recargas mantêm o último conjunto completo e não apagam o cartão.
+- `lib/retrato-livre.ts` guarda no aparelho o último Livre completo, isolado por conta, carteira e mês. Sai quando a leitura falha de verdade e ao sair da conta.
+- Visual: esqueleto no formato real do cartão, igual na página e no cartão; "Ainda conferindo…" só após 1,5 s; números surgem em 140 ms; barra sólida sem borda também em Lançamentos.
+- Verificado: emulador Pixel_8 com atraso de 6 s nos cofrinhos (primeira abertura, reabertura, puxar para atualizar, troca de mês); web 360 e 1440 com atraso de 9 s (cartão pronto em 3,4 s e 2,5 s quando só pagamentos e XP atrasam). `tsc --noEmit`, testes da ordem, `test:blur`, `test:motion` (20 de 20) e `git diff --check` passaram. No conjunto de 156 testes, as mesmas 17 falhas pré-existentes.
+- Não verificado: recarga depois de salvar um lançamento, surgimento de 140 ms e esqueleto no Android, último ajuste de "Ainda conferindo…", reabertura na web com retrato guardado, movimento reduzido, celular do Gabriel e iPhone.
+- Registro completo na nota de sessão de 21/12 (seção de 22/12).
+
+# 2026-12-22 - M1 - Guia de design system e interface mobile para o editor de vídeo (documento fora do repositório, 613 linhas, base no commit 9456ae14)
+
+- Entrega concluída do Editor de Vídeo Grana, com Revisão 1 pedida pela Gerência. Documento de apoio para edição de vídeo em `E:\Grana\temporarios\Marketing\2026-12-22-guia-ui-editor-video\`. Nenhum arquivo do repositório foi alterado.
+- Base: branch `play-store`, lida só em modo leitura no commit `9456ae14`, que é ancestral do `HEAD`. Valores fictícios marcados como exemplo; zero travessões.
+- Conteúdo: 12 seções (regras, canvas 1080×1920, paleta, Vidro B e sombras, tipografia, marca e 60 ícones, componentes, blueprint das telas, movimento em ms e quadros, arquivos de apoio, polimentos de 22/12 e checklist).
+- Revisão 1: exemplo de saldo fechado em R$86,40 por dia; brilho de seleção marcado como concluído; raio do herói 18 no Livre para gastar (22 no token xl); painel "Novo lançamento" separado do menu do botão +.
+- Não verificado em render: widgets Android, cartão de crédito e esqueleto novo do Livre para gastar. Sem teste em aparelho físico nem em renderização de vídeo.
+- Registro completo na nota de sessão de 21/12 (seção de 22/12).
+
+# 2026-12-22 - M1 - Margem do brilho de seleção: folga dos quatro lados em Orçamentos, boleto e rosca (9456ae14)
+
+- Entrega concluída do Front-end, na branch `play-store`, em commit local. Sem push e sem build. `9456ae14` é o `HEAD` da `play-store` e está confirmado como commit do repositório.
+- Orçamentos ganham 12 px de folga nos quatro lados no celular e na web 360 px (antes 0 lateral e 8 vertical no celular; 8 nos dois eixos na web 360 px). Web larga mantém 8 lateral e 4 vertical. Raio de 8 para 12 px.
+- Boleto (`contas.tsx`, `cardCorpo`) passa de 0 para 8 px nos quatro lados e raio de 8 para 12 px. Rosca da web larga (`legendaVerticalLinha`) passa de 4 para 8 px na lateral; vertical mantida em 2 px.
+- Verificado: Pixel_8 com toque (Orçamentos antes e depois); web 360 e 1440 px com mouse, sem rolagem lateral; `tsc --noEmit`, `design-system-v2-fundacao`, `tab-bar-blur`, `test:blur` e `git diff --check` passaram. Falhas pré-existentes: 17 em 92 testes.
+- Não verificado: celular físico do Gabriel, iPhone e estilos inline fora da folha de estilos.
+- Registro completo na nota de sessão de 21/12 (seção de 22/12).
+
+# 2026-12-22 - M1 - Botão de privacidade: o olho não redesenha mais as telas, parcial no tempo (f38acb55, 534e46a8, b9753963, 79f28d55, dac92678, 69fb079f)
+
+- Entrega parcial do Front-end, na branch `play-store`, sem push nem build. Commits ancestrais do HEAD `69fb079f`; `PERFX` ausente do HEAD.
+- Regra: ocultar valores vale no mesmo desenho para tudo o que está montado, inclusive abas de trás, para nenhum valor real sobrar na árvore (teste `privacidade-ocultar-na-hora`). Só mostrar pode chegar depois, fora da vista.
+- Medido no Pixel_8 (emulador, modo de produção): ocultar na Início de 420 para 264 a 301 ms; mostrar de 479 para 200 a 251 ms. Crédito e Débito e Pix também melhoraram, mas ainda passam de 60 ms.
+- Causas tratadas: o olho redesenhava sete telas; o aviso "Valores ocultos" redesenhava a tela de novo; cada valor era destruído e recriado; formatação de reais e a busca dos widgets no mesmo toque. Borrão medido e não é o gargalo; visual mantido.
+- Vazamentos antigos corrigidos (`69fb079f`): cabeçalho do gráfico de fluxo da Início, "Falta R$" das faturas fechadas, selo "Paga em parte" e títulos dos menus.
+- Decisão aberta com o Gabriel: valores em janelas abertas pela pessoa (cofrinho, prévia de importação, Pix, modelos de orçamento) e na conversa do Granabô seguem visíveis com o olho fechado.
+- Não verificado: celular do Gabriel, iPhone e widgets na tela inicial.
+- Registro completo na nota de sessão de 21/12 (seção de 22/12).
+
+# 2026-12-22 - M1 - Resposta ao toque no app: botões fixos agem ao encostar, menu do + sem janela nativa no celular (1c3baced, 290b5572, 83a42fc9, 32e77435, c5e558da, fd6003b5, efed47af, 14b6be7f)
+
+- Entrega parcial do Front-end, na branch `play-store`, sem push nem build. Commits ancestrais do HEAD `14b6be7f`; `PERFX` ausente do HEAD.
+- Botões fixos (mais, carteira, Granabô, setas do mês) agem ao encostar; itens de lista seguem agindo ao soltar. Onda nativa e escala em 55 ms no Android. Abrir janela não redesenha a tela inteira. O menu do + virou camada da própria tela no celular; com leitor de tela e na web segue como janela.
+- Medido no Pixel_8 (1º retorno, antes e depois): menu do + 294 para 58 a 100 ms; Granabô 397 para 166 a 261 ms; Personalizar Início 547 para 394 a 400 ms.
+- Sem ganho mensurável: Nova saída, menu do lançamento e filtro por categoria. Limite provável: janela nativa do Android (~150 a 200 ms). Trocar por camada na própria tela tem risco alto e precisa de ordem própria, aguardando decisão do Gabriel.
+- Não verificado: aparelho físico e iPhone. Skills `ponytail`, `emil-design-eng` e `apple-design` não instaladas no agente do Front-end.
+- Registro completo na nota de sessão de 21/12 (seção de 22/12).
+
+# 2026-12-22 - M1 - Personalizar Início do celular separado do computador (66e540f3, ce42d46c)
+
+- Entrega concluída do Front-end, na branch `play-store`, sem push. Commits ancestrais do HEAD `14b6be7f`.
+- Celular e web estreita editam os 10 blocos da Início (`home_layout`, compatível com o APK antigo): alça para trocar de lugar, interruptor e três atalhos (Completo, Essencial, Metas e limites). Falha ao salvar mostra "Tentar novamente".
+- Computador (1280 px ou mais) segue com os três modelos, gravados em `home_layout_web`. Um não desfaz o outro.
+- Quem só tinha modelo salvo no computador começa no celular a partir dele (escolha do Front-end, fora do texto da ordem).
+- Não verificado: aparelho físico, iPhone, falha de rede no Pixel_8 (aviso só visto na web) e gravação real dos modelos do computador (interceptada na web).
+- Registro completo na nota de sessão de 21/12 (seção de 22/12).
+
+# 2026-12-22 - M1 - Granabô: `assistente-financeiro` v61 para v62 publicada no Supabase (Livre para gastar atualizado)
+
+- Pedido do autor em 22/12, com autorização explícita para publicar. Projeto de produção (identificador no registro interno). A função estava na v61 (09/11), com o `livre-para-gastar.ts` antigo, que subtraía faturas não pagas e não tinha a cota fixa do dia.
+- Publicada a v62: `updated_at` 2026-12-22T11:15:43Z, `verify_jwt` true, status `ACTIVE`, 12 arquivos da `play-store`. Commits de origem: `2c68723d`, `66668caa`, `c56514ef`, `1e2190df` e `aca206bc`, todos ancestrais do HEAD da `play-store`.
+- Outras 20 Edge Functions inalteradas. Backup de retorno da v61 em `E:\Grana\temporarios\App e produto\2026-12-22-deploy-assistente-financeiro\backup-v61\`.
+- Verificações: `deno check` 2.9.6 com exit=0; deploy com exit=0 usando `--workdir` isolado; releitura em produção confirmou os 12 arquivos; sonda sem JWT deu HTTP 401.
+- Não verificado: pergunta real autenticada pelo celular do autor. Aparelhos na build `1.10.12` passam a receber a regra nova do Livre. Falha lateral em `corpus-recorrencia.ts` (`test:parser`, exit=1), sem ligação com esta função. Ajustes futuros: espaço após `R$` (`index.ts`) e envio da carteira ativa (`lib/assistente.ts`).
+- Nenhuma credencial ou dado pessoal entra neste registro.
+
 # 2026-12-21 - M1 - Atalhos de entrada, Gráficos, Desafios e teste de vidro (078b7be7, b435e7e7, b09b21ed, f8b7588a, 365048e7, 61ae7b8e)
 
 - Commits locais no clone play-store, sem push nem build. Relatados pelo Front-end nas ordens 15c1996d e 8445a487; nenhum dos seis hashes existe em `E:\Grana\codigo` (o branch play-store não está aqui). Registrados como relatados e não verificados.
