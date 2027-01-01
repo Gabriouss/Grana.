@@ -323,10 +323,10 @@ check(cWin.clarity, undefined);
   const codigo = montar(undefined, { EXPO_PUBLIC_META_PIXEL_ID: '1234567890', EXPO_PUBLIC_META_PIXEL_ATIVO: 'true' });
   check(/process\.env|require\(/.test(codigo), false, 'nada do ambiente nem do empacotador sobra');
   const abrir = (endereco, { salvo = {}, standalone = false, bloqueado = false } = {}) => {
-    const url = new URL(endereco, 'https://site.test'); const scripts = []; const intervalos = [];
+    const url = new URL(endereco, 'https://site.test'); const scripts = []; const intervalos = []; const ouvintes = {};
     const location = { protocol: 'https:', hostname: url.hostname, href: url.href, pathname: url.pathname, search: url.search, hash: url.hash };
     const guarda = { getItem: k => salvo[k] ?? null, setItem() {}, ...salvo };
-    const win = { location, addEventListener() {}, removeEventListener() {}, crypto: { randomUUID: () => 'id' },
+    const win = { location, addEventListener: (nome, f) => { ouvintes[nome] = f; }, removeEventListener() {}, crypto: { randomUUID: () => 'id' },
       history: { state: null, replaceState(_, __, para) { const n = new URL(para, url); Object.assign(location, { href: n.href, search: n.search, hash: n.hash }); } } };
     Object.defineProperty(win, 'localStorage', { get() { if (bloqueado) throw Error('sem acesso'); return guarda; } });
     const criar = () => ({ tagName: 'SCRIPT', remove() { scripts.splice(scripts.indexOf(this), 1); } });
@@ -336,7 +336,7 @@ check(cWin.clarity, undefined);
       querySelector: q => scripts.find(e => e.src.includes(q.match(/"(.+)"/)[1])) ?? null };
     vm.runInNewContext(codigo, { window: win, document, navigator: {}, matchMedia: () => ({ matches: standalone }), URL, URLSearchParams, Date, console,
       setTimeout: () => 0, clearTimeout() {}, clearInterval: i => { i.vivo = false; }, setInterval: f => { const i = { f, vivo: true }; intervalos.push(i); return i; } });
-    return { win, scripts, intervalos, tags: () => [scripts.filter(e => e.src.includes('fbevents')).length, scripts.filter(e => e.src.includes('clarity.ms/tag/')).length] };
+    return { win, scripts, intervalos, ouvintes, salvo, tags: () => [scripts.filter(e => e.src.includes('fbevents')).length, scripts.filter(e => e.src.includes('clarity.ms/tag/')).length] };
   };
   const recusa = { 'grana.marketing.v1': JSON.stringify({ versao: 1, marketing: false, data: Date.now() - 1000 }) };
   const normal = abrir('/?utm_source=ig&brid=x#oferta');
@@ -355,7 +355,14 @@ check(cWin.clarity, undefined);
   check(normal.win.clarity.q.filter(a => a[0] === 'event' && a[1] === 'PageView').length, 1);
   normal.intervalos[0].f(); check([normal.intervalos[0].vivo, normal.tags()], [false, [1, 1]]);
   const saiu = abrir('/'); saiu.intervalos[0].f(); check(saiu.tags(), [1, 1]);
-  saiu.win.location.pathname = '/sign-in'; saiu.intervalos[0].f(); check([saiu.intervalos[0].vivo, saiu.tags()], [false, [0, 0]]);
+  saiu.win.location.pathname = '/sign-in'; saiu.intervalos[0].f(); check(saiu.tags(), [0, 0]);
+  // Recusa salva em outra aba antes de a tela assumir: o Pixel para na hora, e religar não repete a visita.
+  const aba = abrir('/'); const avisar = () => aba.ouvintes.storage({ key: 'grana.marketing.v1' });
+  aba.scripts.find(e => e.src.includes('fbevents')).onload(); const fila = aba.win.fbq.queue;
+  check(fila.filter(a => a[2] === 'PageView').length, 1);
+  Object.assign(aba.salvo, recusa); avisar(); check(aba.tags(), [0, 1], 'recusa em outra aba');
+  delete aba.salvo['grana.marketing.v1']; aba.intervalos[0].f(); check(aba.tags(), [1, 1]);
+  aba.scripts.find(e => e.src.includes('fbevents')).onload(); check(aba.win.fbq.queue.filter(a => a[2] === 'PageView').length, 0, 'religar não repete');
 }
 
 console.log(`consentimento-marketing: ${checks} verificações; módulos reais, zero rede/Meta.`);

@@ -1,3 +1,4 @@
+import { ouvirConsentimento } from './consentimento-marketing';
 import { medicaoDaLanding } from './medicao-landing';
 
 /**
@@ -16,9 +17,12 @@ if (window.location.pathname === '/' && !abreNoApp()) {
   const medicao = medicaoDaLanding();
   medicao.pixel.sincronizar();
   medicao.clarity.evento('PageView');
-  const vigia = setInterval(() => {
-    if (!medicao.assumida && window.location.pathname === '/') return;
-    clearInterval(vigia);
-    if (!medicao.assumida) { medicao.pixel.parar(); medicao.clarity.parar(); }
-  }, 250);
+  // Até a tela assumir, acompanha a rota e a escolha salva em outra aba, inclusive durante uma nova tentativa.
+  const conferir = () => {
+    if (medicao.assumida) { clearInterval(vigia); parar(); return; }
+    medicao.pixel.sincronizar();
+    medicao.clarity.sincronizar();
+  };
+  const vigia = setInterval(conferir, 250);
+  const parar = ouvirConsentimento(conferir);
 }
