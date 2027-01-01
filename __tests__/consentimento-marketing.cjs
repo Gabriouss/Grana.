@@ -13,7 +13,8 @@ function load(file, extra = {}) {
 }
 const win = new EventTarget(); win.localStorage = storage();
 const consent = load('lib/consentimento-marketing.ts', { window: win });
-const pixel = load('lib/meta-pixel.ts', { require: () => consent });
+const semEspera = { ESPERAS_MS: [], insistirNosScripts: () => () => {} };
+const pixel = load('lib/meta-pixel.ts', { require: id => id === './insistir-script' ? semEspera : consent });
 const now = Date.now();
 check(consent.lerConsentimento(storage(), now), null, 'ausência falha fechado');
 for (const value of ['{', '{}', 'null', JSON.stringify({versao:2,marketing:true,data:now}), JSON.stringify({versao:1,marketing:'true',data:now}), JSON.stringify({versao:1,marketing:true,data:now+1}), JSON.stringify({versao:1,marketing:true,data:now-consent.VALIDADE_CONSENTIMENTO_MS})]) {
@@ -119,12 +120,42 @@ for (const intruso of ['brid=abcDEF', 'email=pessoa%40exemplo.test', 'utm_term=p
   }
 }
 check(pagina('?email=pessoa%40exemplo.test').final, '/');
-// Como hoje: outra rota, âncora desconhecida e retorno de login não são tocados nem medidos.
-for (const [search, opcoes] of [['?email=x', { pathname: '/app' }], ['?brid=x', { hash: '#access_token=abc' }], ['?brid=x', { hash: '#conta' }],
-  ['?code=abc&brid=x', {}], ['?access_token=abc', {}], ['?refresh_token=abc', {}], ['?error=x&error_description=y', {}], ['?error_code=x', {}]]) {
-  const p = pagina(search, { ...opcoes, referrer: 'https://origem.test/conta' });
-  check([p.trocas.length, p.mede, p.origem], [0, false, 'https://origem.test/conta'], search);
+// Fora da página de vendas nada é tocado nem medido.
+for (const pathname of ['/app', '/sign-in', '/auth/callback', '/auth/recuperar', '/admin', '/inicio']) {
+  const p = pagina('?code=abc&email=x', { pathname, hash: '#access_token=abc', referrer: 'https://origem.test/conta' });
+  check([p.trocas.length, p.mede, p.origem], [0, false, 'https://origem.test/conta'], pathname);
 }
+// Na página de vendas, âncora de fora da lista e campo de login saem do endereço, e a visita conta.
+for (const [search, hash, final] of [['', '#oferta', '/'], ['?brid=x', '#oferta', '/'], ['', '#access_token=abc&refresh_token=x', '/'], ['?brid=x', '#conta', '/'],
+  ['?code=abc&brid=x', '', '/'], ['?access_token=abc', '', '/'], ['?refresh_token=abc', '#planos', '/#planos'], ['?error=x&error_description=y', '', '/'],
+  ['?error_code=x', '', '/'], ['', '#%E0%A4%A', '/'], ['', '#Precos', '/'], [auto + '&code=abc', '#precos?email=x', '/' + auto]]) {
+  const p = pagina(search, { hash, referrer: 'android-app://com.instagram.android/' });
+  check([p.mede, p.final, p.trocas.length], [true, final, 1], search + hash);
+}
+// Toda seção da página é uma âncora válida: o link que já circula continua rolando até ela.
+const pastaLanding = 'components/landing-nova/';
+const secoes = fs.readdirSync(pastaLanding).filter(f => f.endsWith('.tsx')).flatMap(f => [...fs.readFileSync(pastaLanding + f, 'utf8').matchAll(/\bid="([a-z-]+)"/g)].map(m => m[1]))
+  .filter(id => !/^(?:[el]-|pf-|estilos-)/.test(id));
+check(secoes.length >= 10, true);
+for (const id of secoes) { const p = pagina('', { hash: '#' + id }); check([p.mede, p.final, p.trocas.length], [true, '/#' + id, 0], id); }
+
+// Varredura: todas as combinações de parâmetro, parâmetro, âncora e origem. Mede sempre, e nada proibido fica.
+const PROIBIDO = /plantad|%40|@|11987654321|98765|52998224725|982\.247|token|code=|error/i;
+const params = ['', 'utm_source=ig', 'utm_medium=paid', `utm_id=${idMeta}`, `utm_campaign=${idMeta}`, `utm_term=${idMeta}`, `utm_content=${idMeta}`, `utm_campaign=${nome}`,
+  `fbclid=${fbclidLongo}`, 'brid=abc', 'gclid=12345678901', 'utm_source=', 'utm_term=%7B%7Badset.name%7D%7D', 'email=plantado%40exemplo.test', 'utm_term=plantado%2540exemplo.test', 'utm_content=plantado@exemplo.test',
+  'tel=11987654321', 'utm_term=11-98765-4321', 'cpf=529.982.247-25', 'utm_content=52998224725', 'token=plantado', 'utm_source=access_token_plantado', 'code=plantado', 'access_token=plantado',
+  'error=plantado', '%E0%A4%A', '=plantado', '&&', 'utm_source=ig&utm_source=plantado', '%75tm_source=plantado@x', 'UTM_SOURCE=plantado', 'x=' + 'plantado'.repeat(300)];
+const ancoras = ['', '#', '#precos', '#planos', '#oferta', '#access_token=plantado&type=recovery', '#%E0%A4%A', '#precos?email=plantado%40x', '#plantado@exemplo.test'];
+const origens = ['', 'https://l.instagram.com/', 'https://l.facebook.com/l.php?u=plantado', 'https://origem.test/conta?email=plantado%40exemplo.test#t', 'https://plantado:plantado@origem.test/a',
+  'android-app://com.instagram.android/', 'android-app://com.outro.plantado/', 'plantado', 'javascript:plantado'];
+let combinacoes = 0; const perdidas = [], vazou = [];
+for (const a of params) for (const b of params) for (const hash of ancoras) for (const referrer of origens) {
+  combinacoes++; const p = pagina('?' + [a, b].filter(Boolean).join('&'), { hash, referrer });
+  if (!p.mede) perdidas.push([a, b, hash, referrer]);
+  if (PROIBIDO.test(p.win.location.href) || PROIBIDO.test(p.origem)) vazou.push([p.win.location.href, p.origem]);
+}
+check([perdidas.slice(0, 3), vazou.slice(0, 3)], [[], []], 'varredura');
+console.log(`varredura: ${combinacoes} combinações, ${combinacoes - perdidas.length} medidas, ${vazou.length} com dado proibido`);
 for (const [de, para] of [['', ''], ['https://l.instagram.com/', 'https://l.instagram.com/'], ['https://l.facebook.com/l.php?u=x', 'https://l.facebook.com/'],
   ['https://origem.test/conta?email=pessoa%40exemplo.test#x', 'https://origem.test/'], ['https://perfil:senha@origem.test/a', 'https://origem.test/'],
   ['android-app://com.instagram.android/', 'android-app://com.instagram.android/'], ['android-app://com.facebook.katana', 'android-app://com.facebook.katana'],
@@ -137,7 +168,7 @@ check(pagina('', { referrer: 'https://l.instagram.com/', fixa: true }).mede, tru
 // A limpeza roda na entrada, antes do roteador, e de novo a cada sincronização das tags.
 const entrada = fs.readFileSync('index.js', 'utf8');
 check(entrada.indexOf("import './lib/endereco-publico'") > 0 && entrada.indexOf("import './lib/endereco-publico'") < entrada.indexOf("import 'expo-router/entry'"), true);
-check((fs.readFileSync('components/ConsentimentoMarketing.tsx', 'utf8').match(/consentimentoMarketingAtual,\s+paginaMedivel,/g) ?? []).length, 2);
+check((fs.readFileSync('lib/medicao-landing.ts', 'utf8').match(/medicao\.permitido\(\),\s+paginaMedivel,/g) ?? []).length, 2);
 for (const globais of [{}, { window: {} }, { window: {}, document: {} }]) load('lib/endereco-publico.ts', { ...globais, require: () => ({ limparEnderecoDaMedicao() { throw Error('sem página, não limpa'); } }) });
 let limpezas = 0; load('lib/endereco-publico.ts', { window: { location: {} }, document: {}, require: () => ({ limparEnderecoDaMedicao() { limpezas++; } }) }); check(limpezas, 1);
 
@@ -191,6 +222,7 @@ for(const cookie of cookies)check(/^_fb[pc]=; Max-Age=0;/.test(cookie),true,'lim
 const claritySdkCalls = [];
 const clarityMod = load('lib/clarity.ts', {
   require: (id) => {
+    if (id === './insistir-script') return semEspera;
     assert.equal(id, '@microsoft/clarity');
     return {
       default: {
@@ -263,5 +295,67 @@ check(claritySdkCalls[3], ['event', 'ViewContent']);
 cAdapter.parar();
 check(removedScript, true);
 check(cWin.clarity, undefined);
+
+// Script que falhou: tenta de novo no mesmo endereço, com os mesmos tratadores, e para quando a medição para.
+{
+  const relogio = []; let ouvinte = null;
+  const espera = load('lib/insistir-script.ts', { setTimeout: (f, ms) => { const i = { f, ms, vivo: true }; relogio.push(i); return i; }, clearTimeout: i => { i.vivo = false; } });
+  const passar = () => { const i = relogio.find(x => x.vivo); if (!i) return null; i.vivo = false; i.f(); return i.ms; };
+  const win = { location: { pathname: '/' }, addEventListener: (_, f, captura) => { assert.equal(captura, true); ouvinte = f; }, removeEventListener: (_, f) => { if (ouvinte === f) ouvinte = null; } };
+  const postos = []; const doc = { createElement: () => ({ tagName: 'SCRIPT', remove() { this.fora = true; } }), head: { appendChild: s => postos.push(s) } };
+  const onload = () => {}; const primeiro = { ...doc.createElement(), remove() { this.fora = true; }, src: 'https://tag.test/a.js', id: 'a', onload, referrerPolicy: 'no-referrer' };
+  const trocas = []; let parar = espera.insistirNosScripts(win, doc, /^https:\/\/tag\.test\//, (v, n) => trocas.push([v, n]));
+  ouvinte({ target: { tagName: 'IMG', src: 'https://tag.test/a.png' } }); ouvinte({ target: win }); ouvinte({ target: { tagName: 'SCRIPT', src: 'https://outro.test/a.js' } });
+  check(relogio.length, 0, 'só script das tags');
+  ouvinte({ target: primeiro }); check(postos.length, 0, 'espera antes de repetir'); check(passar(), 2000);
+  check([postos.length, postos[0].src, postos[0].id, postos[0].onload === onload, postos[0].referrerPolicy, primeiro.fora, trocas.length], [1, primeiro.src, 'a', true, 'no-referrer', true, 1]);
+  win.location.pathname = '/sign-in'; ouvinte({ target: postos[0] }); check(passar(), 5000); check(postos.length, 1, 'fora da página de vendas não carrega');
+  win.location.pathname = '/'; check(passar(), 500); check(postos.length, 2);
+  for (const ms of [15000, 30000]) { ouvinte({ target: postos.at(-1) }); check(passar(), ms); }
+  ouvinte({ target: postos.at(-1) }); check(passar(), null, 'desiste depois da última');
+  parar(); parar = espera.insistirNosScripts(win, doc, /^https:\/\/tag\.test\//); const antes = postos.length;
+  ouvinte({ target: primeiro }); parar(); check([ouvinte, passar(), postos.length], [null, null, antes], 'parar cancela a tentativa marcada');
+}
+
+// Medição antecipada: o arquivo gerado liga as duas tags em `/`, uma vez, e a tela reaproveita a mesma medição.
+{
+  const { montar } = require('../scripts/gerar-medicao.cjs');
+  const codigo = montar(undefined, { EXPO_PUBLIC_META_PIXEL_ID: '1234567890', EXPO_PUBLIC_META_PIXEL_ATIVO: 'true' });
+  check(/process\.env|require\(/.test(codigo), false, 'nada do ambiente nem do empacotador sobra');
+  const abrir = (endereco, { salvo = {}, standalone = false, bloqueado = false } = {}) => {
+    const url = new URL(endereco, 'https://site.test'); const scripts = []; const intervalos = [];
+    const location = { protocol: 'https:', hostname: url.hostname, href: url.href, pathname: url.pathname, search: url.search, hash: url.hash };
+    const guarda = { getItem: k => salvo[k] ?? null, setItem() {}, ...salvo };
+    const win = { location, addEventListener() {}, removeEventListener() {}, crypto: { randomUUID: () => 'id' },
+      history: { state: null, replaceState(_, __, para) { const n = new URL(para, url); Object.assign(location, { href: n.href, search: n.search, hash: n.hash }); } } };
+    Object.defineProperty(win, 'localStorage', { get() { if (bloqueado) throw Error('sem acesso'); return guarda; } });
+    const criar = () => ({ tagName: 'SCRIPT', remove() { scripts.splice(scripts.indexOf(this), 1); } });
+    const document = { referrer: '', cookie: '', createElement: criar, head: { appendChild: e => scripts.push(e) },
+      getElementById: id => scripts.find(e => e.id === id) ?? null,
+      getElementsByTagName: () => [{ parentNode: { insertBefore: e => scripts.push(e) } }],
+      querySelector: q => scripts.find(e => e.src.includes(q.match(/"(.+)"/)[1])) ?? null };
+    vm.runInNewContext(codigo, { window: win, document, navigator: {}, matchMedia: () => ({ matches: standalone }), URL, URLSearchParams, Date, console,
+      setTimeout: () => 0, clearTimeout() {}, clearInterval: i => { i.vivo = false; }, setInterval: f => { const i = { f, vivo: true }; intervalos.push(i); return i; } });
+    return { win, scripts, intervalos, tags: () => [scripts.filter(e => e.src.includes('fbevents')).length, scripts.filter(e => e.src.includes('clarity.ms/tag/')).length] };
+  };
+  const recusa = { 'grana.marketing.v1': JSON.stringify({ versao: 1, marketing: false, data: Date.now() - 1000 }) };
+  const normal = abrir('/?utm_source=ig&brid=x#oferta');
+  check(normal.tags(), [1, 1]); check(normal.win.location.href, 'https://site.test/?utm_source=ig', 'limpa antes de ligar');
+  check(abrir('/', { bloqueado: true }).tags(), [1, 1], 'sem armazenamento a visita é medida');
+  check(abrir('/', { salvo: recusa }).tags(), [0, 1], 'recusa: Clarity sem cookies e Pixel desligado');
+  check(abrir('/', { salvo: { 'sb-projeto-auth-token': '{}' } }).tags(), [0, 0], 'sessão salva abre o app');
+  check(abrir('/', { standalone: true }).tags(), [0, 0]);
+  for (const rota of ['/inicio', '/sign-in', '/auth/callback?code=x', '/privacidade', '/experimentar']) check(abrir(rota).tags(), [0, 0], rota);
+  // A tela assume sem contar de novo; sem a tela, sair de `/` desliga tudo.
+  const pixels = () => normal.win.fbq.queue.filter(a => a[0] === 'trackSingle' && a[2] === 'PageView').length;
+  normal.scripts.find(e => e.src.includes('fbevents')).onload(); check(pixels(), 1);
+  const landing = load('lib/medicao-landing.ts', { window: normal.win, process: { env: {} }, require: () => ({}) }).medicaoDaLanding();
+  check(landing === normal.win.granaMedicao, true); landing.assumida = true;
+  landing.pixel.evento('PageView'); landing.clarity.evento('PageView'); check(pixels(), 1, 'uma visita');
+  check(normal.win.clarity.q.filter(a => a[0] === 'event' && a[1] === 'PageView').length, 1);
+  normal.intervalos[0].f(); check([normal.intervalos[0].vivo, normal.tags()], [false, [1, 1]]);
+  const saiu = abrir('/'); saiu.intervalos[0].f(); check(saiu.tags(), [1, 1]);
+  saiu.win.location.pathname = '/sign-in'; saiu.intervalos[0].f(); check([saiu.intervalos[0].vivo, saiu.tags()], [false, [0, 0]]);
+}
 
 console.log(`consentimento-marketing: ${checks} verificações; módulos reais, zero rede/Meta.`);

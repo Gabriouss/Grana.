@@ -1,4 +1,5 @@
 import { CHAVES_CAMPANHA, valorDeCampanhaValido } from './consentimento-marketing';
+import { insistirNosScripts } from './insistir-script';
 
 /** Preparação somente. A liberação operacional é independente do consentimento. */
 export type EventoPixel = 'PageView' | 'ViewContent' | 'InitiateCheckout';
@@ -48,9 +49,10 @@ export function limparIdsMeta(win: Window, doc: Document) {
   }
 }
 
-/* Âncoras das seções da landing (nativeID em app/index.tsx): os botões levam a `#precos`, e o
-   Pixel não pode se desligar no meio da página. Qualquer outro hash, como token de login, recusa. */
-const SECOES_DA_LANDING = ['#produto', '#precos', '#faq', '#beneficios', '#garantia', '#granachat', '#habitos', '#no-bolso',
+/* Âncoras das seções da landing (components/landing-nova e app/index.tsx). Estas ficam no endereço, porque
+   a página rola até elas. Qualquer outra é retirada por `limparEnderecoDaMedicao` antes de medir. */
+const SECOES_DA_LANDING = ['#inicio', '#demo', '#reconhece', '#planos', '#aviso', '#baixar',
+  '#produto', '#precos', '#faq', '#beneficios', '#garantia', '#granachat', '#habitos', '#no-bolso',
   '#objecoes', '#painel-web', '#registro-rapido', '#teste', '#conteudo-principal', '#preferencias-privacidade'];
 
 // Só para a medição na raiz. Não ampliar os códigos repassados ao checkout ou ao aviso de iPhone.
@@ -64,9 +66,6 @@ function parametroDeMedicaoValido(chave: string, valor: string): boolean {
   if (chave === 'utm_id') return valor === 'campanha_teste';
   return CHAVES_CAMPANHA.includes(chave) && valorDeCampanhaValido(valor);
 }
-
-/** Retorno de login na raiz: o Supabase lê estes campos do endereço. Não limpar, e não medir. */
-const RETORNO_DE_LOGIN = ['code', 'access_token', 'refresh_token', 'error', 'error_code', 'error_description'];
 
 /** Aplicativos da Meta: o navegador do Android informa só o pacote, sem dado da pessoa. */
 const APPS_META = /^android-app:\/\/com\.(?:instagram\.(?:android|lite|barcelona)|facebook\.(?:katana|lite|orca))\/?$/;
@@ -86,22 +85,25 @@ export function origemSemCaminho(referrer: string): string {
  * Tira do endereço e da origem o que não pode chegar à Meta nem à Microsoft, para medir a visita em vez de
  * perdê-la. Roda na entrada do app (index.js), antes do roteador, que guarda o endereço lido e o regrava,
  * e de novo antes de cada sincronização das tags. Quem autoriza a medição continua sendo `paginaPublicaLimpa`.
+ *
+ * Só mexe em `/`. O login volta por `/auth/callback` e `/auth/recuperar`, únicos endereços em que o Supabase
+ * lê o retorno (`lib/cliente-sessao-local.ts`): um campo desses que chegue à raiz não serve a ninguém e sai.
  */
 export function limparEnderecoDaMedicao(win: Window, doc: Document): void {
   try {
     const { pathname, search, hash } = win.location;
-    if (pathname !== '/' || (hash && !SECOES_DA_LANDING.includes(hash))) return;
+    if (pathname !== '/') return;
+    const ancora = SECOES_DA_LANDING.includes(hash) ? hash : '';
     const entrada = new URLSearchParams(search);
-    if (RETORNO_DE_LOGIN.some(chave => entrada.has(chave))) return;
     const saida = new URLSearchParams();
-    let sobrou = false;
+    let sobrou = ancora !== hash;
     for (const [chave, valor] of entrada) {
       if (entrada.getAll(chave).length === 1 && parametroDeMedicaoValido(chave, valor)) saida.append(chave, valor);
       else sobrou = true;
     }
     if (sobrou) {
       const query = saida.toString();
-      win.history.replaceState(win.history.state, '', pathname + (query ? '?' + query : '') + hash);
+      win.history.replaceState(win.history.state, '', pathname + (query ? '?' + query : '') + ancora);
     }
     const origem = origemSemCaminho(doc.referrer);
     if (origem !== doc.referrer) Object.defineProperty(doc, 'referrer', { configurable: true, get: () => origem });
@@ -129,7 +131,7 @@ export function paginaPublicaLimpa(location: Pick<Location, 'pathname' | 'search
 
 export function transportePixelWeb(win: Window, doc: Document, aoPronto: () => void = () => {}): Transporte {
   const globals = win as unknown as { fbq?: FilaPixel; _fbq?: FilaPixel };
-  let script: HTMLScriptElement | null = null, fila: FilaPixel | undefined, pronto = false;
+  let script: HTMLScriptElement | null = null, fila: FilaPixel | undefined, pronto = false, desistir = () => {};
   return {
     iniciar(id) {
       // Tags externas preexistentes não são assumidas como nossas nem reaproveitadas.
@@ -144,6 +146,7 @@ export function transportePixelWeb(win: Window, doc: Document, aoPronto: () => v
       fila('consent', 'grant');
       fila('set', 'autoConfig', false, id);
       fila('init', id); // Sem advanced matching, formulário ou dados do usuário.
+      desistir = insistirNosScripts(win, doc, /^https:\/\/connect\.facebook\.net\//, (velho, novo) => { if (velho === script) script = novo; });
       script = doc.createElement('script');
       script.async = true;
       script.src = 'https://connect.facebook.net/en_US/fbevents.js';
@@ -156,6 +159,7 @@ export function transportePixelWeb(win: Window, doc: Document, aoPronto: () => v
     enviar(id, evento, dados, eventoId) { fila?.('trackSingle', id, evento, dados, { eventID: eventoId }); },
     parar() {
       pronto = false;
+      desistir();
       if (fila) { fila.queue.length = 0; fila('consent', 'revoke'); fila.queue.length = 0; }
       if (script) { script.onload = null; script.onerror = null; script.remove(); }
       if (fila && globals.fbq === fila) { delete globals.fbq; delete globals._fbq; }

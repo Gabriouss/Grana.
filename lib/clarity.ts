@@ -1,4 +1,5 @@
 import Clarity from '@microsoft/clarity';
+import { insistirNosScripts } from './insistir-script';
 
 const claritySdk = ((Clarity as unknown as { default?: typeof Clarity })?.default ?? Clarity) as typeof Clarity;
 
@@ -89,9 +90,11 @@ export function criarClarity(
 
 export function transporteClarityWeb(win: Window, doc: Document): TransporteClarity {
   const globals = win as unknown as { clarity?: (...args: unknown[]) => void };
+  let desistir = () => {};
   return {
     iniciar(id) {
       if (doc.getElementById('clarity-script') || doc.querySelector('script[src*="clarity.ms/tag/"]')) return;
+      desistir = insistirNosScripts(win, doc, /^https:\/\/(?:www|scripts)\.clarity\.ms\//);
       claritySdk.init(id);
     },
     consentimento(aceito) {
@@ -107,6 +110,7 @@ export function transporteClarityWeb(win: Window, doc: Document): TransporteClar
       }
     },
     parar() {
+      desistir();
       if (typeof globals.clarity === 'function') {
         claritySdk.consentV2({ ad_Storage: 'denied', analytics_Storage: 'denied' });
       }

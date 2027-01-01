@@ -1,14 +1,9 @@
 import { createElement as h, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { fonts, theme } from '@/lib/theme';
 import { ABRIR_PREFERENCIAS_MARKETING, VALIDADE_CONSENTIMENTO_MS, consentimentoMarketingAtual, escolherMarketing, lerConsentimento, ouvirConsentimento } from '@/lib/consentimento-marketing';
-import { CLARITY_PROJECT_ID_PADRAO, criarClarity, limparCookiesClarity, transporteClarityWeb } from '@/lib/clarity';
-import { criarPixel, limparEnderecoDaMedicao, limparIdsMeta, paginaPublicaLimpa, transportePixelWeb, type PlanoPixel } from '@/lib/meta-pixel';
-
-/** Limpa antes de perguntar: as tags só ligam com o endereço e a origem já sem dado de fora da lista. */
-function paginaMedivel(): boolean {
-  limparEnderecoDaMedicao(window, document);
-  return paginaPublicaLimpa(window.location, document.referrer);
-}
+import { limparCookiesClarity } from '@/lib/clarity';
+import { medicaoDaLanding, paginaMedivel } from '@/lib/medicao-landing';
+import { limparIdsMeta, type PlanoPixel } from '@/lib/meta-pixel';
 
 const CHECKOUT = 'grana:checkout-marketing';
 export function registrarCheckoutMarketing(destino: string, plano: PlanoPixel) {
@@ -35,26 +30,22 @@ export default function ConsentimentoMarketing() {
   useEffect(() => { if (aberto && configurar) titulo.current?.focus({ preventScroll: true }); }, [aberto, configurar]);
 
   useEffect(() => {
-    const pixel = criarPixel({ id: process.env.EXPO_PUBLIC_META_PIXEL_ID, liberado: process.env.EXPO_PUBLIC_META_PIXEL_ATIVO === 'true' },
-      consentimentoMarketingAtual, paginaMedivel,
-      // Consentimento lido quando o script fica pronto: quem aceita no banner conta a visita em que aceitou.
-      transportePixelWeb(window, document, () => { if (consentimentoMarketingAtual()) pixel.evento('PageView'); }),
-      () => window.crypto.randomUUID());
-    const clarity = criarClarity(
-      process.env.EXPO_PUBLIC_CLARITY_PROJECT_ID || CLARITY_PROJECT_ID_PADRAO,
-      consentimentoMarketingAtual,
-      paginaMedivel,
-      transporteClarityWeb(window, document),
-    );
+    // Pode já estar ligada: `medicao-inicial` começa antes de este pacote baixar. Daqui em diante, a tela responde.
+    const medicao = medicaoDaLanding();
+    medicao.assumida = true;
+    medicao.permitido = consentimentoMarketingAtual;
+    const { pixel, clarity } = medicao;
     let vencimento: ReturnType<typeof setTimeout>;
+    let medindo = false;
     function sincronizar() {
       clearTimeout(vencimento);
+      medindo = paginaMedivel();
       let escolha = null;
       try { escolha = lerConsentimento(window.localStorage); } catch { /* Sem storage, segue o padrão ligado. */ }
       // Sem banner (autor, 26/10/2026): o painel só abre pelo link do rodapé, para quem quiser desligar.
       setMarketing(consentimentoMarketingAtual());
       pixel.sincronizar();
-      clarity.sincronizar();
+      clarity.evento('PageView'); // Sincroniza, e conta a visita uma vez só.
       // O navegador limita setTimeout a ~24 dias; 180 dias direto virariam 1 ms.
       if (escolha) vencimento = setTimeout(sincronizar, Math.min(86400000, Math.max(1, escolha.data + VALIDADE_CONSENTIMENTO_MS - Date.now())));
     }
@@ -76,13 +67,18 @@ export default function ConsentimentoMarketing() {
     window.addEventListener(ABRIR_PREFERENCIAS_MARKETING, abrir);
     window.addEventListener(CHECKOUT, checkout);
     document.addEventListener('visibilitychange', sincronizar);
+    /* O roteador troca o endereço sem avisar, às vezes depois de montar a página. Assim a medição liga quando
+       ele chega a `/` e desliga quando sai. O `popstate` limpa na hora uma âncora trocada com a página aberta. */
+    const conferir = () => { if (paginaMedivel() !== medindo) sincronizar(); };
+    const vigia = setInterval(conferir, 500);
+    window.addEventListener('popstate', conferir);
     sincronizar();
-    clarity.evento('PageView');
     return () => {
-      clearTimeout(vencimento); desligar(); observer?.disconnect(); pixel.parar(); clarity.parar();
+      clearTimeout(vencimento); clearInterval(vigia); desligar(); observer?.disconnect(); pixel.parar(); clarity.parar();
       window.removeEventListener(ABRIR_PREFERENCIAS_MARKETING, abrir);
       window.removeEventListener(CHECKOUT, checkout);
       document.removeEventListener('visibilitychange', sincronizar);
+      window.removeEventListener('popstate', conferir);
     };
   }, []);
 

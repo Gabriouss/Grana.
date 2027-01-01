@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const meta = require('../landing-meta.json');
+const { gerar: gerarMedicao } = require('./gerar-medicao.cjs');
 
 const vercelPath = path.join(__dirname, '..', 'vercel.json');
 const imagemAbsoluta = `${meta.siteUrl}${meta.ogImage}`;
@@ -156,6 +157,9 @@ function gerarFallback(rota) {
 // .html, não uma página. Precisa chegar ao ar byte a byte e ficar para sempre.
 const ARQUIVO_GOOGLE = 'googlef6201a538b13ab82.html';
 
+// Só a página de vendas carrega a medição antecipada.
+const medicao = gerarMedicao(path.join(__dirname, '..', 'dist'));
+
 for (const caminho of listarHtml(path.join(__dirname, '..', 'dist'))) {
   if (path.relative(path.join(__dirname, '..', 'dist'), caminho) === ARQUIVO_GOOGLE) continue;
   const rota = rotaDoArquivo(caminho);
@@ -175,7 +179,7 @@ for (const caminho of listarHtml(path.join(__dirname, '..', 'dist'))) {
     .replace(/<link[^>]+rel=(['"])(?:shortcut icon|alternate icon|apple-touch-icon|icon)\1[^>]*>/gi, '')
     .replace(/<meta[^>]+(?:name|property)=(['"])(?:description|theme-color|color-scheme|facebook-domain-verification|og:type|og:site_name|og:title|og:description|og:url|og:image|og:image:width|og:image:height|twitter:card|twitter:title|twitter:description|twitter:image)\1[^>]*>/gi, '')
     .replace(/<noscript>[\s\S]*?<\/noscript>/gi, '')
-    .replace('</head>', `${gerarMetaTags(rota)}</head>`)
+    .replace('</head>', `${gerarMetaTags(rota)}${rota === '/' ? `<script src="${medicao}" async></script>` : ''}</head>`)
     .replace('</body>', `${gerarFallback(rota)}</body>`);
 
   const atual = ROTAS_PRIVADAS[rota] ?? META_POR_ROTA[rota] ?? meta;
