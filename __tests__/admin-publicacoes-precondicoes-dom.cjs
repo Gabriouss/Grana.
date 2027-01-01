@@ -20,7 +20,9 @@ const { abrirAmbiente } = require('./helpers/admin-publicacoes-ui-dom.cjs');
     }
     assert.equal(await gerar.isDisabled(), true, 'fim de busy mantém prévia bloqueada sem destinos');
     await page.locator('input[name="destino-conta0"][value="feed"]').check();
-    await page.locator('input[name="agendarParaLocal"]').fill('2027-01-01T12:00');
+    // Um ano à frente: com data fixa o teste venceu sozinho em 01/01/2027.
+    const futuro = `${new Date().getFullYear() + 1}-06-01T12:00`;
+    await page.locator('input[name="agendarParaLocal"]').fill(futuro);
     assert.equal(await gerar.isEnabled(), true);
     await page.locator('input[name="agendarParaLocal"]').fill('2020-01-01T12:00');
     assert.equal(await gerar.isDisabled(), true);

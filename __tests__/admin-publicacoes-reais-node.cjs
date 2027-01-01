@@ -51,13 +51,13 @@ function criarRemoto() {
       Object.assign(r, { estado: 'pronto', revisao: r.revisao + 1 }); return resposta(r);
     },
     // Formato da RPC publicada: revisões de conta/capacidade, SEM estado ou motivos.
-    previa: a => resposta({ id: PREVIA, snapshot_id: SNAP, hash: HASH_PREVIA, expira_em: '2027-01-01T15:00:00.000Z',
+    previa: a => resposta({ id: PREVIA, snapshot_id: SNAP, hash: HASH_PREVIA, expira_em: '2036-01-01T15:00:00.000Z',
       destinos: alterarDestinos(a.p_pedido.destinos.map(d => ({ ...d, contaRevisao: 2, capacidadeRevisao: 3 }))) }),
     consultar: a => a.p_filtro.acao === 'contas'
       ? resposta({ controles, contas: [{ contaId: CONTA, pausada: false }, { contaId: CONTA_FB, pausada: false }] })
       : resposta({ lote: { id: a.p_filtro.loteId }, jobs: [{ jobId: CHAVE_1, loteId: LOTE, snapshotId: SNAP,
         revisao: 1, estado: 'programado-no-painel', atualizadoEm: '2026-10-22T12:00:00Z',
-        destino: { contaId: CONTA, rede: 'instagram', formato: 'feed', publicarEm: '2027-01-01T15:30:00Z', fuso: 'America/Sao_Paulo' }, recibos: [] }] }),
+        destino: { contaId: CONTA, rede: 'instagram', formato: 'feed', publicarEm: '2036-01-01T15:30:00Z', fuso: 'America/Sao_Paulo' }, recibos: [] }] }),
     confirmar: a => {
       // O servidor guarda a chave: a mesma chave devolve o mesmo lote (replay).
       const replay = lotes.has(a.p_idempotencia);
@@ -131,7 +131,7 @@ function montar(remoto, { config = true } = {}) {
   return { api, estado };
 }
 const pedidoPrevia = { acao: 'prever', pecaId: peca.id, versao: peca.versao,
-  destinos: [{ contaId: CONTA, rede: 'instagram', formato: 'feed' }], agendarPara: '2027-01-01T15:30:00Z', fuso: 'America/Sao_Paulo' };
+  destinos: [{ contaId: CONTA, rede: 'instagram', formato: 'feed' }], agendarPara: '2036-01-01T15:30:00Z', fuso: 'America/Sao_Paulo' };
 const confirmacao = chave => ({ acao: 'confirmar', previaId: PREVIA, previaHash: HASH_PREVIA, revisaoEsperada: 1,
   idempotencia: chave, confirmacao: true });
 
@@ -145,7 +145,7 @@ const confirmacao = chave => ({ acao: 'confirmar', previaId: PREVIA, previaHash:
       assert.equal(url, '/api/marketing/publicacoes'); posts.push(json(corpo));
       return json({ ok: true, dados: await api.executar(raiz, json(corpo)) });
     } });
-    const entradaCliente = { peca, destinos: pedidoPrevia.destinos, horarioLocal: '2027-01-01T12:30',
+    const entradaCliente = { peca, destinos: pedidoPrevia.destinos, horarioLocal: '2036-01-01T12:30',
       contas: [{ contaId: CONTA, rede: 'instagram', rotulo: 'Conta de teste', revisao: 2, conexao: 'verificada', pausada: false,
         capacidades: [{ formato: 'feed', revisao: 3, estado: 'disponivel', motivos: [] }] }] };
     const previa = await cliente.prever(entradaCliente);
@@ -154,7 +154,7 @@ const confirmacao = chave => ({ acao: 'confirmar', previaId: PREVIA, previaHash:
     assert.equal(browser.previaConfirmavel(previa), true, 'resposta SQL passa pelo cliente real');
     assert.equal(previa.revisao, 1, 'revisão da prévia não é a revisão do snapshot');
     assert.equal(previa.snapshot.revisao, 2);
-    assert.deepEqual(previa.destinos, [{ ...pedidoPrevia.destinos[0], publicarEm: '2027-01-01T15:30:00.000Z',
+    assert.deepEqual(previa.destinos, [{ ...pedidoPrevia.destinos[0], publicarEm: '2036-01-01T15:30:00.000Z',
       fuso: 'America/Sao_Paulo', contaRevisao: 2, capacidadeRevisao: 3, estado: 'pronto', motivos: [] }]);
     const ordem = r1.log.map(x => x[0] === 'rpc' ? x[1] : x[0]);
     const i = nome => ordem.indexOf(nome);
@@ -172,7 +172,7 @@ const confirmacao = chave => ({ acao: 'confirmar', previaId: PREVIA, previaHash:
     assert.deepEqual([ini.midias[0].largura, ini.midias[0].altura], [16, 20]);
     assert.equal(ini.versao, peca.versao);
     assert.deepEqual(fs.readFileSync(path.join(raiz, rel)), bytes, 'PNG aprovado permanece intacto');
-    assert.equal(r1.log.find(x => x[1] === 'previa')[2].p_pedido.destinos[0].publicarEm, '2027-01-01T15:30:00.000Z');
+    assert.equal(r1.log.find(x => x[1] === 'previa')[2].p_pedido.destinos[0].publicarEm, '2036-01-01T15:30:00.000Z');
     assert.equal(previa.previaId, PREVIA); assert.equal(previa.previaHash, HASH_PREVIA);
     assert.equal(previa.podeConfirmar, true);
     assert.deepEqual(previa.midiasLocais, [{ ordem: 0, tipo: 'imagem', mime: 'image/jpeg',
@@ -226,7 +226,7 @@ const confirmacao = chave => ({ acao: 'confirmar', previaId: PREVIA, previaHash:
     assert.equal(browser.previaConfirmavel(explicita), false, 'estado bloqueado explícito nunca vira pronto');
     assert.deepEqual(explicita.destinos[0].motivos, ['capacidade-nao-comprovada']);
     for (const campos of [{ contaId: CHAVE_2 }, { rede: 'facebook' }, { formato: 'reels' },
-      { publicarEm: '2027-01-01T16:00:00.000Z' }, { fuso: 'UTC' }, { contaRevisao: 0 }, { capacidadeRevisao: null },
+      { publicarEm: '2036-01-01T16:00:00.000Z' }, { fuso: 'UTC' }, { contaRevisao: 0 }, { capacidadeRevisao: null },
       { contaRevisao: undefined }, { capacidadeRevisao: undefined }]) {
       for (const estado of [null, 'pronto', 'bloqueado']) {
         r1.alterarDestinos(ds => ds.map(d => ({ ...d, ...(estado ? { estado, motivos: [] } : {}), ...campos })));
