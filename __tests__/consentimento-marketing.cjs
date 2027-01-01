@@ -43,7 +43,7 @@ const clean = { pathname:'/',search:'',hash:'' };
 check(pixel.paginaPublicaLimpa(clean,''),true);
 for(const pathname of ['/admin','/sign-up','/sign-in','/baixar','/app']) check(pixel.paginaPublicaLimpa({...clean,pathname},''),false);
 check(pixel.paginaPublicaLimpa({...clean,search:'?email=fixture'},''),false);
-// Clique de anúncio: só parâmetros de campanha válidos passam; um único intruso derruba.
+// Barreira final: só parâmetros de campanha válidos passam; um intruso que escape da limpeza derruba.
 const fbclidLongo = 'IwZXh0bgNhZW0CMTEAAR2' + 'a'.repeat(150) + '_aem_xYz-12';
 check(pixel.paginaPublicaLimpa({...clean,search:`?utm_source=meta&utm_campaign=lancamento&fbclid=${fbclidLongo}`},''),true);
 check(pixel.paginaPublicaLimpa({...clean,search:'?utm_source=meta&email=fixture'},''),false);
@@ -70,7 +70,7 @@ for (const search of [
   '?utm_id=', '?utm_id=pessoa_ficticia', '?utm_id=123456789012345678', '?utm_id=12023456789012345',
   '?utm_id=campanha_pessoaficticia', '?utm_id=campanha_tokenABC', '?utm_id=campanha_teste2',
   '?utm_id=1202345678901234567', '?utm_id=12345678909', '?utm_id=11-99999-0000', '?utm_id=tel_11999990000',
-  '?utm_campaign=' + idMeta, '?fbclid=' + idMeta, '?utm_term=' + nome, '?utm_campaign=Pessoa+Ficticia',
+  '?utm_source=' + idMeta, '?utm_medium=' + idMeta, '?fbclid=' + idMeta, '?utm_term=' + nome, '?utm_campaign=Pessoa+Ficticia',
   '?utm_campaign=Grana.+Pessoa+2027+1.3.1', '?utm_campaign=' + nome + '+extra', '?utm_campaign=%7B%7Bcampaign.name%7D%7D',
   '?utm_campaign=123.456.789-09', '?utm_content=123_456_789-09', '?utm_term=11%2D99999%2D0000',
   '?utm_campaign=tel_11999990000', '?fbclid=11-99999-0000', '?utm_medium=access_token_abc123',
@@ -85,6 +85,62 @@ for (const origem of ['https://origem.test/?token=x', 'https://origem.test/#cont
 check(pixel.paginaPublicaLimpa(new URL('https://perfil@landing.test/' + anuncio), ''), false);
 check(pixel.paginaPublicaLimpa({...clean,search:anuncio,pathname:'/app'}, ''), false);
 check(pixel.paginaPublicaLimpa({...clean,search:anuncio,hash:'#access_token=x'}, ''), false);
+// Códigos automáticos da Meta: 120 mais 15 dígitos, nos quatro campos em que ela os põe.
+for (const chave of ['utm_campaign', 'utm_term', 'utm_content', 'utm_id']) {
+  check(pixel.paginaPublicaLimpa({...clean,search:`?${chave}=${idMeta}`}, ''), true, chave);
+  for (const ruim of ['12023456789012345', '1202345678901234567', '121234567890123456', '12345678909', '11999990000', idMeta + 'a']) {
+    check(pixel.paginaPublicaLimpa({...clean,search:`?${chave}=${ruim}`}, ''), false, chave + ruim);
+  }
+}
+
+// Limpar e medir: o que não está na lista sai do endereço e da origem; o resto fica e a visita conta.
+function pagina(search, { hash = '', pathname = '/', referrer = '', fixa = false } = {}) {
+  const url = new URL('https://landing.test' + pathname + search + hash);
+  const doc = {}; Object.defineProperty(doc, 'referrer', { configurable: !fixa, get: () => referrer });
+  const trocas = [];
+  const win = { location: url, history: { state: { id: 'r1' }, replaceState(estado, _, destino) { trocas.push([estado, destino]); url.href = new URL(destino, url).href; } } };
+  pixel.limparEnderecoDaMedicao(win, doc);
+  return { trocas, doc, win, mede: pixel.paginaPublicaLimpa(url, doc.referrer), final: url.pathname + url.search + url.hash, origem: doc.referrer };
+}
+const auto = `?utm_source=ig&utm_medium=paid&utm_id=${idMeta}&utm_campaign=${idMeta}&utm_term=${idMeta}&utm_content=${idMeta}&fbclid=${fbclidLongo}`;
+for (const limpo of ['', anuncio, auto, '?utm_id=campanha_teste']) {
+  const p = pagina(limpo, { hash: '#precos', referrer: 'https://l.instagram.com/' });
+  check([p.trocas.length, p.mede, p.origem], [0, true, 'https://l.instagram.com/'], 'endereço válido não é regravado');
+}
+for (const intruso of ['brid=abcDEF', 'email=pessoa%40exemplo.test', 'utm_term=pessoa%40exemplo.test', 'telefone=11999990000',
+  'utm_term=11-99999-0000', 'cpf=123.456.789-09', 'utm_term=12345678909', 'token=exemplo', 'token_hash=exemplo', 'utm_term=access_token_abc',
+  'utm_term=a&utm_term=b', 'utm_term=%7B%7Badset.name%7D%7D', 'utm_term=pessoa%2540exemplo.test', 'utm_term=']) {
+  for (const search of [`?${intruso}&utm_source=ig&fbclid=${fbclidLongo}`, `?utm_source=ig&fbclid=${fbclidLongo}&${intruso}`]) {
+    const p = pagina(search, { hash: '#precos' });
+    check([p.mede, p.final, p.trocas.length], [true, `/?utm_source=ig&fbclid=${fbclidLongo}#precos`, 1], intruso);
+    check(p.trocas[0][0], { id: 'r1' }, 'o estado do roteador fica');
+    pixel.limparEnderecoDaMedicao(p.win, p.doc); check(p.trocas.length, 1, 'limpar de novo não regrava');
+    check(consent.atribuirCampanha('https://pay.cakto.com.br/o', p.win.location.search, true), consent.atribuirCampanha('https://pay.cakto.com.br/o', search, true), 'checkout recebe o mesmo de antes');
+  }
+}
+check(pagina('?email=pessoa%40exemplo.test').final, '/');
+// Como hoje: outra rota, âncora desconhecida e retorno de login não são tocados nem medidos.
+for (const [search, opcoes] of [['?email=x', { pathname: '/app' }], ['?brid=x', { hash: '#access_token=abc' }], ['?brid=x', { hash: '#conta' }],
+  ['?code=abc&brid=x', {}], ['?access_token=abc', {}], ['?refresh_token=abc', {}], ['?error=x&error_description=y', {}], ['?error_code=x', {}]]) {
+  const p = pagina(search, { ...opcoes, referrer: 'https://origem.test/conta' });
+  check([p.trocas.length, p.mede, p.origem], [0, false, 'https://origem.test/conta'], search);
+}
+for (const [de, para] of [['', ''], ['https://l.instagram.com/', 'https://l.instagram.com/'], ['https://l.facebook.com/l.php?u=x', 'https://l.facebook.com/'],
+  ['https://origem.test/conta?email=pessoa%40exemplo.test#x', 'https://origem.test/'], ['https://perfil:senha@origem.test/a', 'https://origem.test/'],
+  ['android-app://com.instagram.android/', 'android-app://com.instagram.android/'], ['android-app://com.facebook.katana', 'android-app://com.facebook.katana'],
+  ['android-app://com.facebook.katana/https/pessoa', 'android-app://com.facebook.katana/'], ['android-app://com.outro.app/', ''],
+  ['android-app://com.instagram.android.falso/', ''], ['javascript:/', ''], ['file:///c/pessoa', ''], ['invalido', '']]) {
+  const p = pagina('', { referrer: de }); check([p.origem, p.mede, p.trocas.length], [para, true, 0], de);
+}
+check(pagina('', { referrer: 'https://origem.test/conta', fixa: true }).mede, false, 'se a origem não puder ser limpa, nada é medido');
+check(pagina('', { referrer: 'https://l.instagram.com/', fixa: true }).mede, true);
+// A limpeza roda na entrada, antes do roteador, e de novo a cada sincronização das tags.
+const entrada = fs.readFileSync('index.js', 'utf8');
+check(entrada.indexOf("import './lib/endereco-publico'") > 0 && entrada.indexOf("import './lib/endereco-publico'") < entrada.indexOf("import 'expo-router/entry'"), true);
+check((fs.readFileSync('components/ConsentimentoMarketing.tsx', 'utf8').match(/consentimentoMarketingAtual,\s+paginaMedivel,/g) ?? []).length, 2);
+for (const globais of [{}, { window: {} }, { window: {}, document: {} }]) load('lib/endereco-publico.ts', { ...globais, require: () => ({ limparEnderecoDaMedicao() { throw Error('sem página, não limpa'); } }) });
+let limpezas = 0; load('lib/endereco-publico.ts', { window: { location: {} }, document: {}, require: () => ({ limparEnderecoDaMedicao() { limpezas++; } }) }); check(limpezas, 1);
+
 // O aceite não transforma os formatos novos em parâmetros do checkout ou do aviso de iPhone.
 const oferta = 'https://pay.cakto.com.br/oferta?coupon=teste';
 check(consent.atribuirCampanha(oferta, anuncio, true), oferta + '&utm_source=meta&utm_medium=pago&fbclid=' + fbclidLongo);

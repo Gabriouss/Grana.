@@ -55,13 +55,57 @@ const SECOES_DA_LANDING = ['#produto', '#precos', '#faq', '#beneficios', '#garan
 
 // Só para a medição na raiz. Não ampliar os códigos repassados ao checkout ou ao aviso de iPhone.
 const NOME_CAMPANHA = /^Grana\. (?:Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro) 20\d{2} \d{1,2}\.\d{1,2}\.\d{1,2}$/;
+// Identificador de campanha, conjunto ou anúncio no formato observado na Meta. O prefixo não comprova a origem.
+const ID_META = /^120\d{15}$/;
+const CHAVES_COM_ID_META = ['utm_campaign', 'utm_term', 'utm_content', 'utm_id'];
 function parametroDeMedicaoValido(chave: string, valor: string): boolean {
   if (chave === 'utm_campaign' && NOME_CAMPANHA.test(valor)) return true;
-  if (chave === 'utm_id') {
-    // Só o código de teste conhecido e o formato observado na Meta. O prefixo não comprova a origem.
-    return valor === 'campanha_teste' || /^120\d{15}$/.test(valor);
-  }
+  if (CHAVES_COM_ID_META.includes(chave) && ID_META.test(valor)) return true;
+  if (chave === 'utm_id') return valor === 'campanha_teste';
   return CHAVES_CAMPANHA.includes(chave) && valorDeCampanhaValido(valor);
+}
+
+/** Retorno de login na raiz: o Supabase lê estes campos do endereço. Não limpar, e não medir. */
+const RETORNO_DE_LOGIN = ['code', 'access_token', 'refresh_token', 'error', 'error_code', 'error_description'];
+
+/** Aplicativos da Meta: o navegador do Android informa só o pacote, sem dado da pessoa. */
+const APPS_META = /^android-app:\/\/com\.(?:instagram\.(?:android|lite|barcelona)|facebook\.(?:katana|lite|orca))\/?$/;
+
+/** De onde a visita veio, sem caminho nem parâmetros. Origem que não dá para reduzir vira visita direta. */
+export function origemSemCaminho(referrer: string): string {
+  if (!referrer || APPS_META.test(referrer)) return referrer;
+  try {
+    const url = new URL(referrer);
+    if (/^https?:$/.test(url.protocol)) return url.origin + '/';
+    const app = `${url.protocol}//${url.host}/`;
+    return APPS_META.test(app) ? app : '';
+  } catch { return ''; }
+}
+
+/**
+ * Tira do endereço e da origem o que não pode chegar à Meta nem à Microsoft, para medir a visita em vez de
+ * perdê-la. Roda na entrada do app (index.js), antes do roteador, que guarda o endereço lido e o regrava,
+ * e de novo antes de cada sincronização das tags. Quem autoriza a medição continua sendo `paginaPublicaLimpa`.
+ */
+export function limparEnderecoDaMedicao(win: Window, doc: Document): void {
+  try {
+    const { pathname, search, hash } = win.location;
+    if (pathname !== '/' || (hash && !SECOES_DA_LANDING.includes(hash))) return;
+    const entrada = new URLSearchParams(search);
+    if (RETORNO_DE_LOGIN.some(chave => entrada.has(chave))) return;
+    const saida = new URLSearchParams();
+    let sobrou = false;
+    for (const [chave, valor] of entrada) {
+      if (entrada.getAll(chave).length === 1 && parametroDeMedicaoValido(chave, valor)) saida.append(chave, valor);
+      else sobrou = true;
+    }
+    if (sobrou) {
+      const query = saida.toString();
+      win.history.replaceState(win.history.state, '', pathname + (query ? '?' + query : '') + hash);
+    }
+    const origem = origemSemCaminho(doc.referrer);
+    if (origem !== doc.referrer) Object.defineProperty(doc, 'referrer', { configurable: true, get: () => origem });
+  } catch { /* Sem limpeza, `paginaPublicaLimpa` recusa e nada é medido. */ }
 }
 
 /** Clarity e Pixel leem a URL inteira e o referrer. Um campo inválido ou repetido bloqueia os dois. */
@@ -77,7 +121,7 @@ export function paginaPublicaLimpa(location: Pick<Location, 'pathname' | 'search
       const atual = new URL(location.href);
       if (atual.username || atual.password || !/^https?:$/.test(atual.protocol)) return false;
     }
-    if (!referrer) return true;
+    if (!referrer || APPS_META.test(referrer)) return true;
     const url = new URL(referrer);
     return /^https?:$/.test(url.protocol) && (referrer === url.origin || referrer === url.origin + '/');
   } catch { return false; }

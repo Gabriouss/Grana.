@@ -2,7 +2,13 @@ import { createElement as h, useEffect, useRef, useState, type CSSProperties } f
 import { fonts, theme } from '@/lib/theme';
 import { ABRIR_PREFERENCIAS_MARKETING, VALIDADE_CONSENTIMENTO_MS, consentimentoMarketingAtual, escolherMarketing, lerConsentimento, ouvirConsentimento } from '@/lib/consentimento-marketing';
 import { CLARITY_PROJECT_ID_PADRAO, criarClarity, limparCookiesClarity, transporteClarityWeb } from '@/lib/clarity';
-import { criarPixel, limparIdsMeta, paginaPublicaLimpa, transportePixelWeb, type PlanoPixel } from '@/lib/meta-pixel';
+import { criarPixel, limparEnderecoDaMedicao, limparIdsMeta, paginaPublicaLimpa, transportePixelWeb, type PlanoPixel } from '@/lib/meta-pixel';
+
+/** Limpa antes de perguntar: as tags só ligam com o endereço e a origem já sem dado de fora da lista. */
+function paginaMedivel(): boolean {
+  limparEnderecoDaMedicao(window, document);
+  return paginaPublicaLimpa(window.location, document.referrer);
+}
 
 const CHECKOUT = 'grana:checkout-marketing';
 export function registrarCheckoutMarketing(destino: string, plano: PlanoPixel) {
@@ -30,14 +36,14 @@ export default function ConsentimentoMarketing() {
 
   useEffect(() => {
     const pixel = criarPixel({ id: process.env.EXPO_PUBLIC_META_PIXEL_ID, liberado: process.env.EXPO_PUBLIC_META_PIXEL_ATIVO === 'true' },
-      consentimentoMarketingAtual, () => paginaPublicaLimpa(window.location, document.referrer),
+      consentimentoMarketingAtual, paginaMedivel,
       // Consentimento lido quando o script fica pronto: quem aceita no banner conta a visita em que aceitou.
       transportePixelWeb(window, document, () => { if (consentimentoMarketingAtual()) pixel.evento('PageView'); }),
       () => window.crypto.randomUUID());
     const clarity = criarClarity(
       process.env.EXPO_PUBLIC_CLARITY_PROJECT_ID || CLARITY_PROJECT_ID_PADRAO,
       consentimentoMarketingAtual,
-      () => paginaPublicaLimpa(window.location, document.referrer),
+      paginaMedivel,
       transporteClarityWeb(window, document),
     );
     let vencimento: ReturnType<typeof setTimeout>;

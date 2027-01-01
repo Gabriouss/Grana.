@@ -7,6 +7,10 @@
  * componente chegaria tarde demais — não existe árvore React montada nesse
  * momento.
  *
- * O import do router vem depois, e continua sendo quem monta o app normal. */
+ * O import do router vem depois, e continua sendo quem monta o app normal.
+ *
+ * Na web, `endereco-publico` limpa o endereço da landing antes do router: ele
+ * guarda o endereço que leu na abertura e o regrava em seguida. */
 import './lib/widget-voz-task';
+import './lib/endereco-publico';
 import 'expo-router/entry';
