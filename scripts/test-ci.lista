@@ -152,6 +152,7 @@ node __tests__/conciliacao-pix-botao.cjs
 node __tests__/feedback-consentimento.cjs
 node __tests__/granabo-recusa-conta-bloqueada.cjs
 node __tests__/modais-regressao.cjs
+node __tests__/motion-ondas-2a.cjs
 node __tests__/janelas-abertas.cjs
 node __tests__/app-lock-recuperacao.cjs --interface
 node __tests__/rpc-autorizacao-origem.cjs

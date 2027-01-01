@@ -38,20 +38,33 @@ export function usePresenca(aberto: boolean, duracao: number = TEMPO.painel, ime
     }
     if (aberto) retido.current = true;
     let atual = true;
+    const duracaoSaida = saida(duracao);
+    const concluirSaida = () => {
+      if (!atual || aberto || !retido.current) return;
+      progresso.setValue(0);
+      retido.current = false;
+      desmontar(n => n + 1);
+    };
+    /* Se o conteúdo animado desmontar antes do fim da saída, o Animated para o
+       nó com `finished: false`; e se o driver nativo perder o retorno numa
+       troca de janela, o prazo abaixo solta a retenção para nunca deixar um
+       Modal transparente vazio bloqueando toques no Android. */
+    const guarda = !aberto && typeof setTimeout === 'function'
+      ? setTimeout(concluirSaida, duracaoSaida + 120)
+      : undefined;
+    (guarda as { unref?: () => void } | undefined)?.unref?.();
     const animacao = Animated.timing(progresso, {
       toValue: aberto ? 1 : 0,
-      duration: aberto ? duracao : saida(duracao),
+      duration: aberto ? duracao : duracaoSaida,
       easing: Easing.bezier(...UI_OUT),
       useNativeDriver: true,
     });
-    animacao.start(({ finished }) => {
-      if (atual && finished && !aberto) {
-        retido.current = false;
-        desmontar(n => n + 1);
-      }
+    animacao.start(() => {
+      if (!aberto) concluirSaida();
     });
     return () => {
       atual = false;
+      if (guarda !== undefined && typeof clearTimeout === 'function') clearTimeout(guarda);
       animacao.stop();
     };
   }, [aberto, direto, duracao, progresso]);

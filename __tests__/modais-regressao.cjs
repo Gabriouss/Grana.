@@ -188,3 +188,183 @@ const culpados = [...tsx('components'), ...tsx('app')]
   });
 assert.deepEqual(culpados, [], `leem o recuo fora da janela do modal: ${culpados.join(', ')}`);
 console.log('OK: nenhum painel em AppModal lê o recuo fora da janela do modal (S9).');
+
+// Regressão (28/12/2026): `<AppModal visible={aberto}>{aberto ? <Sheet> : null}</AppModal>`
+// desmontava o Sheet no primeiro quadro do fechamento enquanto `usePresenca`
+// mantinha o `<Modal>` nativo aberto esperando os 84 ms da saída. No React
+// Native (Fabric), a microtask de desmonte do último `Animated.View` chamava
+// `progresso.__detach()` -> `stopAnimation()` com `{ finished: false }` logo
+// após o `useEffect` iniciar a saída, prendendo um `ComponentDialog`
+// transparente vazio por cima do Perfil no Android.
+const desmontamAntesDaSaida = [...tsx('components'), ...tsx('app')].filter((arquivo) => {
+  const fonte = fs.readFileSync(arquivo, 'utf8');
+  for (const m of fonte.matchAll(/<AppModal\b([^>]*)>([\s\S]*?)<\/AppModal>/g)) {
+    const propVisivel = /\bvisible=\{(\w+)\}/.exec(m[1]);
+    if (!propVisivel) continue;
+    const flag = propVisivel[1];
+    const miolo = m[2].trim();
+    if (new RegExp(`^\\{\\s*${flag}\\s*(\\?|&&)`).test(miolo)) return true;
+  }
+  return false;
+});
+assert.deepEqual(
+  desmontamAntesDaSaida,
+  [],
+  `desmontam o filho de AppModal antes de concluir a presença de saída: ${desmontamAntesDaSaida.join(', ')}`
+);
+
+// Prova nos módulos reais (ConciliarPixBotao e ExportarLancamentosBotao
+// compostos com AppModal + usePresenca reais): o Sheet continua montado
+// durante a saída animada e o Modal nativo desmonta ao concluir.
+function provarCicloModalPerfil(caminhoComponente, rotuloAbrir, rotuloFechar, importsExtras = {}) {
+  const celulas = [];
+  let cursor = 0;
+  let efeitosPendentes = [];
+  const animacoes = [];
+
+  const reactReal = {
+    createContext: (padrao) => ({ _v: padrao, Provider: 'ProgressoModal.Provider' }),
+    useContext: (ctx) => ctx._v,
+    useState(inicial) {
+      const i = cursor++;
+      if (!(i in celulas)) celulas[i] = typeof inicial === 'function' ? inicial() : inicial;
+      return [celulas[i], (v) => { celulas[i] = typeof v === 'function' ? v(celulas[i]) : v; }];
+    },
+    useRef(inicial) {
+      const i = cursor++;
+      if (!(i in celulas)) celulas[i] = { current: inicial };
+      return celulas[i];
+    },
+    useEffect(fn, deps) {
+      const i = cursor++;
+      const ant = celulas[i];
+      if (!ant || !deps || deps.some((d, k) => !Object.is(d, ant.deps[k]))) {
+        efeitosPendentes.push(() => {
+          ant?.limpar?.();
+          celulas[i] = { deps, limpar: fn() };
+        });
+      }
+    },
+  };
+
+  class ValorAnimado {
+    constructor(v) { this.v = v; }
+    setValue(v) { this.v = v; }
+    interpolate() { return this; }
+  }
+  const rnReal = {
+    ActivityIndicator: 'ActivityIndicator',
+    Text: 'Text',
+    TextInput: 'TextInput',
+    View: 'View',
+    Modal: 'Modal',
+    Platform: { OS: 'android' },
+    StyleSheet: { create: (x) => x },
+    AccessibilityInfo: { isReduceMotionEnabled: () => Promise.resolve(false), addEventListener: () => ({ remove() {} }) },
+    Easing: { bezier: (...c) => c },
+    Animated: {
+      Value: ValorAnimado,
+      View: 'Animated.View',
+      timing(val, cfg) {
+        const anim = {
+          cfg,
+          parado: false,
+          start(cb) { anim.cb = cb; },
+          stop() { anim.parado = true; },
+          concluir(finished = true) { if (!anim.parado) val.v = cfg.toValue; anim.cb?.({ finished }); },
+        };
+        animacoes.push(anim);
+        return anim;
+      },
+    },
+  };
+
+  const globais = { setTimeout: () => ({ unref() {} }), clearTimeout: () => {}, Date, AbortController, console: { warn() {} } };
+  const motionReal = carregar('lib/motion.ts', { react: reactReal, 'react-native': rnReal }, globais);
+  const presencaReal = carregar('lib/presenca.ts', { react: reactReal, 'react-native': rnReal, './motion': motionReal }, globais);
+  const appModalReal = carregar('components/AppModal.tsx', {
+    react: reactReal,
+    'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    'react-native': rnReal,
+    'react-native-safe-area-context': {
+      SafeAreaProvider: 'SafeAreaProvider',
+      initialWindowMetrics: {},
+      useSafeAreaInsets: () => insetsDoModal,
+    },
+    '@/lib/motion': motionReal,
+    '@/lib/presenca': presencaReal,
+    '@/lib/breakpoints': { useSheetFlutuante: () => ({}) },
+    '@/lib/janelas-abertas': { registrarJanelaAberta: () => () => {} },
+    '@/lib/app-lock-context': { useAppLock: () => ({ pronto: true, bloqueado: false }) },
+  }, globais);
+
+  const componente = carregar(caminhoComponente, {
+    react: reactReal,
+    'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    'react-native': rnReal,
+    './AppModal': { __esModule: true, default: appModalReal.default },
+    './Sheet': { __esModule: true, default: 'Sheet' },
+    './AppPressable': { __esModule: true, default: 'AppPressable' },
+    '@/lib/auth-context': { useSession: () => ({ session: { user: { id: 'u1' } } }) },
+    '@/lib/wallet-context': { useWallet: () => ({ activeWalletId: 'p', wallets: [{ id: 'p', name: 'Principal', user_id: 'u1', is_default: true, created_at: '2026-01-01' }] }) },
+    '@/lib/demo-context': { useDemo: () => ({ isDemoMode: false }) },
+    '@/lib/alerta': { Alert: { alert() {} } },
+    '@/lib/erros': { mensagemErro: (e) => e.message },
+    '@/lib/theme': { tracking: {}, fonts: {}, radius: {}, spacing: {}, theme: {}, type: {}, lh: () => 20 },
+    ...importsExtras,
+  }, globais);
+
+  const achatar = (n) => {
+    if (!n) return [];
+    if (Array.isArray(n)) return n.flatMap(achatar);
+    if (typeof n !== 'object') return [];
+    const sub = typeof n.type === 'function' ? n.type(n.props) : null;
+    return [n, ...(sub ? achatar(sub) : achatar(n.props?.children))];
+  };
+  const render = () => {
+    cursor = 0;
+    efeitosPendentes = [];
+    const arvore = achatar(componente.default());
+    efeitosPendentes.splice(0).forEach((f) => f());
+    return arvore;
+  };
+
+  // 1. Fechado: nenhum Modal nativo na árvore.
+  let nos = render();
+  assert.equal(nos.find((n) => n.type === 'Modal'), undefined, `${caminhoComponente}: Modal montado antes de abrir`);
+
+  // 2. Abrir: Modal nativo monta com Sheet dentro.
+  nos.find((n) => n.props?.accessibilityLabel === rotuloAbrir).props.onPress();
+  nos = render();
+  // Segundo render para o efeito de entrada registrar retido.current = true.
+  nos = render();
+  assert.ok(nos.some((n) => n.type === 'Modal' && n.props.visible === true), `${caminhoComponente}: Modal não abriu`);
+  assert.ok(nos.some((n) => n.type === 'Sheet'), `${caminhoComponente}: Sheet ausente com Modal aberto`);
+  animacoes.at(-1).concluir(true);
+
+  // 3. Fechar: durante os 84 ms de saída, o Sheet continua montado dentro do Modal
+  // (sem corte seco nem __detach prematuro), e ao fim da saída o Modal desmonta.
+  nos.find((n) => n.props?.accessibilityLabel === rotuloFechar).props.onPress();
+  nos = render();
+  assert.ok(nos.some((n) => n.type === 'Modal' && n.props.visible === true), `${caminhoComponente}: Modal desmontou sem animar saída`);
+  assert.ok(nos.some((n) => n.type === 'Sheet'), `${caminhoComponente}: Sheet desmontou antes de concluir a saída do Modal`);
+  animacoes.at(-1).concluir(true);
+  nos = render();
+  assert.equal(nos.find((n) => n.type === 'Modal'), undefined, `${caminhoComponente}: Modal nativo ficou preso após fechar`);
+}
+
+provarCicloModalPerfil('components/ConciliarPixBotao.tsx', 'Conferir Pix pelo extrato', 'Fechar conferência', {
+  'expo-router': { useRouter: () => ({ push() {} }) },
+  './CategoryPickerModal': { __esModule: true, default: 'CategoryPickerModal' },
+  '@/lib/escolher-arquivo': { escolherArquivoDeExtrato: async () => null },
+  '@/lib/conciliacao-pix-servico': { analisarExtratoPix: async () => null, confirmarItensPix: async () => [] },
+  '@/lib/format': { formatDateLabel: (x) => x, formatMoney: (x) => String(x) },
+});
+
+provarCicloModalPerfil('components/ExportarLancamentosBotao.tsx', 'Exportar lançamentos em CSV', 'Fechar exportação', {
+  '@expo/vector-icons/Ionicons': { __esModule: true, default: 'Ionicons' },
+  './MonthSelector': { __esModule: true, default: 'MonthSelector' },
+  './SegmentedTabs': { __esModule: true, default: 'SegmentedTabs' },
+  '@/lib/exportar-lancamentos': { exportarLancamentosCsv: async () => ({ quantidade: 0 }) },
+});
+console.log('OK: ConciliarPixBotao e ExportarLancamentosBotao mantêm o Sheet na saída e desmontam o Modal ao fechar.');

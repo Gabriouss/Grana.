@@ -65,7 +65,7 @@ export default function ExportarLancamentosBotao() {
       <Text style={styles.texto}>Exportar lançamentos</Text>
     </AppPressable>
     <AppModal visible={aberto} transparent onRequestClose={fechar}>
-      {aberto ? <Sheet onClose={fechar}>
+      <Sheet onClose={fechar}>
         <View style={styles.cabecalho}>
           <Text style={styles.titulo} accessibilityRole="header">Exportar lançamentos</Text>
           <AppPressable onPress={fechar} disabled={gerando} accessibilityLabel="Fechar exportação" style={styles.fechar}>
@@ -88,7 +88,7 @@ export default function ExportarLancamentosBotao() {
           accessibilityLabel="Preparar CSV" accessibilityState={{ busy: gerando, disabled: gerando }}>
           {gerando ? <ActivityIndicator color={theme.paper} /> : <Text style={styles.primarioTexto}>Preparar CSV</Text>}
         </AppPressable>
-      </Sheet> : null}
+      </Sheet>
     </AppModal>
   </>;
 }

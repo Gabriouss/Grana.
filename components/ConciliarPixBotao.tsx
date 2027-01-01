@@ -106,7 +106,7 @@ export default function ConciliarPixBotao() {
       <Text style={styles.texto}>Conferir Pix</Text>
     </AppPressable>
     <AppModal visible={aberto} transparent onRequestClose={fechar}>
-      {aberto ? <Sheet onClose={fechar}>
+      <Sheet onClose={fechar}>
         <Text style={styles.titulo} accessibilityRole="header">Conferir o extrato</Text>
         <Text style={styles.apoio}>O arquivo é lido só neste aparelho. Apenas lançamentos ou correções que você confirmar seguem para a sua conta.</Text>
         {!analise ? <>
@@ -149,7 +149,7 @@ export default function ConciliarPixBotao() {
           <AppPressable style={styles.opcao} onPress={() => { pararLote.current?.(); pararLote.current = null; }} accessibilityRole="button" accessibilityLabel="Parar o lote"><Text style={styles.texto}>Parar o lote</Text></AppPressable>
         </> : null}
         <AppPressable onPress={fechar} disabled={ocupado} style={styles.opcao} accessibilityLabel="Fechar conferência"><Text style={styles.texto}>Fechar</Text></AppPressable>
-      </Sheet> : null}
+      </Sheet>
     </AppModal>
     <CategoryPickerModal visible={categoriaId !== null} currentCategory={categoriaId ? escolhas[categoriaId]?.categoria : ''} tipo={editando?.linha.direcao} onClose={() => setCategoriaId(null)} onSelectCategory={c => {
       if (categoriaId && !emVoo.current) setEscolhas(antes => ({ ...antes, [categoriaId]: { id: categoriaId, categoria: c.name, cor: c.color } }));

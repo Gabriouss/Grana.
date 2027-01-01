@@ -31,6 +31,16 @@ let slots = [];
 let cursor = 0;
 let efeitos = [];
 let animacoes = [];
+let prazos = [];
+
+const setTimeoutFalso = (fn, ms) => {
+  const t = { fn, ms, cancelado: false, unref() {} };
+  prazos.push(t);
+  return t;
+};
+const clearTimeoutFalso = (t) => {
+  if (t) t.cancelado = true;
+};
 
 function useState(inicial) {
   const i = cursor++;
@@ -103,7 +113,15 @@ function carregar(rel, extras = {}) {
     if (extras[nome]) return extras[nome];
     throw new Error(`módulo não simulado: ${nome}`);
   };
-  vm.runInNewContext(js, { module: modulo, exports: modulo.exports, require: req, window: global.window, performance: { now: () => 0 } });
+  vm.runInNewContext(js, {
+    module: modulo,
+    exports: modulo.exports,
+    require: req,
+    window: global.window,
+    performance: { now: () => 0 },
+    setTimeout: setTimeoutFalso,
+    clearTimeout: clearTimeoutFalso,
+  });
   return modulo.exports;
 }
 
@@ -195,6 +213,46 @@ caso('reabrir no meio da saída interrompe e volta a 1 sem desmontar', () => {
 });
 caso('bloqueio de privacidade some na hora, sem animação de saída', () => {
   const r = rodarPresenca([{ aberto: true }, { aberto: true }, { aberto: false, imediato: true }]);
+  assert.equal(r.presente, false);
+  assert.equal(r.progresso.v, 0);
+});
+caso('saída interrompida externamente (finished: false com janela fechada) desmonta sem reter modal', () => {
+  slots = [];
+  animacoes = [];
+  prazos = [];
+  renderizar(() => presenca.usePresenca(true, 200));
+  renderizar(() => presenca.usePresenca(true, 200));
+  animacoes.at(-1).concluir();
+  let r = renderizar(() => presenca.usePresenca(false, 200));
+  assert.equal(r.presente, true);
+  // Simula AnimatedValue.__detach() parando a animação de saída com finished: false.
+  animacoes.at(-1).cb?.({ finished: false });
+  r = renderizar(() => presenca.usePresenca(false, 200));
+  assert.equal(r.presente, false, 'modal ficou retido após saída abortada');
+  assert.equal(r.progresso.v, 0);
+});
+caso('saída sem callback do driver nativo desmonta pelo prazo de segurança e cancela ao reabrir', () => {
+  slots = [];
+  animacoes = [];
+  prazos = [];
+  renderizar(() => presenca.usePresenca(true, 200));
+  renderizar(() => presenca.usePresenca(true, 200));
+  animacoes.at(-1).concluir();
+  renderizar(() => presenca.usePresenca(false, 200));
+  const guarda = prazos.at(-1);
+  assert.equal(guarda.ms, 280);
+  assert.equal(guarda.cancelado, false);
+  // Reabrir antes do prazo cancela o timer e mantém montado.
+  let r = renderizar(() => presenca.usePresenca(true, 200));
+  assert.equal(guarda.cancelado, true);
+  guarda.fn();
+  r = renderizar(() => presenca.usePresenca(true, 200));
+  assert.equal(r.presente, true);
+  // Fechar de novo sem resposta do driver nativo: o prazo solta a retenção.
+  renderizar(() => presenca.usePresenca(false, 200));
+  const guardaFinal = prazos.at(-1);
+  guardaFinal.fn();
+  r = renderizar(() => presenca.usePresenca(false, 200));
   assert.equal(r.presente, false);
   assert.equal(r.progresso.v, 0);
 });
