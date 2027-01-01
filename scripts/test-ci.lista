@@ -10,6 +10,8 @@ node __tests__/app-geral-rodada3.cjs
 node __tests__/email-recebido.cjs
 node __tests__/transcricao-log-seguro.cjs
 node __tests__/request-body-limitado.cjs
+node __tests__/seguranca-hardening-servidor.cjs
+node __tests__/vigia-seguranca-cakto.cjs
 npm run test:admin
 node __tests__/publicar-apk-dados.cjs
 node __tests__/verificar-apk.cjs

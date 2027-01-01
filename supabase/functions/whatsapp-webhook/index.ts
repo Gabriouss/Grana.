@@ -65,6 +65,29 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
 });
 const MAX_BODY_BYTES = 512 * 1024;
 
+// Compartilha inclusive a consulta em andamento para uma rajada não virar N leituras.
+let cacheCanal: { ate: number; consulta: Promise<boolean> } | undefined;
+
+async function consultarCanal(): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.from('feature_flags')
+      .select('enabled').eq('key', 'whatsapp').abortSignal(AbortSignal.timeout(3000)).maybeSingle();
+    if (!error) return data?.enabled === true;
+  } catch {
+    // A mesma recusa e o mesmo aviso valem para falha de rede ou do banco.
+  }
+  console.warn('[whatsapp-webhook] estado do canal indisponível');
+  return false;
+}
+
+function whatsappAtivo(): Promise<boolean> {
+  const agora = Date.now();
+  if (!cacheCanal || agora >= cacheCanal.ate) {
+    cacheCanal = { ate: agora + 60_000, consulta: consultarCanal() };
+  }
+  return cacheCanal.consulta;
+}
+
 /* ---- heurísticas (cópia mínima de lib/heuristics.ts e lib/types.ts) ---- */
 
 const CATEGORIES: { name: string; color: string }[] = [
@@ -1931,13 +1954,17 @@ Deno.serve(async (req: Request) => {
     const mode = url.searchParams.get('hub.mode');
     const token = url.searchParams.get('hub.verify_token');
     const challenge = url.searchParams.get('hub.challenge');
-    if (mode === 'subscribe' && token === VERIFY_TOKEN && challenge) {
+    if (mode === 'subscribe' && VERIFY_TOKEN.length > 0 && token !== null && timingSafeEqual(token, VERIFY_TOKEN) && challenge) {
       return new Response(challenge, { status: 200 });
     }
     return new Response('Forbidden', { status: 403 });
   }
 
   if (req.method === 'POST') {
+    if (!(await whatsappAtivo())) {
+      void req.body?.cancel().catch(() => {});
+      return Response.json({ error: 'whatsapp_disabled' }, { status: 503 });
+    }
     const lido = await lerCorpoLimitado(req, MAX_BODY_BYTES);
     if (!lido.ok) return Response.json({ error: 'request_body_rejected' }, { status: lido.status });
     const rawBody = new TextDecoder().decode(lido.bytes);

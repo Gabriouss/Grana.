@@ -131,17 +131,24 @@ function acessoAte(
   type: TipoEventoAssinatura,
   eventAt: string,
 ): string | null {
+  const base = new Date(eventAt);
   const explicita = dataIso(texto(body, ['data.subscription.next_payment_date', 'data.next_payment_date']));
-  if (explicita) return explicita;
+  if (explicita) {
+    const fim = Date.parse(explicita);
+    const limiteMs = 400 * 86_400_000;
+    if (!Number.isFinite(fim)) return null;
+    if (!Number.isFinite(base.getTime())) return fim <= Date.now() + limiteMs ? explicita : null;
+    const teto = base.getTime() + limiteMs;
+    return fim > teto ? new Date(teto).toISOString() : explicita;
+  }
   if (type !== 'approved' && type !== 'renewed') return null;
 
   const dias = Number(texto(body, ['data.subscription.recurrence_period', 'data.recurrence_period']));
   if (!Number.isFinite(dias) || dias < 1 || dias > 400) return null;
 
-  const base = new Date(eventAt);
   if (!Number.isFinite(base.getTime())) return null;
   base.setUTCDate(base.getUTCDate() + Math.round(dias));
-  return base.toISOString();
+  return Number.isFinite(base.getTime()) ? base.toISOString() : null;
 }
 
 /* Validação de autenticidade.

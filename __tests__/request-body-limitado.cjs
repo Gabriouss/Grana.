@@ -19,14 +19,24 @@ function streamRequest(chunks, headers = {}, stalled = false) {
   return { req, canceled: () => canceled };
 }
 
-function carregar(name) {
+function carregar(name, opcoes = {}) {
   const cache = new Map();
   const calls = [];
   let handler;
-  const client = {
+  const client = opcoes.client ?? {
     auth: { getUser: async () => { calls.push('auth'); return { data: { user: { id: 'fake-user' } } }; } },
     rpc: async n => { calls.push('rpc:' + n); assert.equal(n, 'tem_direito_acesso'); return { data: true }; },
-    from: () => { calls.push('database'); throw new Error('unexpected database'); },
+    from(table) {
+      // Aqui se testa o limite com o canal ligado. O canal desligado tem teste próprio.
+      assert.equal(name, 'whatsapp-webhook');
+      assert.equal(table, 'feature_flags');
+      return {
+        select(col) { assert.equal(col, 'enabled'); return this; },
+        eq(k, v) { assert.deepEqual([k, v], ['key', 'whatsapp']); return this; },
+        abortSignal(signal) { assert.ok(signal instanceof AbortSignal); return this; },
+        maybeSingle: async () => ({ data: { enabled: true }, error: null }),
+      };
+    },
   };
   function real(file) {
     file = path.resolve(file);
@@ -36,10 +46,11 @@ function carregar(name) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText, {
       exports: api, Request, Response, Headers, Blob, File, FormData, URL, TextEncoder, TextDecoder,
-      Uint8Array, ArrayBuffer, AbortController, atob, btoa, crypto: globalThis.crypto,
+      Uint8Array, ArrayBuffer, AbortController, AbortSignal, atob, btoa, crypto: globalThis.crypto,
       setTimeout: (fn, ms) => setTimeout(fn, Math.min(ms, 25)), clearTimeout,
-      console: { log() {}, warn() {}, error() {} },
-      Deno: { env: { get: k => k === 'RESEND_WEBHOOK_SECRET' ? 'whsec_' + Buffer.from('fake-secret').toString('base64') : 'fake-secret' }, serve: fn => { handler = fn; } },
+      Date: opcoes.Date ?? Date,
+      console: opcoes.console ?? { log() {}, warn() {}, error() {} },
+      Deno: { env: { get: opcoes.getEnv ?? (k => k === 'RESEND_WEBHOOK_SECRET' ? 'whsec_' + Buffer.from('fake-secret').toString('base64') : 'fake-secret') }, serve: fn => { handler = fn; } },
       fetch: async () => { calls.push('fetch'); throw new Error('unexpected network'); },
       require: id => {
         if (id.endsWith('/cors')) return { corsHeaders: { 'Access-Control-Allow-Origin': '*' } };
@@ -147,4 +158,5 @@ async function main() {
   }
   console.log(`request-body-limitado: ${checks} checagens, 7 handlers reais, sem rede/banco real`);
 }
-main().catch(e => { console.error(e); process.exitCode = 1; });
+module.exports = { carregar };
+if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });

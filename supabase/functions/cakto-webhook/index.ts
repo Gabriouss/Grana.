@@ -97,6 +97,7 @@ Deno.serve(async (req: Request) => {
      antes de ler o corpo. O teto de tamanho acima é o que limita a exposição
      de fazer parse em conteúdo ainda não autenticado. */
   if (!segredoCaktoValido(body, CAKTO_WEBHOOK_SECRET, timingSafeEqual)) {
+    console.warn('[cakto-webhook] 401 unauthorized');
     return resposta({ error: 'unauthorized' }, 401);
   }
 

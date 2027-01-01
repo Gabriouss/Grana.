@@ -102,6 +102,12 @@ Deno.serve(async (req) => {
       return erro('sem_provedor', 503);
     }
 
+    // Limita tentativas antes do upload. Só áudio válido consome cota no banco.
+    if (excedeuRateLimit(userId)) {
+      void req.body?.cancel().catch(() => {});
+      return erro('muitas_tentativas', 429, mensagemCotaEsgotada('voz', 'minuto'));
+    }
+
     // 2 MiB de audio + 64 KiB para campos e envelope multipart.
     const lido = await lerCorpoLimitado(req, MAX_AUDIO_BYTES + 64 * 1024);
     if (!lido.ok) return erro(lido.status === 413 ? 'audio_grande' : 'audio_ausente', lido.status);
@@ -115,8 +121,6 @@ Deno.serve(async (req) => {
        arquivo é a única pista, e o provedor aceita pela extensão. */
     const mime = (audio.type || '').split(';')[0].trim().toLowerCase();
     if (mime && !MIMES_ACEITOS.has(mime)) return erro('formato_invalido', 415);
-
-    if (excedeuRateLimit(userId)) return erro('muitas_tentativas', 429, mensagemCotaEsgotada('voz', 'minuto'));
 
     let cota;
     try {

@@ -18,13 +18,13 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const assert = require('node:assert/strict');
 
-function carregar(caminho, requireStub) {
+function carregar(caminho, requireStub, ambiente = {}) {
   const api = {};
   vm.runInNewContext(
     ts.transpileModule(fs.readFileSync(caminho, 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText,
-    { exports: api, console, Date, JSON, String, Set, require: requireStub ?? (() => ({})) }
+    { exports: api, console, Date, JSON, String, Set, require: requireStub ?? (() => ({})), ...ambiente }
   );
   return api;
 }
@@ -238,6 +238,30 @@ for (const [rotulo, dias, dataExplicita, esperadoUtc] of [
     })).accessUntil, esperadoUtc);
 }
 
+// O teto acompanha o evento, inclusive os milissegundos, sem perder a venda.
+const aposDias = dias => new Date(Date.parse(aprovado.eventAt) + dias * 86_400_000).toISOString();
+for (const dias of [30, 180, 183, 365, 366, 400]) {
+  const data = aposDias(dias);
+  checar(`prazo explícito exato de ${dias} dias preservado`,
+    cakto.normalizarEventoCakto(clone({}, { subscription: { next_payment_date: data } })).accessUntil, data);
+}
+for (const data of ['2099-01-01T00:00:00Z', new Date(Date.parse(aposDias(400)) + 1).toISOString()]) {
+  const compra = cakto.normalizarEventoCakto(clone({}, { subscription: { next_payment_date: data } }));
+  checar('compra acima do teto é aceita com 400 dias', [compra.type, compra.accessUntil], ['approved', aposDias(400)]);
+  const renovacao = cakto.normalizarEventoCakto(clone({ event: 'subscription_renewed' },
+    { subscription: { id: 'sub-topo' }, next_payment_date: data }));
+  checar('renovação no topo limitada ao mesmo teto', renovacao.accessUntil, aposDias(400));
+}
+
+// Força só a saída anormal do parser de eventAt, sem trocar a leitura da data de pagamento.
+const semBase = carregar('supabase/functions/_shared/cakto.ts', () => ({
+  ...helpers, dataIso: (valor, recuo) => recuo ? 'inválido' : helpers.dataIso(valor),
+}), { Date: class extends Date { static now() { return Date.parse(aprovado.eventAt); } } });
+for (const [data, esperada] of [[aposDias(400), aposDias(400)], [aposDias(401), null], ['inexistente', null]]) {
+  checar('sem evento datável, só aceita data finita até 400 dias de hoje',
+    semBase.normalizarEventoCakto(clone({}, { subscription: { next_payment_date: data } })).accessUntil, esperada);
+}
+
 // Payload em formato de assinatura no topo de data (data.next_payment_date / data.recurrence_period).
 checar('renovação com recurrence_period no topo de data (183 dias)',
   cakto.normalizarEventoCakto(clone({ event: 'subscription_renewed' }, {
@@ -330,6 +354,8 @@ checar('livro: valor absurdo vira nulo', cakto.linhaCobrancaCakto(clone({}, { am
 /* O webhook grava o livro sem bloquear a assinatura, e a migration deixa a
    tabela só para o servidor e só para inserção. Checagem de texto. */
 const fonteWebhook = fs.readFileSync('supabase/functions/cakto-webhook/index.ts', 'utf8');
+checar('nenhum limitador antes da autenticação da Cakto',
+  /criarRateLimiter|excedeuRateLimit|\b429\b/.test(fonteWebhook.split('if (!segredoCaktoValido')[0]), false);
 const sqlLivroBruto = fs.readFileSync('supabase/migrations/20261015233000_cobranca_eventos.sql', 'utf8');
 const posLivro = fonteWebhook.indexOf(".rpc('registrar_cobranca_evento'");
 const posAssinatura = fonteWebhook.indexOf("rpc('processar_evento_assinatura'");
@@ -359,6 +385,31 @@ for (const chave of Object.keys(linha)) {
 
 // ---- ciclo real no Postgres (`processar_evento_assinatura` + `normalizarEventoCakto`) ----
 (async () => {
+  // Handler real, corpo e segredo fictícios. Só é permitido um aviso constante.
+  let atender;
+  const logs = [];
+  const imports = {
+    '../_shared/seguranca.ts': carregar('supabase/functions/_shared/seguranca.ts'),
+    '../_shared/request-body.ts': require('./helpers/request-body-real.cjs')(),
+    '../_shared/cakto.ts': cakto,
+  };
+  carregar('supabase/functions/cakto-webhook/index.ts', id => {
+    if (id.startsWith('npm:@supabase/supabase-js')) return { createClient: () => ({}) };
+    assert.ok(id in imports, id);
+    return imports[id];
+  }, {
+    Response, TextDecoder,
+    Deno: { env: { get: () => SEGREDO }, serve: fn => { atender = fn; } },
+    console: { warn: (...args) => logs.push(args) },
+  });
+  for (const secret of [undefined, 'incorreto']) {
+    const resposta = await atender(new Request('https://local.invalid', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: 'privado' },
+      body: JSON.stringify(clone({ secret })),
+    }));
+    checar('recusa sem consultar o banco', resposta.status, 401);
+    assert.deepEqual(logs.splice(0), [['[cakto-webhook] 401 unauthorized']], 'aviso deve ser fixo, sem dados do pedido');
+  }
   const { PGlite } = await import('@electric-sql/pglite');
   const db = new PGlite();
   try {
