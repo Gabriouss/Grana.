@@ -285,10 +285,12 @@ export const ESTILOS_LANDING = `
 .gl .oferta.an .valor{font-size:52px}
 /* O número encolhe só o que falta para o período caber na mesma linha, em qualquer largura de cartão. */
 .gl .valor{container-type:inline-size;column-gap:8px}
-.gl .valor>span{font-weight:800;font-size:min(42px,calc(19.2cqw - 22px))}
-.gl .oferta.an .valor>span{font-size:min(50px,calc(19.2cqw - 14.5px))}
+.gl .valor>span{font-weight:800;font-size:min(42px,calc(26cqw - 20px))}
+.gl .oferta.an .valor>span{font-size:min(50px,calc(27.4cqw - 21px))}
 .gl.com-preco .valor{display:flex}
-.gl .oferta>.conta{font-size:15px;margin-top:12px}
+.gl .oferta>.total{color:var(--ink);font-size:16px;line-height:1.35;margin-top:8px}
+.gl .oferta.an>.total{color:var(--petroleo)}
+.gl .oferta>.conta{font-size:15px;margin-top:6px}
 .gl .med{list-style:none;display:grid;gap:15px;margin:24px 0 20px}
 .gl .med li{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:end;font-size:15px;line-height:1.3;color:var(--soft)}
 .gl .med b{font-weight:400;font-size:23px;line-height:1;color:var(--ink)}
