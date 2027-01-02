@@ -290,7 +290,7 @@ export const ESTILOS_LANDING = `
 .gl .saidas .nota:not(:empty){margin-top:0}
 .gl .btn .ic{width:20px;height:20px}
 .gl .btn{gap:9px}
-.gl .oferta.an{order:-1;color:var(--petroleo);border-color:rgba(255,255,255,.7);background:radial-gradient(ellipse 90% 60% at 10% 0,rgba(255,255,255,.75),transparent 70%),linear-gradient(160deg,#c4ffea 0%,#8ff2d6 48%,#4cc9c8 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 34px 80px rgba(30,190,160,.34)}
+.gl .oferta.an{color:var(--petroleo);border-color:rgba(255,255,255,.7);background:radial-gradient(ellipse 90% 60% at 10% 0,rgba(255,255,255,.75),transparent 70%),linear-gradient(160deg,#c4ffea 0%,#8ff2d6 48%,#4cc9c8 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 34px 80px rgba(30,190,160,.34)}
 .gl .oferta.an>p,.gl .oferta.an .med li{color:#0b3a45}
 .gl .oferta.an .med b{color:var(--petroleo)}
 .gl .oferta.an .trilho{background:rgba(5,34,41,.14)}
@@ -305,6 +305,8 @@ export const ESTILOS_LANDING = `
 .gl .selo{align-self:flex-start;background:var(--petroleo);color:var(--menta);border-radius:99px;font-size:14px;line-height:1.3;padding:6px 14px;margin-bottom:14px}
 .gl .espia{position:absolute;left:calc(50% - 66px);top:calc(var(--sobe) * -1);width:132px;z-index:-1}
 .gl .oferta.an{isolation:auto}
+/* Em uma coluna a ordem é Mensal, Anual e Semestral. O Granabô espia por cima do Anual, no espaço aberto entre os dois primeiros. */
+@media (max-width:979px){.gl .ofertas{margin-top:36px}.gl .oferta.an{margin-top:calc(var(--sobe) - 8px)}}
 .gl .gratis-f{display:grid;gap:18px;margin-top:32px;border-radius:28px;padding:24px 22px;border:1px solid rgba(174,255,227,.5);background:linear-gradient(120deg,rgba(174,255,227,.2),rgba(174,255,227,.05)),rgba(6,44,52,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .gl .gratis-f .btn{width:100%;min-height:58px;font-size:18px}
 .gl .gratis-f h3{font-size:26px;line-height:1.15;margin-bottom:4px}
