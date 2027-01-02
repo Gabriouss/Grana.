@@ -5,12 +5,12 @@ import landingMeta from '@/landing-meta.json';
 import { abrirPreferenciasMarketing } from '@/lib/consentimento-marketing';
 import { AVISO_IPHONE, FASE, GRATIS_HOJE, MOSTRAR_PRECO } from '@/lib/oferta-landing';
 import AvisoIphone from './AvisoIphone';
-import Demo from './Demo';
+import Demo, { NoCelular } from './Demo';
 import { ESTILOS_LANDING } from './estilos';
 import Fitas from './Fitas';
 import Granachat from './Granachat';
 import Icone from './Icone';
-import { Granabo, LinkSecao, PASTA, Sanfona, Tela, irPara, sv } from './pecas';
+import { Granabo, LinkSecao, PASTA, Sanfona, Tela, VAZIA, irPara, sv } from './pecas';
 import Planos from './Planos';
 
 const HOJE = FASE === 'hoje';
@@ -178,13 +178,19 @@ export default function LandingNova() {
       <main id="conteudo-principal" tabIndex={-1}>
         <section className="hero" id="inicio"><div className="w">
           <div>
-            <h1><span className="junto">{sv('O gasto anotado')}</span> <span>{sv('antes de você esquecer.')}</span></h1>
-            <p className="lead">{sv('Você fala, fotografa a nota ou cola o Pix, e o Grana. organiza o mês pra você. No celular e no computador, com a mesma conta.')}</p>
+            {/* Um título só, com um texto por largura (corte de 900px): o outro sai da tela e do leitor de tela. */}
+            <h1>
+              <span className="no-pc"><span className="junto">{sv('O gasto anotado')}</span> <span>{sv('antes de você esquecer.')}</span></span>
+              <span className="no-cel"><span className="junto">{sv('Seu dinheiro some em Pix pequeno.')}</span> <span>{sv('Aqui ele aparece.')}</span></span>
+            </h1>
+            <p className="lead no-cel">{sv('Toca no celular e vê o Grana. anotar um Pix e atualizar o mês.')}</p>
+            <p className="lead no-pc">{sv('Você fala, fotografa a nota ou cola o Pix, e o Grana. organiza o mês pra você. No celular e no computador, com a mesma conta.')}</p>
+            <NoCelular />
             {ios
               ? <p className="fino">{sv(`No iPhone, o Grana. funciona pela web. ${HOJE ? 'Foto da nota e widgets ficam só no app de Android.' : 'Foto da nota, widgets e notificações do banco ficam só no app de Android.'}`)}{MOSTRAR_AVISO && <> <LinkSecao para="aviso">{sv('Me avisa quando sair no iPhone')}</LinkSecao></>}</p>
               : <p className="fino">{sv(HOJE ? 'Já dá pra assinar pela web. Em breve, o app também chega à Play Store.' : 'Grátis para começar, no Android. No computador, é só entrar com a mesma conta.')}</p>}
           </div>
-          <div className="hero-cena"><img src={`${PASTA}hero.webp`} srcSet={`${PASTA}hero-900.webp 900w, ${PASTA}hero.webp 1760w`} sizes="(min-width:980px) 60vw, 100vw" width={1760} height={1178} fetchPriority="high" alt="O Grana. aberto num celular e num notebook. No notebook, a tela inicial aparece com o Granachat aberto do lado direito" /></div>
+          <div className="hero-cena"><picture><source media="(max-width:899px)" srcSet={VAZIA} /><img src={`${PASTA}hero.webp`} srcSet={`${PASTA}hero-900.webp 900w, ${PASTA}hero.webp 1760w`} sizes="(min-width:980px) 60vw, 100vw" width={1760} height={1178} fetchPriority="high" alt="O Grana. aberto num celular e num notebook. No notebook, a tela inicial aparece com o Granachat aberto do lado direito" /></picture></div>
         </div><Fitas /></section>
 
         <section className="sec claro onde" id="reconhece" tabIndex={-1}><div className="w">

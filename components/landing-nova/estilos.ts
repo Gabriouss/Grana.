@@ -127,9 +127,9 @@ export const ESTILOS_LANDING = `
 @keyframes grana-fita-rolar{to{transform:translateX(-50%)}}
 @media (hover:hover){.gl .grana-fita:hover .grana-fita__trilha{animation-play-state:paused}}
 .gl .onde{scroll-margin-top:-60px}
-.gl .hero h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
+.gl .hero h1{line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
 .gl .hero h1 span{color:var(--menta)}
-.gl .hero h1 .junto{color:inherit}
+.gl .hero h1 .no-pc,.gl .hero h1 .no-cel,.gl .hero h1 .junto{color:inherit}
 .gl .hero-cena{margin:34px -14px 0 -8px}
 .gl .hero-cena img{width:100%}
 .gl .claro{background:var(--claro);color:var(--petroleo)}
@@ -215,15 +215,14 @@ export const ESTILOS_LANDING = `
 .gl .janela:hover::after{opacity:.6}
 .gl .janela .btn{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;min-height:64px;padding:14px 32px;font-size:20px;gap:12px;box-shadow:0 18px 44px rgba(0,10,14,.5)}
 .gl .janela .btn:active{transform:translate(-50%,-50%) scale(.98)}
-.gl .mexe{margin-top:30px;display:grid;justify-items:center}
+.gl .mexe{margin-top:16px;display:grid;justify-items:center}
 .gl .dica{display:flex;align-items:center;gap:10px;width:100%;max-width:360px;min-height:64px;padding:8px 16px 8px 10px;margin-bottom:18px;border-radius:20px 20px 20px 6px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(5,38,46,.6);font-size:16px;line-height:1.35}
 .gl .dica img{flex:none;width:46px;height:46px;margin:-1px}
 .gl .ap{position:relative;width:min(88vw,360px)}
 .gl .ap-m{width:100%;height:auto}
 .gl .sim{position:relative;overflow:hidden;background:#052229}
 .gl .ap .sim{position:absolute;left:6.25%;top:2.68%;width:87.5%;height:94.58%;border-radius:5.8%/2.71%}
-.gl .sim>img{position:absolute;inset:0;width:100%;height:100%}
-.gl .sim>img.vem{animation:gl-vem .2s ease-out both}
+.gl .sim img{position:absolute;inset:0;width:100%;height:100%}
 @keyframes gl-vem{from{opacity:0}}
 .gl .volta{font:inherit;font-size:16px;min-height:48px;margin-top:10px;padding:8px 18px;border:0;background:transparent;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .gl .palco:not([open]){display:none}
@@ -431,14 +430,23 @@ export const ESTILOS_LANDING = `
 .gl .chega .av{animation:gl-cai .55s cubic-bezier(.2,.8,.2,1) both}
 .gl .chega .av:nth-child(3){animation-delay:.1s}.gl .chega .av:nth-child(2){animation-delay:.9s}.gl .chega .av:nth-child(1){animation-delay:1.9s}
 @keyframes gl-cai{from{opacity:0;transform:translateY(-26px) scale(.97)}}
+/* Corte de 900px: no celular a abertura traz o teste do aplicativo; no computador, a cena com os aparelhos. */
+@media (max-width:899px){
+  .gl .no-pc,.gl .hero-cena,.gl .demo{display:none}
+  .gl .hero h1 .no-cel>span{display:block}
+  .gl .hero h1{font-size:clamp(30px,8.6vw,54px);margin-bottom:10px}
+  .gl .hero .w{padding-top:88px}
+  .gl .hero .lead{font-size:17px;line-height:1.4}
+  .gl .hero .dica{min-height:52px;padding:4px 16px 4px 8px;margin-bottom:12px}
+}
+@media (min-width:640px) and (max-width:899px){.gl .hero h1,.gl .hero .lead{text-align:center;margin-inline:auto}}
+@media (min-width:900px){.gl .no-cel{display:none}}
 @media (max-width:639px){
   .gl .hero .fino{margin-top:12px}
-  .gl .hero-cena{margin-top:26px}
 }
 @media (min-width:640px){
   .gl .tres{grid-template-columns:repeat(3,1fr)}
   .gl h2{font-size:40px}
-  .gl .hero h1{font-size:54px}
   .gl .fim h2{font-size:50px}
   .gl .avisa-c{margin:0;padding:48px 40px;border-radius:48px}
   .gl .vf{padding:28px 28px 24px}
@@ -462,6 +470,7 @@ export const ESTILOS_LANDING = `
 @media (min-width:900px){
   .gl .barra{max-width:340px;margin:0 auto 20px}
   .gl .mexe{display:none}
+  .gl .hero h1{font-size:54px}
   .gl .janela{display:block}
   .gl footer{padding-bottom:116px}
 }
@@ -596,8 +605,9 @@ export const ESTILOS_LANDING = `
 .gl .pula:focus{transform:none}
 .gl .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .gl .sim iframe{position:absolute;left:0;border:0;display:block;background:#052229;transform-origin:0 0}
-.gl .sim .toca{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:0;background:radial-gradient(ellipse 90% 30% at 50% 50%,rgba(2,20,26,.5),rgba(2,20,26,.08) 75%);cursor:pointer;color:inherit}
-.gl .sim .toca .btn{box-shadow:0 14px 34px rgba(0,10,14,.5)}
+.gl .sim .toca{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-start;justify-content:center;width:100%;height:100%;padding-top:52%;border:0;background:radial-gradient(ellipse 90% 30% at 50% 30%,rgba(2,20,26,.5),rgba(2,20,26,.08) 75%);cursor:pointer;color:inherit}
+.gl .palco .toca{align-items:center;padding-top:0}
+.gl .sim .toca .btn{white-space:nowrap;box-shadow:0 14px 34px rgba(0,10,14,.5)}
 .gl .sim .toca[aria-busy="true"]{cursor:progress}
 .gl .volta:disabled{opacity:0;pointer-events:none}
 .gl footer nav button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}

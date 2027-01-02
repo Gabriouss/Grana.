@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, ty
 import { semViuva } from '@/lib/sem-viuva';
 
 export const PASTA = '/telas/landing-nova/';
+/** Um ponto transparente, para a largura que não mostra a imagem não baixar o arquivo dela. */
+export const VAZIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
 const NB = '\u00a0';
 /**

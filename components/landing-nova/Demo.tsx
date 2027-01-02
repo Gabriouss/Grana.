@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEv
 import { MENSAGEM_LANCAMENTO_TESTE } from '@/components/TesteInterativo';
 import { ROTA_TESTE, ROTA_TESTE_CELULAR } from '@/lib/modo-teste';
 import Icone from './Icone';
-import { Avatar, PASTA, sv } from './pecas';
+import { Avatar, PASTA, VAZIA, sv } from './pecas';
 
 /**
  * O app de verdade dentro da página (rota `/experimentar`, conta de exemplo, sem
@@ -21,6 +21,8 @@ const DICAS = {
     colar: 'Clica no campo que a gente cola um Pix de exemplo.',
     pronto: 'Pronto, o mês já mudou. Quer ver na lista? Abre “Débito e Pix”.',
   },
+  capa: 'Conta de exemplo, sem cadastro.',
+  abrindo: 'Abrindo a conta de exemplo.',
   menu: 'Agora é só escolher “Colar comprovante”.',
   colado: 'Pix colado. Agora é com o “Reconhecer dados”.',
   rec: 'Valor, data e categoria já vieram. Falta só salvar.',
@@ -28,6 +30,34 @@ const DICAS = {
 
 type Aparelho = 'cel' | 'pc';
 const MEDIDAS = { cel: { largura: 360, topo: 0.0736 }, pc: { largura: 1527, topo: 0 } } as const;
+
+const CAMPO_DO_PIX = 'textarea[aria-label="Texto do comprovante"]';
+
+/** O React só enxerga o texto se ele entrar pelo `value` original do navegador. */
+function preencher(campo: HTMLTextAreaElement, janela: Window & typeof globalThis) {
+  Object.getOwnPropertyDescriptor(janela.HTMLTextAreaElement.prototype, 'value')?.set?.call(campo, PIX);
+  campo.dispatchEvent(new janela.Event('input', { bubbles: true }));
+}
+
+/**
+ * O botão da capa promete um Pix colado: aqui o aplicativo abre, o “Colar comprovante” é tocado e o texto entra no campo.
+ * A capa só sai depois disso. Se o campo não aparecer em 8 segundos, a pessoa cai no Início com a dica de como colar.
+ */
+function colarSozinho(quadro: HTMLIFrameElement, dizer: (t: string) => void, feito: () => void): () => void {
+  const doc = quadro.contentDocument;
+  const janela = quadro.contentWindow as (Window & typeof globalThis) | null;
+  if (!doc || !janela) { feito(); return () => {}; }
+  let vezes = 0;
+  const espera = setInterval(() => {
+    const campo = doc.querySelector<HTMLTextAreaElement>(CAMPO_DO_PIX);
+    if (campo?.value) dizer(DICAS.colado);
+    if (campo?.value || ++vezes > 80) { clearInterval(espera); feito(); return; }
+    if (campo) preencher(campo, janela);
+    // Antes de o aplicativo ligar, o toque não faz nada: tenta de novo a cada meio segundo.
+    else if (vezes % 5 === 1) doc.querySelector<HTMLElement>('[aria-label="Colar comprovante"]')?.click();
+  }, 100);
+  return () => clearInterval(espera);
+}
 
 /** Mesma origem da página: dá para ouvir os toques de dentro do teste e colar o exemplo no campo. */
 function acompanhar(quadro: HTMLIFrameElement, aparelho: Aparelho, dizer: (t: string) => void, fechar?: () => void): () => void {
@@ -55,10 +85,8 @@ function acompanhar(quadro: HTMLIFrameElement, aparelho: Aparelho, dizer: (t: st
   };
   const foco = (e: Event) => {
     const campo = e.target as HTMLTextAreaElement | null;
-    if (campo?.tagName !== 'TEXTAREA' || campo.getAttribute('aria-label') !== 'Texto do comprovante' || campo.value) return;
-    // O React só enxerga o texto se ele entrar pelo `value` original do navegador.
-    Object.getOwnPropertyDescriptor(janela.HTMLTextAreaElement.prototype, 'value')?.set?.call(campo, PIX);
-    campo.dispatchEvent(new janela.Event('input', { bubbles: true }));
+    if (!campo?.matches?.(CAMPO_DO_PIX) || campo.value) return;
+    preencher(campo, janela);
     dizer(DICAS.colado);
   };
   const tecla = (e: KeyboardEvent) => {
@@ -115,32 +143,45 @@ function AppVivo({ aparelho, caixa, dizer, aoCarregar, fechar }: PropsApp) {
       sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
       onLoad={() => {
         largar.current();
-        if (quadro.current) largar.current = acompanhar(quadro.current, aparelho, dizer, fechar);
-        aoCarregar();
+        const q = quadro.current;
+        if (!q) return;
+        const surdo = acompanhar(q, aparelho, dizer, fechar);
+        if (aparelho === 'pc') { largar.current = surdo; aoCarregar(); return; }
+        const parar = colarSozinho(q, dizer, aoCarregar);
+        largar.current = () => { parar(); surdo(); };
       }}
       style={{ top: m.topo, width: largura, height: m.altura, transform: `scale(${m.escala})` }}
     />
   );
 }
 
-function NoCelular() {
+/** Imagem que só o celular baixa: no computador a fonte vazia entra no lugar e nada vai para a rede. */
+const SoNoCelular = ({ classe, arquivo, largura, altura, alt }: { classe?: string; arquivo: string; largura: number; altura: number; alt: string }) => (
+  <picture>
+    <source media="(min-width:900px)" srcSet={VAZIA} />
+    <img className={classe} src={PASTA + arquivo} width={largura} height={altura} fetchPriority="high" alt={alt} />
+  </picture>
+);
+
+/** O teste do celular mora na abertura. No computador, quem aparece é a janela da seção de demonstração. */
+export function NoCelular() {
   const [vez, setVez] = useState(0); // 0 = ainda na capa; cada recomeço monta o teste de novo
   const [pronto, setPronto] = useState(false);
-  const [dica, setDica] = useState<string>(DICAS.cel.inicio);
+  const [dica, setDica] = useState<string>(DICAS.capa);
   const caixa = useRef<HTMLDivElement>(null);
-  const abrir = () => { if (!vez) setVez(1); };
+  const abrir = () => { if (!vez) { setDica(DICAS.cel.inicio); setVez(1); } };
   return (
     <div className="mexe" id="teste">
-      <p className="dica"><Avatar /><span role="status">{sv(dica)}</span></p>
+      <p className="dica"><Avatar /><span role="status">{sv(vez && !pronto ? DICAS.abrindo : dica)}</span></p>
       <div className="ap">
-        <img className="ap-m" src={`${PASTA}cel-vazio.webp`} width={848} height={1680} loading="lazy" alt="" />
+        <SoNoCelular classe="ap-m" arquivo="cel-vazio.webp" largura={848} altura={1680} alt="" />
         <div className="sim" ref={caixa}>
-          <img src={`${PASTA}s-ini.webp`} width={742} height={1589} loading="lazy" alt="Tela inicial do Grana. no celular, com uma conta de exemplo" />
+          <SoNoCelular arquivo="s-ini.webp" largura={742} altura={1589} alt="Tela inicial do Grana. no celular, com uma conta de exemplo" />
           {vez > 0 && <AppVivo key={vez} aparelho="cel" caixa={caixa} dizer={setDica} aoCarregar={() => setPronto(true)} />}
-          {!pronto && <button type="button" className="toca" aria-busy={vez > 0} onClick={abrir}><span className="btn">{vez ? 'Abrindo…' : 'Toca pra mexer'}</span></button>}
+          {!pronto && <button type="button" className="toca" aria-busy={vez > 0} onClick={abrir}><span className="btn">{vez ? 'Abrindo…' : 'Colar um Pix de exemplo'}</span></button>}
         </div>
       </div>
-      <button type="button" className="volta" disabled={!pronto} onClick={() => { setPronto(false); setDica(DICAS.cel.inicio); setVez((v) => v + 1); }}>Começar de novo</button>
+      {vez > 0 && <button type="button" className="volta" disabled={!pronto} onClick={() => { setPronto(false); setDica(DICAS.cel.inicio); setVez((v) => v + 1); }}>Começar de novo</button>}
     </div>
   );
 }
@@ -233,7 +274,6 @@ export default function Demo() {
         <h2>{sv('Quer ver funcionando? Mexe aqui mesmo.')}</h2>
         <p className="lead">{sv('Com uma conta de exemplo, dá pra colar um Pix e ver o mês mudar.')}</p>
       </div>
-      <NoCelular />
       <NoComputador />
       <div className="dois">
         <div><h3>{sv('Anota no celular, confere no computador.')}</h3><p>{sv('É a mesma conta nos dois. O gasto que você anotou na rua já está lá quando você abre o notebook.')}</p></div>
