@@ -7,6 +7,8 @@ const path = require('path');
 const meta = require('../landing-meta.json');
 const { gerar: gerarMedicao } = require('./gerar-medicao.cjs');
 
+// Outra pasta só nos testes; no build é sempre `dist`.
+const dist = path.resolve(process.argv[2] ?? path.join(__dirname, '..', 'dist'));
 const vercelPath = path.join(__dirname, '..', 'vercel.json');
 const imagemAbsoluta = `${meta.siteUrl}${meta.ogImage}`;
 
@@ -86,7 +88,7 @@ function listarHtml(diretorio) {
 }
 
 function rotaDoArquivo(caminho) {
-  const relativo = path.relative(path.join(__dirname, '..', 'dist'), caminho).replaceAll(path.sep, '/');
+  const relativo = path.relative(dist, caminho).replaceAll(path.sep, '/');
   if (relativo === 'index.html') return '/';
   return `/${relativo.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/(?:^|\/)\([^/]+\)(?=\/|$)/g, '')}` || '/';
 }
@@ -94,11 +96,20 @@ function rotaDoArquivo(caminho) {
 // Rota privada: sem canonical, sem og/twitter e com noindex já no HTML
 // estático, antes de o JavaScript rodar (o X-Robots-Tag do vercel.json cobre
 // o cabeçalho; este cobre quem lê só o HTML).
-const PAGINA_INICIO = { title: 'Início | Grana.', description: 'Área de quem já entrou.' };
 const ROTAS_PRIVADAS = {
+  '/admin': { title: 'Painel administrativo | Grana.', description: 'Área restrita.' },
+};
+
+// Entrada do app na web: fora dos buscadores (noindex, sem canonical e fora do
+// sitemap), mas com prévia, porque as pessoas compartilham este endereço.
+const PAGINA_INICIO = {
+  endereco: '/inicio',
+  title: 'Início | Grana.',
+  description: 'Entre na sua conta do Grana. para registrar gastos por voz ou Pix e saber quanto sobra para gastar hoje.',
+};
+const ROTAS_SEM_BUSCA = {
   '/inicio': PAGINA_INICIO,
   '//inicio': PAGINA_INICIO, // a cópia de dist/(app)/inicio.html
-  '/admin': { title: 'Painel administrativo | Grana.', description: 'Área restrita.' },
 };
 
 function gerarMetaTags(rota) {
@@ -111,37 +122,37 @@ function gerarMetaTags(rota) {
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=grana-gradiente-20260830" />
   `;
   }
-  const atual = META_POR_ROTA[rota] ?? meta;
-  const url = `${meta.siteUrl}${rota === '/' ? '/' : rota}`;
+  const semBusca = ROTAS_SEM_BUSCA[rota];
+  const atual = semBusca ?? META_POR_ROTA[rota] ?? meta;
+  const url = `${meta.siteUrl}${semBusca?.endereco ?? rota}`;
   const schema = rota === '/' ? `<script type="application/ld+json">${jsonLd}</script>` : '';
   return `
     <title>${escaparHtml(atual.title)}</title>
     <meta name="description" content="${escaparHtml(atual.description)}" />
-    <meta name="theme-color" content="${meta.themeColor}" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="facebook-domain-verification" content="tmjp4xpzl7euabyjjdk0hfrvcgsi2i" />
-    <link rel="canonical" href="${url}" />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=grana-gradiente-20260830" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=grana-gradiente-20260830" />
-    <link rel="apple-touch-icon" href="/favicon.png?v=grana-gradiente-20260830" />
-    <meta property="og:type" content="website" />
+${semBusca ? '    <meta name="robots" content="noindex, nofollow" />\n' : ''}    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Grana." />
-    <meta property="og:title" content="${escaparHtml(atual.ogTitle)}" />
-    <meta property="og:description" content="${escaparHtml(atual.ogDescription)}" />
+    <meta property="og:title" content="${escaparHtml(atual.ogTitle ?? atual.title)}" />
+    <meta property="og:description" content="${escaparHtml(atual.ogDescription ?? atual.description)}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:image" content="${imagemAbsoluta}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${escaparHtml(atual.ogTitle)}" />
-    <meta name="twitter:description" content="${escaparHtml(atual.ogDescription)}" />
+    <meta name="twitter:title" content="${escaparHtml(atual.ogTitle ?? atual.title)}" />
+    <meta name="twitter:description" content="${escaparHtml(atual.ogDescription ?? atual.description)}" />
     <meta name="twitter:image" content="${imagemAbsoluta}" />
+    <meta name="theme-color" content="${meta.themeColor}" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="facebook-domain-verification" content="tmjp4xpzl7euabyjjdk0hfrvcgsi2i" />
+${semBusca ? '' : `    <link rel="canonical" href="${url}" />\n`}    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=grana-gradiente-20260830" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=grana-gradiente-20260830" />
+    <link rel="apple-touch-icon" href="/favicon.png?v=grana-gradiente-20260830" />
     ${schema}
   `;
 }
 
 function gerarFallback(rota) {
-  const atual = ROTAS_PRIVADAS[rota] ?? META_POR_ROTA[rota] ?? meta;
+  const atual = ROTAS_PRIVADAS[rota] ?? ROTAS_SEM_BUSCA[rota] ?? META_POR_ROTA[rota] ?? meta;
   return `
     <noscript>
       <main style="max-width:720px;margin:48px auto;padding:24px;font:16px sans-serif;color:#effffa;background:#052229">
@@ -153,15 +164,36 @@ function gerarFallback(rota) {
   `;
 }
 
+// O WhatsApp lê só o começo do HTML. Título, descrição e og entram logo depois
+// do viewport, antes do CSS embutido, que tem dezenas de KB.
+const LIMITE_PREVIA = 4096;
+
+function porNoTopo(html, tags) {
+  const viewport = html.match(/<meta\b[^>]*\bname=(['"])viewport\1[^>]*>/i);
+  if (!viewport) {
+    console.error('[inject-og-meta] HTML sem <meta name="viewport">.');
+    process.exit(1);
+  }
+  const corte = viewport.index + viewport[0].length;
+  return html.slice(0, corte) + tags + html.slice(corte);
+}
+
+// Anotação interna não vai ao ar. Texto entre aspas e url() ficam como estão.
+function limparComentariosCss(html) {
+  return html.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (_, abre, css, fecha) => abre
+    + css.replace(/("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\([^"')]*\))|\/\*[\s\S]*?\*\//g, (_trecho, manter) => manter ?? '')
+    + fecha);
+}
+
 // Prova de posse do site no Google Search Console: é uma linha de texto com nome
 // .html, não uma página. Precisa chegar ao ar byte a byte e ficar para sempre.
 const ARQUIVO_GOOGLE = 'googlef6201a538b13ab82.html';
 
 // Só a página de vendas carrega a medição antecipada.
-const medicao = gerarMedicao(path.join(__dirname, '..', 'dist'));
+const medicao = gerarMedicao(dist);
 
-for (const caminho of listarHtml(path.join(__dirname, '..', 'dist'))) {
-  if (path.relative(path.join(__dirname, '..', 'dist'), caminho) === ARQUIVO_GOOGLE) continue;
+for (const caminho of listarHtml(dist)) {
+  if (path.relative(dist, caminho) === ARQUIVO_GOOGLE) continue;
   const rota = rotaDoArquivo(caminho);
   let html = fs.readFileSync(caminho, 'utf8');
   if (!html.includes('</head>') || !html.includes('</body>')) {
@@ -179,16 +211,37 @@ for (const caminho of listarHtml(path.join(__dirname, '..', 'dist'))) {
     .replace(/<link[^>]+rel=(['"])(?:shortcut icon|alternate icon|apple-touch-icon|icon)\1[^>]*>/gi, '')
     .replace(/<meta[^>]+(?:name|property)=(['"])(?:description|theme-color|color-scheme|facebook-domain-verification|og:type|og:site_name|og:title|og:description|og:url|og:image|og:image:width|og:image:height|twitter:card|twitter:title|twitter:description|twitter:image)\1[^>]*>/gi, '')
     .replace(/<noscript>[\s\S]*?<\/noscript>/gi, '')
-    .replace('</head>', `${gerarMetaTags(rota)}${rota === '/' ? `<script src="${medicao}" async></script>` : ''}</head>`)
     .replace('</body>', `${gerarFallback(rota)}</body>`);
 
-  const atual = ROTAS_PRIVADAS[rota] ?? META_POR_ROTA[rota] ?? meta;
+  // O painel fica byte a byte como sempre foi: tags no fim do <head> e CSS intocado.
+  if (ROTAS_PRIVADAS[rota]) {
+    html = html.replace('</head>', `${gerarMetaTags(rota)}</head>`);
+  } else {
+    html = html.replace(/<head\b[\s\S]*?<\/head>/i, (head) => head.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, ''));
+    html = limparComentariosCss(porNoTopo(html, gerarMetaTags(rota)));
+    if (rota === '/') html = html.replace('</head>', `<script src="${medicao}" async></script></head>`);
+  }
+
+  const atual = ROTAS_PRIVADAS[rota] ?? ROTAS_SEM_BUSCA[rota] ?? META_POR_ROTA[rota] ?? meta;
   const esperados = ROTAS_PRIVADAS[rota]
     ? [`<title>${escaparHtml(atual.title)}</title>`, '<meta name="robots" content="noindex, nofollow" />']
-    : [`<title>${escaparHtml(atual.title)}</title>`, `href="${meta.siteUrl}${rota === '/' ? '/' : rota}"`];
+    : [`<title>${escaparHtml(atual.title)}</title>`, ROTAS_SEM_BUSCA[rota]
+      ? '<meta name="robots" content="noindex, nofollow" />'
+      : `href="${meta.siteUrl}${rota === '/' ? '/' : rota}"`];
   if (ROTAS_PRIVADAS[rota] && /rel="canonical"|property="og:/.test(html)) {
     console.error(`[inject-og-meta] rota privada ${rota} com canonical ou og.`);
     process.exit(1);
+  }
+  if (ROTAS_SEM_BUSCA[rota] && /rel="canonical"/.test(html)) {
+    console.error(`[inject-og-meta] ${rota} fica fora dos buscadores e não pode ter canonical.`);
+    process.exit(1);
+  }
+  if (!ROTAS_PRIVADAS[rota]) {
+    const previa = Buffer.from(html).subarray(0, LIMITE_PREVIA).toString().split('<style')[0];
+    if (!/<title>[^<]+<\/title>/.test(previa) || !previa.includes('name="description"') || !previa.includes('name="twitter:image"')) {
+      console.error(`[inject-og-meta] prévia de ${rota} fora dos primeiros ${LIMITE_PREVIA} bytes ou depois do CSS.`);
+      process.exit(1);
+    }
   }
   for (const esperado of esperados) {
     if (!html.includes(esperado)) {
@@ -219,4 +272,4 @@ for (const caminho of listarHtml(path.join(__dirname, '..', 'dist'))) {
   fs.writeFileSync(caminho, html);
 }
 
-console.log(`[inject-og-meta] SEO, canonical, JSON-LD e fallback injetados em ${listarHtml(path.join(__dirname, '..', 'dist')).length} rotas.`);
+console.log(`[inject-og-meta] SEO, canonical, JSON-LD e fallback injetados em ${listarHtml(dist).length} rotas.`);
