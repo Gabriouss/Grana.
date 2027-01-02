@@ -275,9 +275,6 @@ export default function Demo() {
         <p className="lead">{sv('Com uma conta de exemplo, dá pra colar um Pix e ver o mês mudar.')}</p>
       </div>
       <NoComputador />
-      <div className="dois">
-        <div><h3>{sv('Anota no celular, confere no computador.')}</h3><p>{sv('É a mesma conta nos dois. O gasto que você anotou na rua já está lá quando você abre o notebook.')}</p></div>
-      </div>
     </div></section>
   );
 }

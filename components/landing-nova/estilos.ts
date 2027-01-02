@@ -237,9 +237,6 @@ export const ESTILOS_LANDING = `
 .gl .fecha:hover{background:rgba(255,255,255,.22)}
 .gl .fecha .ic{width:26px;height:26px}
 .gl.preso{overflow:hidden}
-.gl .dois{position:relative;z-index:1;margin-top:40px}
-.gl .dois h3{font-size:24px;line-height:1.2;margin-bottom:6px}
-.gl .dois p{color:var(--soft)}
 .gl .lemb h2{max-width:14em}
 .gl .par{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:36px}
 .gl .quadro{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:32px;color:var(--ink)}
@@ -257,6 +254,19 @@ export const ESTILOS_LANDING = `
 .gl .avs .av{box-shadow:0 8px 22px rgba(3,48,56,.24)}
 .gl .q-cel{position:relative;flex:1 0 430px;min-height:430px;margin-top:30px;overflow:hidden}
 .gl .q-cel img{position:absolute;left:50%;top:0;width:290px;max-width:none;margin-left:-145px;filter:none}
+.gl .entrega .inteiro{white-space:nowrap}
+.gl .passos{list-style:none;counter-reset:passo;display:grid;gap:30px;margin-top:34px}
+.gl .passos>li{counter-increment:passo;position:relative;padding-left:48px}
+.gl .passos>li::before{content:counter(passo);position:absolute;left:0;top:0;font-size:40px;line-height:26px;font-weight:300}
+.gl .passos h3{font-size:23px;line-height:1.2}
+.gl .passos p,.gl .passos dd{color:#0b3a45;font-size:16px;line-height:1.5}
+.gl .passos p{margin-top:6px}
+.gl .passos dl{margin-top:14px;border-top:1px solid rgba(5,34,41,.22)}
+.gl .passos dl>div{padding:12px 0;border-bottom:1px solid rgba(5,34,41,.22)}
+.gl .passos dt{font-size:17px}
+.gl .passos dd{margin:2px 0 0}
+.gl .passos .fino{margin-top:14px}
+@media (min-width:980px){.gl .passos{margin-top:6px}.gl .passos h3{font-size:26px}}
 .gl .planos{position:relative;background:radial-gradient(ellipse 46% 44% at 50% 46%,rgba(46,190,160,.5),transparent 74%),radial-gradient(ellipse 50% 40% at 0% 100%,rgba(4,90,116,.6),transparent 74%),linear-gradient(180deg,#02141a,#05303a 55%,#052229);overflow:hidden;overflow:clip;scroll-margin-top:-28px}
 .gl .planos-t{text-align:center;max-width:820px;margin:0 auto}
 .gl .planos-t .lead{margin:16px auto 0}
@@ -510,8 +520,7 @@ export const ESTILOS_LANDING = `
   .gl .gran .mascote{width:242px;margin:-6px 0 12px -26px}
   .gl .chat{height:660px}
   .gl .gran-c{max-width:none}
-  .gl .dois{margin-top:56px;max-width:34em}
-  .gl .dois h3{font-size:28px}
+  .gl .entrega-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:start}
   .gl .par{grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
   .gl .quadro{border-radius:40px;min-height:720px}
   .gl .q-t{padding:44px 44px 0}
