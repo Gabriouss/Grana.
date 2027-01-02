@@ -59,6 +59,25 @@ function colarSozinho(quadro: HTMLIFrameElement, dizer: (t: string) => void, fei
   return () => clearInterval(espera);
 }
 
+/**
+ * No celular o aparelho ocupa quase a tela toda: se o Início do aplicativo rolasse por dentro, o dedo ficava preso nele.
+ * As telas principais param de rolar e o arrasto move a página. As janelas do aplicativo continuam rolando.
+ */
+function soltarODedo(doc: Document) {
+  const rolam: string[] = [];
+  const olhar = (regras: CSSRuleList) => {
+    for (const r of Array.from(regras) as (CSSRule & { cssRules?: CSSRuleList; style?: CSSStyleDeclaration; selectorText?: string })[]) {
+      if (r.selectorText && /^\.[\w-]+$/.test(r.selectorText) && /auto|scroll/.test(r.style?.overflowY ?? '')) rolam.push(r.selectorText);
+      else if (r.cssRules?.length) olhar(r.cssRules);
+    }
+  };
+  for (const folha of Array.from(doc.styleSheets)) { try { olhar(folha.cssRules); } catch { /* folha de outra origem */ } }
+  if (!rolam.length) return;
+  const estilo = doc.createElement('style');
+  estilo.textContent = `${rolam.map((c) => `div${c}:not([aria-modal="true"] *)`).join(',')}{overflow-y:hidden!important}`;
+  doc.head.appendChild(estilo);
+}
+
 /** Mesma origem da página: dá para ouvir os toques de dentro do teste e colar o exemplo no campo. */
 function acompanhar(quadro: HTMLIFrameElement, aparelho: Aparelho, dizer: (t: string) => void, fechar?: () => void): () => void {
   const doc = quadro.contentDocument;
@@ -147,7 +166,7 @@ function AppVivo({ aparelho, caixa, dizer, aoCarregar, fechar }: PropsApp) {
         if (!q) return;
         const surdo = acompanhar(q, aparelho, dizer, fechar);
         if (aparelho === 'pc') { largar.current = surdo; aoCarregar(); return; }
-        const parar = colarSozinho(q, dizer, aoCarregar);
+        const parar = colarSozinho(q, dizer, () => { if (q.contentDocument) soltarODedo(q.contentDocument); aoCarregar(); });
         largar.current = () => { parar(); surdo(); };
       }}
       style={{ top: m.topo, width: largura, height: m.altura, transform: `scale(${m.escala})` }}
