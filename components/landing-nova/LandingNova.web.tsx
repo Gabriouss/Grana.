@@ -20,12 +20,6 @@ const NB = '\u00a0';
 const reais = (v: string) => `R$${v}`;
 
 const GASTOS: [string, string][] = [['Café', '9,50'], ['Pix do lanche', '12,00'], ['Estacionamento', '15,00'], ['Entrega', '38,90'], ['Farmácia', '27,40']];
-const MES = [
-  { nome: 'Cartões', diz: 'A fatura e as parcelas, mês a mês.', tela: 'cel-credito.webp', alt: 'Tela de crédito do Grana., com as faturas dos cartões e as compras parceladas' },
-  { nome: 'Orçamento', diz: 'Um teto pra cada categoria, e quanto já foi.', tela: 'cel-orcamento.webp', alt: 'Tela inicial do Grana. no Orçamento do mês, com Alimentação, Moradia, Transporte e Lazer' },
-  { nome: 'Próximos meses', diz: 'O que já está comprometido lá na frente.', tela: 'cel-futuro.webp', alt: 'Tela inicial do Grana. no Comprometimento futuro, de dezembro a maio' },
-  { nome: 'Gráficos', diz: 'Pra onde o dinheiro foi, por categoria e por mês.', tela: 'cel-graficos.webp', alt: 'Tela de gráficos do Grana., com os gastos mês a mês e por categoria' },
-];
 const DUVIDAS: [string, string][][] = [
   [
     HOJE ? ['Vai ter opção grátis?', 'Vai, quando o app chegar à Play Store, com limites por mês. Hoje, o Grana. é por assinatura mensal, semestral ou anual.'] : ['É grátis mesmo?', 'Dá pra usar de graça, com limites por mês. Quem quer mais espaço assina pelo app ou pela web.'],
@@ -53,27 +47,6 @@ const Notificacao = ({ cor, icone, quando, titulo, texto, g }: PropsNotificacao)
     <div><small>{quando}</small><strong>{sv(titulo)}</strong><span>{sv(texto)}</span></div>
   </div>
 );
-
-function Mes() {
-  const [vez, setVez] = useState(0);
-  const [montada, setMontada] = useState(false); // as outras telas só baixam depois que a página abriu
-  useEffect(() => setMontada(true), []);
-  return (
-    <section className="sec claro mes"><div className="w">
-      <div className="mes-in">
-        <div>
-          <h2>{sv('Tudo que você anota vira um mês fácil de entender.')}</h2>
-          <div className="abas">{MES.map((m, i) => <button key={m.nome} type="button" aria-pressed={i === vez} onClick={() => setVez(i)}><b>{sv(m.nome)}</b><span>{sv(m.diz)}</span></button>)}</div>
-        </div>
-        <p className="diz">{sv(MES[vez].diz)}</p>
-        <div className="telas js">
-          {MES.map((m, i) => <img key={m.tela} className={i === vez ? 'on' : undefined} aria-hidden={i !== vez} src={PASTA + m.tela} width={848} height={1680} loading={montada ? 'eager' : 'lazy'} alt={m.alt} />)}
-        </div>
-      </div>
-      <p className="mais">{sv('E ainda tem cofrinhos pra cada plano seu, contas a pagar com lembrete e a opção de importar o extrato do banco e conferir.')}</p>
-    </div></section>
-  );
-}
 
 /** Blocos claros dentro das seções escuras que podem passar por trás do logo. A fita é inclinada: vale a altura de cada item, e não a caixa inteira dela. */
 const CLAROS = '.oferta.an,.grana-fita--a li';
@@ -116,13 +89,18 @@ function ligarCenas(pagina: HTMLElement): () => void {
   const olhos: IntersectionObserver[] = [];
   const achar = (s: string) => pagina.querySelector(s);
   const barra = achar('.barra');
-  const aVista = new Set<Element>([achar('.hero')!]);
+  // A barra é o caminho para os planos na página toda. Sai dentro deles, no formulário do iPhone e enquanto o
+  // teste do celular está aberto na tela, para não cobrir a navegação de baixo do aplicativo.
+  const aVista = new Set<Element>();
+  const teste = achar('#teste .ap');
+  const acertarBarra = () => barra?.classList.toggle('on', ![...aVista].some((el) => el !== teste || !!teste.querySelector('iframe')));
   const semBarra = new IntersectionObserver((vs) => {
-    vs.forEach((v) => { if (v.isIntersecting) aVista.add(v.target); else aVista.delete(v.target); });
-    barra?.classList.toggle('on', aVista.size === 0);
-  }, { root: pagina });
-  ['.hero', '#baixar', '#planos', '#aviso'].forEach((s) => { const el = achar(s); if (el) semBarra.observe(el); });
-  olhos.push(semBarra);
+    vs.forEach((v) => { if (v.isIntersecting && (v.target !== teste || v.intersectionRatio >= 0.3)) aVista.add(v.target); else aVista.delete(v.target); });
+    acertarBarra();
+  }, { root: pagina, threshold: [0, 0.3] });
+  [achar('#planos'), achar('#aviso'), teste].forEach((el) => { if (el) semBarra.observe(el); });
+  const abriuTeste = new MutationObserver(acertarBarra);
+  if (teste) abriuTeste.observe(teste, { childList: true, subtree: true });
 
   if (!window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const itens = [...pagina.querySelectorAll('.surge')].filter((el) => el.getBoundingClientRect().top > window.innerHeight);
@@ -139,7 +117,7 @@ function ligarCenas(pagina: HTMLElement): () => void {
     umaVez(achar('.android'), 'chega', 0.35);
     umaVez(achar('.ofertas'), 'enche', 0.2);
   }
-  return () => olhos.forEach((o) => o.disconnect());
+  return () => { abriuTeste.disconnect(); semBarra.disconnect(); olhos.forEach((o) => o.disconnect()); };
 }
 
 const LINKS_RODAPE: [string, string][] = [['Instagram', 'https://www.instagram.com/granaponto/'], ['Entrar', '/sign-in'], ['Termos', '/termos'], ['Privacidade', '/privacidade'], ['Excluir dados', '/exclusao-de-dados']];
@@ -161,7 +139,6 @@ export default function LandingNova() {
     return () => largar.forEach((f) => f());
   }, []);
 
-  const botaoInicial = <LinkSecao para="planos" classe="btn">{HOJE || ios ? 'Ver os planos' : 'Começar grátis'}</LinkSecao>;
   const aviso = MOSTRAR_AVISO ? <AvisoIphone key="aviso" /> : null;
   const duvidas = (
     <section key="faq" className="sec claro faq" id="faq"><div className="w">
@@ -195,7 +172,7 @@ export default function LandingNova() {
       <LinkSecao para="conteudo-principal" classe="pula">Pular para o conteúdo</LinkSecao>
       <header className="topo"><div className="vidro" ref={vidro}>
         <span className="marca"><img src={`${PASTA}logo-branco.svg`} width={128} height={33} alt="Grana." /><img className="tinta" src={`${PASTA}logo-escuro.svg`} width={128} height={33} alt="" aria-hidden="true" /></span>
-        <div className="topo-b"><LinkSecao para="planos" classe="btn">Ver os planos</LinkSecao></div>
+        <div className="topo-b"><a className="btn" href="/sign-in">Entrar</a></div>
       </div></header>
 
       <main id="conteudo-principal" tabIndex={-1}>
@@ -203,7 +180,6 @@ export default function LandingNova() {
           <div>
             <h1><span className="junto">{sv('O gasto anotado')}</span> <span>{sv('antes de você esquecer.')}</span></h1>
             <p className="lead">{sv('Você fala, fotografa a nota ou cola o Pix, e o Grana. organiza o mês pra você. No celular e no computador, com a mesma conta.')}</p>
-            <div className="acoes">{botaoInicial}</div>
             {ios
               ? <p className="fino">{sv(`No iPhone, o Grana. funciona pela web. ${HOJE ? 'Foto da nota e widgets ficam só no app de Android.' : 'Foto da nota, widgets e notificações do banco ficam só no app de Android.'}`)}{MOSTRAR_AVISO && <> <LinkSecao para="aviso">{sv('Me avisa quando sair no iPhone')}</LinkSecao></>}</p>
               : <p className="fino">{sv(HOJE ? 'Já dá pra assinar pela web. Em breve, o app também chega à Play Store.' : 'Grátis para começar, no Android. No computador, é só entrar com a mesma conta.')}</p>}
@@ -246,7 +222,6 @@ export default function LandingNova() {
             <p className="lead">{sv(HOJE ? 'Quando chegar a notificação da compra, o Grana. vai separar o valor e a loja. Você dá uma olhada, ajusta se precisar e salva.' : 'Quando chega a notificação da compra, o Grana. separa o valor e a loja. Você dá uma olhada, ajusta se precisar e salva.')}</p>
             <p className="bancos"><small>{sv(HOJE ? 'Vai funcionar com' : 'Funciona com')}</small>{sv('Nubank, Itaú, Inter, Bradesco, Santander, C6 Bank, Mercado Pago, Caixa, Banco do Brasil e BTG Pactual.')}</p>
             <p className="fino">{sv(HOJE ? 'Você vai escolher quais bancos ligar, e o texto das notificações fica só no seu aparelho.' : 'Você escolhe quais bancos ligar, e o texto das notificações fica só no seu aparelho.')}</p>
-            <div className="acoes"><LinkSecao para="planos" classe="btn">Comparar os planos</LinkSecao></div>
           </div>
           <div className="android" role="img" aria-label={`Tela de bloqueio de um Android com as notificações de compra do Nubank e do Itaú e, por cima, a do Grana. pedindo para conferir o gasto de${NB}${reais('86,40')}`}>
             <Tela arquivo="cel-bloqueio.webp" classe="" alt="" />
@@ -259,7 +234,6 @@ export default function LandingNova() {
         </div></section>
 
         <Granachat />
-        <Mes />
         <Demo />
 
         <section className="sec claro lemb"><div className="w">
@@ -289,7 +263,6 @@ export default function LandingNova() {
 
         <section className="sec fim" id="baixar"><div className="w">
           <h2>{sv('O próximo gasto já pode ficar anotado.')}</h2>
-          <div className="acoes">{botaoInicial}</div>
           {!ios && <p className="fino">{sv(HOJE ? 'Hoje pela web. Em breve, também na Play Store.' : 'Grátis para começar. Você decide o resto depois.')}</p>}
           <div className="palco-fim">
             <Granabo pose="feliz" classe="mascote" lado={768} />
@@ -345,7 +318,7 @@ export default function LandingNova() {
           <button type="button" id="preferencias-privacidade" onClick={abrirPreferenciasMarketing}>Preferências de privacidade</button>
         </nav>
       </div></footer>
-      <div className="barra"><LinkSecao para="planos" classe="btn">Ver os planos</LinkSecao></div>
+      <div className="barra on"><LinkSecao para="planos" classe="btn">Ver os planos</LinkSecao></div>
       <ConsentimentoMarketing />
     </div>
   );

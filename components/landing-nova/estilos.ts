@@ -53,7 +53,6 @@ export const ESTILOS_LANDING = `
 .gl .btn.vaz:hover{background:rgba(174,255,227,.1)}
 .gl .claro .btn.vaz,.gl .menta .btn.vaz{background:transparent;color:var(--petroleo);border-color:rgba(5,34,41,.55)}
 .gl .claro .btn.vaz:hover,.gl .menta .btn.vaz:hover{background:rgba(5,34,41,.07)}
-.gl .acoes{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
 .gl .nota{margin-top:10px}
 .gl .nota:empty{margin-top:0}
 .gl .fino{font-size:15px;color:var(--soft);margin-top:14px;max-width:34em}
@@ -83,6 +82,7 @@ export const ESTILOS_LANDING = `
    A margem desconta o botão e a folga do pulso, sem aumentar a altura do rodapé. */
 .gl .barra{--altura-btn:50px;position:sticky;bottom:calc(21px + env(safe-area-inset-bottom,0px));z-index:20;display:none;margin:calc(-21px - var(--altura-btn)) 21px 0}
 .gl .barra.on{display:flex}
+.gl:has(.grana-consentimento-acoes) .barra{display:none}
 .gl .barra .btn{position:relative;flex:1;min-height:var(--altura-btn);padding:8px 10px;border-radius:99px;font-size:17px;white-space:nowrap;background:linear-gradient(180deg,#c4ffeb,#7deaca);color:var(--petroleo)}
 .gl .barra .btn:hover{background:linear-gradient(180deg,#d6fff1,#93f0d4)}
 .gl .barra::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:99px;background:#46d9b4;opacity:0;pointer-events:none;animation:gl-respira 5s cubic-bezier(.42,0,.58,1) infinite}
@@ -205,20 +205,6 @@ export const ESTILOS_LANDING = `
 .gl .entra input::placeholder{color:var(--faint);opacity:1}
 .gl .entra button{width:46px;height:46px;border-radius:50%;border:0;background:var(--menta);color:var(--petroleo);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .gl .chat-n{text-align:center;font-size:14px;color:var(--faint);margin-top:12px}
-.gl .mes-in{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
-.gl .abas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:26px}
-.gl .abas button{width:100%;min-width:0;font:inherit;text-align:left;color:var(--petroleo);background:transparent;border:1px solid rgba(5,34,41,.24);border-radius:14px;padding:12px 14px;min-height:52px;cursor:pointer}
-.gl .abas b{display:block;font-weight:400;font-size:18px;line-height:1.25}
-.gl .abas span{display:none}
-.gl .abas button[aria-pressed=true]{background:var(--petroleo);color:var(--ink);border-color:var(--petroleo)}
-.gl .diz{font-size:17px;color:var(--petroleo-soft);min-height:3.1em}
-.gl .telas{position:relative;width:290px;margin:0 auto}
-.gl .telas img{width:100%;filter:drop-shadow(0 26px 40px rgba(5,60,60,.26))}
-.gl .telas img+img{position:absolute;inset:0;opacity:0}
-.gl .telas.js img{transition:opacity .35s ease-out}
-.gl .telas.js img:not(.on){opacity:0}
-.gl .telas.js img.on{opacity:1}
-.gl .mais{margin-top:44px;border-top:1px solid rgba(5,34,41,.22);padding-top:20px;color:var(--petroleo-soft);max-width:52em}
 .gl .demo{background:radial-gradient(ellipse 70% 50% at 50% 62%,rgba(31,169,141,.34),transparent 72%),linear-gradient(180deg,#02141a,#052229);overflow:hidden}
 .gl .demo-t{max-width:760px}
 .gl .demo h2{margin-bottom:14px}
@@ -252,7 +238,7 @@ export const ESTILOS_LANDING = `
 .gl .fecha:hover{background:rgba(255,255,255,.22)}
 .gl .fecha .ic{width:26px;height:26px}
 .gl.preso{overflow:hidden}
-.gl .dois{position:relative;z-index:1;display:grid;gap:22px;margin-top:40px}
+.gl .dois{position:relative;z-index:1;margin-top:40px}
 .gl .dois h3{font-size:24px;line-height:1.2;margin-bottom:6px}
 .gl .dois p{color:var(--soft)}
 .gl .lemb h2{max-width:14em}
@@ -420,7 +406,6 @@ export const ESTILOS_LANDING = `
 .gl [hidden]{display:none!important}
 .gl .fim{position:relative;margin-top:-64px;border-radius:44px 44px 0 0;box-shadow:0 -24px 60px rgba(5,60,60,.18);background:radial-gradient(ellipse 80% 90% at 50% 110%,rgba(174,255,227,.34),transparent 70%),linear-gradient(180deg,#052229,#04475c);text-align:center;overflow:hidden;padding-bottom:52px}
 .gl .fim h2{font-size:38px;max-width:11em;margin:0 auto}
-.gl .fim .acoes{justify-content:center}
 .gl .fim .fino{margin-left:auto;margin-right:auto}
 .gl .palco-fim{position:relative;width:min(290px,100%);margin:38px auto 0}
 .gl .fim .mascote{position:relative;z-index:2;width:250px;margin:0 auto}
@@ -447,8 +432,6 @@ export const ESTILOS_LANDING = `
 .gl .chega .av:nth-child(3){animation-delay:.1s}.gl .chega .av:nth-child(2){animation-delay:.9s}.gl .chega .av:nth-child(1){animation-delay:1.9s}
 @keyframes gl-cai{from{opacity:0;transform:translateY(-26px) scale(.97)}}
 @media (max-width:639px){
-  .gl .acoes .btn{flex:1 1 100%}
-  .gl .hero .acoes{margin-top:22px}
   .gl .hero .fino{margin-top:12px}
   .gl .hero-cena{margin-top:26px}
 }
@@ -459,8 +442,6 @@ export const ESTILOS_LANDING = `
   .gl .fim h2{font-size:50px}
   .gl .avisa-c{margin:0;padding:48px 40px;border-radius:48px}
   .gl .vf{padding:28px 28px 24px}
-  .gl .abas{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .gl .dois{grid-template-columns:1fr 1fr;gap:40px}
 }
 @media (min-width:760px){
   .gl .jeitos{grid-template-columns:repeat(3,1fr);gap:28px}
@@ -479,10 +460,10 @@ export const ESTILOS_LANDING = `
   .gl .planos td .ic{width:24px;height:24px}
 }
 @media (min-width:900px){
-  .gl .barra,.gl .barra.on{display:none}
+  .gl .barra{max-width:340px;margin:0 auto 20px}
   .gl .mexe{display:none}
   .gl .janela{display:block}
-  .gl footer{padding-bottom:56px}
+  .gl footer{padding-bottom:116px}
 }
 @media (min-width:980px){
   .gl{--gut:40px}
@@ -518,18 +499,7 @@ export const ESTILOS_LANDING = `
   .gl .gran .mascote{width:242px;margin:-6px 0 12px -26px}
   .gl .chat{height:660px}
   .gl .gran-c{max-width:none}
-  .gl .mes-in{grid-template-columns:minmax(0,1fr) 400px;gap:90px;align-items:center}
-  .gl .abas{grid-template-columns:1fr;gap:0;margin-top:44px}
-  .gl .abas button{border:0;border-top:1px solid rgba(5,34,41,.2);border-radius:0;padding:20px 18px 20px 22px;position:relative}
-  .gl .abas button:last-child{border-bottom:1px solid rgba(5,34,41,.2)}
-  .gl .abas b{font-size:28px}
-  .gl .abas span{display:block;font-size:18px;color:var(--petroleo-soft);margin-top:4px}
-  .gl .abas button:hover{background:rgba(5,34,41,.05)}
-  .gl .abas button[aria-pressed=true]{background:rgba(5,34,41,.08);color:var(--petroleo)}
-  .gl .abas button[aria-pressed=true]::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:4px;background:#0d7d74}
-  .gl .diz{display:none}
-  .gl .telas{width:380px;margin:0 0 0 auto}
-  .gl .dois{margin-top:56px;gap:90px}
+  .gl .dois{margin-top:56px;max-width:34em}
   .gl .dois h3{font-size:28px}
   .gl .par{grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
   .gl .quadro{border-radius:40px;min-height:720px}
@@ -595,7 +565,6 @@ export const ESTILOS_LANDING = `
   .gl .hero .w{padding-top:92px;padding-bottom:0}
   .gl .hero h1{font-size:clamp(44px,7.4vh,60px);margin-bottom:16px}
   .gl .hero .lead{font-size:18px}
-  .gl .hero .acoes{margin-top:20px}
   .gl .hero-cena img{width:min(100%,max(480px,calc((100vh - 260px)*1.494)));margin:0 auto}
 }
 @media (min-width:980px) and (max-aspect-ratio:1/1){

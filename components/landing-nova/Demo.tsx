@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { MENSAGEM_LANCAMENTO_TESTE } from '@/components/TesteInterativo';
 import { ROTA_TESTE, ROTA_TESTE_CELULAR } from '@/lib/modo-teste';
-import { FASE } from '@/lib/oferta-landing';
 import Icone from './Icone';
-import { Avatar, LinkSecao, PASTA, sv } from './pecas';
+import { Avatar, PASTA, sv } from './pecas';
 
 /**
  * O app de verdade dentro da página (rota `/experimentar`, conta de exemplo, sem
@@ -238,11 +237,6 @@ export default function Demo() {
       <NoComputador />
       <div className="dois">
         <div><h3>{sv('Anota no celular, confere no computador.')}</h3><p>{sv('É a mesma conta nos dois. O gasto que você anotou na rua já está lá quando você abre o notebook.')}</p></div>
-        <div>
-          <h3>Gostou?</h3>
-          <p>{sv(FASE === 'hoje' ? 'Quem assina usa pela web, no navegador, e também no app de Android.' : 'Dá pra levar no Android ou usar pela web, no navegador.')}</p>
-          <div className="acoes"><LinkSecao para="planos" classe="btn">Ver os planos</LinkSecao></div>
-        </div>
       </div>
     </div></section>
   );
